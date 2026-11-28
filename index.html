@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V11.5</title>
+<title>LOLA V11.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1055,6 +1055,11 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .act.recast .cdn { color: var(--oro2); font-size: 16px; text-shadow: 1px 1px 0 var(--tinta); }
 @media (prefers-reduced-motion: reduce) { .act.recast { animation: none; } }
 
+/* Seba (28-11, V11.6): botón para actualizar a la última versión */
+.btn.actualizar { display: block; margin: 6px auto 0; font-size: 11px; opacity: 0.85; }
+.btn.actualizar.nueva { opacity: 1; animation: latidoAct 1.2s ease-in-out infinite; }
+@keyframes latidoAct { 50% { filter: brightness(1.35); } }
+
 
 .demo-note{font-size:14px;color:var(--madera1);text-align:center;line-height:1.4}
 .demo-note b{color:var(--carm1)}
@@ -1123,7 +1128,8 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V11.5</p>
+        <p class="sub version">LOLA V11.6</p>
+        <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
       <div class="panel">
@@ -25340,6 +25346,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V11.6', f: '28-11-2026', n: [
+    'Inicio: botón «Actualizar a la última versión». Si hay una versión más nueva en el servidor, el botón lo avisa y late.',
+  ] },
   { v: 'V11.5', f: '28-11-2026', n: [
     'Kazaro, rework visual: modelo nuevo de guerrero de las dunas, hermano de Hazak (pelo largo, bufanda, tatuajes y ojos azules que brillan), tajo de lanza en media luna azul que alterna de lado y giro de lanza con estelas azules.',
   ] },
@@ -25833,6 +25842,24 @@ window.__lola = S;
   pintar();
   window.addEventListener('keydown', (e) => {
     if ((e.key === 'm' || e.key === 'M') && !e.shiftKey && e.target.tagName !== 'INPUT') { sonido.setOn(!sonido.on); pintar(); }
+  });
+})();
+
+// Seba (28-11, V11.6): botón del inicio para traer la versión más reciente (salta la caché del navegador).
+// Al abrir el inicio revisa en silencio si en el servidor hay una versión más nueva y lo avisa en el botón.
+(function botonActualizar() {
+  const b = document.getElementById('b-actualizar'); if (!b) return;
+  const local = ((document.querySelector('.version') || {}).textContent || '').trim();
+  const base = location.href.split('#')[0].split('?')[0];
+  const enLinea = /^https?:/.test(location.protocol);
+  if (enLinea) fetch(base + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const m = t.match(/LOLA V\d+(?:\.\d+)?/); if (m && m[0] !== local) { b.textContent = 'Actualizar a ' + m[0].replace('LOLA ', ''); b.classList.add('nueva'); }
+  }).catch(() => {});
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'Actualizando…';
+    try { if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
+    if (enLinea) location.replace(base + '?v=' + Date.now()); else location.reload();
   });
 })();
 
