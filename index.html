@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V11.7</title>
+<title>LOLA V11.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V11.7</p>
+        <p class="sub version">LOLA V11.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2588,7 +2588,7 @@ const UNIDADES = {
 // Distancias y radios en palabras para los textos (Seba 09-11: «corta, media, larga» en vez de números)
 const DIST = (d) => d <= 110 ? 'muy corta' : d <= 200 ? 'corta' : d <= 320 ? 'media' : 'larga';
 const RADIO = (r) => r <= 95 ? 'pequeño' : r <= 140 ? 'mediano' : 'grande';
-const fmtN = (v) => Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10).replace('.', ',');
+const fmtN = (v) => { if (Number.isInteger(v)) return String(v); const c = Math.round(v * 100); return String(c % 10 === 5 || c % 10 === -5 ? c / 100 : Math.round(v * 10) / 10).replace('.', ','); };   // Seba (28-11, V11.8): 0,25 / 0,75 / 0,35 exactos (antes 0,3 / 0,8 / 0,4); el resto a 1 decimal
 
 // Guía de apuntado de cada habilidad (lo que se dibuja al arrastrar el botón o con el mouse)
 //   linea: dirección y alcance · punto: círculo donde cae · cono · propio: alrededor del héroe
@@ -2787,15 +2787,14 @@ HABILIDADES.almaErrante.ventanaTp = 2;                                // Tenebri
 HABILIDADES.tejer.cargasTela = 2; HABILIDADES.tejer.sepTela = 1.5;      // Arácnida: 2 telas, vuelven de a una; separadas al menos 1,5 telas
 // Textos del parche 28-11 (decimales con coma; hasta 2 decimales donde hace falta)
 {
-  const f2 = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
   const D = HABILIDADES.discoGaia;
-  D.desc = (n) => `Lanzas un disco que rebota al azar entre enemigos cercanos: ${n.danos[0]} de daño y ${f2(n.aturde[0])} s de aturdimiento al primero, ${n.danos[1]} y ${f2(n.aturde[1])} s al segundo, ${n.danos[2]} y ${f2(n.aturde[2])} s al último. No repite al mismo seguido; rebota también en invocaciones e ignora las torretas.`;
+  D.desc = (n) => `Lanzas un disco que rebota al azar entre enemigos cercanos: ${n.danos[0]} de daño y ${fmtN(n.aturde[0])} s de aturdimiento al primero, ${n.danos[1]} y ${fmtN(n.aturde[1])} s al segundo, ${n.danos[2]} y ${fmtN(n.aturde[2])} s al último. No repite al mismo seguido; rebota también en invocaciones e ignora las torretas.`;
   HABILIDADES.saltoArgus.desc = () => `Desapareces y apareces ${HABILIDADES.saltoArgus.dist} más adelante, hacia donde te mueves (atraviesa muros). Al aparecer sueltas ${HABILIDADES.saltoArgus.runas} runas en todas las direcciones: ${HABILIDADES.saltoArgus.dano} de daño cada una.`;
-  HABILIDADES.misilesBipper.desc = () => { const H = HABILIDADES.misilesBipper; return `Lanzas ${H.misiles} misiles que persiguen a enemigos distintos sin límite de alcance: ${H.dano} de daño cada uno. Si los dos aciertan, la recarga baja a ${f2(H.recargaAcierto)} s. Solo con el robot.`; };
+  HABILIDADES.misilesBipper.desc = () => { const H = HABILIDADES.misilesBipper; return `Lanzas ${H.misiles} misiles que persiguen a enemigos distintos sin límite de alcance: ${H.dano} de daño cada uno. Si los dos aciertan, la recarga baja a ${fmtN(H.recargaAcierto)} s. Solo con el robot.`; };
   const sedOld = HABILIDADES.sedSangre;
   sedOld.desc = (n) => `Tus próximos ${sedOld.golpes} ataques básicos (en ${sedOld.dur} s) hacen +${Math.round(n.pct * 100)}% de la vida máxima del enemigo como daño extra. El tercero te cura lo mismo que el daño que hace.`;
   const hs = HABILIDADES.hundidoSmok, hundOld = hs.desc;
-  hs.desc = (n) => hundOld(n).replace(/hasta [\d.,]+ s/, `hasta ${f2(hs.dur)} s`);
+  hs.desc = (n) => hundOld(n).replace(/hasta [\d.,]+ s/, `hasta ${fmtN(hs.dur)} s`);
   const oc = HABILIDADES.ocasoSmok, ocOld = oc.desc;
   oc.desc = (n) => ocOld(n).replace(/ y reciben \d+ de daño por segundo \(\d+ si estás cerca\)\./, `. Los que están cerca de ti reciben ${n.dpsCerca} de daño por segundo; los demás, ninguno.`);
   const al = HABILIDADES.almaErrante, alOld = al.desc;
@@ -2807,7 +2806,46 @@ HABILIDADES.tejer.cargasTela = 2; HABILIDADES.tejer.sepTela = 1.5;      // Arác
   const ec = HABILIDADES.ecosMartillo, ecOld = ec.desc;
   ec.desc = (n) => ecOld(n).replace(`${n.dano} de daño y `, `${n.dano} de daño, ${ec.aturde} s aturdidos y `);
   const sc = HABILIDADES.sobrecrecimiento, scOld = sc.desc;
-  sc.desc = (n) => scOld(n).replace(/más de [\d.,]+ s a tu lado/, `más de ${f2(n.raiz)} s a tu lado`);
+  sc.desc = (n) => scOld(n).replace(/más de [\d.,]+ s a tu lado/, `más de ${fmtN(n.raiz)} s a tu lado`);
+}
+// =====================================================================
+//  TEXTOS V11.8 (Seba 28-11): redacción en segunda persona, sin descripciones visuales, decimales con coma
+// =====================================================================
+{
+  const H = HABILIDADES, P = PASIVAS;
+  const quita = (k, ...partes) => { const o = H[k] || P[k], v = o.desc; o.desc = (n) => partes.reduce((t, [a, b]) => t.replace(a, b), typeof v === 'function' ? v(n) : v); };
+  // Hazak
+  P.estallidoHazak.desc = `Al morir estallas: ${P.estallidoHazak.dano} de daño a los enemigos a tu alrededor (radio pequeño).`;
+  H.giroHazak.desc = () => { const h = H.giroHazak; return `Giras con tus cimitarras ${fmtN(h.dur)} s: ${h.dano} de daño cada ${fmtN(h.cada)} s a tu alrededor. Cada golpe a un enemigo alarga el giro ${fmtN(h.extiende)} s (hasta +${fmtN(h.maxExtra)} s). Puedes moverte, pero no atacar.`; };
+  H.furiaHazak.desc = () => { const h = H.furiaHazak; return `Dañar a héroes enemigos llena tu furia (${h.medidor}). Con la furia llena, actívala: por ${fmtN(h.dur)} s no puedes bajar de 1 de vida. Si pasas ${fmtN(h.espera)} s sin dañar, la furia baja.`; };
+  H.cimitarrasHazak.desc = () => { const h = H.cimitarrasHazak; return `Lanzas tus dos cimitarras en paralelo: llegan a distancia larga (o un poco más allá del primer héroe que tocan) y vuelven a ti. Cada una hace ${h.dano} de daño y ejecuta a quien quede bajo el ${Math.round(h.ejecuta * 100)}% de vida. Cada ejecución baja ${fmtN(h.bajaCd)} s la recarga y llena tu furia.`; };
+  // Pippin
+  P.monedasPippin.desc = `Tus habilidades marcan a los enemigos. Un marcado que recibe tu daño suelta 1 moneda (una vez cada ${P.monedasPippin.cada} s por enemigo), y también si muere marcado. Las monedas duran ${P.monedasPippin.dura} s en el suelo; recógelas pasando por encima: cada una suma +1 de daño a tus básicos y habilidades. Al morir las pierdes todas.`;
+  H.bolsaPippin.desc = () => { const h = H.bolsaPippin; return `Lanzas una bolsa de monedas en parábola: ${h.dano} de daño en un área y marca a los enemigos. A los ya marcados les hace +${h.extra}, los aturde ${fmtN(h.aturde)} s y les saca 1 moneda. Tienes 2 bolsas: la 2.ª se habilita ${fmtN(h.entre)} s después de la 1.ª, y la recarga de ${fmtN(h.cd)} s corre desde la 1.ª.`; };
+  H.clonPippin.desc = () => { const h = H.clonPippin; return `Tras ${fmtN(h.espera)} s dejas una copia tuya y te vuelves invisible ${fmtN(h.invis)} s. La copia (${h.vida} de vida, ${fmtN(h.dur)} s) se va volviendo de oro: quien la destruya recibe ${h.castigo} de daño y queda ${fmtN(h.aturde)} s convertido en oro, sin poder actuar.`; };
+  H.nuggetPippin.desc = () => { const h = H.nuggetPippin; return `Canalizas ${fmtN(h.canal)} s y lanzas una pepita de oro: todo lo que esté en el área (también tú, tus aliados, invocaciones y torretas) queda ${fmtN(h.para)} s convertido en oro, sin poder actuar. Al terminar, los enemigos reciben ${h.dano} de daño, +${h.porMoneda} por cada moneda que tengas.`; };
+  // Argus
+  H.bolaArgus.desc = () => { const h = H.bolaArgus; return `Te conviertes en una bola de energía que sale hacia donde mueves el joystick y se dirige con él: muy rápida y sin recibir daño ni control. Gasta maná mientras vuela (barra de ${h.mana}; se llena sola a +${h.regen} por segundo cuando no la usas). Vuelve a apretar para salir; si se acaba el maná, sales solo. Cada vez que atraviesas a un enemigo le haces ${h.danoBase} de daño, +${h.danoSuma} por cada ${fmtN(h.danoCada)} s que llevas volando. Si te aturden o silencian fuera de la bola, pierdes todo el maná y la ulti queda en recarga ${fmtN(h.bloqueo)} s.`; };
+  quita('rayoArgus', [/lanzas un rayo eléctrico que sale hacia el héroe enemigo más cercano y luego giras con el joystick de movimiento: /, 'lanzas un rayo hacia el héroe enemigo más cercano; luego lo giras con el joystick de movimiento. Hace '], [/al primer enemigo que toca\./, 'al primer enemigo que toca (los muros lo cortan).']);
+  // Om
+  H.sacrificioOm.desc = () => { const h = H.sacrificioOm; return `Actívalo o desactívalo cuando quieras. Mientras está activo, cada ${fmtN(h.cada)} s pierdes el ${Math.round(h.pct * 100)}% de tu vida actual y cada aliado cerca de ti (radio mediano) se cura esa misma cantidad.`; };
+  H.totemOm.desc = () => { const h = H.totemOm; return `Plantas un tótem que gira por ${fmtN(h.dur)} s y bloquea el paso como un muro. Cada ${fmtN(h.cada)} s dispara 4 bolas de fuego en distintas direcciones: ${h.dano} de daño cada una.`; };
+  H.murallaOm.desc = () => { const h = H.murallaOm; return `Abres una fisura hacia adelante que aturde ${fmtN(h.aturde)} s a los enemigos que alcanza. A los ${fmtN(h.espera)} s se levantan murallas a ambos lados y al fondo, formando un pasillo cerrado por ${fmtN(h.dur)} s. Desde la muralla del fondo salen ${h.disparos} bolas de fuego por el pasillo: ${h.dano} de daño cada una.`; };
+  // Eliza
+  P.estrelladaEliza.desc = `Cada ${P.estrelladaEliza.cada} ataques básicos que aciertan, el siguiente que acierta hace caer una estrella en ese lugar ${fmtN(P.estrelladaEliza.demora)} s después: ${P.estrelladaEliza.dano} de daño en un área pequeña (puede fallar si el enemigo se mueve).`;
+  H.estrellasEliza.desc = () => { const h = H.estrellasEliza; return `Haces caer ${h.n} estrellas en fila hacia donde apuntas. Cada una hace ${h.dano} de daño, y cada estrella más que golpea al mismo enemigo hace +${h.extra} (${h.dano}, ${h.dano + h.extra}, ${h.dano + 2 * h.extra}).`; };
+  H.bumeranEliza.desc = () => { const h = H.bumeranEliza; return `Lanzas un bumerán que cruza todo el mapa y desaparece al salir. Crece mientras viaja. Aturde y daña a todos los enemigos que atraviesa: cerca de ti, ${fmtN(h.aturdeIni)} s y ${h.danoIni} de daño; cuanto más lejos llega, más fuerte, hasta ${fmtN(h.aturdeFin)} s y ${h.danoFin} al otro lado del mapa. Los muros lo frenan.`; };
+  quita('nocheEliza', [/\(radio \d+\)/, '(radio mediano)']);
+  // Limpieza de descripciones visuales y redacción
+  quita('terremoto', [' (alternan entre los cuatro lados y las diagonales)', '']);
+  quita('bendicion', [' La Siega lo rompe.', '']);
+  quita('granBombazo', [/ El último segundo aparece un «!» en el centro\./, '']);
+  quita('manosRayo', [', como metralleta,', '']);
+  quita('sedArcana', [' La barra bajo tus pies muestra cuánto llevas.', '']);
+  quita('patadaFenix', [', y una marca en el suelo muestra dónde caerás', '']);
+  quita('nephilim', ['creces, dejas la halabarda y peleas a puños, ', '']);
+  quita('robotBipper', [/Saltas del robot y camina (\d+) pasos hacia adelante\. Tras ([\d,]+) s explota:/, 'Saltas del robot: este camina $1 pasos hacia adelante y, tras $2 s, explota:']);
+  quita('tormentaAnn', [' bajo tu paraguas, con una lluvia debajo:', '; mientras vuelas, cae una lluvia debajo de ti:']);
 }
 
 // ===== matchups.js =====
@@ -19052,7 +19090,7 @@ class Renderer {
     }
     for (const it of ents) {
       if (it.tipo === 'c') this.drawCaido(it.e, metaById.get(it.e.id), it.e.id === myId);
-      else if (it.tipo === 'p') { this.alphaPj = (it.e.flags & 8388608) ? 0.4 : (it.e.flags & 2) && Math.floor(this.time * 10) % 2 ? 0.5 : 1; g.globalAlpha = this.alphaPj; this.oroPippin((it.e.pp & 1) ? 1 : 0, () => this.drawPlayer(it.e, metaById.get(it.e.id), it.e.id === myId, dt)); this.alphaPj = 1; g.globalAlpha = 1; }   // Pippin: convertido en oro (Doble de oro / Pepita)
+      else if (it.tipo === 'p') { this.alphaPj = (it.e.flags & 8388608) ? 0.4 : (it.e.flags & 2) && Math.floor(this.time * 10) % 2 ? 0.5 : 1; g.globalAlpha = this.alphaPj; this.oroPippin((it.e.pp & 1) ? 1 : 0, () => this.drawPlayer(it.e, metaById.get(it.e.id), it.e.id === myId, dt), this.gx(it.e.x), this.gy(it.e.y)); this.alphaPj = 1; g.globalAlpha = 1; }   // Pippin: convertido en oro (Doble de oro / Pepita)
       else if (it.tipo === 'col') this.drawColumna(it.e);
       else this.drawUnit(it.e, metaById);
     }
@@ -20798,22 +20836,25 @@ class Renderer {
   }
   // ---- Pippin (Seba 27-11): dibujos propios, con nombre «Pippin», para no mezclarse con otros héroes
   // Dibuja algo (un héroe o el doble) y lo pinta de oro encima (k = cuánto oro, 0–1)
-  oroPippin(k, fn) {
+  // Seba (28-11, V11.8): el oro se pinta en un lienzo chico alrededor del héroe (antes era del tamaño de la pantalla, por cada héroe dorado y cada doble, en cada cuadro)
+  oroPippin(k, fn, sx, sy) {
     if (!(k > 0)) { fn(); return; }
-    const main = this.g, W = main.canvas.width, H = main.canvas.height;
-    if (!this._oroCvPippin || this._oroCvPippin.width !== W || this._oroCvPippin.height !== H) { this._oroCvPippin = document.createElement('canvas'); this._oroCvPippin.width = W; this._oroCvPippin.height = H; this._oroGPippin = this._oroCvPippin.getContext('2d'); }
+    const main = this.g, M = main.getTransform();
+    const bx0 = sx - 70, by0 = sy - 100, bw = 140, bh = 150;   // caja en coordenadas de dibujo (cubre héroe, arma y efectos cercanos)
+    const px = Math.floor(M.a * bx0 + M.e), py = Math.floor(M.d * by0 + M.f), W = Math.ceil(bw * M.a), H = Math.ceil(bh * M.d);
+    if (!this._oroCvPippin || this._oroCvPippin.width < W || this._oroCvPippin.height < H) { this._oroCvPippin = document.createElement('canvas'); this._oroCvPippin.width = W; this._oroCvPippin.height = H; this._oroGPippin = this._oroCvPippin.getContext('2d'); }
     const og = this._oroGPippin; og.imageSmoothingEnabled = false; og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, W, H);
-    og.setTransform(main.getTransform()); og.globalAlpha = main.globalAlpha;
+    og.setTransform(M.a, M.b, M.c, M.d, M.e - px, M.f - py); og.globalAlpha = main.globalAlpha;
     const T = this.time, cyc = (T * 0.8) % 1;
     const pinta = () => {
       const ga = og.globalAlpha, tr = og.getTransform(); og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-atop';
-      og.globalAlpha = 0.78 * k; og.fillStyle = PALETA.oro1; og.fillRect(0, 0, W, H); og.globalAlpha = 0.5 * k; og.fillStyle = PALETA.oro2; for (let y = -12 + Math.round(cyc * 12); y < H; y += 12) og.fillRect(0, y, W, 3);   // brillo que baja
+      og.globalAlpha = 0.78 * k; og.fillStyle = PALETA.oro1; og.fillRect(0, 0, W, H); og.globalAlpha = 0.5 * k; og.fillStyle = PALETA.oro2; for (let y = -12 + Math.round(cyc * 12) - (py % 12); y < H; y += 12) og.fillRect(0, y, W, 3);
       og.globalCompositeOperation = 'source-over'; og.globalAlpha = ga; og.setTransform(tr);
     };
     this._oroCortePippin = pinta;
     this.g = og; try { fn(); } finally { this.g = main; }
     if (this._oroCortePippin) { this._oroCortePippin = null; pinta(); }
-    main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.drawImage(this._oroCvPippin, 0, 0); main.restore();
+    main.save(); main.setTransform(1, 0, 0, 1, 0, 0); main.drawImage(this._oroCvPippin, 0, 0, W, H, px, py, W, H); main.restore();
   }
   monedaGiraPippin(x, y, T, r = 3) {   // moneda que gira (ancho que cambia)
     const g = this.g, ww = Math.max(1, Math.round(Math.abs(Math.cos(T * 6)) * r));
@@ -21922,7 +21963,7 @@ class Renderer {
       if (!this.nacePippin) this.nacePippin = new Map();
       if (!this.nacePippin.has(u.id)) this.nacePippin.set(u.id, this.time);
       const k = Math.min(1, (this.time - this.nacePippin.get(u.id)) / (HABILIDADES.clonPippin.dur * 2));   // Seba (27-11 r3): se dora el doble de lento (al desaparecer, a los 5 s, va a medio camino)
-      this.oroPippin(Math.min(1, 0.1 + k * 0.9), () => this.dibujaPippin({ id: 'c' + u.id, pp: 0 }, cx, cy, izq, false, null, 0, true));
+      this.oroPippin(Math.min(1, 0.1 + k * 0.9), () => this.dibujaPippin({ id: 'c' + u.id, pp: 0 }, cx, cy, izq, false, null, 0, true), cx, cy);
       return;
     }
     if (u.kind === 'clonSmok') {   // Smok: clon idéntico (los aliados lo ven un poco translúcido), con barra de vida
@@ -25403,6 +25444,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V11.8', f: '28-11-2026', n: [
+    'Textos: Hazak, Pippin, Om, Eliza y Argus redactados en segunda persona; se quitaron descripciones visuales (aviso «!», marcas en el suelo, barras, «como metralleta», etc.); radios en palabras.',
+    'Los números con 0,25 / 0,75 / 0,35 ahora se muestran exactos (antes se redondeaban a 0,3 / 0,8 / 0,4).',
+    'Rendimiento: el efecto de oro de Pippin se pinta en un recuadro chico alrededor del héroe en vez de en toda la pantalla.',
+  ] },
   { v: 'V11.7', f: '28-11-2026', n: [
     'Kaio: Gancho K.O. canaliza 1 s (antes 1,25).',
     'Gaia: Disco 40/80/120 de daño (antes 50/100/125) y aturde 0,75/1/1,25 s (antes 1/1,5/2).',
