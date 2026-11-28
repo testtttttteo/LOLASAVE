@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V11.4</title>
+<title>LOLA V11.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1123,7 +1123,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V11.4</p>
+        <p class="sub version">LOLA V11.5</p>
       </div>
       <div class="parade" id="parade"></div>
       <div class="panel">
@@ -8134,6 +8134,29 @@ const HAZAK_GRANDE = [
 ];
 const HAZAK_TATU = [[1, 15], [2, 14], [2, 16], [5, 14], [5, 15], [6, 14], [6, 16], [7, 13], [8, 13], [8, 16], [9, 13], [10, 14], [10, 16], [11, 14], [11, 15], [12, 14], [14, 14], [14, 16], [15, 15]], HAZAK_OJOS = [[6, 8], [10, 8]];
 function hazakGrande(frame) { return grandeDe('hz' + frame, 17, 25, HAZAK_GRANDE[frame]); }
+// Seba (28-11): Kazaro, hermano de Hazak — mismo cuerpo de guerrero de las dunas, pero con su paleta: pelo largo castaño que cae por los costados,
+// piel pálida grisácea, bufanda, vendas y tatuajes azules (se iluminan en el render), ojos azules; la lanza va aparte (la de siempre)
+const KAZARO_GRANDE = HAZAK_GRANDE.map(fr => fr.map((row, y) => {
+  const r = row.split('');
+  for (let x = 0; x < r.length; x++) {
+    const c = r[x];
+    if (y <= 6 && c === 'n') r[x] = (x + y) % 4 === 0 ? 'm' : 'W';           // pelo castaño con brillo
+    else if (y >= 6 && y <= 19 && c === 'p') r[x] = '3';                        // piel pálida
+    else if (y >= 6 && y <= 19 && c === 'P') r[x] = '4';
+    else if (y >= 6 && y <= 19 && c === 'm') r[x] = '2';                        // sombra de la piel
+    else if (y >= 6 && c === 'e') r[x] = 'c';                                   // ojos y tatuajes azules
+    else if (y >= 6 && c === 'R') r[x] = 'B';                                   // bufanda, tatuajes y vendas azules
+    else if (y >= 6 && c === 'r') r[x] = 'b';
+  }
+  if (y >= 6 && y <= 10) {   // mechones largos a ambos lados de la cara
+    const i0 = r.indexOf('k'), i1 = r.lastIndexOf('k');
+    for (let x = 3; x < i0; x++) r[x] = 'W'; if (i0 > 3) r[2] = 'k';
+    for (let x = i1 + 1; x <= 14 && x < r.length; x++) r[x] = 'W'; if (i1 < 14 && r.length > 15) r[15] = 'k';
+  }
+  return r.join('');
+}));
+const KAZARO_TATU = HAZAK_TATU, KAZARO_OJOS = HAZAK_OJOS;
+function kazaroGrande(frame) { return grandeDe('kz' + frame, 17, 25, KAZARO_GRANDE[frame]); }
 // Cimitarra de Hazak (Seba 27-11 r2: inspirada en la de Kiro): hoja de acero curva con el filo encendido en rojo, guarda de oro y empuñadura oscura; agarre en (1,3)
 // Rotada fina (48 pasos), normal o doble; «da vuelta» la refleja para que la curva mire hacia afuera en las dos manos y en los dos sentidos
 const CIMITARRA_HAZAK = [
@@ -8420,6 +8443,8 @@ Object.assign(CAPAS, { cuerpoPippin: L(Object.fromEntries(PIPPIN_GRANDE[0].slice
 Object.assign(APARIENCIA, { pippin: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoPippin'], ['cuerpoPippin']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoHazak: L(Object.fromEntries(HAZAK_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { hazak: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoHazak'], ['cuerpoHazak']], cabeza: [[], []] } });
+Object.assign(CAPAS, { cuerpoKazaro: L(Object.fromEntries(KAZARO_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });   // Seba (28-11): retrato con el modelo nuevo
+Object.assign(APARIENCIA, { kazaro: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoKazaro'], ['cuerpoKazaro']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoEliza: L(Object.fromEntries(ELIZA_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { eliza: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoEliza'], ['cuerpoEliza']], cabeza: [[], []] } });
 Object.assign(GLIFOS, {
@@ -17671,6 +17696,7 @@ class Renderer {
     }
     if (ev.k === 'hit' || ev.k === 'cura') f.ox = Math.round((hash(ev.x | 0, ev.y | 0, this.time * 1000 | 0) - 0.5) * 10);
     if (ev.k === 'slash' && ev.h === 'hazak') { this.hazakCombo = (this.hazakCombo || 0) + 1; f.lado = this.hazakCombo % 2; f.dur = 0.26; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.26, T: 0.26, a: ev.a, tipo: 'tajoHazak', lado: f.lado }); }   // Hazak (Seba 27-11 r2): tajo cuerpo a cuerpo, alterna cimitarra
+    if (ev.k === 'slash' && ev.h === 'kazaro') { this.kazaroCombo = (this.kazaroCombo || 0) + 1; f.lado = this.kazaroCombo % 2; f.dur = 0.26; }   // Kazaro (Seba 28-11): tajo de lanza que alterna de lado, como su hermano Hazak
     if (ev.k === 'slash' && ev.h === 'kiro') { this.kiroCombo = (this.kiroCombo || 0) + 1; f.lado = this.kiroCombo % 2; f.dur = 0.26; }   // Kiro: tajo de cimitarra que alterna de lado
     if (ev.k === 'slash' && ev.h === 'zel') { this.zelCombo = (this.zelCombo || 0) + 1; f.lado = this.zelCombo % 2; f.dur = 0.34; }   // Zel: zarpazo que alterna de lado
     if (ev.k === 'slash' && ev.h === 'aldor') { this.aldorCombo = (this.aldorCombo || 0) + 1; f.lado = this.aldorCombo % 2; f.dur = 0.35; }   // Aldor: martillazo pesado
@@ -19479,9 +19505,10 @@ class Renderer {
     const esZin = meta.build.heroe === 'zinro' && gigante === 1;   // Zinro (Seba 22-11): 22×29 con el halcón aparte   // Zizzer (Seba 17-11): espantapájaros 26×29 con las garras aparte
     const esXer = meta.build.heroe === 'xerxius' && gigante === 1, esAnn = meta.build.heroe === 'ann' && gigante === 1;   // Xerxius / Ann (Seba 22-11)   // Zinro (Seba 22-11): 22×29 con el halcón aparte   // Zizzer (Seba 17-11): espantapájaros 26×29 con las garras aparte
     const esArgus = meta.build.heroe === 'argus' && gigante === 1, esEliza = meta.build.heroe === 'eliza' && gigante === 1, esOm = meta.build.heroe === 'om' && gigante === 1;   // Argus / Eliza / Om (Seba 25 y 26-11)
+    const esKz = meta.build.heroe === 'kazaro' && gigante === 1;   // Kazaro (Seba 28-11): modelo grande, hermano de Hazak
     const esHazak = meta.build.heroe === 'hazak' && gigante === 1, esPippin = meta.build.heroe === 'pippin' && gigante === 1;   // Hazak / Pippin (Seba 27-11)
     const esKaio = meta.build.heroe === 'kaio' && gigante === 1, esBip = meta.build.heroe === 'bipper' && gigante === 1; const esBit = meta.build.heroe === 'biteroi' && gigante === 1;   // Biteroi (Seba 24-11, V10.4): rediseño grande 20×24   // Kaio / Bipper (Seba 23-11)
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esHazak ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esHazak ? 3 : esKz ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -19693,7 +19720,7 @@ class Renderer {
     const esKazaro = meta.build.heroe === 'kazaro';
     if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
-    const hx = sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = sy + Math.round((MANO.y + 1) * gigante);
+    const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
     const detras = Math.sin(ang) < -0.4;
     // Montado: el caballo va debajo y el jinete sube 7 píxeles
@@ -19754,6 +19781,7 @@ class Renderer {
     else if (esOm) this.dibujaOm(p, cx, cy, izq, moviendo, sw, sube);
     else if (esEliza) this.dibujaEliza(p, cx, cy, izq, moviendo, sw, sube);
     else if (esHazak) this.dibujaHazak(p, cx, cy, izq, moviendo, sw, sube);
+    else if (esKz) this.dibujaKazaro(p, cx, cy, izq, moviendo, sube + alturaSalto);
     else if (esPippin) this.dibujaPippin(p, cx, cy, izq, moviendo, sw, sube);
     else if (esArgus) this.dibujaArgus(p, cx, cy, izq, moviendo, sw, sube);
     else if (esKaio) this.dibujaKaio(p, cx, cy, izq, moviendo, sw, sube);
@@ -20174,10 +20202,12 @@ class Renderer {
     }
     // Kazaro (Seba 29-10)
     if (p.flags & 128) {   // Decimar: anillo de acero que gira alrededor (zona de daño)
-      const r = Math.round(110 * ESC), on = Math.floor(this.time * 10) % 2;
-      this.ring(cx, cy, r, PALETA.tinta, 1, 3);
-      this.ring(cx, cy, r, on ? PALETA.acero2 : PALETA.pergamino2, 1, 1);
-      for (let i = 0; i < 6; i++) { const a = this.time * 9 + i * (TAU / 6); this.llamasAzules(Math.round(cx + Math.cos(a) * (r - 2)), Math.round(cy + Math.sin(a) * (r - 2)), 1, 2); }
+      // Seba (28-11): como el giro de Hazak — dos estelas que barren el círculo con la lanza, en azul y blanco, y pocas llamas azules
+      const r = Math.round(110 * ESC), a0 = this.time * 18;
+      g.globalAlpha = 0.25; this.ring(cx, cy - 4, r, PALETA.acero1, 0.5, 1);
+      g.globalAlpha = 0.5; this.arc(cx, cy - 4, r - 4, a0, a0 + 2.2, PALETA.acero2, 3); this.arc(cx, cy - 4, r - 4, a0 + Math.PI, a0 + Math.PI + 2.2, PALETA.acero2, 3);
+      g.globalAlpha = 0.85; this.arc(cx, cy - 4, r - 2, a0 + 1.4, a0 + 2.3, PALETA.pergamino2, 1); this.arc(cx, cy - 4, r - 2, a0 + Math.PI + 1.4, a0 + Math.PI + 2.3, PALETA.pergamino2, 1); g.globalAlpha = 1;
+      for (let i = 0; i < 2; i++) { const a = a0 + 2.2 + i * Math.PI; this.llamasAzules(Math.round(cx + Math.cos(a) * (r - 4)), Math.round(cy - 4 + Math.sin(a) * (r - 4)), 1, 2); }
       for (let i = 0; i < 5; i++) { const a = hash(i, Math.floor(this.time * 12), 5) * TAU, d = r * (0.3 + hash(i, 2, Math.floor(this.time * 12)) * 0.7); g.fillStyle = PALETA.acero2; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy - 4 + Math.sin(a) * d), 1, 1); }   // chispas
     }
     if (p.flags & 512) {   // Kazaro levantando la arena: fuego azul que sube a su alrededor y el borde que late
@@ -20187,7 +20217,7 @@ class Renderer {
       for (let i = 0; i < 3; i++) { const a = this.time * 4 + i * (TAU / 3); this.llamasAzules(Math.round(cx + Math.cos(a) * 12), Math.round(cy + 4 + Math.sin(a) * 6), 2, 4); }
     }
     // Kazaro: los tatuajes brillan en azul mientras usa una habilidad
-    if (meta.build.heroe === 'kazaro' && (p.flags & (128 | 512) || Math.floor(this.time * 2) % 7 === 0) && gigante === 1) {
+    if (meta.build.heroe === 'kazaro' && (p.flags & (128 | 512) || Math.floor(this.time * 2) % 7 === 0) && gigante !== 1) {   // (el modelo grande dibuja sus tatuajes)
       const on = Math.floor(this.time * 10) % 2 ? PALETA.acero2 : PALETA.pergamino2;
       for (const [tx, ty] of [[7, 14], [12, 14], [7, 15], [9, 15], [10, 15], [12, 15], [6, 16], [9, 16], [10, 16], [13, 16]]) {
         const x = izq ? sx + 20 - tx : sx + tx + 1;
@@ -20756,6 +20786,18 @@ class Renderer {
     this.monedaGiraPippin(x, y, T, 3);
   }
   // ---- Hazak (Seba 27-11): dibujos propios, con nombre «Hazak», para no mezclarse con otros héroes
+  // Kazaro (Seba 28-11): hermano de Hazak — mismo cuerpo, bufanda azul que flamea, tatuajes azules que laten (encendidos al girar o con la arena) y ojos azules
+  dibujaKazaro(p, cx, cy, izq, moviendo, sube) {
+    const g = this.g, T = this.time, activo = !!(p.flags & (128 | 512 | 1024));
+    let fr = 0; if (moviendo) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
+    const lx = cx - 9, ly = cy + 8 - 25 - sube, X = (x) => lx + 1 + (izq ? 16 - x : x);
+    { const bx = X(2), by = ly + 1 + 12, s = izq ? 1 : -1; for (let i = 0; i < 6; i++) { const yy = by + Math.round(Math.sin(T * 8 + i * 0.9) * 1.5) + (i >> 1); g.fillStyle = PALETA.tinta; g.fillRect(bx + s * i * 2 - 1, yy - 1, 3, 4); } for (let i = 0; i < 6; i++) { const yy = by + Math.round(Math.sin(T * 8 + i * 0.9) * 1.5) + (i >> 1); g.fillStyle = i % 2 ? PALETA.acero1 : PALETA.acero2; g.fillRect(bx + s * i * 2, yy, 2, 2); } }
+    g.drawImage(kazaroGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
+    const k = activo ? 1 : 0.25 + 0.25 * Math.sin(T * 3);
+    for (const [x, y] of KAZARO_TATU) { g.globalAlpha = k; g.fillStyle = (x + y + Math.floor(T * 6)) % 3 ? PALETA.acero2 : PALETA.pergamino2; g.fillRect(X(x), ly + 1 + y, 1, 1); }
+    g.globalAlpha = 1;
+    for (const [x, y] of KAZARO_OJOS) { g.fillStyle = Math.floor(T * 5) % 4 ? PALETA.acero2 : PALETA.pergamino2; g.fillRect(X(x), ly + 1 + y, 1, 1); }
+  }
   dibujaHazak(p, cx, cy, izq, moviendo, sw, sube) {
     const g = this.g, T = this.time, hz = p.hz || 0, furia = !!(hz & 1), giro = !!(hz & 2), med = hz >> 2, lleno = med >= HABILIDADES.furiaHazak.medidor;
     let fr = 0; if (moviendo) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
@@ -22272,6 +22314,22 @@ class Renderer {
               for (let i = 0; i < 3; i++) { const b = -Math.PI * (0.25 + i * 0.25), d = e * 14; this.rocaGol(ix + Math.cos(b) * d, iy - 3 + Math.sin(b) * d + e * e * 14, 1); }
             }
             break;
+          }
+          if (f.h === 'kazaro') {   // Kazaro (Seba 28-11): media luna azul con filo blanco y chispas de fuego azul (como la de Hazak)
+            const lado = f.lado ? -1 : 1, R = Math.round(f.r * ESC) + 4, yc = cy - 6, abre = Math.min(1, t * 3), sale = Math.max(0, (t - 0.45) / 0.55);
+            const a0 = f.a - lado * 1.0, a1 = f.a + lado * 1.0, am = a0 + (a1 - a0) * abre;
+            for (const [rr, col, gro] of [[R + 2, PALETA.tinta, 4], [R + 1, PALETA.acero0, 3], [R, PALETA.acero2, 3], [R - 1, PALETA.pergamino2, 1]]) {
+              let px0 = null, py0 = null;
+              for (let k = 0; k <= 12; k++) {
+                const b = a0 + (am - a0) * k / 12, ww = Math.sin(Math.PI * k / 12), rad = rr - (1 - ww) * 4;
+                if (k / 12 < sale) { px0 = null; continue; }
+                const x = Math.round(cx + Math.cos(b) * rad), y = Math.round(yc + Math.sin(b) * rad * 0.85);
+                if (px0 !== null) this.linea(px0, py0, x, y, col, 0, 0, Math.max(1, Math.round(gro * (0.5 + ww * 0.7))));
+                px0 = x; py0 = y;
+              }
+            }
+            for (let i = 0; i < 4; i++) { const b = am + (i - 1.5) * 0.25 * lado, d = R + 3 + t * 8; g.fillStyle = i % 2 ? PALETA.acero2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(yc + Math.sin(b) * d * 0.85), 1, 1); }
+            g.globalAlpha = 1; break;
           }
           if (f.h === 'hazak') {   // Hazak (Seba 27-11 r2): tajo de cimitarra — media luna roja encendida con filo blanco y chispas
             const lado = f.lado ? -1 : 1, R = Math.round(f.r * ESC) + 4, yc = cy - 6, abre = Math.min(1, t * 3), sale = Math.max(0, (t - 0.45) / 0.55);
@@ -25282,6 +25340,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V11.5', f: '28-11-2026', n: [
+    'Kazaro, rework visual: modelo nuevo de guerrero de las dunas, hermano de Hazak (pelo largo, bufanda, tatuajes y ojos azules que brillan), tajo de lanza en media luna azul que alterna de lado y giro de lanza con estelas azules.',
+  ] },
   { v: 'V11.4', f: '27-11-2026', n: [
     'Héroes nuevos: Hazak (Renegados), guerrero de las dunas con dos cimitarras y furia de sangre; Pippin (Errantes), bandido de sombra que roba monedas y deja dobles de oro.',
     'Om: el Sacrificio marca en verde el radio en que cura a los aliados.',
