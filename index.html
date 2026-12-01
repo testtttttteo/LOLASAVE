@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V12.5</title>
+<title>LOLA V12.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V12.5</p>
+        <p class="sub version">LOLA V12.6</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -10196,7 +10196,7 @@ const CANALES = ['unidaNymora', 'rodadaZeek', 'alientoZeek', 'canalAzka', 'canal
 // Fatum entero, sombra de Karilthal, orbes de Monh, Rasho, runas de Æthar, orbe de Driiar, corazones de Vario (C) y lo de las ultis.
 const PASA_MURO_ALDOR = new Set(['fuegoVerde', 'castigo', 'sombra', 'orbe', 'rayoBola', 'runaAethar', 'orbeNeph', 'corazonVario', 'corazonVarioChico', 'dagaUlti', 'ruedaLei', 'flechaBosque', 'flechaElfica']);
 // Seba (29-11 y 01-12, V12.3): trampas de Zinro «a tierra» — mientras dura el atrapado no puede usar habilidades que lo muevan, y si estaba en medio de una se corta
-const MOVILIDAD = new Set(['saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek']);
+const MOVILIDAD = new Set(['unionNymora', 'saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek']);
 const MOV_EN_CURSO = ['rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza'];
 const CANCELABLES = CANALES.filter(k => k !== 'embateGiro').concat(['canalLluvia', 'danzaCarmesi']);
 const canalizando = (fx) => CANALES.some(k => fx[k]);
@@ -27394,6 +27394,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V12.6', f: '01-12-2026', n: [
+    'Zinro: las trampas también bloquean la Unión de savia de Nymora mientras dura el efecto.',
+  ] },
   { v: 'V12.5', f: '01-12-2026', n: [
     'Héroe nuevo: Nymora (Errantes), hada del bosque que cura con sus mariposas: Trueque del bosque (cambia de lugar con un héroe), Unión de savia (se une a un héroe y lo cura o lo daña sin poder ser dañada) y Muro de los antiguos (ulti: muro que nada cruza, ni proyectiles de ulti).',
   ] },
