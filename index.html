@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V12.7</title>
+<title>LOLA V12.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V12.7</p>
+        <p class="sub version">LOLA V12.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2990,6 +2990,7 @@ HABILIDADES.muroNymora.tramo = 22;    // largo de cada tramo
 HABILIDADES.muroNymora.trazo = 4;     // segundos para dibujarlo
 { const M = HABILIDADES.muroNymora;
   M.desc = () => `Durante ${fmtN(M.trazo)} s dejas un muro detrás de ti a medida que caminas, hasta que se te acaba la tinta (un largo de distancia ${DIST(M.largo * M.tinta)}; vuelve a apretar para terminarlo antes). El muro dura ${fmtN(M.dur)} s: nadie lo cruza, ni aliados ni enemigos, y frena todos los proyectiles y habilidades, incluso los de ultis; nada daña ni cura a través de él (salvo las áreas que lo tocan).`; }
+HABILIDADES.unionNymora.hps = 35;   // Nymora (Seba 01-12, V12.8): la Unión cura 35 por segundo al aliado (el daño a enemigos sigue en 20)
 
 // ===== matchups.js =====
 // Generado por tools/matchups.js (2026-12-01): % de duelos 1v1 que gana la fila contra la columna.
@@ -20657,17 +20658,19 @@ class Renderer {
       }
       if (z.kind === 'muroNymora' && z.w === 1) {   // Nymora (Seba 01-12, V12.7): tramo del muro dibujado al caminar — cortina de energía liviana, proporcional al largo del tramo
         const T2 = this.time, L = Math.max(2, Math.round(z.r * ESC)), ca = Math.cos(z.a), sa = Math.sin(z.a), fin = z.prog > 0.85 && Math.floor(T2 * 10) % 2, al = fin ? 0.5 : 1;
-        const n = Math.max(2, Math.round(L / 1.5)), lat = 0.5 + 0.5 * Math.sin(T2 * 5 + z.id);
-        g.globalAlpha = (0.14 + 0.08 * lat) * al; this.bolaPixel(cx, cy - 12, L + 6, PALETA.bosque2);
+        const n = Math.max(2, Math.round(L / 1.2)), lat = 0.5 + 0.5 * Math.sin(T2 * 5 + z.id);
+        // Seba (01-12, V12.8): más visible — halo fuerte verde y morado, base oscura gruesa con línea de luz, cortina más alta y opaca con borde brillante
+        g.globalAlpha = (0.3 + 0.15 * lat) * al; this.bolaPixel(cx, cy - 14, L + 9, PALETA.bosque2); g.globalAlpha = (0.22 + 0.1 * lat) * al; this.bolaPixel(cx, cy - 22, L + 5, PALETA.vacio2);
         for (let i = 0; i <= n; i++) {
-          const t = -1 + 2 * i / n, x = Math.round(cx + ca * L * t), y = Math.round(cy + sa * L * t), alto = 20 + Math.round(Math.sin(t * 3 + x * 0.3 + T2 * 4) * 3);
-          g.globalAlpha = 0.45 * al; g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 1, 5, 3);
-          g.globalAlpha = 0.35 * al; g.fillStyle = PALETA.vacio1; g.fillRect(x - 1, y - alto, 3, alto);
-          g.globalAlpha = 0.65 * al; g.fillStyle = ((x + Math.floor(T2 * 6)) % 2) ? PALETA.bosque2 : PALETA.vacio2; g.fillRect(x, y - alto + 2, 1, alto - 2);
-          g.globalAlpha = 0.9 * al; g.fillStyle = PALETA.pergamino2; g.fillRect(x, y - alto, 1, 1);
-          g.globalAlpha = al; g.fillStyle = (i % 3) ? PALETA.bosque1 : PALETA.madera1; g.fillRect(x - 1, y, 3, 1);
+          const t = -1 + 2 * i / n, x = Math.round(cx + ca * L * t), y = Math.round(cy + sa * L * t), alto = 28 + Math.round(Math.sin(t * 3 + x * 0.3 + T2 * 4) * 3);
+          g.globalAlpha = 0.8 * al; g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 2, 7, 5);
+          g.globalAlpha = (0.75 + 0.2 * lat) * al; g.fillStyle = PALETA.bosque2; g.fillRect(x - 1, y, 3, 1);   // línea de luz en la base
+          g.globalAlpha = 0.6 * al; g.fillStyle = PALETA.vacio1; g.fillRect(x - 1, y - alto, 3, alto);
+          g.globalAlpha = 0.9 * al; g.fillStyle = ((x + Math.floor(T2 * 6)) % 2) ? PALETA.bosque2 : PALETA.vacio2; g.fillRect(x, y - alto + 2, 1, alto - 2);
+          g.globalAlpha = al; g.fillStyle = PALETA.pergamino2; g.fillRect(x - 1, y - alto, 3, 1);
+          g.fillStyle = (i % 3) ? PALETA.bosque1 : PALETA.madera1; g.fillRect(x - 1, y + 1, 3, 1);
         }
-        { const ph = (T2 * 1.2 + z.id * 0.37) % 1, t = ((z.id * 0.618) % 1) * 2 - 1; g.globalAlpha = al * (1 - ph); g.fillStyle = PALETA.pergamino2; g.fillRect(Math.round(cx + ca * L * t), Math.round(cy + sa * L * t - 4 - ph * 24), 1, 1); }   // chispa que sube
+        for (let k = 0; k < 2; k++) { const ph = (T2 * 1.2 + z.id * 0.37 + k * 0.5) % 1, t = (((z.id + k * 7) * 0.618) % 1) * 2 - 1; g.globalAlpha = al * (1 - ph); g.fillStyle = k ? PALETA.bosque2 : PALETA.pergamino2; g.fillRect(Math.round(cx + ca * L * t), Math.round(cy + sa * L * t - 6 - ph * 30), 2, 2); }   // chispas que suben
         g.globalAlpha = 1; continue;
       }
       if (z.kind === 'muroNymora') {   // Nymora: muro de energía — banda verde-morada con raíces y pilares rúnicos en las puntas
@@ -27440,6 +27443,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V12.8', f: '01-12-2026', n: [
+    'Nymora: la Unión de savia cura 35 por segundo a un aliado (antes 20); el daño a enemigos sigue en 20 por segundo.',
+    'Nymora: el Muro de los antiguos se ve mucho más (más alto, más brillante y con la base marcada).',
+  ] },
   { v: 'V12.7', f: '01-12-2026', n: [
     'Nymora: Muro de los antiguos rehecho — durante 4 s dejas el muro detrás de ti mientras caminas, con la forma que quieras, hasta un largo 50% mayor que el muro anterior (vuelve a apretar para terminarlo antes).',
     'Nymora: arreglado que la Unión de savia hacía correr muy rápido al héroe unido.',
