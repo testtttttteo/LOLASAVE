@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V12.6</title>
+<title>LOLA V12.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V12.6</p>
+        <p class="sub version">LOLA V12.7</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2984,6 +2984,12 @@ HABILIDADES.rayoArgus.danoIni = 10; HABILIDADES.rayoArgus.iniCd = 5;            
   wrap('unionNymora', ['20 de daño por s', '20 de daño por segundo'], ['20 de curación por s', '20 de curación por segundo'], ['Te unes al héroe más cercano', 'Te unes al héroe más cercano a distancia ' + DIST(HABILIDADES.unionNymora.busca)]);
   wrap('muroNymora', ['un muro de energía de ', 'un muro que dura '], [' s frente a ti.', ' s frente a ti.'], ['frena todos los proyectiles, incluso los de ultis.', 'frena todos los proyectiles y habilidades, incluso los de ultis: nada daña ni cura a través de él (salvo las áreas que lo tocan).']);
 }
+// Nymora (Seba 01-12, V12.7): Muro de los antiguos dibujado al caminar
+HABILIDADES.muroNymora.tinta = 1.5;   // tinta = 1,5 × el largo del muro anterior (220 → 330)
+HABILIDADES.muroNymora.tramo = 22;    // largo de cada tramo
+HABILIDADES.muroNymora.trazo = 4;     // segundos para dibujarlo
+{ const M = HABILIDADES.muroNymora;
+  M.desc = () => `Durante ${fmtN(M.trazo)} s dejas un muro detrás de ti a medida que caminas, hasta que se te acaba la tinta (un largo de distancia ${DIST(M.largo * M.tinta)}; vuelve a apretar para terminarlo antes). El muro dura ${fmtN(M.dur)} s: nadie lo cruza, ni aliados ni enemigos, y frena todos los proyectiles y habilidades, incluso los de ultis; nada daña ni cura a través de él (salvo las áreas que lo tocan).`; }
 
 // ===== matchups.js =====
 // Generado por tools/matchups.js (2026-12-01): % de duelos 1v1 que gana la fila contra la columna.
@@ -11644,13 +11650,34 @@ class Game {
     }
     this.emit({ k: 'finUnionNymora', x: p.x | 0, y: p.y | 0, enemigo: !!v.enemigo, r: H.radio });
   }
-  muroNymora(p, h) {   // ulti: muro de energía que nadie cruza y que frena hasta ultis
-    const a = this._apunte ? this._apunte.a : this.aim(p, h.dist).a, c = { x: p.x + Math.cos(a) * h.dist, y: p.y + Math.sin(a) * h.dist }; this.clampWall(c);
-    p.facing = a;
-    this.units.push({ id: this.nextId++, owner: p.id, esUnidad: true, alive: true, sinCuerpo: true, bloqueaProy: true, frenaUltiNymora: true, kind: 'muroRoca', hp: 1, maxHp: 0, cd: 0, t: 0, dur: h.dur, fx: {}, tipo: 4999, x: c.x, y: c.y, facing: a + Math.PI / 2, largo: h.largo });
-    this.zones.push({ id: this.nextId++, kind: 'muroNymora', x: c.x, y: c.y, r: h.largo / 2, a: a + Math.PI / 2, t: h.dur, total: h.dur, owner: p.id });   // solo para el dibujo
-    for (const q of this.players.values()) if (q.alive) this.chocarRocas(q, CONFIG.RADIO_JUGADOR);
-    this.emit({ k: 'muroNymora', x: c.x | 0, y: c.y | 0, a: +a.toFixed(2) });
+  // Ulti (Seba 01-12, V12.7): Nymora dibuja el muro mientras camina. Tiene «tinta» para 1,5 veces el largo del muro anterior; el muro sale detrás de ella
+  // en tramos cortos (cada tramo es un muro de roca que nadie cruza y que frena hasta ultis). Termina al gastar la tinta, al pasar el tiempo o al volver a apretar.
+  muroNymora(p, h) {
+    if (p.fx.trazoNymora) { this.finTrazoNymora(p); return; }
+    this.aplicarEfecto(p, 'trazoNymora', { t: h.trazo, tinta: h.largo * h.tinta, lx: p.x, ly: p.y });
+    this.emit({ k: 'muroNymora', x: p.x | 0, y: p.y | 0, a: +(p.facing || 0).toFixed(2) });
+  }
+  tramoMuroNymora(p, x1, y1, x2, y2) {
+    const h = HABILIDADES.muroNymora, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, a = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1);
+    this.units.push({ id: this.nextId++, owner: p.id, esUnidad: true, alive: true, sinCuerpo: true, bloqueaProy: true, frenaUltiNymora: true, kind: 'muroRoca', hp: 1, maxHp: 0, cd: 0, t: 0, dur: h.dur, fx: {}, tipo: 4999, x: cx, y: cy, facing: a, largo: L + 2 });
+    this.zones.push({ id: this.nextId++, kind: 'muroNymora', x: cx, y: cy, r: L / 2 + 1, a, w: 1, t: h.dur, total: h.dur, owner: p.id });   // w = 1: tramo dibujado (para el render)
+    for (const q of this.players.values()) if (q.alive && q.id !== p.id) this.chocarRocas(q, CONFIG.RADIO_JUGADOR);
+  }
+  trazoNymoraTick(p) {
+    const f = p.fx.trazoNymora, h = HABILIDADES.muroNymora, lag = CONFIG.RADIO_JUGADOR + 8;   // el muro queda un poco detrás de Nymora para no encerrarla
+    let dx = p.x - f.lx, dy = p.y - f.ly, d = Math.hypot(dx, dy);
+    while (d >= h.tramo + lag && f.tinta > 0) {
+      const L = Math.min(h.tramo, f.tinta), x2 = f.lx + dx / d * L, y2 = f.ly + dy / d * L;
+      this.tramoMuroNymora(p, f.lx, f.ly, x2, y2);
+      f.lx = x2; f.ly = y2; f.tinta -= L;
+      dx = p.x - f.lx; dy = p.y - f.ly; d = Math.hypot(dx, dy);
+    }
+    if (f.tinta <= 0 || f.t <= 0.02) this.finTrazoNymora(p);
+  }
+  finTrazoNymora(p) {
+    const f = p.fx.trazoNymora; if (!f) return;
+    delete p.fx.trazoNymora;
+    this.emit({ k: 'finTrazoNymora', id: p.id, x: p.x | 0, y: p.y | 0 });
   }
   // ---- Zeek (Seba 01-12) — todo con nombre propio («Zeek») para no mezclarse con otros héroes
   esZeek(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'zeek'); }
@@ -12406,6 +12433,7 @@ class Game {
       else if (k === 'ojoVendaval') si = !!f.vendaval;
       else if (k === 'pozoMaldito') si = !!f.canalPozoM;
       else if (k === 'sacrificioOm') si = !!f.sacrificioOm;
+      else if (k === 'muroNymora') si = !!f.trazoNymora;   // Nymora: terminar el muro
       else if (k === 'iaiAzka') si = !!f.recastAzka;   // Azka: 2.º corte disponible   // Om: Sacrificio activo
       else if (k === 'rayoArgus') si = !!f.rayoArgus;
       else if (k === 'bolaArgus') si = !!f.bolaArgus;   // Argus: volver a apretar corta la bola   // Argus: volver a apretar corta el rayo
@@ -13704,6 +13732,7 @@ class Game {
       if (p.fx.danzaCarmesi) delete p.fx.danzaCarmesi;   // Seba (09-11): la Danza solo se corta con la X
       return;
     }
+    if (key === 'muroNymora' && p.fx.trazoNymora) { this.finTrazoNymora(p); return; }   // Nymora: volver a apretar termina el muro
     if (p.fx.trampaZ) {   // Zinro: a tierra
       const saltoLanza = key === 'lanzaErrante' && this.units.some(u => u.alive && u.kind === 'lanza' && u.owner === p.id && u.estado !== 'vuela');
       if (MOVILIDAD.has(key) || saltoLanza || (key === 'almaErrante' && p.almaTp)) { this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: 'A TIERRA', id: p.id }); return; }
@@ -16286,6 +16315,7 @@ class Game {
       if (this.esPippin(p)) this.pippinTick(p, dt);   // Pippin: cargas de la bolsa, doble y canal de la ulti   // Hazak: giro y furia
       if (p.fx.rodadaZeek) this.rodadaZeekTick(p, dt); if (p.fx.alientoZeek) this.alientoZeekTick(p, dt); if (p.fx.quemaZeek) this.quemaZeekTick(p, dt);   // Zeek: rodada y aliento
       if (p.fx.unidaNymora) this.unionNymoraTick(p, dt);   // Nymora: unión
+      if (p.fx.trazoNymora) this.trazoNymoraTick(p);   // Nymora: dibuja el muro al caminar
       this.venenosJuice(p, dt);   // Juice: veneno del dardo (y contagio) y toxina de la pasiva
       if (this.esAzka(p) && p.bot && p.alive && p.fx.recastAzka && p.fx.recastAzka.t < HABILIDADES.iaiAzka.ventana - 0.35 && !p.fx.aturdido && !p.fx.silence) this.corteAzka(p, this.aim(p, HABILIDADES.iaiAzka.largo + 60).a, false);   // Azka (bots): usan el 2.º corte hacia su objetivo   // Pippin: cargas de la bolsa, doble y canal de la ulti   // Hazak: giro y furia
       if (HEROES[p.build?.heroe]?.pasiva === 'ritmoKaio') p.kaioT = (p.kaioT || 0) + dt;   // Kaio: reloj de la pasiva
@@ -16602,6 +16632,7 @@ class Game {
       if (!a.alive || !b.alive) continue;
       if ((a.fx && (a.fx.dashKiro || a.fx.tornadoKiro)) || (b.fx && (b.fx.dashKiro || b.fx.tornadoKiro))) continue;   // Kiro: el tajo atraviesa cuerpos; el tornado lleva a los atrapados juntos
       if ((a.fx && a.fx.bolaArgus) || (b.fx && b.fx.bolaArgus)) continue;   // Argus: la bola atraviesa los cuerpos
+      if ((a.fx && a.fx.unidaNymora) || (b.fx && b.fx.unidaNymora)) continue;   // Nymora unida: va pegada al héroe sin empujarlo (Seba 01-12: hacía correr al unido)
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
       if (d > 0 && d < R * 2) {
         const push = (R * 2 - d) / 2;
@@ -20622,6 +20653,21 @@ class Renderer {
         this.bolaPixel(cx, y, 7, PALETA.tinta); this.bolaPixel(cx, y, 6, PALETA.vacio1); this.bolaPixel(cx, y, 4, PALETA.bosque2); this.bolaPixel(cx, y, 2, PALETA.pergamino2);
         for (let i = 0; i < 2; i++) { const b = T2 * 8 + i * Math.PI; this.mariposaNymora(Math.round(cx + Math.cos(b) * 9), Math.round(y + Math.sin(b) * 6), 1, T2 + i, i ? PALETA.vacio2 : PALETA.bosque2); }
         for (let i = 1; i <= 4; i++) { g.globalAlpha = 0.5 - i * 0.1; g.fillStyle = i % 2 ? PALETA.vacio2 : PALETA.bosque2; g.fillRect(Math.round(cx - Math.cos(z.a) * i * 5), Math.round(y - Math.sin(z.a) * i * 5), 2, 2); }
+        g.globalAlpha = 1; continue;
+      }
+      if (z.kind === 'muroNymora' && z.w === 1) {   // Nymora (Seba 01-12, V12.7): tramo del muro dibujado al caminar — cortina de energía liviana, proporcional al largo del tramo
+        const T2 = this.time, L = Math.max(2, Math.round(z.r * ESC)), ca = Math.cos(z.a), sa = Math.sin(z.a), fin = z.prog > 0.85 && Math.floor(T2 * 10) % 2, al = fin ? 0.5 : 1;
+        const n = Math.max(2, Math.round(L / 1.5)), lat = 0.5 + 0.5 * Math.sin(T2 * 5 + z.id);
+        g.globalAlpha = (0.14 + 0.08 * lat) * al; this.bolaPixel(cx, cy - 12, L + 6, PALETA.bosque2);
+        for (let i = 0; i <= n; i++) {
+          const t = -1 + 2 * i / n, x = Math.round(cx + ca * L * t), y = Math.round(cy + sa * L * t), alto = 20 + Math.round(Math.sin(t * 3 + x * 0.3 + T2 * 4) * 3);
+          g.globalAlpha = 0.45 * al; g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 1, 5, 3);
+          g.globalAlpha = 0.35 * al; g.fillStyle = PALETA.vacio1; g.fillRect(x - 1, y - alto, 3, alto);
+          g.globalAlpha = 0.65 * al; g.fillStyle = ((x + Math.floor(T2 * 6)) % 2) ? PALETA.bosque2 : PALETA.vacio2; g.fillRect(x, y - alto + 2, 1, alto - 2);
+          g.globalAlpha = 0.9 * al; g.fillStyle = PALETA.pergamino2; g.fillRect(x, y - alto, 1, 1);
+          g.globalAlpha = al; g.fillStyle = (i % 3) ? PALETA.bosque1 : PALETA.madera1; g.fillRect(x - 1, y, 3, 1);
+        }
+        { const ph = (T2 * 1.2 + z.id * 0.37) % 1, t = ((z.id * 0.618) % 1) * 2 - 1; g.globalAlpha = al * (1 - ph); g.fillStyle = PALETA.pergamino2; g.fillRect(Math.round(cx + ca * L * t), Math.round(cy + sa * L * t - 4 - ph * 24), 1, 1); }   // chispa que sube
         g.globalAlpha = 1; continue;
       }
       if (z.kind === 'muroNymora') {   // Nymora: muro de energía — banda verde-morada con raíces y pilares rúnicos en las puntas
@@ -27394,6 +27440,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V12.7', f: '01-12-2026', n: [
+    'Nymora: Muro de los antiguos rehecho — durante 4 s dejas el muro detrás de ti mientras caminas, con la forma que quieras, hasta un largo 50% mayor que el muro anterior (vuelve a apretar para terminarlo antes).',
+    'Nymora: arreglado que la Unión de savia hacía correr muy rápido al héroe unido.',
+  ] },
   { v: 'V12.6', f: '01-12-2026', n: [
     'Zinro: las trampas también bloquean la Unión de savia de Nymora mientras dura el efecto.',
   ] },
