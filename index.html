@@ -2981,7 +2981,7 @@ HABILIDADES.rayoArgus.danoIni = 10; HABILIDADES.rayoArgus.iniCd = 5;            
   const coma = (t) => t.replace(/(\d)\.(\d)/g, '$1,$2');
   const wrap = (k, ...rep) => { const o = HABILIDADES[k], v = o.desc; o.desc = (n) => rep.reduce((t, [a, b]) => t.replace(a, b), coma(v(n))); };
   wrap('truequeNymora', ['Lanzas un hechizo del bosque. Cambias', 'Lanzas un hechizo en línea: cambias']);
-  wrap('unionNymora', ['20 de daño por s', '20 de daño por segundo'], ['20 de curación por s', '20 de curación por segundo'], ['Te unes al héroe más cercano', 'Te unes al héroe más cercano a distancia ' + DIST(HABILIDADES.unionNymora.busca)]);
+  wrap('unionNymora', ['20 de daño por s', '20 de daño por segundo'], [/de curación por s\b/, 'de curación por segundo'], ['Te unes al héroe más cercano', 'Te unes al héroe más cercano a distancia ' + DIST(HABILIDADES.unionNymora.busca)]);
   wrap('muroNymora', ['un muro de energía de ', 'un muro que dura '], [' s frente a ti.', ' s frente a ti.'], ['frena todos los proyectiles, incluso los de ultis.', 'frena todos los proyectiles y habilidades, incluso los de ultis: nada daña ni cura a través de él (salvo las áreas que lo tocan).']);
 }
 // Nymora (Seba 01-12, V12.7): Muro de los antiguos dibujado al caminar
