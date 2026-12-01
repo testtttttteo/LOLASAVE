@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V12.2</title>
+<title>LOLA V12.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V12.2</p>
+        <p class="sub version">LOLA V12.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2938,6 +2938,23 @@ HABILIDADES.petalosAzka.dur += 1;   // Azka (Seba 28-11, V12.0): Campo de pétal
   wrap('rodadaZeek', ['Te enrollas en fuego y ruedas 190', 'Ruedas envuelto en fuego a distancia media']);
   wrap('columnasZeek', ['(20 por s)', '(20 de daño por segundo)']);
   wrap('alientoZeek', ['reciben 10 por s durante', 'reciben 10 de daño por segundo durante']);
+}
+// =====================================================================
+//  PARCHE 01-12 (Seba, V12.3)
+// =====================================================================
+HABILIDADES.rayoArgus.alcance = Math.round(HABILIDADES.rayoArgus.alcance * 1.15);   // Argus: Rayo rúnico 400 → 460
+HABILIDADES.rayoArgus.danoIni = 10; HABILIDADES.rayoArgus.iniCd = 5;               //        10 al tocar a cada enemigo (una vez por activación, 5 s por enemigo)
+{ const R = HABILIDADES.rayoArgus;
+  R.desc = () => `Te quedas quieto y lanzas un rayo de alcance largo hacia el héroe enemigo más cercano; luego lo giras con el joystick de movimiento. Atraviesa a los enemigos (los muros lo cortan): a cada uno le hace ${R.danoIni} de daño al tocarlo (una vez por activación y como mucho cada ${R.iniCd} s por enemigo) y ${Math.round(R.dano / R.cada)} de daño por segundo mientras sigue dentro. Gasta ${fmtN(R.manaSeg)} de maná por segundo y dura mientras tengas maná (mínimo ${R.minimo} para lanzarlo). Vuelve a apretar para cortarlo. Un aturdimiento o un silencio lo cortan.`; }
+{ const T = HABILIDADES.trampasZinro, v = T.desc;
+  T.desc = (n) => v(n).replace(' (si ya está atrapado, solo el daño).', ' y queda a tierra: no puede usar saltos, cargas, embestidas ni teletransportes, y si estaba en medio de uno se corta (si ya está atrapado, solo el daño).'); }
+// Redacción (V12.3): «tajo» → «corte» en todos los textos que ve el jugador (nombres, habilidades, pasivas y biografías)
+{
+  const corte = (t) => typeof t === 'string' ? t.replace(/\btajos\b/g, 'cortes').replace(/\bTajos\b/g, 'Cortes').replace(/\btajo\b/g, 'corte').replace(/\bTajo\b/g, 'Corte') : t;
+  const envolver = (o) => { if (!o) return; if (typeof o.nombre === 'string') o.nombre = corte(o.nombre); const v = o.desc; if (typeof v === 'function') o.desc = (...a) => corte(v(...a)); else if (typeof v === 'string') o.desc = corte(v); };
+  for (const o of Object.values(HABILIDADES)) envolver(o);
+  for (const o of Object.values(PASIVAS)) envolver(o);
+  for (const o of Object.values(HEROES)) envolver(o);
 }
 
 // ===== matchups.js =====
@@ -9964,6 +9981,9 @@ const CANALES = ['rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canal
 // Seba (09-11): proyectiles que atraviesan el muro de Aldor (magia y lo que vuela). Todo lo demás (físico) se frena.
 // Fatum entero, sombra de Karilthal, orbes de Monh, Rasho, runas de Æthar, orbe de Driiar, corazones de Vario (C) y lo de las ultis.
 const PASA_MURO_ALDOR = new Set(['fuegoVerde', 'castigo', 'sombra', 'orbe', 'rayoBola', 'runaAethar', 'orbeNeph', 'corazonVario', 'corazonVarioChico', 'dagaUlti', 'ruedaLei', 'flechaBosque', 'flechaElfica']);
+// Seba (29-11 y 01-12, V12.3): trampas de Zinro «a tierra» — mientras dura el atrapado no puede usar habilidades que lo muevan, y si estaba en medio de una se corta
+const MOVILIDAD = new Set(['saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek']);
+const MOV_EN_CURSO = ['bolaArgus', 'rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza'];
 const CANCELABLES = CANALES.filter(k => k !== 'embateGiro').concat(['canalLluvia', 'danzaCarmesi']);
 const canalizando = (fx) => CANALES.some(k => fx[k]);
 
@@ -10284,7 +10304,7 @@ class Game {
       p.ultiAvisada = false;
       p.habCargas = {};   // Torreta: parte con sus 2 cargas
       p.halconZ = null; p.picadaZ = null; p.trampasZ = null; p.annBuff = 0;   // Zinro: nada pendiente al empezar
-      p.bp = null; p.kaioT = 0; p.maidasN = 0; p.argusMana = HABILIDADES.bolaArgus.mana; p.elizaN = 0; p.elizaLista = false; p.medHazak = 0; p.medHazakT = 99; p.ladoHazak = 0; p.monedasPippin = 0; p.almaTp = null; p.telaN = NaN; p.bolsaN = HABILIDADES.bolsaPippin.cargas; p.bolsaIni = 0;   // Bipper: arranca en el robot; Kaio: reloj de la pasiva
+      p.bp = null; p.kaioT = 0; p.maidasN = 0; p.argusMana = HABILIDADES.bolaArgus.mana; p.elizaN = 0; p.elizaLista = false; p.medHazak = 0; p.medHazakT = 99; p.ladoHazak = 0; p.monedasPippin = 0; p.almaTp = null; p.argusIniT = {}; p.telaN = NaN; p.bolsaN = HABILIDADES.bolsaPippin.cargas; p.bolsaIni = 0;   // Bipper: arranca en el robot; Kaio: reloj de la pasiva
       p.fx = {}; p.sedZeal = 0; p.sedCd = 0; p.gotasZeal = null; p.colaGota = null; p.golpesAldor = 0; p.relojFuegoGol = null;   // Zeal: la Sed arcana parte de cero cada ronda
       p.kbx = p.kby = 0;
       p.hidden = false; p.revelado = 0;
@@ -11755,22 +11775,29 @@ class Game {
     }
     p.facing = f.a;
     const ca = Math.cos(f.a), sa = Math.sin(f.a);
-    let obj = null, bt = H.alcance;
-    // Regla de muros (V10.7): el rayo no es de ulti, se corta en el muro de Maidas o Aldor
+    // Seba (01-12, V12.3): el rayo atraviesa enemigos (no muros) y daña a todos los que toca; 10 al tocar a cada uno por primera vez en cada activación (5 s por enemigo)
+    let bt = H.alcance;
     if (this.muroEntre(p.id, p.x, p.y, p.x + ca * H.alcance, p.y + sa * H.alcance)) { const w = this.puntoAntesMuro(p.id, p.x, p.y, ca * H.alcance, sa * H.alcance); bt = Math.max(0, Math.hypot(w.x - p.x, w.y - p.y) - 2); }
-    const corte = bt;
+    const tocados = [];
     for (const e of this.enemigos(p.id, false)) {
       if (!e.alive || (e.esUnidad && UNIDADES[e.kind]?.invulnerable)) continue;
       if ((e.hidden || (e.fx && e.fx.invisible)) && !(e.fx && e.fx.expuesto)) continue;
       const rr = e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR, dx = e.x - p.x, dy = e.y - p.y, t = dx * ca + dy * sa;
       if (t < 0 || t - rr > bt) continue;
       if (Math.abs(-dx * sa + dy * ca) > rr + 4) continue;
-      const fin = Math.max(0, t - rr * 0.5); if (fin < bt) { bt = fin; obj = e; }
+      tocados.push(e);
     }
-    f.len = obj ? bt : corte;
+    f.len = bt;
+    if (!f.ini) f.ini = new Set();
+    if (!p.argusIniT) p.argusIniT = {};
+    for (const e of tocados) {
+      if (f.ini.has(e.id)) continue;
+      f.ini.add(e.id);   // una vez por activación, aunque el rayo siga encima más de 5 s
+      if (this.combatTime >= (p.argusIniT[e.id] ?? -99)) { p.argusIniT[e.id] = this.combatTime + (H.iniCd || 5); this.damage(e, H.danoIni || 10, p, { tipo: 'mag', desde: p }); this.emit({ k: 'chispaRayoArgus', x: e.x | 0, y: e.y | 0 }); }
+    }
     f.acc += dt; f.chispa = (f.chispa || 0) + dt;
-    while (f.acc >= H.cada) { f.acc -= H.cada; if (obj && obj.alive) this.damage(obj, H.dano, p, { tipo: 'mag', desde: p }); }
-    if (obj && f.chispa >= 0.3) { f.chispa = 0; this.emit({ k: 'chispaRayoArgus', x: obj.x | 0, y: obj.y | 0 }); }   // descarga visible en el enemigo
+    while (f.acc >= H.cada) { f.acc -= H.cada; for (const e of tocados) if (e.alive) this.damage(e, H.dano, p, { tipo: 'mag', desde: p }); }
+    if (tocados.length && f.chispa >= 0.3) { f.chispa = 0; for (const e of tocados.slice(0, 3)) this.emit({ k: 'chispaRayoArgus', x: e.x | 0, y: e.y | 0 }); }   // descarga visible en los enemigos
     p.argusMana = Math.max(0, this.manaArgus(p) - H.manaSeg * dt);   // Seba (26-11): el rayo gasta maná
     if (p.argusMana <= 0) { delete p.fx.rayoArgus; this.emit({ k: 'rayoArgusFin', id: p.id }); this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: 'SIN MANA', id: p.id }); }
   }
@@ -13309,6 +13336,10 @@ class Game {
       if (key === 'pozoMaldito' && p.fx.canalPozoM) { const z = p.fx.canalPozoM.zona; if (z) z.t = 0; delete p.fx.canalPozoM; }
       if (p.fx.danzaCarmesi) delete p.fx.danzaCarmesi;   // Seba (09-11): la Danza solo se corta con la X
       return;
+    }
+    if (p.fx.trampaZ) {   // Zinro: a tierra
+      const saltoLanza = key === 'lanzaErrante' && this.units.some(u => u.alive && u.kind === 'lanza' && u.owner === p.id && u.estado !== 'vuela');
+      if (MOVILIDAD.has(key) || saltoLanza || (key === 'almaErrante' && p.almaTp)) { this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: 'A TIERRA', id: p.id }); return; }
     }
     // Tenebris (Seba 28-11, V11.7): con un enemigo maldito por el alma, volver a apretar te lleva a su espalda (blink: cruza muros)
     if (key === 'almaErrante' && p.almaTp) {
@@ -15150,7 +15181,13 @@ class Game {
         if (!e.alive || dist(e, u) > H.radio) continue;
         u.alive = false;
         this.damage(e, H.dano, own || null, { tipo: 'fis', ulti: true, desde: u });
-        if (e.alive && !e.fx.trampaZ) { this.aplicarEfecto(e, 'slow', { t: H.lentoDur, mult: 1 - H.lento, k: 'trampaZinro' }); this.aplicarEfecto(e, 'trampaZ', { t: H.lentoDur, owner: u.owner }); }
+        if (e.alive && !e.fx.trampaZ) {
+          this.aplicarEfecto(e, 'slow', { t: H.lentoDur, mult: 1 - H.lento, k: 'trampaZinro' }); this.aplicarEfecto(e, 'trampaZ', { t: H.lentoDur, owner: u.owner });
+          let corto = false;   // a tierra: corta el movimiento que estaba haciendo (queda donde pisó la trampa)
+          for (const k of MOV_EN_CURSO) if (e.fx[k]) { delete e.fx[k]; corto = true; if (k === 'bolaArgus') this.emit({ k: 'bolaArgusFin', id: e.id, x: e.x | 0, y: e.y | 0 }); }
+          if (corto) { e.kbx = e.kby = 0; this.chocarRocas(e, CONFIG.RADIO_JUGADOR); }
+          delete e.almaTp;
+        }
         this.emit({ k: 'trampaSalta', x: u.x | 0, y: u.y | 0 });
         this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: '¡TRAMPA!' });
         break;
@@ -16934,7 +16971,7 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
       case 'bumeranEliza': si = d < 600 && !target.esUnidad; break;
       case 'nocheEliza': si = d < 300 && vida < 0.7; break;
       case 'saltoArgus': si = d < 110; break;   // Argus: se escapa (o cruza) cuando lo alcanzan
-      case 'rayoArgus': si = p.fx.rayoArgus ? d < 110 || (p.argusMana || 0) < 25 : d > 150 && d < 290 && (p.argusMana || 0) >= 45; break;   // Argus: corta el rayo si se le acercan
+      case 'rayoArgus': si = p.fx.rayoArgus ? d < 110 || (p.argusMana || 0) < 25 : d > 150 && d < HABILIDADES.rayoArgus.alcance * 0.72 && (p.argusMana || 0) >= 45; break;   // Argus: corta el rayo si se le acercan
       case 'bolaArgus': si = p.fx.bolaArgus ? ((p.fx.bolaArgus.golpes || 0) > 0 && p.fx.bolaArgus.toca.size === 0) || p.fx.bolaArgus.rec > 500 || (p.argusMana || 0) < 15 : (p.argusMana || 0) >= 40 && d < 380 && !target.esUnidad; break;   // Argus: sale cuando ya cruzó al rival
       case 'energiaKaio': si = d < 160; break;
       case 'golpesKaio': si = d < 90; break;
@@ -26866,27 +26903,18 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V12.3', f: '01-12-2026', n: [
+    'Argus: el Rayo rúnico llega 15% más lejos (400 → 460) y atraviesa a los enemigos (los muros lo siguen cortando): 20 de daño por segundo a cada uno, y 10 al tocar a cada enemigo (una vez por activación, cada 5 s como mucho por enemigo).',
+    'Zinro: las trampas de la ulti dejan a tierra al atrapado mientras dura el efecto (3 s): no puede usar saltos, cargas, embestidas ni teletransportes, y si estaba en medio de uno se corta.',
+  ] },
   { v: 'V12.2', f: '01-12-2026', n: [
     'Héroes nuevos: Juice (Renegados), envenenador con nube de gas, frascos y un dardo que contagia; y Zeek (Renegados), payaso que rueda en fuego, levanta columnas y respira llamas.',
-    'Tabla de matchups actualizada.',
-  ] },
-  { v: 'V12.1', f: '28-11-2026', n: [
-    'Tabla de matchups con 10 duelos por pareja (antes 4): más precisa.',
   ] },
   { v: 'V12.0', f: '28-11-2026', n: [
-    'Arreglo: en V11.9 se habían perdido por error el parche grande del 28-11 y la limpieza de textos (V11.7 y V11.8). Vuelven a estar.',
-    'Azka: los pétalos del Campo de pétalos ahora son pétalos de sakura que vuelan con el viento (giran, se dan vuelta y se mueven en remolino); el campo dura 7 s (antes 6). Textos de Azka en segunda persona y con coma.',
-    'Tabla de matchups actualizada.',
+    'Azka: los pétalos del Campo de pétalos ahora son pétalos de sakura que vuelan con el viento (giran, se dan vuelta y se mueven en remolino); el campo dura 7 s (antes 6).',
   ] },
   { v: 'V11.9', f: '28-11-2026', n: [
     'Héroe nuevo: Azka (Errantes), espadachina que corre con la katana envainada: Iai (corte en línea con un 2.º corte), Sombras de sakura (2 copias) y Campo de pétalos (ulti).',
-    'Rendimiento: las siluetas rosadas de Azka se pintan en un recuadro chico, no en toda la pantalla.',
-    'Tabla de matchups actualizada.',
-  ] },
-  { v: 'V11.8', f: '28-11-2026', n: [
-    'Textos: Hazak, Pippin, Om, Eliza y Argus redactados en segunda persona; se quitaron descripciones visuales (aviso «!», marcas en el suelo, barras, «como metralleta», etc.); radios en palabras.',
-    'Los números con 0,25 / 0,75 / 0,35 ahora se muestran exactos (antes se redondeaban a 0,3 / 0,8 / 0,4).',
-    'Rendimiento: el efecto de oro de Pippin se pinta en un recuadro chico alrededor del héroe en vez de en toda la pantalla.',
   ] },
   { v: 'V11.7', f: '28-11-2026', n: [
     'Kaio: Gancho K.O. canaliza 1 s (antes 1,25).',
@@ -26906,33 +26934,24 @@ const PATCH_NOTES = [
     'Aldor: cada eco de la ulti aturde 1 s (aparte del choque contra un muro).',
     'Eliza: Lluvia de estrellas recarga 11 s (antes 9).',
     'Celular: se quitó el recuadro de vida y ulti de arriba a la derecha.',
-    'Tabla de matchups actualizada.',
   ] },
   { v: 'V11.6', f: '28-11-2026', n: [
     'Inicio: botón «Actualizar a la última versión». Si hay una versión más nueva en el servidor, el botón lo avisa y late.',
   ] },
   { v: 'V11.5', f: '28-11-2026', n: [
-    'Kazaro, rework visual: modelo nuevo de guerrero de las dunas, hermano de Hazak (pelo largo, bufanda, tatuajes y ojos azules que brillan), tajo de lanza en media luna azul que alterna de lado y giro de lanza con estelas azules.',
+    'Kazaro, rework visual: modelo nuevo de guerrero de las dunas, hermano de Hazak (pelo largo, bufanda, tatuajes y ojos azules que brillan), corte de lanza en media luna azul que alterna de lado y giro de lanza con estelas azules.',
   ] },
   { v: 'V11.4', f: '27-11-2026', n: [
     'Héroes nuevos: Hazak (Renegados), guerrero de las dunas con dos cimitarras y furia de sangre; Pippin (Errantes), bandido de sombra que roba monedas y deja dobles de oro.',
     'Om: el Sacrificio marca en verde el radio en que cura a los aliados.',
-    'Tabla de matchups actualizada con los héroes nuevos.',
   ] },
   { v: 'V11.3', f: '26-11-2026', n: [
     'Héroes nuevos: Argus (Aliados), mago de runas con maná; Eliza (Renegados), hechicera de la noche y las estrellas; Om (Aliados), guardián de piedra con tótem y murallas.',
     'Argus: el Rayo rúnico se corta en los muros (no es de ulti); la Bola rúnica y el Salto los cruzan.',
-    'Tabla de matchups actualizada con los 3 héroes nuevos.',
-  ] },
-  { v: 'V11.2', f: '25-11-2026', n: [
-    'Zeal: el texto del Festín de sangre aclara que solo da el efecto a héroes aliados, no a invocaciones.',
   ] },
   { v: 'V11.1', f: '25-11-2026', n: [
     'Xerxius: Estallido rúnico estalla 0,2 s antes (1,05 → 0,85 s).',
     'Bipper: tras la explosión del robot, las piezas caen un 33% más lejos del centro.',
-  ] },
-  { v: 'V11.0', f: '25-11-2026', n: [
-    'Tabla de matchups actualizada con la versión actual (4 duelos 1v1 por pareja).',
   ] },
   { v: 'V10.9', f: '25-11-2026', n: [
     'Bipper: velocidad en el robot 109 → 106.',
@@ -26944,12 +26963,10 @@ const PATCH_NOTES = [
     'Muros (Maidas y Aldor): son un freno total para todo proyectil que no sea de ulti, sea físico o mágico (los disparos de la torreta de ulti de Jürgen pasan; los de las torretas de Lire no). Los misiles de Bipper y la daga que vuelve de Shai también se frenan.',
     'Ann, Ráfaga: no daña a través de los muros.',
     'Tenebris, Siega: rompe todos los escudos y ya no bloquea las habilidades de escudo.',
-    'Textos más simples en Siega, Kaio, Bipper (con la vida del robot al día), Zeal, Lei, Legios, Driiar y Aldor.',
   ] },
   { v: 'V10.6', f: '25-11-2026', n: [
     'Arreglo: la Erupción mostraba el chorro de agua del géiser de Ora en vez de sus géiseres de magma (los dos efectos tenían el mismo nombre interno).',
     'Arreglo: el muro de Aldor ahora también frena los misiles de Bipper, como al resto de los proyectiles que no son de ulti.',
-    'Tabla de matchups actualizada con Kaio y Bipper.',
   ] },
   { v: 'V10.5', f: '25-11-2026', n: [
     'Kaio, Ráfaga de puños: arreglado — los golpes potenciados no se contaban, así que no aturdían ni estallaba la energía. Ahora cada golpe aturde 0,5 s y al usar el 4.º estalla: 20 de daño por cada golpe potenciado que recibió cada enemigo (80 si le diste los 4).',
@@ -26973,19 +26990,14 @@ const PATCH_NOTES = [
     'Lire: vuelve su pasiva Savia del bosque (se había cambiado por error por la de Xerxius). Fuga dura 3,5 s. Las torretas disparan al ritmo de ataque actual de Lire: aprovechan cualquier aumento de velocidad de ataque mientras dure.',
     'Ora, Burbuja de marea: lista en 1 s (antes 2) y dura 4 s (antes 4,5). Se ve mucho más al formarse, mientras funciona y al reventar.',
   ] },
-  { v: 'V10.2', f: '23-11-2026', n: [
-    'Textos de habilidades más cortos y claros: sin colores ni detalles de cómo se ven, distancias siempre en palabras y decimales con coma (Lire, Karilthal, Monh, Biteroi, Takichi, Kazaro, Fatum, Kiro, Golagore, Bambaa, Smok, Rin, Zinro, Xerxius, Ann, Legios y Aldor). No cambia ningún número.',
-  ] },
   { v: 'V10.1', f: '23-11-2026', n: [
     'Nuevo héroe: Xerxius, guardián del bosque con báculo. Estallido: carga un sello y explota (puede caminar mientras carga). Raíces: enreda a los enemigos en una zona. Ulti Natura: un orbe que cruza el mapa. Pasiva Savia: potencia las curas.',
     'Nueva heroína: Ann, con su paraguas. Ráfaga: el paraguas gira y suelta estallidos al frente. Paraguas: lo abre, bloquea proyectiles por delante y da 75 de escudo. Ulti Tormenta: salta bajo el paraguas con lluvia y al caer dispara de vuelta por el camino. Pasiva Duelo: −5% de daño recibido en 1 contra 1.',
-    'Tabla de matchups actualizada con todos los héroes del live.',
   ] },
   { v: 'V10.0', f: '22-11-2026', n: [
     'Nuevo héroe: Zinro (Errantes), cazador de las montañas con su halcón. Básico doble: cuchillo cuerpo a cuerpo o kunai a distancia. Volea: boleadora que aturde y ata al enemigo con lo que tenga detrás. Llamada al halcón: patrulla una gran zona, revela lo invisible y las trampas, y con un segundo toque cae en picada. Ulti Cazador maestro: hasta 3 trampas invisibles en 15 s.',
     'Zinro, Presa acorralada: los enemigos bajo cualquier control reciben 2% más de daño.',
     'Habilidades que se pueden volver a apretar (halcón y trampas de Zinro, Hundido de Smok, carga de Golagore, etc.): el botón ya no muestra la recarga mientras se pueda usar de nuevo; brilla en dorado con ↻ (o ×n con las trampas que quedan).',
-    'Rendimiento: el radio del halcón se dibuja con una imagen guardada.',
   ] },
   { v: 'V9.9', f: '19-11-2026', n: [
     'Arena de entrenamiento: el tótem de Bambaa ahora se activa al dañar a los muñecos (antes no lanzaba rayos ahí; en partidas sí funcionaba).',
@@ -27022,7 +27034,6 @@ const PATCH_NOTES = [
   { v: 'V9.1', f: '16-11-2026', n: [
     'Nuevo héroe: Smok (Errantes), sombra de humo. Hundido: se hunde hasta 4 s dejando un clon y reaparece con 50 de daño y confusión. Esfera de humo: nube que crece, silencia, frena y deja un clon. Ulti Ocaso: los enemigos solo ven a su alrededor y reciben 25/s (50/s con Smok cerca).',
     'Smok, Ecos de humo: cada 4.º básico que acierta deja un clon; si los enemigos destruyen un clon, sus habilidades (menos la ulti) se recargan 0,5 s.',
-    'Rendimiento: el humo de Smok, sus clones y la ceguera del Ocaso se dibujan con imágenes guardadas para no cargar el juego.',
   ] },
   { v: 'V9.0', f: '14-11-2026', n: [
     'Salas online: se quitan los servidores públicos de retransmisión de la V8.9; la conexión vuelve a ser como en la V8.8.',
@@ -27093,15 +27104,10 @@ const PATCH_NOTES = [
     'Nuevo mapa: Volcán (1v1, 2v2 y 3v3). Un 20% más amplio, con rocas que frenan cuerpos y disparos (como el muro de Aldor), ríos de lava que no se cruzan caminando, círculos al noroeste y al sureste, y un jefe de lava al centro: el equipo que lo derrota gana +5 de vida por segundo y +5% de daño por 1 minuto.',
     'Menú inicial nuevo: cuatro puertas (Jugar online, Jugar con bots, Arena de entrenamiento y Aventura). En Jugar con bots eliges modo, mapa y draft con botones que se marcan al elegir, con una vista del mapa; Sorpréndeme elige modo y mapa al azar. En la sala online se elige el mapa.',
   ] },
-  { v: 'V7.1', f: '13-11-2026', n: [
-    'Rendimiento: las nubes de arena de Kiro (pozo, tajo, tornado, ulti) se pintan una vez y se reusan; antes se calculaban punto por punto en cada cuadro. En un equipo lento, Kiro pasa de ~10 ms a ~5 ms por cuadro y sus tirones de ~40 ms bajan a ~11 ms.',
-    'Rendimiento: los arcos grandes (anillos de carga, auras, runas de Æthar, etc.) se recortan de un anillo ya pintado en vez de dibujarse punto por punto.',
-    'Rendimiento: los anillos y círculos que crecen o se achican ya no crean una imagen nueva en cada cuadro; se guardan solo los que se repiten.',
-  ] },
   { v: 'V7.0', f: '13-11-2026', n: [
     'Nuevo héroe: Kiro (Errantes, asesino), espadachín del desierto con cimitarra y máscara.',
     'Kiro — Paso en falso (pasiva): 5% de esquivar por completo un ataque básico enemigo; tras esquivar, 3 s sin poder volver a hacerlo.',
-    'Kiro — Tajo del viento: hasta 3 carreras cortas (2 s para cada una) que hacen 45 a todos los que cruza y suman una acumulación; con 3, aturdido 1 s y 25 de daño extra. Los muros lo frenan.',
+    'Kiro — Corte del viento: hasta 3 carreras cortas (2 s para cada una) que hacen 45 a todos los que cruza y suman una acumulación; con 3, aturdido 1 s y 25 de daño extra. Los muros lo frenan.',
     'Kiro — Pozo de arena: arena movediza a sus pies por 4,5 s que daña y frena cada vez más (hasta 40%). Dentro, tras 0,8 s quieto se vuelve invisible; cada vez que se oculta, su siguiente básico hace +10 (hasta 3 por pozo).',
     'Kiro — Tormenta de arena (ulti): sus próximos 3 básicos (en 10 s) se potencian: +10 y lento; confusión 2,5 s (controles al revés); y un tornado de arena que arrastra, daña y al soltar deja 33% más lento.',
   ] },
@@ -27167,7 +27173,6 @@ const PATCH_NOTES = [
     'Draft 3v3 con baneos: nuevo orden de 6 baneos y 6 picks — Azul ban, Rojo ban, Rojo ban, Azul pick, Rojo pick, Azul ban, Azul ban, Rojo ban, Rojo pick, Azul pick, Azul pick, Rojo pick.',
   ] },
   { v: 'V5.7', f: '10-11-2026', n: [
-    'Rendimiento: los círculos punteados grandes (alcances, zonas, fuegos) se pintan de una vez en vez de punto por punto, y la franja del apunte en línea es un solo trazo. Menos tirones al invocar cosas.',
     'Fatum: ya no se dibuja el alcance verde de 600 mientras canaliza el Chaos. Jürgen: el rango de la torreta se ve solo con su borde (sin la grilla de relleno).',
     'Revancha: la partida nueva parte de cero. Se borran las cargas de pasivas, los efectos, los fuegos, las dagas en el piso y los contadores de la partida anterior.',
     'Shai: daño básico +2 (32 → 34).',
@@ -27195,7 +27200,7 @@ const PATCH_NOTES = [
     'Aldor — Eco de la montaña: canaliza 0,75 s (antes 1 s). Mientras canaliza, Aldor y sus aliados ven dónde caerán los 3 ecos; el rival no.' ] },
   { v: 'V5.4', f: '09-11-2026', n: [
     'Nuevo héroe: Aldor (Aliados), enano del martillo y «hermano» de Jürgen. Giro del martillo, Muralla de piedra, Eco de la montaña (ulti) y pasiva Temple de enano.',
-    'Textos: se revisaron las descripciones de héroes, habilidades, pasivas y estados. Las distancias y los radios ahora se dicen en palabras (corta, media, larga; pequeño, mediano, grande), con frases más cortas y las mismas formas en todo el juego. No cambia ningún número.' ] },
+  ] },
   { v: 'V5.3', f: '06-11-2026', n: [
     'Lei — Ojo del vendaval: cada golpe de la rueda (el impacto y cada uno de los 4 golpes por segundo mientras gira) frena 5% más al enemigo, acumulable sin tope propio. Se pierde 1 s después del último golpe. Sigue el tope general: nadie baja de 25% de su velocidad.' ] },
   { v: 'V5.2', f: '06-11-2026', n: [
@@ -27205,8 +27210,6 @@ const PATCH_NOTES = [
     'Para ganar hay que tener los dos círculos y 10 kills a la vez (30 en 3v3). Los bots van a los dos y defienden los que tienen.' ] },
   { v: 'V5.0', f: '05-11-2026', n: [
     'Círculos: los dos empiezan libres y cualquier equipo puede tomar cualquiera (o robárselo al otro). Para ganar hay que tener los dos tomados por tu equipo a la vez, junto con 10 kills (30 en 3v3). Antes el tuyo contaba como tuyo desde el inicio y bastaba con tomar el rival.' ] },
-  { v: 'V4.9', f: '05-11-2026', n: [
-    'Rendimiento: los círculos y zonas punteadas (alcances, torreta de Jürgen, Chaos de Fatum, lámparas, fuegos) se dibujan una vez y se reusan. El juego corre mucho más liviano con estos efectos en pantalla.' ] },
   { v: 'V4.8', f: '05-11-2026', n: [
     '3v3: para ganar se necesitan 30 kills (1v1 y 2v2 siguen con 10).',
     'Victoria por objetivo: hay que controlar los dos círculos a la vez (tomar el rival y no tener el tuyo en manos del enemigo) junto con las kills.' ] },
@@ -27274,21 +27277,19 @@ const PATCH_NOTES = [
   { v: 'V3.5', f: '31-10-2026', n: [
     'Karilthal: la Maldición ahora es una nube morada y negra que avanza con él y tarda 1,5 s en llegar a todo su alcance. Maldice y silencia a cada enemigo que toca (una vez).' ] },
   { v: 'V3.4', f: '31-10-2026', n: [
-    'Takichi: Sablazo 160 → 150 y 20% más angosto (también los tajos del ulti). La pasiva ya no baja recargas con los básicos (se mantiene la recarga a la mitad si el Sablazo mata).',
+    'Takichi: Sablazo 160 → 150 y 20% más angosto (también los cortes del ulti). La pasiva ya no baja recargas con los básicos (se mantiene la recarga a la mitad si el Sablazo mata).',
     'Driiar: Embate recarga 9 → 10 s y cura 25 una vez por giro que daña a un héroe. Nephilim regenera 10 de vida por segundo (antes 20).',
     'Ash: Patada del fénix recarga 15 s y deja 25% más lento por 2 s. Espíritu del Fénix ya no acelera recargas: cada héroe enemigo que muere dentro baja 3 s las habilidades 1 y 2.' ] },
   { v: 'V3.3', f: '31-10-2026', n: [
     'Celular: los avisos de muerte con caras son 20% más chicos y duran 10% menos.',
     'Celular: el selector para mirar a otro jugador al morir es 20% más chico.' ] },
-  { v: 'V3.2', f: '31-10-2026', n: [
-    'Fichas de héroes: se quitó el texto que describe a cada héroe y su apariencia (se reescribirá).' ] },
   { v: 'V3.1', f: '31-10-2026', n: [
     'Nuevo héroe: Driiar (Aliados). Embate en 3 pasos, Tótem de Gaia, Nephilim (ulti) y pasiva Duelo del bosque.',
     'Nuevo héroe: Ash, luchador del fénix (Aliados). Puños del fénix, Patada del fénix (carga y salta), Espíritu del Fénix (ulti) y pasiva Piel de brasa (−10% de daño de ataques básicos).' ] },
   { v: 'V3.0', f: '30-10-2026', n: [
     'Los ataques básicos ya no empujan (cuerpo a cuerpo, proyectiles y bombas de Biteroi). Los choques entre personajes y los empujes de habilidades siguen igual.' ] },
   { v: 'V2.9', f: '30-10-2026', n: [
-    'Tenebris: mientras canaliza la Siega, el tajo gira hacia donde apuntas o hacia donde mueves el joystick (se puede pegar en cualquier dirección).',
+    'Tenebris: mientras canaliza la Siega, el corte gira hacia donde apuntas o hacia donde mueves el joystick (se puede pegar en cualquier dirección).',
     'Tenebris: la maldición del Alma errante también silencia los primeros 2 s.' ] },
   { v: 'V2.8', f: '30-10-2026', n: [
     'Tenebris: ataque básico 38 de daño (antes 33).' ] },
@@ -27303,7 +27304,7 @@ const PATCH_NOTES = [
     'Alma errante: un alma lenta que acelera y cruza el mapa de borde a borde; maldice al primer héroe que toca (20 por segundo y 20% más lento por 4 s). Si muere maldito, Tenebris recupera 25 de vida y el Alma vuelve a estar lista.',
     'Siega: canaliza 1 s y quita el 50% de la vida actual a los enemigos al frente; rompe escudos y recupera 75 de vida por héroe golpeado.',
     'Pozo de la maldad (ulti): canaliza 2 s, aparece en el punto apuntado y silencia 0,5 s; el pozo lo sigue 5 s (25 por segundo y 25% más lentos).',
-    'Tabla de matchups actualizada con Tenebris.' ] },
+  ] },
   { v: 'V2.5', f: '30-10-2026', n: [
     'Celular: el joystick ahora solo marca la dirección; apenas lo mueves corres al 100% (antes la velocidad dependía de cuánto alejabas el dedo y al atacar se perdía velocidad sin querer).' ] },
   { v: 'V2.4', f: '30-10-2026', n: [
