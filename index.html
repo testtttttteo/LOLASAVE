@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V12.1</title>
+<title>LOLA V12.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V12.1</p>
+        <p class="sub version">LOLA V12.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -1795,6 +1795,26 @@ Object.assign(HEROES, {
   },
 // Seba (27-11): Hazak (Renegados) — guerrero de torso descubierto con tatuajes rojos que se iluminan, bufanda roja, pantalón oscuro y dos cimitarras; números (C) salvo los de Seba
 // Seba (28-11): Azka (Errantes) — espadachina de katana (iaido): pelirroja con cinta roja, chaqueta negra y falda roja bordada; corre con la katana envainada y la desenvaina para pegar; visuales rosados
+// Seba (29-11): Juice (Renegados) — humanoide intoxicado: pálido, máscara de gas con filtro verde, tanque y tubos en la espalda, abrigo raído; suelta gas verde
+  juice: {
+    casa: 'renegados',
+    nombre: 'Juice', rol: 'Veneno · zona', fondo: 'juice', arma: 'ninguna',
+    desc: 'Humanoide pálido e intoxicado, con máscara de gas y tubos que gotean veneno verde. Camina envuelto en gas, revienta frascos donde estaban sus rivales y contagia a equipos enteros con un dardo.',
+    vida: 370, dano: 24, recarga: 1.1, ultiCarga: 300, velocidad: 150,   // (C) mago de zona; parecido a Smok (370/30/1,3/155) con menos daño directo
+    ataque: { tipo: 'proyectil', proj: 'escupitajoJuice', vel: 420, alcance: 280, radio: 7 },   // Seba: escupitajo tóxico; (C) alcance 280
+    habs: ['nubeJuice', 'frascosJuice', 'dardoJuice'],
+    pasiva: 'toxinaJuice',
+  },
+// Seba (01-12): Zeek (Renegados) — payaso que respira fuego: gorro de bufón morado y rojo con cascabeles, cara blanca, nariz roja, gorguera; se engorda al echar mucho fuego (ulti). Números (C) salvo los de Seba
+  zeek: {
+    casa: 'renegados',
+    nombre: 'Zeek', rol: 'Fuego · bruiser', fondo: 'zeek', arma: 'ninguna',
+    desc: 'Payaso de feria que respira fuego. Rueda envuelto en llamas, levanta columnas de fuego y, cuando se infla, escupe un chorro que no para durante tres segundos. Sus bolas de fuego dejan petróleo encima.',
+    vida: 400, dano: 26, recarga: 1.1, ultiCarga: 300, velocidad: 155,   // (C) bruiser de fuego de media distancia; más vida que Juice (370) y menos que Hazak (380) con 26 de daño
+    ataque: { tipo: 'proyectil', proj: 'bolaFuegoZeek', vel: 440, alcance: 290, radio: 7 },   // Seba: bola de fuego; (C) alcance 290
+    habs: ['rodadaZeek', 'columnasZeek', 'alientoZeek'],
+    pasiva: 'petroleoZeek',
+  },
   azka: {
     casa: 'errantes',
     nombre: 'Azka', rol: 'Espadachina · iaido', fondo: 'azka', arma: 'ninguna',
@@ -2282,6 +2302,20 @@ Object.assign(HABILIDADES, {
                      // Seba: martillazo al piso, fractura (como la de Aldor); a los 1,5 s se levantan 2 muros a los lados y uno al fondo (U); del muro del fondo salen 12 disparos de fuego en posiciones al azar; (C) largo 260, ancho 110, muros 4 s, 25 por disparo
                    desc: (n) => `Golpeas el piso con el martillo y abres una fisura de tierra hacia adelante que aturde ${fmtN(HABILIDADES.murallaOm.aturde)} s a los enemigos que alcanza. A los ${fmtN(HABILIDADES.murallaOm.espera)} s se levantan murallas a ambos lados y al fondo, formando un pasillo cerrado por ${HABILIDADES.murallaOm.dur} s. Desde la muralla del fondo salen ${HABILIDADES.murallaOm.disparos} bolas de fuego por el pasillo, desde lugares al azar (${HABILIDADES.murallaOm.dano} de daño cada una).`,
                    n1: {}, n2: {} },
+  // ---- Juice (Seba 29-11; números (C) salvo los que fijó Seba)
+  nubeJuice:    { nombre: 'Nube tóxica', glifo: 'nubeJuice', cd: 12, cdFijo: true, dur: 5.5, dps: 17,   /* Seba (01-12): la nube del ulti debe hacer al menos 90 a un héroe en 5,5 s sin pasiva → 17 por s (C) = 93,5; sube también la hab 1 */ r0: 55, crece: 5, pasos: 11, cada: 0.5, lento: 0.10, vel: 0.15,   /* Seba (29-11 r3): Juice va 15% más rápido con la nube */   // Seba: nube verde que siempre lo acompaña, 5,5 s, 15 de daño por s, crece (menos que la de Smok), lento 10%; no oculta ni silencia; (C) radio 55 → 110, recarga 12
+                  desc: (n) => `Te rodea una nube de gas verde ${HABILIDADES.nubeJuice.dur} s que te sigue y crece: ${HABILIDADES.nubeJuice.dps} de daño por segundo y ${Math.round(HABILIDADES.nubeJuice.lento * 100)}% de lentitud a los enemigos dentro.` },
+  frascosJuice: { nombre: 'Frascos de veneno', glifo: 'frascosJuice', cd: 10, cdFijo: true, alcance: 330, vuelo: 0.7, radio: 72,   /* Seba (01-12): pozos 10% más grandes (65 → 72) */ dur: 4, dps: 20, lento: 0.10,   /* Seba (29-11 r3): pozo más grande (radio 50 → 65) */   // Seba: lanza frascos en parábola a donde están los héroes enemigos (pueden fallar); pozo con daño por segundo y 10% de lentitud que se acumula; (C) alcance 330, vuela 0,7 s, pozo 4 s, radio 50, 20 por s, recarga 10
+                  desc: (n) => `Lanza un frasco en parábola a cada héroe enemigo a ${HABILIDADES.frascosJuice.alcance} o menos (cae donde estaba: puede fallar). Deja un pozo ${HABILIDADES.frascosJuice.dur} s: ${HABILIDADES.frascosJuice.dps} de daño por segundo y ${Math.round(HABILIDADES.frascosJuice.lento * 100)}% de lentitud (los pozos se suman).` },
+  dardoJuice:   { nombre: 'Dardo de contagio', glifo: 'dardoJuice', cd: 50, cdFijo: true, ulti: true, alcance: 500, vel: 552, radio: 10,   /* Seba (29-11 r3): dardo 15% más lento (650 → 552) */ dur: 5.5, contagio: 160, espera: 1,   /* Seba (29-11 r5): sin daño propio; al alcanzado le sale la nube de la hab 1 (15/s, crece, lento 10%) mientras dure el veneno; (C) 5,5 s como la nube */   // Seba: dardo que ignora invocaciones; envenena 25 por s 5 s; los aliados de ese héroe a 160 o menos por más de 1 s también se envenenan; quien muere envenenado deja un pozo; (C) alcance 500, recarga 50
+                  desc: (n) => `Lanza un dardo que atraviesa invocaciones. Al héroe alcanzado le sale tu Nube tóxica y lo sigue ${HABILIDADES.dardoJuice.dur} s (${HABILIDADES.nubeJuice.dps} de daño por s a él y a sus aliados dentro). Sus aliados que pasen más de ${HABILIDADES.dardoJuice.espera} s a ${HABILIDADES.dardoJuice.contagio} o menos de un envenenado también se contagian. Quien muera envenenado deja un pozo de veneno.` },
+  // ---- Zeek (Seba 01-12; números (C) salvo los que fijó Seba)
+  rodadaZeek:   { nombre: 'Rodada de fuego', glifo: 'rodadaZeek', cd: 9, cdFijo: true, dist: 190, vel: 532, dano: 50, empuje: 120, retro: 26, aturde: 0.25, radioAturde: 55, estela: 1.0,   /* Seba r2: 5% más lento (560 → 532); al terminar, mini aturdimiento de 0,25 s a él y a los enemigos (C radio 55); más fuego y estela */   // Seba: se enrolla en fuego y rueda una distancia media; al terminar «choca», retrocede un poco y queda detenido un momento; si choca con un enemigo se corta: empujón y 50 de daño; (C) distancia 190, recarga 9, detenido 0,6 s
+                  desc: (n) => `Te enrollas en fuego y ruedas ${HABILIDADES.rodadaZeek.dist} hacia donde apuntas. Si chocas con un enemigo, se corta: ${HABILIDADES.rodadaZeek.dano} de daño y lo empujas. Si no, al final chocas como contra una pared y retrocedes un poco. Al terminar, tú y los enemigos cerca quedan aturdidos ${fmtN(HABILIDADES.rodadaZeek.aturde)} s.` },
+  columnasZeek: { nombre: 'Columnas de fuego', glifo: 'columnasZeek', cd: 8, cdFijo: true, alcance: 250, columnas: 3, radio: 37, dano: 45, aviso: 0.375, entre: 0.25, separa: 76, quema: 3, dps: 20,   /* Seba r2: 10% más anchas (34 → 37), 25% más lentas (aviso 0,375 y 0,25 entre columnas), 10% más juntas (85 → 76: a 45, 121 y 197); el fuego queda 3 s y quema a quien lo toque (C 20 por s) */   // Seba: 3 columnas de fuego en una dirección, una frente a Zeek y las siguientes más lejos; rango medio; (C) a 45, 130 y 215, radio 34, 45 de daño cada una, aviso 0,3 s, 0,2 s entre columnas, recarga 8
+                  desc: (n) => `Levantas ${HABILIDADES.columnasZeek.columnas} columnas de fuego en línea hacia donde apuntas: la primera frente a ti y las siguientes más lejos, una tras otra. Cada una hace ${HABILIDADES.columnasZeek.dano} de daño y el fuego queda ${HABILIDADES.columnasZeek.quema} s quemando (${HABILIDADES.columnasZeek.dps} por s) a quien lo toque.` },
+  alientoZeek:  { nombre: 'Aliento de dragón', glifo: 'alientoZeek', cd: 50, cdFijo: true, ulti: true, dur: 4, cada: 0.1, dano: 5, alcance: 260, ancho0: 22, ancho1: 96, giro: 1.34, quema: 2, quemaDps: 10, quemaEspera: 0.5,   /* Seba (01-12): quemadura de 2 s, 10 por s, 1 vez por enemigo por ulti; se adquiere al recibir daño del ulti y empieza a dañar 0,5 s después */   /* Seba r2: dura 1 s más (3 → 4) y gira 33% más lento (2,0 → 1,34); daño parejo en todo el chorro */   // Seba: 3 s respirando fuego sin moverse (se engorda), girando con el joystick como el rayo de Argus; empieza con un ancho y termina más ancho; daño por el tiempo dentro; (C) 50 por s, alcance 260, ancho 22 → 96, recarga 50
+                  desc: (n) => `Te inflas y respiras fuego ${HABILIDADES.alientoZeek.dur} s sin moverte; giras el chorro con el joystick. El fuego se ensancha hacia la punta y hace ${HABILIDADES.alientoZeek.dano * 10} de daño por segundo a todos los enemigos dentro, igual cerca que en la punta. Al primer contacto quedan quemados: tras ${fmtN(HABILIDADES.alientoZeek.quemaEspera)} s reciben ${HABILIDADES.alientoZeek.quemaDps} por s durante ${HABILIDADES.alientoZeek.quema} s (una vez por ulti). Un aturdimiento o un silencio lo cortan.` },
   // ---- Azka (Seba 28-11; números (C) salvo los que fijó Seba)
   iaiAzka:     { nombre: 'Iai', glifo: 'iaiAzka', cd: 8, cdFijo: true, canal: 0.45, largo: 220, ancho: 27, dano: 50, ventana: 2,   // Seba: como el Sablazo de Takichi con 0,25 s menos de canal; 50; si pega a un héroe, se vuelve a usar al instante hacia el joystick (otros 50, mismo largo) durante 2 s; (C) recarga 8
                  desc: (n) => `Canalizas ${HABILIDADES.iaiAzka.canal} s y cruzas de un sablazo: ${HABILIDADES.iaiAzka.dano} de daño a todos los enemigos que atraviesas. Si alcanzas a un héroe, durante ${HABILIDADES.iaiAzka.ventana} s puedes volver a cortar al instante hacia donde apunte el joystick (otros ${HABILIDADES.iaiAzka.dano}).` },
@@ -2540,6 +2574,10 @@ const PASIVAS = {
     desc: 'Si hay un solo héroe enemigo cerca de ti, recibes 5% menos de daño de todas las fuentes.' },
   guardianOm: { nombre: 'Guardián del templo', glifo: 'guardianOm', reduce: 0.10,   // Seba: Om y sus aliados reciben −10% de daño de todas las fuentes cuando pelean en desventaja (héroes aliados muertos y más héroes enemigos vivos)
     desc: 'Cuando tu equipo pelea en desventaja (tiene héroes muertos y hay más enemigos vivos que aliados), tú y tus aliados reciben 10% menos de daño de todas las fuentes.' },
+  toxinaJuice:  { nombre: 'Toxina', glifo: 'toxinaJuice', expone: 2, dur: 3, tick: 1, cada: 0.1,   // Seba: si pasan un tiempo bajo sus habilidades, quedan envenenados con daño cada 0,1 s; (C) tras 2 s, 1 cada 0,1 s durante 3 s
+                  desc: 'Los enemigos que pasan 2 s bajo sus habilidades (nube, pozos o dardo) quedan intoxicados 3 s: 1 de daño cada 0,1 s.' },
+  petroleoZeek: { nombre: 'Petróleo', glifo: 'petroleoZeek', max: 3, extra: 5, dur: 5,   // Seba: los básicos dejan una carga de petróleo (hasta 3); cada carga suma 5 de daño a las habilidades de Zeek; se pierden con el tiempo; (C) 5 s desde la última carga; en la ulti suma una vez por enemigo
+                  desc: 'Tus bolas de fuego dejan una carga de petróleo en el enemigo (hasta 3, duran 5 s). Cada carga suma 5 de daño a cada golpe de tus habilidades (en la ulti, una vez por enemigo).' },
   desenvaineAzka: { nombre: 'Desenvaine', glifo: 'desenvaineAzka', espera: 2, extra: 0.25,   // Seba: el primer golpe tras 2 s sin atacar (katana envainada) hace +25%
                     desc: 'Corre con la katana envainada. El primer golpe después de 2 s sin atacar sale de un desenvaine y hace +25% de daño.' },
   monedasPippin: { nombre: 'Monedas robadas', glifo: 'monedasPippin', cada: 10, dura: 8, recoge: 24,   // Seba (27-11): las monedas duran 8 s en el suelo (antes 15)
@@ -2711,6 +2749,8 @@ const GUIAS = {
   voleaZinro: { tipo: 'linea', alcance: 420, ancho: 16 }, halconZinro: { tipo: 'punto', alcance: 450, r: 320 }, trampasZinro: { tipo: 'propio', r: 31 },
   blastXerxius: { tipo: 'punto', alcance: 380, r: 81 }, enredoXerxius: { tipo: 'punto', alcance: 380, r: 80 }, naturaXerxius: { tipo: 'linea', alcance: 900, ancho: 126 },
   sacrificioOm: { tipo: 'propio', r: 176 }, totemOm: { tipo: 'punto', alcance: 144, r: 30 }, murallaOm: { tipo: 'linea', alcance: 355, ancho: 132 },
+  nubeJuice: { tipo: 'propio', r: 55 }, frascosJuice: { tipo: 'propio', r: 330 }, dardoJuice: { tipo: 'linea', alcance: 500, ancho: 20 },
+  rodadaZeek: { tipo: 'linea', alcance: 190, ancho: 28 }, columnasZeek: { tipo: 'linea', alcance: 235, ancho: 74 }, alientoZeek: { tipo: 'linea', alcance: 260, ancho: 60 },
   iaiAzka: { tipo: 'linea', alcance: 220, ancho: 27 }, clonesAzka: { tipo: 'propio', r: 24 }, petalosAzka: { tipo: 'propio', r: 264 },
   bolsaPippin: { tipo: 'punto', alcance: 300, r: 55 }, clonPippin: { tipo: 'propio', r: 20 }, nuggetPippin: { tipo: 'punto', alcance: 380, r: 110 },
   giroHazak: { tipo: 'propio', r: 70 }, furiaHazak: { tipo: 'propio', r: 24 }, cimitarrasHazak: { tipo: 'linea', alcance: 520, ancho: 84 },
@@ -2887,13 +2927,25 @@ HABILIDADES.petalosAzka.dur += 1;   // Azka (Seba 28-11, V12.0): Campo de pétal
   pz.desc = () => `Levantas ${pz.cant} pétalos que vuelan a tu alrededor, llevados por el viento, durante ${fmtN(pz.dur)} s. Al enemigo que toca uno, una ilusión tuya le da un sablazo: ${pz.dano} de daño. Dentro del campo vas ${Math.round(pz.vel * 100)}% más rápido.`;
   PASIVAS.desenvaineAzka.desc = 'Corres con la katana envainada. Tu primer golpe después de ' + fmtN(PASIVAS.desenvaineAzka.espera) + ' s sin atacar sale de un desenvaine y hace +25% de daño.';
 }
+// Textos de Juice y Zeek (V12.2): segunda persona, coma decimal, sin descripciones visuales, distancias en palabras
+{
+  const coma = (t) => t.replace(/(\d)\.(\d)/g, '$1,$2');
+  PASIVAS.toxinaJuice.desc = 'Los enemigos que pasan 2 s bajo tus habilidades (nube, pozos o dardo) quedan intoxicados 3 s: 1 de daño cada 0,1 s.';
+  const wrap = (k, ...rep) => { const o = HABILIDADES[k], v = o.desc; o.desc = (n) => rep.reduce((t, [a, b]) => t.replace(a, b), coma(v(n))); };
+  wrap('nubeJuice', ['nube de gas verde', 'nube de gas']);
+  wrap('frascosJuice', ['Lanza un frasco', 'Lanzas un frasco'], [/a \d+ o menos/, 'a distancia media o menos']);
+  wrap('dardoJuice', ['Lanza un dardo', 'Lanzas un dardo'], [/a \d+ o menos de un envenenado/, 'cerca de un envenenado'], ['17 de daño por s', '17 de daño por segundo']);
+  wrap('rodadaZeek', ['Te enrollas en fuego y ruedas 190', 'Ruedas envuelto en fuego a distancia media']);
+  wrap('columnasZeek', ['(20 por s)', '(20 de daño por segundo)']);
+  wrap('alientoZeek', ['reciben 10 por s durante', 'reciben 10 de daño por segundo durante']);
+}
 
 // ===== matchups.js =====
-// Generado por tools/matchups.js (2026-11-28): % de duelos 1v1 que gana la fila contra la columna.
-// Medido con bots (apuntado automático), 10 duelos por par.
+// Generado por tools/matchups.js (2026-12-01): % de duelos 1v1 que gana la fila contra la columna.
+// Medido con bots (apuntado automático), 4 duelos por par.
 const MATCHUPS = {
  "beast": {
-  "lire": 80,
+  "lire": 100,
   "nigromante": 100,
   "maidas": 100,
   "monh": 100,
@@ -2905,246 +2957,258 @@ const MATCHUPS = {
   "trelgon": 100,
   "gaia": 100,
   "vatrius": 100,
-  "jurgen": 90,
+  "jurgen": 100,
   "fatum": 50,
   "aethar": 100,
-  "pippin": 80,
+  "pippin": 75,
   "vario": 0,
-  "kiro": 80,
+  "kiro": 100,
   "golagore": 100,
   "bambaa": 100,
-  "smok": 30,
-  "rin": 70,
-  "zinro": 80,
+  "smok": 25,
+  "rin": 100,
+  "zinro": 100,
   "xerxius": 100,
   "ann": 100,
   "kaio": 100,
-  "bipper": 70,
-  "argus": 80,
-  "azka": 80,
+  "bipper": 75,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 100,
+  "azka": 100,
   "hazak": 100,
-  "eliza": 70,
+  "eliza": 50,
   "om": 100,
-  "ora": 90,
+  "ora": 75,
   "legios": 100,
   "zeal": 100,
   "aldor": 100,
-  "lei": 90,
+  "lei": 50,
   "ash": 100,
-  "driiar": 70,
-  "tenebris": 70,
-  "shai": 10
+  "driiar": 50,
+  "tenebris": 75,
+  "shai": 75
  },
  "lire": {
-  "beast": 20,
-  "nigromante": 10,
-  "maidas": 0,
-  "monh": 10,
-  "biteroi": 100,
-  "rasho": 30,
-  "takichi": 20,
-  "aracnida": 70,
-  "kazaro": 40,
-  "trelgon": 10,
-  "gaia": 60,
-  "vatrius": 80,
-  "jurgen": 80,
-  "fatum": 80,
-  "aethar": 70,
-  "pippin": 90,
+  "beast": 0,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 50,
+  "biteroi": 75,
+  "rasho": 75,
+  "takichi": 0,
+  "aracnida": 100,
+  "kazaro": 50,
+  "trelgon": 0,
+  "gaia": 50,
+  "vatrius": 50,
+  "jurgen": 100,
+  "fatum": 100,
+  "aethar": 100,
+  "pippin": 75,
   "vario": 100,
-  "kiro": 50,
-  "golagore": 80,
-  "bambaa": 60,
-  "smok": 60,
-  "rin": 10,
+  "kiro": 25,
+  "golagore": 50,
+  "bambaa": 50,
+  "smok": 75,
+  "rin": 0,
   "zinro": 100,
-  "xerxius": 100,
-  "ann": 40,
+  "xerxius": 75,
+  "ann": 75,
   "kaio": 0,
   "bipper": 100,
-  "argus": 90,
-  "azka": 50,
-  "hazak": 90,
-  "eliza": 100,
+  "argus": 75,
+  "juice": 100,
+  "zeek": 75,
+  "azka": 75,
+  "hazak": 75,
+  "eliza": 75,
   "om": 100,
-  "ora": 80,
-  "legios": 40,
-  "zeal": 90,
-  "aldor": 90,
-  "lei": 60,
-  "ash": 90,
-  "driiar": 80,
-  "tenebris": 90,
-  "shai": 0
+  "ora": 50,
+  "legios": 25,
+  "zeal": 75,
+  "aldor": 75,
+  "lei": 50,
+  "ash": 100,
+  "driiar": 25,
+  "tenebris": 100,
+  "shai": 25
  },
  "nigromante": {
   "beast": 0,
-  "lire": 90,
-  "maidas": 60,
+  "lire": 100,
+  "maidas": 50,
   "monh": 100,
-  "biteroi": 80,
-  "rasho": 80,
+  "biteroi": 50,
+  "rasho": 75,
   "takichi": 0,
   "aracnida": 100,
   "kazaro": 0,
-  "trelgon": 80,
+  "trelgon": 100,
   "gaia": 100,
-  "vatrius": 80,
-  "jurgen": 60,
-  "fatum": 50,
+  "vatrius": 50,
+  "jurgen": 50,
+  "fatum": 100,
   "aethar": 100,
-  "pippin": 80,
+  "pippin": 50,
   "vario": 100,
-  "kiro": 20,
+  "kiro": 25,
   "golagore": 0,
   "bambaa": 100,
-  "smok": 90,
-  "rin": 20,
+  "smok": 100,
+  "rin": 0,
   "zinro": 100,
   "xerxius": 100,
-  "ann": 50,
-  "kaio": 70,
+  "ann": 0,
+  "kaio": 75,
   "bipper": 100,
   "argus": 100,
+  "juice": 100,
+  "zeek": 100,
   "azka": 0,
-  "hazak": 80,
-  "eliza": 80,
+  "hazak": 75,
+  "eliza": 100,
   "om": 100,
-  "ora": 100,
+  "ora": 75,
   "legios": 100,
   "zeal": 100,
-  "aldor": 0,
-  "lei": 80,
-  "ash": 90,
-  "driiar": 60,
-  "tenebris": 90,
-  "shai": 20
+  "aldor": 50,
+  "lei": 50,
+  "ash": 75,
+  "driiar": 50,
+  "tenebris": 50,
+  "shai": 50
  },
  "maidas": {
   "beast": 0,
-  "lire": 100,
-  "nigromante": 40,
+  "lire": 75,
+  "nigromante": 50,
   "monh": 100,
-  "biteroi": 30,
-  "rasho": 70,
-  "takichi": 30,
-  "aracnida": 70,
-  "kazaro": 70,
-  "trelgon": 60,
-  "gaia": 60,
-  "vatrius": 40,
-  "jurgen": 50,
-  "fatum": 80,
-  "aethar": 80,
-  "pippin": 90,
-  "vario": 90,
-  "kiro": 60,
+  "biteroi": 75,
+  "rasho": 50,
+  "takichi": 25,
+  "aracnida": 75,
+  "kazaro": 0,
+  "trelgon": 50,
+  "gaia": 75,
+  "vatrius": 100,
+  "jurgen": 75,
+  "fatum": 75,
+  "aethar": 75,
+  "pippin": 100,
+  "vario": 100,
+  "kiro": 50,
   "golagore": 100,
-  "bambaa": 90,
-  "smok": 80,
-  "rin": 50,
+  "bambaa": 100,
+  "smok": 100,
+  "rin": 75,
   "zinro": 100,
-  "xerxius": 40,
+  "xerxius": 75,
   "ann": 0,
-  "kaio": 40,
+  "kaio": 25,
   "bipper": 100,
   "argus": 100,
+  "juice": 100,
+  "zeek": 75,
   "azka": 100,
-  "hazak": 60,
+  "hazak": 75,
   "eliza": 100,
   "om": 100,
   "ora": 100,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 80,
-  "lei": 70,
-  "ash": 80,
-  "driiar": 30,
-  "tenebris": 90,
-  "shai": 50
+  "legios": 75,
+  "zeal": 75,
+  "aldor": 100,
+  "lei": 75,
+  "ash": 50,
+  "driiar": 25,
+  "tenebris": 75,
+  "shai": 75
  },
  "monh": {
   "beast": 0,
-  "lire": 90,
+  "lire": 50,
   "nigromante": 0,
   "maidas": 0,
   "biteroi": 50,
-  "rasho": 30,
+  "rasho": 50,
   "takichi": 0,
   "aracnida": 0,
   "kazaro": 0,
   "trelgon": 0,
-  "gaia": 30,
+  "gaia": 100,
   "vatrius": 0,
-  "jurgen": 60,
-  "fatum": 60,
-  "aethar": 80,
-  "pippin": 80,
-  "vario": 80,
+  "jurgen": 100,
+  "fatum": 75,
+  "aethar": 100,
+  "pippin": 50,
+  "vario": 75,
   "kiro": 0,
-  "golagore": 10,
-  "bambaa": 20,
-  "smok": 70,
+  "golagore": 25,
+  "bambaa": 25,
+  "smok": 75,
   "rin": 0,
   "zinro": 100,
-  "xerxius": 90,
+  "xerxius": 100,
   "ann": 0,
   "kaio": 0,
-  "bipper": 60,
-  "argus": 80,
+  "bipper": 75,
+  "argus": 100,
+  "juice": 100,
+  "zeek": 75,
   "azka": 0,
   "hazak": 0,
-  "eliza": 100,
-  "om": 70,
-  "ora": 100,
-  "legios": 0,
+  "eliza": 75,
+  "om": 75,
+  "ora": 75,
+  "legios": 25,
   "zeal": 100,
-  "aldor": 10,
-  "lei": 60,
+  "aldor": 0,
+  "lei": 50,
   "ash": 0,
   "driiar": 0,
-  "tenebris": 70,
+  "tenebris": 75,
   "shai": 0
  },
  "biteroi": {
   "beast": 100,
-  "lire": 0,
-  "nigromante": 20,
-  "maidas": 70,
+  "lire": 25,
+  "nigromante": 50,
+  "maidas": 25,
   "monh": 50,
-  "rasho": 40,
+  "rasho": 75,
   "takichi": 100,
   "aracnida": 100,
-  "kazaro": 80,
-  "trelgon": 20,
-  "gaia": 60,
+  "kazaro": 50,
+  "trelgon": 25,
+  "gaia": 50,
   "vatrius": 100,
-  "jurgen": 40,
-  "fatum": 60,
-  "aethar": 30,
-  "pippin": 70,
+  "jurgen": 25,
+  "fatum": 75,
+  "aethar": 50,
+  "pippin": 100,
   "vario": 100,
-  "kiro": 90,
-  "golagore": 70,
-  "bambaa": 60,
-  "smok": 70,
-  "rin": 80,
-  "zinro": 80,
-  "xerxius": 60,
+  "kiro": 75,
+  "golagore": 50,
+  "bambaa": 50,
+  "smok": 75,
+  "rin": 100,
+  "zinro": 75,
+  "xerxius": 75,
   "ann": 100,
   "kaio": 100,
   "bipper": 100,
-  "argus": 80,
+  "argus": 75,
+  "juice": 50,
+  "zeek": 75,
   "azka": 100,
   "hazak": 100,
-  "eliza": 60,
+  "eliza": 25,
   "om": 100,
-  "ora": 60,
-  "legios": 40,
+  "ora": 50,
+  "legios": 50,
   "zeal": 50,
   "aldor": 100,
-  "lei": 90,
+  "lei": 100,
   "ash": 100,
   "driiar": 100,
   "tenebris": 100,
@@ -3152,42 +3216,44 @@ const MATCHUPS = {
  },
  "rasho": {
   "beast": 100,
-  "lire": 70,
-  "nigromante": 20,
-  "maidas": 30,
-  "monh": 70,
-  "biteroi": 60,
-  "takichi": 70,
-  "aracnida": 60,
-  "kazaro": 90,
+  "lire": 25,
+  "nigromante": 25,
+  "maidas": 50,
+  "monh": 50,
+  "biteroi": 25,
+  "takichi": 75,
+  "aracnida": 75,
+  "kazaro": 100,
   "trelgon": 100,
-  "gaia": 50,
+  "gaia": 25,
   "vatrius": 100,
-  "jurgen": 30,
-  "fatum": 90,
-  "aethar": 80,
-  "pippin": 60,
+  "jurgen": 100,
+  "fatum": 50,
+  "aethar": 100,
+  "pippin": 75,
   "vario": 100,
   "kiro": 100,
   "golagore": 100,
-  "bambaa": 60,
-  "smok": 60,
-  "rin": 40,
+  "bambaa": 50,
+  "smok": 75,
+  "rin": 25,
   "zinro": 100,
-  "xerxius": 30,
+  "xerxius": 50,
   "ann": 0,
   "kaio": 100,
-  "bipper": 100,
+  "bipper": 75,
   "argus": 100,
+  "juice": 100,
+  "zeek": 75,
   "azka": 100,
   "hazak": 100,
-  "eliza": 70,
+  "eliza": 50,
   "om": 100,
-  "ora": 70,
+  "ora": 100,
   "legios": 100,
-  "zeal": 50,
+  "zeal": 75,
   "aldor": 100,
-  "lei": 90,
+  "lei": 75,
   "ash": 100,
   "driiar": 100,
   "tenebris": 100,
@@ -3195,470 +3261,492 @@ const MATCHUPS = {
  },
  "takichi": {
   "beast": 0,
-  "lire": 80,
+  "lire": 100,
   "nigromante": 100,
-  "maidas": 70,
+  "maidas": 75,
   "monh": 100,
   "biteroi": 0,
-  "rasho": 30,
-  "aracnida": 70,
-  "kazaro": 50,
-  "trelgon": 80,
-  "gaia": 10,
-  "vatrius": 50,
-  "jurgen": 40,
+  "rasho": 25,
+  "aracnida": 75,
+  "kazaro": 25,
+  "trelgon": 50,
+  "gaia": 50,
+  "vatrius": 25,
+  "jurgen": 50,
   "fatum": 100,
   "aethar": 100,
   "pippin": 100,
-  "vario": 10,
-  "kiro": 60,
-  "golagore": 20,
-  "bambaa": 90,
+  "vario": 0,
+  "kiro": 50,
+  "golagore": 25,
+  "bambaa": 100,
   "smok": 50,
-  "rin": 90,
-  "zinro": 80,
+  "rin": 100,
+  "zinro": 50,
   "xerxius": 100,
   "ann": 100,
-  "kaio": 60,
-  "bipper": 90,
-  "argus": 100,
-  "azka": 70,
+  "kaio": 75,
+  "bipper": 100,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 100,
+  "azka": 50,
   "hazak": 100,
-  "eliza": 80,
+  "eliza": 75,
+  "om": 100,
+  "ora": 75,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 100,
+  "ash": 0,
+  "driiar": 50,
+  "tenebris": 75,
+  "shai": 50
+ },
+ "aracnida": {
+  "beast": 0,
+  "lire": 0,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 25,
+  "takichi": 25,
+  "kazaro": 0,
+  "trelgon": 75,
+  "gaia": 75,
+  "vatrius": 50,
+  "jurgen": 0,
+  "fatum": 50,
+  "aethar": 100,
+  "pippin": 25,
+  "vario": 0,
+  "kiro": 50,
+  "golagore": 50,
+  "bambaa": 50,
+  "smok": 25,
+  "rin": 50,
+  "zinro": 25,
+  "xerxius": 100,
+  "ann": 0,
+  "kaio": 75,
+  "bipper": 0,
+  "argus": 25,
+  "juice": 0,
+  "zeek": 50,
+  "azka": 75,
+  "hazak": 100,
+  "eliza": 25,
+  "om": 100,
+  "ora": 25,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 50,
+  "ash": 50,
+  "driiar": 25,
+  "tenebris": 100,
+  "shai": 50
+ },
+ "kazaro": {
+  "beast": 0,
+  "lire": 50,
+  "nigromante": 100,
+  "maidas": 100,
+  "monh": 100,
+  "biteroi": 50,
+  "rasho": 0,
+  "takichi": 75,
+  "aracnida": 100,
+  "trelgon": 100,
+  "gaia": 100,
+  "vatrius": 100,
+  "jurgen": 75,
+  "fatum": 100,
+  "aethar": 50,
+  "pippin": 75,
+  "vario": 0,
+  "kiro": 100,
+  "golagore": 50,
+  "bambaa": 100,
+  "smok": 50,
+  "rin": 50,
+  "zinro": 100,
+  "xerxius": 100,
+  "ann": 100,
+  "kaio": 100,
+  "bipper": 0,
+  "argus": 75,
+  "juice": 50,
+  "zeek": 100,
+  "azka": 100,
+  "hazak": 100,
+  "eliza": 50,
+  "om": 100,
+  "ora": 50,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 25,
+  "ash": 75,
+  "driiar": 25,
+  "tenebris": 75,
+  "shai": 25
+ },
+ "trelgon": {
+  "beast": 0,
+  "lire": 100,
+  "nigromante": 0,
+  "maidas": 50,
+  "monh": 100,
+  "biteroi": 75,
+  "rasho": 0,
+  "takichi": 50,
+  "aracnida": 25,
+  "kazaro": 0,
+  "gaia": 100,
+  "vatrius": 0,
+  "jurgen": 0,
+  "fatum": 100,
+  "aethar": 100,
+  "pippin": 100,
+  "vario": 0,
+  "kiro": 25,
+  "golagore": 75,
+  "bambaa": 75,
+  "smok": 0,
+  "rin": 75,
+  "zinro": 50,
+  "xerxius": 100,
+  "ann": 25,
+  "kaio": 0,
+  "bipper": 25,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 100,
+  "azka": 0,
+  "hazak": 100,
+  "eliza": 0,
+  "om": 25,
+  "ora": 50,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 100,
+  "ash": 100,
+  "driiar": 0,
+  "tenebris": 100,
+  "shai": 0
+ },
+ "gaia": {
+  "beast": 0,
+  "lire": 50,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 0,
+  "biteroi": 50,
+  "rasho": 75,
+  "takichi": 50,
+  "aracnida": 25,
+  "kazaro": 0,
+  "trelgon": 0,
+  "vatrius": 75,
+  "jurgen": 25,
+  "fatum": 75,
+  "aethar": 75,
+  "pippin": 75,
+  "vario": 75,
+  "kiro": 0,
+  "golagore": 25,
+  "bambaa": 100,
+  "smok": 50,
+  "rin": 50,
+  "zinro": 100,
+  "xerxius": 75,
+  "ann": 25,
+  "kaio": 0,
+  "bipper": 100,
+  "argus": 50,
+  "juice": 100,
+  "zeek": 25,
+  "azka": 0,
+  "hazak": 75,
+  "eliza": 75,
+  "om": 100,
+  "ora": 50,
+  "legios": 25,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 75,
+  "ash": 100,
+  "driiar": 50,
+  "tenebris": 100,
+  "shai": 0
+ },
+ "vatrius": {
+  "beast": 0,
+  "lire": 50,
+  "nigromante": 50,
+  "maidas": 0,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 75,
+  "aracnida": 50,
+  "kazaro": 0,
+  "trelgon": 100,
+  "gaia": 25,
+  "jurgen": 0,
+  "fatum": 50,
+  "aethar": 100,
+  "pippin": 25,
+  "vario": 0,
+  "kiro": 50,
+  "golagore": 25,
+  "bambaa": 75,
+  "smok": 25,
+  "rin": 50,
+  "zinro": 75,
+  "xerxius": 100,
+  "ann": 25,
+  "kaio": 0,
+  "bipper": 0,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 25,
+  "azka": 50,
+  "hazak": 75,
+  "eliza": 50,
+  "om": 100,
+  "ora": 75,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 50,
+  "ash": 0,
+  "driiar": 0,
+  "tenebris": 0,
+  "shai": 0
+ },
+ "jurgen": {
+  "beast": 0,
+  "lire": 0,
+  "nigromante": 50,
+  "maidas": 25,
+  "monh": 0,
+  "biteroi": 75,
+  "rasho": 0,
+  "takichi": 50,
+  "aracnida": 100,
+  "kazaro": 25,
+  "trelgon": 100,
+  "gaia": 75,
+  "vatrius": 100,
+  "fatum": 25,
+  "aethar": 75,
+  "pippin": 25,
+  "vario": 50,
+  "kiro": 100,
+  "golagore": 75,
+  "bambaa": 100,
+  "smok": 25,
+  "rin": 0,
+  "zinro": 50,
+  "xerxius": 75,
+  "ann": 25,
+  "kaio": 0,
+  "bipper": 50,
+  "argus": 100,
+  "juice": 75,
+  "zeek": 25,
+  "azka": 75,
+  "hazak": 25,
+  "eliza": 25,
   "om": 100,
   "ora": 100,
   "legios": 100,
   "zeal": 100,
   "aldor": 100,
-  "lei": 100,
-  "ash": 0,
-  "driiar": 30,
-  "tenebris": 60,
-  "shai": 10
- },
- "aracnida": {
-  "beast": 0,
-  "lire": 30,
-  "nigromante": 0,
-  "maidas": 30,
-  "monh": 100,
-  "biteroi": 0,
-  "rasho": 40,
-  "takichi": 30,
-  "kazaro": 0,
-  "trelgon": 70,
-  "gaia": 50,
-  "vatrius": 40,
-  "jurgen": 40,
-  "fatum": 40,
-  "aethar": 70,
-  "pippin": 60,
-  "vario": 0,
-  "kiro": 80,
-  "golagore": 90,
-  "bambaa": 40,
-  "smok": 20,
-  "rin": 70,
-  "zinro": 30,
-  "xerxius": 80,
-  "ann": 0,
-  "kaio": 60,
-  "bipper": 0,
-  "argus": 0,
-  "azka": 50,
-  "hazak": 100,
-  "eliza": 10,
-  "om": 100,
-  "ora": 10,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 70,
-  "ash": 40,
-  "driiar": 50,
-  "tenebris": 70,
-  "shai": 70
- },
- "kazaro": {
-  "beast": 0,
-  "lire": 60,
-  "nigromante": 100,
-  "maidas": 30,
-  "monh": 100,
-  "biteroi": 20,
-  "rasho": 10,
-  "takichi": 50,
-  "aracnida": 100,
-  "trelgon": 100,
-  "gaia": 90,
-  "vatrius": 100,
-  "jurgen": 50,
-  "fatum": 90,
-  "aethar": 100,
-  "pippin": 90,
-  "vario": 0,
-  "kiro": 100,
-  "golagore": 60,
-  "bambaa": 100,
-  "smok": 0,
-  "rin": 60,
-  "zinro": 90,
-  "xerxius": 100,
-  "ann": 100,
-  "kaio": 100,
-  "bipper": 50,
-  "argus": 30,
-  "azka": 80,
-  "hazak": 100,
-  "eliza": 80,
-  "om": 100,
-  "ora": 60,
-  "legios": 90,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 50,
-  "ash": 60,
-  "driiar": 60,
-  "tenebris": 40,
-  "shai": 60
- },
- "trelgon": {
-  "beast": 0,
-  "lire": 90,
-  "nigromante": 20,
-  "maidas": 40,
-  "monh": 100,
-  "biteroi": 80,
-  "rasho": 0,
-  "takichi": 20,
-  "aracnida": 30,
-  "kazaro": 0,
-  "gaia": 80,
-  "vatrius": 10,
-  "jurgen": 30,
-  "fatum": 60,
-  "aethar": 100,
-  "pippin": 80,
-  "vario": 0,
-  "kiro": 60,
-  "golagore": 40,
-  "bambaa": 70,
-  "smok": 10,
-  "rin": 40,
-  "zinro": 40,
-  "xerxius": 100,
-  "ann": 40,
-  "kaio": 0,
-  "bipper": 40,
-  "argus": 80,
-  "azka": 10,
-  "hazak": 80,
-  "eliza": 0,
-  "om": 70,
-  "ora": 60,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 100,
-  "ash": 100,
-  "driiar": 10,
-  "tenebris": 90,
-  "shai": 0
- },
- "gaia": {
-  "beast": 0,
-  "lire": 40,
-  "nigromante": 0,
-  "maidas": 40,
-  "monh": 70,
-  "biteroi": 40,
-  "rasho": 50,
-  "takichi": 90,
-  "aracnida": 50,
-  "kazaro": 10,
-  "trelgon": 20,
-  "vatrius": 80,
-  "jurgen": 30,
-  "fatum": 40,
-  "aethar": 70,
-  "pippin": 90,
-  "vario": 80,
-  "kiro": 0,
-  "golagore": 50,
-  "bambaa": 70,
-  "smok": 60,
-  "rin": 40,
-  "zinro": 90,
-  "xerxius": 50,
-  "ann": 50,
-  "kaio": 0,
-  "bipper": 100,
-  "argus": 90,
-  "azka": 0,
-  "hazak": 80,
-  "eliza": 80,
-  "om": 100,
-  "ora": 70,
-  "legios": 30,
-  "zeal": 60,
-  "aldor": 50,
-  "lei": 80,
-  "ash": 90,
-  "driiar": 60,
-  "tenebris": 90,
-  "shai": 10
- },
- "vatrius": {
-  "beast": 0,
-  "lire": 20,
-  "nigromante": 20,
-  "maidas": 60,
-  "monh": 100,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 50,
-  "aracnida": 60,
-  "kazaro": 0,
-  "trelgon": 90,
-  "gaia": 20,
-  "jurgen": 20,
-  "fatum": 70,
-  "aethar": 80,
-  "pippin": 80,
-  "vario": 20,
-  "kiro": 80,
-  "golagore": 10,
-  "bambaa": 50,
-  "smok": 10,
-  "rin": 60,
-  "zinro": 60,
-  "xerxius": 100,
-  "ann": 30,
-  "kaio": 20,
-  "bipper": 10,
-  "argus": 40,
-  "azka": 80,
-  "hazak": 90,
-  "eliza": 30,
-  "om": 90,
-  "ora": 70,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 70,
-  "ash": 0,
+  "lei": 75,
+  "ash": 50,
   "driiar": 0,
-  "tenebris": 10,
-  "shai": 0
- },
- "jurgen": {
-  "beast": 10,
-  "lire": 20,
-  "nigromante": 40,
-  "maidas": 50,
-  "monh": 40,
-  "biteroi": 60,
-  "rasho": 70,
-  "takichi": 60,
-  "aracnida": 60,
-  "kazaro": 50,
-  "trelgon": 70,
-  "gaia": 70,
-  "vatrius": 80,
-  "fatum": 50,
-  "aethar": 50,
-  "pippin": 30,
-  "vario": 60,
-  "kiro": 80,
-  "golagore": 90,
-  "bambaa": 60,
-  "smok": 40,
-  "rin": 0,
-  "zinro": 70,
-  "xerxius": 40,
-  "ann": 60,
-  "kaio": 0,
-  "bipper": 90,
-  "argus": 70,
-  "azka": 80,
-  "hazak": 40,
-  "eliza": 50,
-  "om": 100,
-  "ora": 80,
-  "legios": 100,
-  "zeal": 60,
-  "aldor": 70,
-  "lei": 80,
-  "ash": 90,
-  "driiar": 10,
-  "tenebris": 90,
+  "tenebris": 100,
   "shai": 0
  },
  "fatum": {
   "beast": 50,
-  "lire": 20,
-  "nigromante": 50,
-  "maidas": 20,
-  "monh": 40,
-  "biteroi": 40,
-  "rasho": 10,
+  "lire": 0,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 25,
+  "biteroi": 25,
+  "rasho": 50,
   "takichi": 0,
-  "aracnida": 60,
-  "kazaro": 10,
-  "trelgon": 40,
-  "gaia": 60,
-  "vatrius": 30,
-  "jurgen": 50,
-  "aethar": 40,
-  "pippin": 20,
-  "vario": 60,
+  "aracnida": 50,
+  "kazaro": 0,
+  "trelgon": 0,
+  "gaia": 25,
+  "vatrius": 50,
+  "jurgen": 75,
+  "aethar": 0,
+  "pippin": 50,
+  "vario": 50,
   "kiro": 0,
   "golagore": 0,
-  "bambaa": 70,
-  "smok": 70,
+  "bambaa": 0,
+  "smok": 100,
   "rin": 0,
-  "zinro": 80,
-  "xerxius": 40,
-  "ann": 0,
+  "zinro": 100,
+  "xerxius": 50,
+  "ann": 50,
   "kaio": 50,
-  "bipper": 70,
-  "argus": 90,
-  "azka": 60,
-  "hazak": 40,
-  "eliza": 80,
-  "om": 90,
-  "ora": 70,
+  "bipper": 100,
+  "argus": 50,
+  "juice": 75,
+  "zeek": 75,
+  "azka": 75,
+  "hazak": 50,
+  "eliza": 75,
+  "om": 100,
+  "ora": 50,
   "legios": 100,
-  "zeal": 50,
-  "aldor": 20,
-  "lei": 30,
-  "ash": 30,
-  "driiar": 10,
-  "tenebris": 70,
-  "shai": 0
+  "zeal": 25,
+  "aldor": 50,
+  "lei": 25,
+  "ash": 50,
+  "driiar": 0,
+  "tenebris": 0,
+  "shai": 25
  },
  "aethar": {
   "beast": 0,
-  "lire": 30,
+  "lire": 0,
   "nigromante": 0,
-  "maidas": 20,
-  "monh": 20,
-  "biteroi": 70,
-  "rasho": 20,
+  "maidas": 25,
+  "monh": 0,
+  "biteroi": 50,
+  "rasho": 0,
   "takichi": 0,
-  "aracnida": 30,
-  "kazaro": 0,
+  "aracnida": 0,
+  "kazaro": 50,
   "trelgon": 0,
-  "gaia": 30,
-  "vatrius": 20,
-  "jurgen": 50,
-  "fatum": 60,
-  "pippin": 40,
-  "vario": 70,
+  "gaia": 25,
+  "vatrius": 0,
+  "jurgen": 25,
+  "fatum": 100,
+  "pippin": 75,
+  "vario": 100,
   "kiro": 0,
-  "golagore": 30,
-  "bambaa": 40,
+  "golagore": 0,
+  "bambaa": 50,
   "smok": 50,
   "rin": 0,
-  "zinro": 80,
-  "xerxius": 10,
+  "zinro": 50,
+  "xerxius": 25,
   "ann": 0,
   "kaio": 0,
-  "bipper": 90,
-  "argus": 80,
+  "bipper": 75,
+  "argus": 50,
+  "juice": 50,
+  "zeek": 50,
   "azka": 0,
-  "hazak": 30,
-  "eliza": 40,
-  "om": 100,
-  "ora": 30,
-  "legios": 50,
-  "zeal": 60,
-  "aldor": 20,
-  "lei": 70,
-  "ash": 90,
-  "driiar": 30,
-  "tenebris": 70,
+  "hazak": 25,
+  "eliza": 25,
+  "om": 75,
+  "ora": 0,
+  "legios": 100,
+  "zeal": 50,
+  "aldor": 50,
+  "lei": 75,
+  "ash": 100,
+  "driiar": 25,
+  "tenebris": 75,
   "shai": 0
  },
  "pippin": {
-  "beast": 20,
-  "lire": 10,
-  "nigromante": 20,
-  "maidas": 10,
-  "monh": 20,
-  "biteroi": 30,
-  "rasho": 40,
+  "beast": 25,
+  "lire": 25,
+  "nigromante": 50,
+  "maidas": 0,
+  "monh": 50,
+  "biteroi": 0,
+  "rasho": 25,
   "takichi": 0,
-  "aracnida": 40,
-  "kazaro": 10,
-  "trelgon": 20,
-  "gaia": 10,
-  "vatrius": 20,
-  "jurgen": 70,
-  "fatum": 80,
-  "aethar": 60,
-  "vario": 90,
-  "kiro": 70,
-  "golagore": 60,
+  "aracnida": 75,
+  "kazaro": 25,
+  "trelgon": 0,
+  "gaia": 25,
+  "vatrius": 75,
+  "jurgen": 75,
+  "fatum": 50,
+  "aethar": 25,
+  "vario": 100,
+  "kiro": 25,
+  "golagore": 75,
   "bambaa": 50,
-  "smok": 60,
-  "rin": 40,
-  "zinro": 100,
-  "xerxius": 30,
-  "ann": 0,
+  "smok": 75,
+  "rin": 0,
+  "zinro": 50,
+  "xerxius": 75,
+  "ann": 25,
   "kaio": 0,
-  "bipper": 90,
-  "argus": 90,
-  "azka": 20,
-  "hazak": 50,
-  "eliza": 60,
-  "om": 90,
-  "ora": 40,
-  "legios": 70,
-  "zeal": 80,
-  "aldor": 80,
-  "lei": 40,
-  "ash": 100,
-  "driiar": 70,
+  "bipper": 100,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 50,
+  "azka": 0,
+  "hazak": 25,
+  "eliza": 25,
+  "om": 75,
+  "ora": 25,
+  "legios": 75,
+  "zeal": 75,
+  "aldor": 100,
+  "lei": 25,
+  "ash": 50,
+  "driiar": 75,
   "tenebris": 100,
-  "shai": 20
+  "shai": 0
  },
  "vario": {
   "beast": 100,
   "lire": 0,
   "nigromante": 0,
-  "maidas": 10,
-  "monh": 20,
+  "maidas": 0,
+  "monh": 25,
   "biteroi": 0,
   "rasho": 0,
-  "takichi": 90,
+  "takichi": 100,
   "aracnida": 100,
   "kazaro": 100,
   "trelgon": 100,
-  "gaia": 20,
-  "vatrius": 80,
-  "jurgen": 40,
-  "fatum": 40,
-  "aethar": 30,
-  "pippin": 10,
+  "gaia": 25,
+  "vatrius": 100,
+  "jurgen": 50,
+  "fatum": 50,
+  "aethar": 0,
+  "pippin": 0,
   "kiro": 100,
   "golagore": 100,
-  "bambaa": 40,
-  "smok": 20,
+  "bambaa": 50,
+  "smok": 0,
   "rin": 100,
-  "zinro": 60,
-  "xerxius": 20,
+  "zinro": 100,
+  "xerxius": 25,
   "ann": 100,
   "kaio": 100,
   "bipper": 100,
-  "argus": 80,
-  "azka": 100,
+  "argus": 75,
+  "juice": 25,
+  "zeek": 50,
+  "azka": 75,
   "hazak": 100,
-  "eliza": 40,
+  "eliza": 50,
   "om": 100,
-  "ora": 60,
+  "ora": 0,
   "legios": 100,
-  "zeal": 60,
+  "zeal": 50,
   "aldor": 100,
   "lei": 100,
   "ash": 100,
@@ -3667,310 +3755,324 @@ const MATCHUPS = {
   "shai": 100
  },
  "kiro": {
-  "beast": 20,
-  "lire": 50,
-  "nigromante": 80,
-  "maidas": 40,
+  "beast": 0,
+  "lire": 75,
+  "nigromante": 75,
+  "maidas": 50,
   "monh": 100,
-  "biteroi": 10,
+  "biteroi": 25,
   "rasho": 0,
-  "takichi": 40,
-  "aracnida": 20,
+  "takichi": 50,
+  "aracnida": 50,
   "kazaro": 0,
-  "trelgon": 40,
+  "trelgon": 75,
   "gaia": 100,
-  "vatrius": 20,
-  "jurgen": 20,
+  "vatrius": 50,
+  "jurgen": 0,
   "fatum": 100,
   "aethar": 100,
-  "pippin": 30,
+  "pippin": 75,
   "vario": 0,
-  "golagore": 10,
-  "bambaa": 90,
-  "smok": 20,
-  "rin": 40,
-  "zinro": 60,
+  "golagore": 0,
+  "bambaa": 75,
+  "smok": 25,
+  "rin": 50,
+  "zinro": 100,
   "xerxius": 100,
-  "ann": 90,
-  "kaio": 60,
-  "bipper": 10,
-  "argus": 60,
+  "ann": 100,
+  "kaio": 25,
+  "bipper": 25,
+  "argus": 25,
+  "juice": 100,
+  "zeek": 25,
   "azka": 0,
-  "hazak": 80,
-  "eliza": 30,
-  "om": 50,
-  "ora": 80,
+  "hazak": 75,
+  "eliza": 25,
+  "om": 25,
+  "ora": 25,
   "legios": 100,
   "zeal": 100,
-  "aldor": 80,
-  "lei": 30,
-  "ash": 20,
-  "driiar": 20,
-  "tenebris": 20,
+  "aldor": 100,
+  "lei": 25,
+  "ash": 25,
+  "driiar": 0,
+  "tenebris": 25,
   "shai": 0
  },
  "golagore": {
   "beast": 0,
-  "lire": 20,
+  "lire": 50,
   "nigromante": 100,
   "maidas": 0,
-  "monh": 90,
-  "biteroi": 30,
+  "monh": 75,
+  "biteroi": 50,
   "rasho": 0,
-  "takichi": 80,
-  "aracnida": 10,
-  "kazaro": 40,
-  "trelgon": 60,
-  "gaia": 50,
-  "vatrius": 90,
-  "jurgen": 10,
+  "takichi": 75,
+  "aracnida": 50,
+  "kazaro": 50,
+  "trelgon": 25,
+  "gaia": 75,
+  "vatrius": 75,
+  "jurgen": 25,
   "fatum": 100,
-  "aethar": 70,
-  "pippin": 40,
+  "aethar": 100,
+  "pippin": 25,
   "vario": 0,
-  "kiro": 90,
-  "bambaa": 60,
+  "kiro": 100,
+  "bambaa": 75,
   "smok": 0,
-  "rin": 80,
-  "zinro": 20,
+  "rin": 25,
+  "zinro": 50,
   "xerxius": 100,
   "ann": 100,
-  "kaio": 50,
-  "bipper": 60,
-  "argus": 70,
-  "azka": 20,
-  "hazak": 90,
+  "kaio": 100,
+  "bipper": 50,
+  "argus": 25,
+  "juice": 75,
+  "zeek": 50,
+  "azka": 50,
+  "hazak": 100,
   "eliza": 0,
   "om": 100,
-  "ora": 0,
+  "ora": 50,
   "legios": 100,
   "zeal": 100,
-  "aldor": 90,
-  "lei": 100,
+  "aldor": 100,
+  "lei": 75,
   "ash": 100,
-  "driiar": 10,
+  "driiar": 50,
   "tenebris": 100,
-  "shai": 50
+  "shai": 0
  },
  "bambaa": {
   "beast": 0,
-  "lire": 40,
+  "lire": 50,
   "nigromante": 0,
-  "maidas": 10,
-  "monh": 80,
-  "biteroi": 40,
-  "rasho": 40,
-  "takichi": 10,
-  "aracnida": 60,
+  "maidas": 0,
+  "monh": 75,
+  "biteroi": 50,
+  "rasho": 50,
+  "takichi": 0,
+  "aracnida": 50,
   "kazaro": 0,
-  "trelgon": 30,
-  "gaia": 30,
-  "vatrius": 50,
-  "jurgen": 40,
-  "fatum": 30,
-  "aethar": 60,
+  "trelgon": 25,
+  "gaia": 0,
+  "vatrius": 25,
+  "jurgen": 0,
+  "fatum": 100,
+  "aethar": 50,
   "pippin": 50,
-  "vario": 60,
-  "kiro": 10,
-  "golagore": 40,
-  "smok": 40,
+  "vario": 50,
+  "kiro": 25,
+  "golagore": 25,
+  "smok": 25,
   "rin": 0,
-  "zinro": 90,
-  "xerxius": 20,
+  "zinro": 100,
+  "xerxius": 25,
   "ann": 0,
-  "kaio": 50,
+  "kaio": 0,
   "bipper": 100,
-  "argus": 80,
-  "azka": 30,
-  "hazak": 10,
-  "eliza": 70,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 50,
+  "azka": 50,
+  "hazak": 50,
+  "eliza": 50,
   "om": 100,
-  "ora": 70,
+  "ora": 100,
   "legios": 100,
   "zeal": 100,
-  "aldor": 60,
-  "lei": 60,
-  "ash": 90,
-  "driiar": 10,
-  "tenebris": 70,
+  "aldor": 75,
+  "lei": 75,
+  "ash": 50,
+  "driiar": 0,
+  "tenebris": 100,
   "shai": 0
  },
  "smok": {
-  "beast": 70,
-  "lire": 40,
-  "nigromante": 10,
-  "maidas": 20,
-  "monh": 30,
-  "biteroi": 30,
-  "rasho": 40,
+  "beast": 75,
+  "lire": 25,
+  "nigromante": 0,
+  "maidas": 0,
+  "monh": 25,
+  "biteroi": 25,
+  "rasho": 25,
   "takichi": 50,
-  "aracnida": 80,
-  "kazaro": 100,
-  "trelgon": 90,
-  "gaia": 40,
-  "vatrius": 90,
-  "jurgen": 60,
-  "fatum": 30,
+  "aracnida": 75,
+  "kazaro": 50,
+  "trelgon": 100,
+  "gaia": 50,
+  "vatrius": 75,
+  "jurgen": 75,
+  "fatum": 0,
   "aethar": 50,
-  "pippin": 40,
-  "vario": 80,
-  "kiro": 80,
+  "pippin": 25,
+  "vario": 100,
+  "kiro": 75,
   "golagore": 100,
-  "bambaa": 60,
-  "rin": 60,
-  "zinro": 80,
-  "xerxius": 50,
-  "ann": 30,
-  "kaio": 90,
+  "bambaa": 75,
+  "rin": 25,
+  "zinro": 100,
+  "xerxius": 75,
+  "ann": 50,
+  "kaio": 50,
   "bipper": 100,
-  "argus": 90,
-  "azka": 70,
-  "hazak": 70,
+  "argus": 100,
+  "juice": 50,
+  "zeek": 25,
+  "azka": 100,
+  "hazak": 100,
   "eliza": 50,
   "om": 100,
-  "ora": 30,
+  "ora": 50,
   "legios": 100,
-  "zeal": 50,
-  "aldor": 90,
+  "zeal": 100,
+  "aldor": 100,
   "lei": 100,
   "ash": 100,
-  "driiar": 90,
+  "driiar": 100,
   "tenebris": 100,
-  "shai": 40
+  "shai": 75
  },
  "rin": {
-  "beast": 30,
-  "lire": 90,
-  "nigromante": 80,
-  "maidas": 50,
+  "beast": 0,
+  "lire": 100,
+  "nigromante": 100,
+  "maidas": 25,
   "monh": 100,
-  "biteroi": 20,
-  "rasho": 60,
-  "takichi": 10,
-  "aracnida": 30,
-  "kazaro": 40,
-  "trelgon": 60,
-  "gaia": 60,
-  "vatrius": 40,
+  "biteroi": 0,
+  "rasho": 75,
+  "takichi": 0,
+  "aracnida": 50,
+  "kazaro": 50,
+  "trelgon": 25,
+  "gaia": 50,
+  "vatrius": 50,
   "jurgen": 100,
   "fatum": 100,
   "aethar": 100,
-  "pippin": 60,
+  "pippin": 100,
   "vario": 0,
-  "kiro": 60,
-  "golagore": 20,
+  "kiro": 50,
+  "golagore": 75,
   "bambaa": 100,
-  "smok": 40,
-  "zinro": 90,
+  "smok": 75,
+  "zinro": 100,
   "xerxius": 100,
-  "ann": 80,
-  "kaio": 80,
-  "bipper": 40,
-  "argus": 80,
-  "azka": 100,
-  "hazak": 70,
+  "ann": 100,
+  "kaio": 75,
+  "bipper": 25,
+  "argus": 100,
+  "juice": 75,
+  "zeek": 100,
+  "azka": 25,
+  "hazak": 100,
   "eliza": 50,
-  "om": 80,
+  "om": 100,
   "ora": 100,
-  "legios": 90,
+  "legios": 100,
   "zeal": 100,
-  "aldor": 90,
-  "lei": 60,
-  "ash": 30,
-  "driiar": 40,
-  "tenebris": 20,
-  "shai": 30
+  "aldor": 100,
+  "lei": 75,
+  "ash": 0,
+  "driiar": 50,
+  "tenebris": 25,
+  "shai": 0
  },
  "zinro": {
-  "beast": 20,
+  "beast": 0,
   "lire": 0,
   "nigromante": 0,
   "maidas": 0,
   "monh": 0,
-  "biteroi": 20,
+  "biteroi": 25,
   "rasho": 0,
-  "takichi": 20,
-  "aracnida": 70,
-  "kazaro": 10,
-  "trelgon": 60,
-  "gaia": 10,
-  "vatrius": 40,
-  "jurgen": 30,
-  "fatum": 20,
-  "aethar": 20,
-  "pippin": 0,
-  "vario": 40,
-  "kiro": 40,
-  "golagore": 80,
-  "bambaa": 10,
-  "smok": 20,
-  "rin": 10,
-  "xerxius": 0,
-  "ann": 10,
-  "kaio": 10,
+  "takichi": 50,
+  "aracnida": 75,
+  "kazaro": 0,
+  "trelgon": 50,
+  "gaia": 0,
+  "vatrius": 25,
+  "jurgen": 50,
+  "fatum": 0,
+  "aethar": 50,
+  "pippin": 50,
+  "vario": 0,
+  "kiro": 0,
+  "golagore": 50,
+  "bambaa": 0,
+  "smok": 0,
+  "rin": 0,
+  "xerxius": 25,
+  "ann": 0,
+  "kaio": 25,
   "bipper": 100,
   "argus": 50,
-  "azka": 30,
-  "hazak": 80,
-  "eliza": 10,
+  "juice": 75,
+  "zeek": 0,
+  "azka": 50,
+  "hazak": 100,
+  "eliza": 0,
   "om": 100,
-  "ora": 20,
+  "ora": 0,
   "legios": 100,
-  "zeal": 20,
-  "aldor": 100,
+  "zeal": 25,
+  "aldor": 75,
   "lei": 50,
-  "ash": 90,
-  "driiar": 50,
-  "tenebris": 90,
-  "shai": 20
+  "ash": 75,
+  "driiar": 75,
+  "tenebris": 75,
+  "shai": 0
  },
  "xerxius": {
   "beast": 0,
-  "lire": 0,
+  "lire": 25,
   "nigromante": 0,
-  "maidas": 60,
-  "monh": 10,
-  "biteroi": 40,
-  "rasho": 70,
+  "maidas": 25,
+  "monh": 0,
+  "biteroi": 25,
+  "rasho": 50,
   "takichi": 0,
-  "aracnida": 20,
+  "aracnida": 0,
   "kazaro": 0,
   "trelgon": 0,
-  "gaia": 50,
+  "gaia": 25,
   "vatrius": 0,
-  "jurgen": 60,
-  "fatum": 60,
-  "aethar": 90,
-  "pippin": 70,
-  "vario": 80,
+  "jurgen": 25,
+  "fatum": 50,
+  "aethar": 75,
+  "pippin": 25,
+  "vario": 75,
   "kiro": 0,
   "golagore": 0,
-  "bambaa": 80,
-  "smok": 50,
+  "bambaa": 75,
+  "smok": 25,
   "rin": 0,
-  "zinro": 100,
+  "zinro": 75,
   "ann": 0,
   "kaio": 0,
   "bipper": 100,
-  "argus": 100,
+  "argus": 75,
+  "juice": 75,
+  "zeek": 50,
   "azka": 0,
-  "hazak": 20,
-  "eliza": 70,
-  "om": 80,
-  "ora": 70,
-  "legios": 10,
+  "hazak": 0,
+  "eliza": 25,
+  "om": 50,
+  "ora": 100,
+  "legios": 0,
   "zeal": 100,
-  "aldor": 50,
-  "lei": 30,
-  "ash": 40,
+  "aldor": 75,
+  "lei": 0,
+  "ash": 25,
   "driiar": 0,
-  "tenebris": 80,
+  "tenebris": 100,
   "shai": 0
  },
  "ann": {
   "beast": 0,
-  "lire": 60,
-  "nigromante": 50,
+  "lire": 25,
+  "nigromante": 100,
   "maidas": 100,
   "monh": 100,
   "biteroi": 0,
@@ -3978,67 +4080,747 @@ const MATCHUPS = {
   "takichi": 0,
   "aracnida": 100,
   "kazaro": 0,
-  "trelgon": 60,
-  "gaia": 50,
-  "vatrius": 70,
-  "jurgen": 40,
-  "fatum": 100,
+  "trelgon": 75,
+  "gaia": 75,
+  "vatrius": 75,
+  "jurgen": 75,
+  "fatum": 50,
   "aethar": 100,
-  "pippin": 100,
+  "pippin": 75,
   "vario": 0,
-  "kiro": 10,
+  "kiro": 0,
   "golagore": 0,
   "bambaa": 100,
-  "smok": 70,
-  "rin": 20,
-  "zinro": 90,
+  "smok": 50,
+  "rin": 0,
+  "zinro": 100,
   "xerxius": 100,
   "kaio": 0,
-  "bipper": 30,
+  "bipper": 50,
   "argus": 100,
-  "azka": 20,
-  "hazak": 30,
-  "eliza": 30,
-  "om": 70,
-  "ora": 80,
+  "juice": 100,
+  "zeek": 100,
+  "azka": 50,
+  "hazak": 50,
+  "eliza": 0,
+  "om": 100,
+  "ora": 75,
   "legios": 100,
   "zeal": 100,
   "aldor": 100,
   "lei": 100,
   "ash": 0,
-  "driiar": 10,
-  "tenebris": 20,
+  "driiar": 25,
+  "tenebris": 0,
   "shai": 0
  },
  "kaio": {
   "beast": 0,
   "lire": 100,
-  "nigromante": 30,
-  "maidas": 60,
+  "nigromante": 25,
+  "maidas": 75,
   "monh": 100,
   "biteroi": 0,
   "rasho": 0,
-  "takichi": 40,
-  "aracnida": 40,
+  "takichi": 25,
+  "aracnida": 25,
   "kazaro": 0,
   "trelgon": 100,
   "gaia": 100,
-  "vatrius": 80,
+  "vatrius": 100,
   "jurgen": 100,
   "fatum": 50,
   "aethar": 100,
   "pippin": 100,
   "vario": 0,
-  "kiro": 40,
-  "golagore": 50,
-  "bambaa": 50,
-  "smok": 10,
-  "rin": 20,
-  "zinro": 90,
+  "kiro": 75,
+  "golagore": 0,
+  "bambaa": 100,
+  "smok": 50,
+  "rin": 25,
+  "zinro": 75,
   "xerxius": 100,
   "ann": 100,
   "bipper": 100,
   "argus": 100,
+  "juice": 100,
+  "zeek": 75,
+  "azka": 0,
+  "hazak": 100,
+  "eliza": 75,
+  "om": 100,
+  "ora": 100,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 100,
+  "ash": 100,
+  "driiar": 25,
+  "tenebris": 75,
+  "shai": 0
+ },
+ "bipper": {
+  "beast": 25,
+  "lire": 0,
+  "nigromante": 0,
+  "maidas": 0,
+  "monh": 25,
+  "biteroi": 0,
+  "rasho": 25,
+  "takichi": 0,
+  "aracnida": 100,
+  "kazaro": 100,
+  "trelgon": 75,
+  "gaia": 0,
+  "vatrius": 100,
+  "jurgen": 50,
+  "fatum": 0,
+  "aethar": 25,
+  "pippin": 0,
+  "vario": 0,
+  "kiro": 75,
+  "golagore": 50,
+  "bambaa": 0,
+  "smok": 0,
+  "rin": 75,
+  "zinro": 0,
+  "xerxius": 0,
+  "ann": 50,
+  "kaio": 0,
+  "argus": 25,
+  "juice": 0,
+  "zeek": 0,
+  "azka": 75,
+  "hazak": 100,
+  "eliza": 0,
+  "om": 100,
+  "ora": 0,
+  "legios": 100,
+  "zeal": 25,
+  "aldor": 100,
+  "lei": 25,
+  "ash": 50,
+  "driiar": 100,
+  "tenebris": 75,
+  "shai": 25
+ },
+ "argus": {
+  "beast": 25,
+  "lire": 25,
+  "nigromante": 0,
+  "maidas": 0,
+  "monh": 0,
+  "biteroi": 25,
+  "rasho": 0,
+  "takichi": 25,
+  "aracnida": 75,
+  "kazaro": 25,
+  "trelgon": 25,
+  "gaia": 50,
+  "vatrius": 25,
+  "jurgen": 0,
+  "fatum": 50,
+  "aethar": 50,
+  "pippin": 25,
+  "vario": 25,
+  "kiro": 75,
+  "golagore": 75,
+  "bambaa": 25,
+  "smok": 0,
+  "rin": 0,
+  "zinro": 50,
+  "xerxius": 25,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 75,
+  "juice": 25,
+  "zeek": 50,
+  "azka": 0,
+  "hazak": 50,
+  "eliza": 0,
+  "om": 100,
+  "ora": 0,
+  "legios": 75,
+  "zeal": 50,
+  "aldor": 75,
+  "lei": 50,
+  "ash": 100,
+  "driiar": 50,
+  "tenebris": 100,
+  "shai": 25
+ },
+ "juice": {
+  "beast": 25,
+  "lire": 0,
+  "nigromante": 0,
+  "maidas": 0,
+  "monh": 0,
+  "biteroi": 50,
+  "rasho": 0,
+  "takichi": 25,
+  "aracnida": 100,
+  "kazaro": 50,
+  "trelgon": 25,
+  "gaia": 0,
+  "vatrius": 25,
+  "jurgen": 25,
+  "fatum": 25,
+  "aethar": 50,
+  "pippin": 25,
+  "vario": 75,
+  "kiro": 0,
+  "golagore": 25,
+  "bambaa": 25,
+  "smok": 50,
+  "rin": 25,
+  "zinro": 25,
+  "xerxius": 25,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 100,
+  "argus": 75,
+  "zeek": 0,
+  "azka": 25,
+  "hazak": 100,
+  "eliza": 50,
+  "om": 100,
+  "ora": 50,
+  "legios": 100,
+  "zeal": 50,
+  "aldor": 100,
+  "lei": 25,
+  "ash": 50,
+  "driiar": 75,
+  "tenebris": 50,
+  "shai": 0
+ },
+ "zeek": {
+  "beast": 0,
+  "lire": 25,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 25,
+  "biteroi": 25,
+  "rasho": 25,
+  "takichi": 0,
+  "aracnida": 50,
+  "kazaro": 0,
+  "trelgon": 0,
+  "gaia": 75,
+  "vatrius": 75,
+  "jurgen": 75,
+  "fatum": 25,
+  "aethar": 50,
+  "pippin": 50,
+  "vario": 50,
+  "kiro": 75,
+  "golagore": 50,
+  "bambaa": 50,
+  "smok": 75,
+  "rin": 0,
+  "zinro": 100,
+  "xerxius": 50,
+  "ann": 0,
+  "kaio": 25,
+  "bipper": 100,
+  "argus": 50,
+  "juice": 100,
+  "azka": 100,
+  "hazak": 0,
+  "eliza": 100,
+  "om": 100,
+  "ora": 75,
+  "legios": 100,
+  "zeal": 75,
+  "aldor": 100,
+  "lei": 100,
+  "ash": 50,
+  "driiar": 75,
+  "tenebris": 100,
+  "shai": 0
+ },
+ "azka": {
+  "beast": 0,
+  "lire": 25,
+  "nigromante": 100,
+  "maidas": 0,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 50,
+  "aracnida": 25,
+  "kazaro": 0,
+  "trelgon": 100,
+  "gaia": 100,
+  "vatrius": 50,
+  "jurgen": 25,
+  "fatum": 25,
+  "aethar": 100,
+  "pippin": 100,
+  "vario": 25,
+  "kiro": 100,
+  "golagore": 50,
+  "bambaa": 50,
+  "smok": 0,
+  "rin": 75,
+  "zinro": 50,
+  "xerxius": 100,
+  "ann": 50,
+  "kaio": 100,
+  "bipper": 25,
+  "argus": 100,
+  "juice": 75,
+  "zeek": 0,
+  "hazak": 100,
+  "eliza": 25,
+  "om": 75,
+  "ora": 25,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 75,
+  "ash": 0,
+  "driiar": 100,
+  "tenebris": 75,
+  "shai": 25
+ },
+ "hazak": {
+  "beast": 0,
+  "lire": 25,
+  "nigromante": 25,
+  "maidas": 25,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 0,
+  "aracnida": 0,
+  "kazaro": 0,
+  "trelgon": 0,
+  "gaia": 25,
+  "vatrius": 25,
+  "jurgen": 75,
+  "fatum": 50,
+  "aethar": 75,
+  "pippin": 75,
+  "vario": 0,
+  "kiro": 25,
+  "golagore": 0,
+  "bambaa": 50,
+  "smok": 0,
+  "rin": 0,
+  "zinro": 0,
+  "xerxius": 100,
+  "ann": 50,
+  "kaio": 0,
+  "bipper": 0,
+  "argus": 50,
+  "juice": 0,
+  "zeek": 100,
+  "azka": 0,
+  "eliza": 0,
+  "om": 75,
+  "ora": 25,
+  "legios": 100,
+  "zeal": 100,
+  "aldor": 100,
+  "lei": 0,
+  "ash": 0,
+  "driiar": 0,
+  "tenebris": 0,
+  "shai": 0
+ },
+ "eliza": {
+  "beast": 50,
+  "lire": 25,
+  "nigromante": 0,
+  "maidas": 0,
+  "monh": 25,
+  "biteroi": 75,
+  "rasho": 50,
+  "takichi": 25,
+  "aracnida": 75,
+  "kazaro": 50,
+  "trelgon": 100,
+  "gaia": 25,
+  "vatrius": 50,
+  "jurgen": 75,
+  "fatum": 25,
+  "aethar": 75,
+  "pippin": 75,
+  "vario": 50,
+  "kiro": 75,
+  "golagore": 100,
+  "bambaa": 50,
+  "smok": 50,
+  "rin": 50,
+  "zinro": 100,
+  "xerxius": 75,
+  "ann": 100,
+  "kaio": 25,
+  "bipper": 100,
+  "argus": 100,
+  "juice": 50,
+  "zeek": 0,
+  "azka": 75,
+  "hazak": 100,
+  "om": 100,
+  "ora": 0,
+  "legios": 100,
+  "zeal": 75,
+  "aldor": 100,
+  "lei": 75,
+  "ash": 75,
+  "driiar": 50,
+  "tenebris": 75,
+  "shai": 0
+ },
+ "om": {
+  "beast": 0,
+  "lire": 0,
+  "nigromante": 0,
+  "maidas": 0,
+  "monh": 25,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 0,
+  "aracnida": 0,
+  "kazaro": 0,
+  "trelgon": 75,
+  "gaia": 0,
+  "vatrius": 0,
+  "jurgen": 0,
+  "fatum": 0,
+  "aethar": 25,
+  "pippin": 25,
+  "vario": 0,
+  "kiro": 75,
+  "golagore": 0,
+  "bambaa": 0,
+  "smok": 0,
+  "rin": 0,
+  "zinro": 0,
+  "xerxius": 50,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 0,
+  "argus": 0,
+  "juice": 0,
+  "zeek": 0,
+  "azka": 25,
+  "hazak": 25,
+  "eliza": 0,
+  "ora": 0,
+  "legios": 100,
+  "zeal": 50,
+  "aldor": 25,
+  "lei": 25,
+  "ash": 0,
+  "driiar": 0,
+  "tenebris": 0,
+  "shai": 0
+ },
+ "ora": {
+  "beast": 25,
+  "lire": 50,
+  "nigromante": 25,
+  "maidas": 0,
+  "monh": 25,
+  "biteroi": 50,
+  "rasho": 0,
+  "takichi": 25,
+  "aracnida": 75,
+  "kazaro": 50,
+  "trelgon": 50,
+  "gaia": 50,
+  "vatrius": 25,
+  "jurgen": 0,
+  "fatum": 50,
+  "aethar": 100,
+  "pippin": 75,
+  "vario": 100,
+  "kiro": 75,
+  "golagore": 50,
+  "bambaa": 0,
+  "smok": 50,
+  "rin": 0,
+  "zinro": 100,
+  "xerxius": 0,
+  "ann": 25,
+  "kaio": 0,
+  "bipper": 100,
+  "argus": 100,
+  "juice": 50,
+  "zeek": 25,
+  "azka": 75,
+  "hazak": 75,
+  "eliza": 100,
+  "om": 100,
+  "legios": 75,
+  "zeal": 50,
+  "aldor": 75,
+  "lei": 75,
+  "ash": 75,
+  "driiar": 0,
+  "tenebris": 100,
+  "shai": 25
+ },
+ "legios": {
+  "beast": 0,
+  "lire": 75,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 75,
+  "biteroi": 50,
+  "rasho": 0,
+  "takichi": 0,
+  "aracnida": 0,
+  "kazaro": 0,
+  "trelgon": 0,
+  "gaia": 75,
+  "vatrius": 0,
+  "jurgen": 0,
+  "fatum": 0,
+  "aethar": 0,
+  "pippin": 25,
+  "vario": 0,
+  "kiro": 0,
+  "golagore": 0,
+  "bambaa": 0,
+  "smok": 0,
+  "rin": 0,
+  "zinro": 0,
+  "xerxius": 100,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 0,
+  "argus": 25,
+  "juice": 0,
+  "zeek": 0,
+  "azka": 0,
+  "hazak": 0,
+  "eliza": 0,
+  "om": 0,
+  "ora": 25,
+  "zeal": 75,
+  "aldor": 0,
+  "lei": 0,
+  "ash": 0,
+  "driiar": 0,
+  "tenebris": 0,
+  "shai": 0
+ },
+ "zeal": {
+  "beast": 0,
+  "lire": 25,
+  "nigromante": 0,
+  "maidas": 25,
+  "monh": 0,
+  "biteroi": 50,
+  "rasho": 25,
+  "takichi": 0,
+  "aracnida": 0,
+  "kazaro": 0,
+  "trelgon": 0,
+  "gaia": 0,
+  "vatrius": 0,
+  "jurgen": 0,
+  "fatum": 75,
+  "aethar": 50,
+  "pippin": 25,
+  "vario": 50,
+  "kiro": 0,
+  "golagore": 0,
+  "bambaa": 0,
+  "smok": 0,
+  "rin": 0,
+  "zinro": 75,
+  "xerxius": 0,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 75,
+  "argus": 50,
+  "juice": 50,
+  "zeek": 25,
+  "azka": 0,
+  "hazak": 0,
+  "eliza": 25,
+  "om": 50,
+  "ora": 50,
+  "legios": 25,
+  "aldor": 0,
+  "lei": 50,
+  "ash": 25,
+  "driiar": 0,
+  "tenebris": 100,
+  "shai": 0
+ },
+ "aldor": {
+  "beast": 0,
+  "lire": 25,
+  "nigromante": 50,
+  "maidas": 0,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 0,
+  "aracnida": 0,
+  "kazaro": 0,
+  "trelgon": 0,
+  "gaia": 0,
+  "vatrius": 0,
+  "jurgen": 0,
+  "fatum": 50,
+  "aethar": 50,
+  "pippin": 0,
+  "vario": 0,
+  "kiro": 0,
+  "golagore": 0,
+  "bambaa": 25,
+  "smok": 0,
+  "rin": 0,
+  "zinro": 25,
+  "xerxius": 25,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 0,
+  "argus": 25,
+  "juice": 0,
+  "zeek": 0,
+  "azka": 0,
+  "hazak": 0,
+  "eliza": 0,
+  "om": 75,
+  "ora": 25,
+  "legios": 100,
+  "zeal": 100,
+  "lei": 0,
+  "ash": 25,
+  "driiar": 0,
+  "tenebris": 0,
+  "shai": 0
+ },
+ "lei": {
+  "beast": 50,
+  "lire": 50,
+  "nigromante": 50,
+  "maidas": 25,
+  "monh": 50,
+  "biteroi": 0,
+  "rasho": 25,
+  "takichi": 0,
+  "aracnida": 50,
+  "kazaro": 75,
+  "trelgon": 0,
+  "gaia": 25,
+  "vatrius": 50,
+  "jurgen": 25,
+  "fatum": 75,
+  "aethar": 25,
+  "pippin": 75,
+  "vario": 0,
+  "kiro": 75,
+  "golagore": 25,
+  "bambaa": 25,
+  "smok": 0,
+  "rin": 25,
+  "zinro": 50,
+  "xerxius": 100,
+  "ann": 0,
+  "kaio": 0,
+  "bipper": 75,
+  "argus": 50,
+  "juice": 75,
+  "zeek": 0,
+  "azka": 25,
+  "hazak": 100,
+  "eliza": 25,
+  "om": 75,
+  "ora": 25,
+  "legios": 100,
+  "zeal": 50,
+  "aldor": 100,
+  "ash": 25,
+  "driiar": 50,
+  "tenebris": 25,
+  "shai": 0
+ },
+ "ash": {
+  "beast": 0,
+  "lire": 0,
+  "nigromante": 25,
+  "maidas": 50,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 100,
+  "aracnida": 50,
+  "kazaro": 25,
+  "trelgon": 0,
+  "gaia": 0,
+  "vatrius": 100,
+  "jurgen": 50,
+  "fatum": 50,
+  "aethar": 0,
+  "pippin": 50,
+  "vario": 0,
+  "kiro": 75,
+  "golagore": 0,
+  "bambaa": 50,
+  "smok": 0,
+  "rin": 100,
+  "zinro": 25,
+  "xerxius": 75,
+  "ann": 100,
+  "kaio": 0,
+  "bipper": 50,
+  "argus": 0,
+  "juice": 50,
+  "zeek": 50,
+  "azka": 100,
+  "hazak": 100,
+  "eliza": 25,
+  "om": 100,
+  "ora": 25,
+  "legios": 100,
+  "zeal": 75,
+  "aldor": 75,
+  "lei": 75,
+  "driiar": 0,
+  "tenebris": 100,
+  "shai": 0
+ },
+ "driiar": {
+  "beast": 50,
+  "lire": 75,
+  "nigromante": 50,
+  "maidas": 75,
+  "monh": 100,
+  "biteroi": 0,
+  "rasho": 0,
+  "takichi": 50,
+  "aracnida": 75,
+  "kazaro": 75,
+  "trelgon": 100,
+  "gaia": 50,
+  "vatrius": 100,
+  "jurgen": 100,
+  "fatum": 100,
+  "aethar": 75,
+  "pippin": 25,
+  "vario": 0,
+  "kiro": 100,
+  "golagore": 50,
+  "bambaa": 100,
+  "smok": 0,
+  "rin": 50,
+  "zinro": 25,
+  "xerxius": 100,
+  "ann": 75,
+  "kaio": 75,
+  "bipper": 0,
+  "argus": 50,
+  "juice": 25,
+  "zeek": 25,
   "azka": 0,
   "hazak": 100,
   "eliza": 50,
@@ -4047,659 +4829,103 @@ const MATCHUPS = {
   "legios": 100,
   "zeal": 100,
   "aldor": 100,
-  "lei": 100,
+  "lei": 50,
   "ash": 100,
-  "driiar": 30,
-  "tenebris": 70,
-  "shai": 10
- },
- "bipper": {
-  "beast": 30,
-  "lire": 0,
-  "nigromante": 0,
-  "maidas": 0,
-  "monh": 40,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 10,
-  "aracnida": 100,
-  "kazaro": 50,
-  "trelgon": 60,
-  "gaia": 0,
-  "vatrius": 90,
-  "jurgen": 10,
-  "fatum": 30,
-  "aethar": 10,
-  "pippin": 10,
-  "vario": 0,
-  "kiro": 90,
-  "golagore": 40,
-  "bambaa": 0,
-  "smok": 0,
-  "rin": 60,
-  "zinro": 0,
-  "xerxius": 0,
-  "ann": 70,
-  "kaio": 0,
-  "argus": 10,
-  "azka": 40,
-  "hazak": 100,
-  "eliza": 0,
-  "om": 100,
-  "ora": 0,
-  "legios": 100,
-  "zeal": 50,
-  "aldor": 100,
-  "lei": 10,
-  "ash": 50,
-  "driiar": 30,
-  "tenebris": 90,
-  "shai": 20
- },
- "argus": {
-  "beast": 20,
-  "lire": 10,
-  "nigromante": 0,
-  "maidas": 0,
-  "monh": 20,
-  "biteroi": 20,
-  "rasho": 0,
-  "takichi": 0,
-  "aracnida": 100,
-  "kazaro": 70,
-  "trelgon": 20,
-  "gaia": 10,
-  "vatrius": 60,
-  "jurgen": 30,
-  "fatum": 10,
-  "aethar": 20,
-  "pippin": 10,
-  "vario": 20,
-  "kiro": 40,
-  "golagore": 30,
-  "bambaa": 20,
-  "smok": 10,
-  "rin": 20,
-  "zinro": 50,
-  "xerxius": 0,
-  "ann": 0,
-  "kaio": 0,
-  "bipper": 90,
-  "azka": 10,
-  "hazak": 70,
-  "eliza": 20,
-  "om": 100,
-  "ora": 0,
-  "legios": 90,
-  "zeal": 30,
-  "aldor": 50,
-  "lei": 40,
-  "ash": 70,
-  "driiar": 30,
-  "tenebris": 90,
-  "shai": 0
- },
- "azka": {
-  "beast": 20,
-  "lire": 50,
-  "nigromante": 100,
-  "maidas": 0,
-  "monh": 100,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 30,
-  "aracnida": 50,
-  "kazaro": 20,
-  "trelgon": 90,
-  "gaia": 100,
-  "vatrius": 20,
-  "jurgen": 20,
-  "fatum": 40,
-  "aethar": 100,
-  "pippin": 80,
-  "vario": 0,
-  "kiro": 100,
-  "golagore": 80,
-  "bambaa": 70,
-  "smok": 30,
-  "rin": 0,
-  "zinro": 70,
-  "xerxius": 100,
-  "ann": 80,
-  "kaio": 100,
-  "bipper": 60,
-  "argus": 90,
-  "hazak": 100,
-  "eliza": 30,
-  "om": 90,
-  "ora": 60,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 50,
-  "ash": 10,
-  "driiar": 90,
-  "tenebris": 70,
-  "shai": 50
- },
- "hazak": {
-  "beast": 0,
-  "lire": 10,
-  "nigromante": 20,
-  "maidas": 40,
-  "monh": 100,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 0,
-  "aracnida": 0,
-  "kazaro": 0,
-  "trelgon": 20,
-  "gaia": 20,
-  "vatrius": 10,
-  "jurgen": 60,
-  "fatum": 60,
-  "aethar": 70,
-  "pippin": 50,
-  "vario": 0,
-  "kiro": 20,
-  "golagore": 10,
-  "bambaa": 90,
-  "smok": 30,
-  "rin": 30,
-  "zinro": 20,
-  "xerxius": 80,
-  "ann": 70,
-  "kaio": 0,
-  "bipper": 0,
-  "argus": 30,
-  "azka": 0,
-  "eliza": 0,
-  "om": 90,
-  "ora": 30,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 90,
-  "lei": 20,
-  "ash": 0,
-  "driiar": 0,
-  "tenebris": 20,
-  "shai": 0
- },
- "eliza": {
-  "beast": 30,
-  "lire": 0,
-  "nigromante": 20,
-  "maidas": 0,
-  "monh": 0,
-  "biteroi": 40,
-  "rasho": 30,
-  "takichi": 20,
-  "aracnida": 90,
-  "kazaro": 20,
-  "trelgon": 100,
-  "gaia": 20,
-  "vatrius": 70,
-  "jurgen": 50,
-  "fatum": 20,
-  "aethar": 60,
-  "pippin": 40,
-  "vario": 60,
-  "kiro": 70,
-  "golagore": 100,
-  "bambaa": 30,
-  "smok": 50,
-  "rin": 50,
-  "zinro": 90,
-  "xerxius": 30,
-  "ann": 70,
-  "kaio": 50,
-  "bipper": 100,
-  "argus": 80,
-  "azka": 70,
-  "hazak": 100,
-  "om": 100,
-  "ora": 30,
-  "legios": 100,
-  "zeal": 40,
-  "aldor": 100,
-  "lei": 70,
-  "ash": 90,
-  "driiar": 100,
-  "tenebris": 90,
-  "shai": 10
- },
- "om": {
-  "beast": 0,
-  "lire": 0,
-  "nigromante": 0,
-  "maidas": 0,
-  "monh": 30,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 0,
-  "aracnida": 0,
-  "kazaro": 0,
-  "trelgon": 30,
-  "gaia": 0,
-  "vatrius": 10,
-  "jurgen": 0,
-  "fatum": 10,
-  "aethar": 0,
-  "pippin": 10,
-  "vario": 0,
-  "kiro": 50,
-  "golagore": 0,
-  "bambaa": 0,
-  "smok": 0,
-  "rin": 20,
-  "zinro": 0,
-  "xerxius": 20,
-  "ann": 30,
-  "kaio": 0,
-  "bipper": 0,
-  "argus": 0,
-  "azka": 10,
-  "hazak": 10,
-  "eliza": 0,
-  "ora": 0,
-  "legios": 90,
-  "zeal": 70,
-  "aldor": 70,
-  "lei": 0,
-  "ash": 0,
-  "driiar": 0,
-  "tenebris": 0,
-  "shai": 0
- },
- "ora": {
-  "beast": 10,
-  "lire": 20,
-  "nigromante": 0,
-  "maidas": 0,
-  "monh": 0,
-  "biteroi": 40,
-  "rasho": 30,
-  "takichi": 0,
-  "aracnida": 90,
-  "kazaro": 40,
-  "trelgon": 40,
-  "gaia": 30,
-  "vatrius": 30,
-  "jurgen": 20,
-  "fatum": 30,
-  "aethar": 70,
-  "pippin": 60,
-  "vario": 40,
-  "kiro": 20,
-  "golagore": 100,
-  "bambaa": 30,
-  "smok": 70,
-  "rin": 0,
-  "zinro": 80,
-  "xerxius": 30,
-  "ann": 20,
-  "kaio": 0,
-  "bipper": 100,
-  "argus": 100,
-  "azka": 40,
-  "hazak": 70,
-  "eliza": 70,
-  "om": 100,
-  "legios": 70,
-  "zeal": 60,
-  "aldor": 100,
-  "lei": 60,
-  "ash": 40,
-  "driiar": 20,
-  "tenebris": 80,
-  "shai": 30
- },
- "legios": {
-  "beast": 0,
-  "lire": 60,
-  "nigromante": 0,
-  "maidas": 0,
-  "monh": 100,
-  "biteroi": 60,
-  "rasho": 0,
-  "takichi": 0,
-  "aracnida": 0,
-  "kazaro": 10,
-  "trelgon": 0,
-  "gaia": 70,
-  "vatrius": 0,
-  "jurgen": 0,
-  "fatum": 0,
-  "aethar": 50,
-  "pippin": 30,
-  "vario": 0,
-  "kiro": 0,
-  "golagore": 0,
-  "bambaa": 0,
-  "smok": 0,
-  "rin": 10,
-  "zinro": 0,
-  "xerxius": 90,
-  "ann": 0,
-  "kaio": 0,
-  "bipper": 0,
-  "argus": 10,
-  "azka": 0,
-  "hazak": 0,
-  "eliza": 0,
-  "om": 10,
-  "ora": 30,
-  "zeal": 80,
-  "aldor": 40,
-  "lei": 10,
-  "ash": 0,
-  "driiar": 0,
-  "tenebris": 0,
-  "shai": 0
- },
- "zeal": {
-  "beast": 0,
-  "lire": 10,
-  "nigromante": 0,
-  "maidas": 0,
-  "monh": 0,
-  "biteroi": 50,
-  "rasho": 50,
-  "takichi": 0,
-  "aracnida": 0,
-  "kazaro": 0,
-  "trelgon": 0,
-  "gaia": 40,
-  "vatrius": 0,
-  "jurgen": 40,
-  "fatum": 50,
-  "aethar": 40,
-  "pippin": 20,
-  "vario": 40,
-  "kiro": 0,
-  "golagore": 0,
-  "bambaa": 0,
-  "smok": 50,
-  "rin": 0,
-  "zinro": 80,
-  "xerxius": 0,
-  "ann": 0,
-  "kaio": 0,
-  "bipper": 50,
-  "argus": 70,
-  "azka": 0,
-  "hazak": 0,
-  "eliza": 60,
-  "om": 30,
-  "ora": 40,
-  "legios": 20,
-  "aldor": 0,
-  "lei": 40,
-  "ash": 0,
-  "driiar": 0,
-  "tenebris": 60,
-  "shai": 0
- },
- "aldor": {
-  "beast": 0,
-  "lire": 10,
-  "nigromante": 100,
-  "maidas": 20,
-  "monh": 90,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 0,
-  "aracnida": 0,
-  "kazaro": 0,
-  "trelgon": 0,
-  "gaia": 50,
-  "vatrius": 0,
-  "jurgen": 30,
-  "fatum": 80,
-  "aethar": 80,
-  "pippin": 20,
-  "vario": 0,
-  "kiro": 20,
-  "golagore": 10,
-  "bambaa": 40,
-  "smok": 10,
-  "rin": 10,
-  "zinro": 0,
-  "xerxius": 50,
-  "ann": 0,
-  "kaio": 0,
-  "bipper": 0,
-  "argus": 50,
-  "azka": 0,
-  "hazak": 10,
-  "eliza": 0,
-  "om": 30,
-  "ora": 0,
-  "legios": 60,
-  "zeal": 100,
-  "lei": 0,
-  "ash": 0,
-  "driiar": 0,
-  "tenebris": 0,
-  "shai": 0
- },
- "lei": {
-  "beast": 10,
-  "lire": 40,
-  "nigromante": 20,
-  "maidas": 30,
-  "monh": 40,
-  "biteroi": 10,
-  "rasho": 10,
-  "takichi": 0,
-  "aracnida": 30,
-  "kazaro": 50,
-  "trelgon": 0,
-  "gaia": 20,
-  "vatrius": 30,
-  "jurgen": 20,
-  "fatum": 70,
-  "aethar": 30,
-  "pippin": 60,
-  "vario": 0,
-  "kiro": 70,
-  "golagore": 0,
-  "bambaa": 40,
-  "smok": 0,
-  "rin": 40,
-  "zinro": 50,
-  "xerxius": 70,
-  "ann": 0,
-  "kaio": 0,
-  "bipper": 90,
-  "argus": 60,
-  "azka": 50,
-  "hazak": 80,
-  "eliza": 30,
-  "om": 100,
-  "ora": 40,
-  "legios": 90,
-  "zeal": 60,
-  "aldor": 100,
-  "ash": 50,
-  "driiar": 30,
-  "tenebris": 20,
-  "shai": 40
- },
- "ash": {
-  "beast": 0,
-  "lire": 10,
-  "nigromante": 10,
-  "maidas": 20,
-  "monh": 100,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 100,
-  "aracnida": 60,
-  "kazaro": 40,
-  "trelgon": 0,
-  "gaia": 10,
-  "vatrius": 100,
-  "jurgen": 10,
-  "fatum": 70,
-  "aethar": 10,
-  "pippin": 0,
-  "vario": 0,
-  "kiro": 80,
-  "golagore": 0,
-  "bambaa": 10,
-  "smok": 0,
-  "rin": 70,
-  "zinro": 10,
-  "xerxius": 60,
-  "ann": 100,
-  "kaio": 0,
-  "bipper": 50,
-  "argus": 30,
-  "azka": 90,
-  "hazak": 100,
-  "eliza": 10,
-  "om": 100,
-  "ora": 60,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 50,
-  "driiar": 40,
-  "tenebris": 100,
-  "shai": 0
- },
- "driiar": {
-  "beast": 30,
-  "lire": 20,
-  "nigromante": 40,
-  "maidas": 70,
-  "monh": 100,
-  "biteroi": 0,
-  "rasho": 0,
-  "takichi": 70,
-  "aracnida": 50,
-  "kazaro": 40,
-  "trelgon": 90,
-  "gaia": 40,
-  "vatrius": 100,
-  "jurgen": 90,
-  "fatum": 90,
-  "aethar": 70,
-  "pippin": 30,
-  "vario": 0,
-  "kiro": 80,
-  "golagore": 90,
-  "bambaa": 90,
-  "smok": 10,
-  "rin": 60,
-  "zinro": 50,
-  "xerxius": 100,
-  "ann": 90,
-  "kaio": 70,
-  "bipper": 70,
-  "argus": 70,
-  "azka": 10,
-  "hazak": 100,
-  "eliza": 0,
-  "om": 100,
-  "ora": 80,
-  "legios": 100,
-  "zeal": 100,
-  "aldor": 100,
-  "lei": 70,
-  "ash": 60,
-  "tenebris": 80,
-  "shai": 10
+  "tenebris": 50,
+  "shai": 25
  },
  "tenebris": {
-  "beast": 30,
-  "lire": 10,
-  "nigromante": 10,
-  "maidas": 10,
-  "monh": 30,
+  "beast": 25,
+  "lire": 0,
+  "nigromante": 50,
+  "maidas": 25,
+  "monh": 25,
   "biteroi": 0,
   "rasho": 0,
-  "takichi": 40,
-  "aracnida": 30,
-  "kazaro": 60,
-  "trelgon": 10,
-  "gaia": 10,
-  "vatrius": 90,
-  "jurgen": 10,
-  "fatum": 30,
-  "aethar": 30,
+  "takichi": 25,
+  "aracnida": 0,
+  "kazaro": 25,
+  "trelgon": 0,
+  "gaia": 0,
+  "vatrius": 100,
+  "jurgen": 0,
+  "fatum": 100,
+  "aethar": 25,
   "pippin": 0,
   "vario": 0,
-  "kiro": 80,
+  "kiro": 75,
   "golagore": 0,
-  "bambaa": 30,
+  "bambaa": 0,
   "smok": 0,
-  "rin": 80,
-  "zinro": 10,
-  "xerxius": 20,
-  "ann": 80,
-  "kaio": 30,
-  "bipper": 10,
-  "argus": 10,
-  "azka": 30,
-  "hazak": 80,
-  "eliza": 10,
+  "rin": 75,
+  "zinro": 25,
+  "xerxius": 0,
+  "ann": 100,
+  "kaio": 25,
+  "bipper": 25,
+  "argus": 0,
+  "juice": 50,
+  "zeek": 0,
+  "azka": 25,
+  "hazak": 100,
+  "eliza": 25,
   "om": 100,
-  "ora": 20,
+  "ora": 0,
   "legios": 100,
-  "zeal": 40,
+  "zeal": 0,
   "aldor": 100,
-  "lei": 80,
+  "lei": 75,
   "ash": 0,
-  "driiar": 20,
+  "driiar": 50,
   "shai": 100
  },
  "shai": {
-  "beast": 90,
-  "lire": 100,
-  "nigromante": 80,
-  "maidas": 50,
+  "beast": 25,
+  "lire": 75,
+  "nigromante": 50,
+  "maidas": 25,
   "monh": 100,
   "biteroi": 0,
   "rasho": 0,
-  "takichi": 90,
-  "aracnida": 30,
-  "kazaro": 40,
+  "takichi": 50,
+  "aracnida": 50,
+  "kazaro": 75,
   "trelgon": 100,
-  "gaia": 90,
+  "gaia": 100,
   "vatrius": 100,
   "jurgen": 100,
-  "fatum": 100,
+  "fatum": 75,
   "aethar": 100,
-  "pippin": 80,
+  "pippin": 100,
   "vario": 0,
   "kiro": 100,
-  "golagore": 50,
+  "golagore": 100,
   "bambaa": 100,
-  "smok": 60,
-  "rin": 70,
-  "zinro": 80,
+  "smok": 25,
+  "rin": 100,
+  "zinro": 100,
   "xerxius": 100,
   "ann": 100,
-  "kaio": 90,
-  "bipper": 80,
-  "argus": 100,
-  "azka": 50,
+  "kaio": 100,
+  "bipper": 75,
+  "argus": 75,
+  "juice": 100,
+  "zeek": 100,
+  "azka": 75,
   "hazak": 100,
-  "eliza": 90,
+  "eliza": 100,
   "om": 100,
-  "ora": 70,
+  "ora": 75,
   "legios": 100,
   "zeal": 100,
   "aldor": 100,
-  "lei": 60,
+  "lei": 100,
   "ash": 100,
-  "driiar": 90,
+  "driiar": 75,
   "tenebris": 0
  }
 };
-const MATCHUPS_INFO = { fecha: '2026-11-28', duelos: 10 };
+const MATCHUPS_INFO = { fecha: '2026-12-01', duelos: 4 };
 
 // ===== sprites.js =====
 // =====================================================================
@@ -8341,6 +8567,199 @@ function katanaAzkaRot(a, vaina = false) {
   }
   const c = aCanvas(contornear(dst)); cacheKatanaAzka.set(key, c); return c;
 }
+// Seba (29-11 r2): Juice (Renegados) — pelo largo revuelto que le tapa la cara, ojos verdes, máscara de gas negra con filtro verde, tubo verde del tanque a la máscara, abrigo largo raído que cae en tiras, brazos pálidos, frasco verde en el cinto
+const JUICE_GRANDE = [
+  [
+    '....kGk.k.kk.k....',
+    '...kGlk.knk2nk....',
+    '..kGlkkn2n2nn2k...',
+    '.kGlkkn22nnn2n2k..',
+    'kbbkkkn2nnn2nnnk..',
+    'kGlkk2n244422n2k..',
+    'klGkkn2kl44lk2nk..',
+    'kGlkkn4kkkkkk4k...',
+    'kGGkk.knk1n1kk....',
+    'klGkk.kn1GlGk2k...',
+    'kbbkWpkkGlGkkWk...',
+    '..kWpWk4k4k4kpWk..',
+    '..kWpWk44G44kWpWk.',
+    '.k44kWk44l44kWk44k',
+    '.k4kkWkwOGOwkWkk4k',
+    '.k4k.kWkGlGkkWk.k4',
+    '..kk.kWk2k22kpWk.k',
+    '....kWpk2k22kWpk..',
+    '....kWk22k22kkWpk.',
+    '...kWpk22kk22kWpk.',
+    '...kWk.k2k.k2kkWk.',
+    '..kWpk.k2k.k2k.kWk',
+    '..kkk.k11k.k11k.kk',
+    '.....k111k.k111k..',
+  ],
+  [
+    '....kGk.k.kk.k....',
+    '...kGlk.knk2nk....',
+    '..kGlkkn2n2nn2k...',
+    '.kGlkkn22nnn2n2k..',
+    'kbbkkkn2nnn2nnnk..',
+    'kGlkk2n244422n2k..',
+    'klGkkn2kl44lk2nk..',
+    'kGlkkn4kkkkkk4k...',
+    'kGGkk.knk1n1kk....',
+    'klGkk.kn1GlGk2k...',
+    'kbbkWpkkGlGkkWk...',
+    '..kWpWk4k4k4kpWk..',
+    '..kWpWk44G44kWpWk.',
+    '.k44kWk44l44kWk44k',
+    '.k4kkWkwOGOwkWkk4k',
+    '.k4k.kWkGlGkkWk.k4',
+    '..kk.kWk2k22kpWk.k',
+    '....kWpk2k22kWpk..',
+    '....kWk22k22kkWpk.',
+    '...kWpk22kk22kWpk.',
+    '...kWk.k2k.k2kkWk.',
+    '..kWp.k11k.k2k.kWk',
+    '..kkkk111k.k11k.kk',
+    '...........k111k..',
+  ],
+  [
+    '....kGk.k.kk.k....',
+    '...kGlk.knk2nk....',
+    '..kGlkkn2n2nn2k...',
+    '.kGlkkn22nnn2n2k..',
+    'kbbkkkn2nnn2nnnk..',
+    'kGlkk2n244422n2k..',
+    'klGkkn2kl44lk2nk..',
+    'kGlkkn4kkkkkk4k...',
+    'kGGkk.knk1n1kk....',
+    'klGkk.kn1GlGk2k...',
+    'kbbkWpkkGlGkkWk...',
+    '..kWpWk4k4k4kpWk..',
+    '..kWpWk44G44kWpWk.',
+    '.k44kWk44l44kWk44k',
+    '.k4kkWkwOGOwkWkk4k',
+    '.k4k.kWkGlGkkWk.k4',
+    '..kk.kWk2k22kpWk.k',
+    '....kWpk2k22kWpk..',
+    '....kWk22k22kkWpk.',
+    '...kWpk22kk22kWpk.',
+    '...kWk.k2k.k2k.Wk.',
+    '..kWpk.k2k.k11kkWk',
+    '..kkk.k11k.k111.kk',
+    '.....k111k.....k..',
+  ],
+];
+const JUICE_OJOS = [[8, 6], [11, 6]], JUICE_GAS = [[1, 3], [5, 0], [9, 9], [9, 12], [9, 15]];   // Seba (29-11 r4): tanque más grande atrás (18 de ancho)   // ojos y puntos de donde sale gas
+function juiceGrande(frame) { return grandeDe('ju' + frame, 18, 24, JUICE_GRANDE[frame]); }
+// Seba (01-12): Zeek (Renegados) — payaso que respira fuego: gorro de bufón morado/rojo con cascabeles dorados, cara blanca con sonrisa de dientes, nariz roja, gorguera, traje de rombos morado y rojo; versión gorda para la ulti
+const ZEEK_GRANDE = [   // Seba (01-12 r2): modelo nuevo — de frente, gorro de 3 puntas firme con cascabeles, mechones morados, maquillaje negro con ojos rojos, nariz roja, sonrisa de dientes, gorguera, traje de rombos y zapatos curvos
+  [
+    'O.......O.......O',
+    'kk.....kOk.....kk',
+    '.kRk...kDk...kRk.',
+    '.kRRk.kDDDk.kRRk.',
+    '..kRRkDDADDkRRk..',
+    '..kRRRDDADDRRRk..',
+    '..kyOyyyOyyyOyk..',
+    '.kMkqqqqqqqqqkMk.',
+    'kMMqkkkqqqkkkqMMk',
+    'kMkqkekqqqkekqkMk',
+    '.kMqqkqqqqqkqqMk.',
+    '..kqrqqeeeqqrqk..',
+    '..kqrrrrrrrrrqk..',
+    '...krqkqkqkqrk...',
+    '....krrrrrrrk....',
+    '.kqPqPqPqPqPqPqk.',
+    '.kPqPqPqPqPqPqPk.',
+    'kqkkRDkDRDkDRkkqk',
+    'kqqkDRkyOykRDkqqk',
+    '..kDRDRDRDRDRDk..',
+    '..kRDRDk.kDRDRk..',
+    '...kDRk...kRDk...',
+    '..kRRRk...kRRRk..',
+    '.kOrrk.....krrOk.',
+  ],
+  [
+    'O.......O.......O',
+    'kk.....kOk.....kk',
+    '.kRk...kDk...kRk.',
+    '.kRRk.kDDDk.kRRk.',
+    '..kRRkDDADDkRRk..',
+    '..kRRRDDADDRRRk..',
+    '..kyOyyyOyyyOyk..',
+    '.kMkqqqqqqqqqkMk.',
+    'kMMqkkkqqqkkkqMMk',
+    'kMkqkekqqqkekqkMk',
+    '.kMqqkqqqqqkqqMk.',
+    '..kqrqqeeeqqrqk..',
+    '..kqrrrrrrrrrqk..',
+    '...krqkqkqkqrk...',
+    '....krrrrrrrk....',
+    '.kqPqPqPqPqPqPqk.',
+    '.kPqPqPqPqPqPqPk.',
+    'kqkkRDkDRDkDRkkqk',
+    'kqqkDRkyOykRDkqqk',
+    '..kRDRDkRDRDRDk..',
+    '...kDRk..kDRDRk..',
+    '..kRRRk...kRDk...',
+    '.kOrrk....kRRRk..',
+    '...........krrOk.',
+  ],
+  [
+    'O.......O.......O',
+    'kk.....kOk.....kk',
+    '.kRk...kDk...kRk.',
+    '.kRRk.kDDDk.kRRk.',
+    '..kRRkDDADDkRRk..',
+    '..kRRRDDADDRRRk..',
+    '..kyOyyyOyyyOyk..',
+    '.kMkqqqqqqqqqkMk.',
+    'kMMqkkkqqqkkkqMMk',
+    'kMkqkekqqqkekqkMk',
+    '.kMqqkqqqqqkqqMk.',
+    '..kqrqqeeeqqrqk..',
+    '..kqrrrrrrrrrqk..',
+    '...krqkqkqkqrk...',
+    '....krrrrrrrk....',
+    '.kqPqPqPqPqPqPqk.',
+    '.kPqPqPqPqPqPqPk.',
+    'kqkkRDkDRDkDRkkqk',
+    'kqqkDRkyOykRDkqqk',
+    '..kDRDRDRkDRDRk..',
+    '..kRDRDk..kRDk...',
+    '...kDRk...kRRRk..',
+    '..kRRRk....krrOk.',
+    '.kOrrk...........',
+  ],
+];
+const ZEEK_GORDO = [
+  '..O.......O.......O..',
+  '..kk.....kOk.....kk..',
+  '...kRk...kDk...kRk...',
+  '...kRRk.kDDDk.kRRk...',
+  '....kRRkDDADDkRRk....',
+  '....kRRRDDADDRRRk....',
+  '....kyOyyyOyyyOyk....',
+  '...kMkqqqqqqqqqkMk...',
+  '..kMMqkkkqqqkkkqMMk..',
+  '..kMkqkekqqqkekqkMk..',
+  '...kMqqkqqqqqkqqMk...',
+  '....kqrqqeeeqqrqk....',
+  '....kqrrrrrrrrrqk....',
+  '.....krqkqkqkqrk.....',
+  '......krrrrrrrk......',
+  '..kqPqPqPqPqPqPqPk...',
+  '.kPqPqPqPqPqPqPqPqk..',
+  'kqkqqqqqqqqqqqqqqqkqk',
+  'kqkqqqqqqqeqqqqqqqkqk',
+  '.kkqqqqqqeReqqqqqqkk.',
+  '..kqqqqqqqeqqqqqqqk..',
+  '..kDRDRDRDRDRDRDRDk..',
+  '...kRRRRk...kRRRRk...',
+  '..kOrrrk.....krrrOk..',
+];
+const ZEEK_BOCA = [8, 12], ZEEK_CASCABELES = [[0, 0], [8, 0], [16, 0], [1, 23], [15, 23]];   // boca (de donde sale el fuego) y cascabeles que brillan
+function zeekGrande(frame) { return grandeDe('zk' + frame, 17, 24, ZEEK_GRANDE[frame]); }
+function zeekGordo() { return grandeDe('zkG', 21, 24, ZEEK_GORDO); }
 function pippinGrande(frame) { return grandeDe('pp' + frame, 17, 23, PIPPIN_GRANDE[frame]); }
 function elizaGrande(frame) { return grandeDe('el' + frame, 17, 23, ELIZA_GRANDE[frame]); }
 // Seba (27-11): Hazak (Renegados) — torso descubierto con tatuajes rojos (se iluminan en el render), bufanda roja, pelo negro en punta, ojos rojos, pantalón café oscuro con vendas; las cimitarras van aparte
@@ -8736,6 +9155,10 @@ Object.assign(GLIFOS, {
 Object.assign(FONDOS, { om: ['2', 'y'] });
 Object.assign(CAPAS, { cuerpoAzka: L(Object.fromEntries(AZKA_GRANDE[0].slice(0, 22).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { azka: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoAzka'], ['cuerpoAzka']], cabeza: [[], []] } });
+Object.assign(CAPAS, { cuerpoJuice: L(Object.fromEntries(JUICE_GRANDE[0].slice(0, 22).map((r, i) => [i, r + '..']))) });
+Object.assign(APARIENCIA, { juice: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoJuice'], ['cuerpoJuice']], cabeza: [[], []] } });
+Object.assign(CAPAS, { cuerpoZeek: L(Object.fromEntries(ZEEK_GRANDE[0].slice(0, 22).map((r, i) => [i, r + '...']))) });
+Object.assign(APARIENCIA, { zeek: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoZeek'], ['cuerpoZeek']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoPippin: L(Object.fromEntries(PIPPIN_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { pippin: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoPippin'], ['cuerpoPippin']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoHazak: L(Object.fromEntries(HAZAK_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
@@ -8745,6 +9168,14 @@ Object.assign(APARIENCIA, { kazaro: { piel: OCULTO, back: [[], []], cuerpo: [['c
 Object.assign(CAPAS, { cuerpoEliza: L(Object.fromEntries(ELIZA_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { eliza: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoEliza'], ['cuerpoEliza']], cabeza: [[], []] } });
 Object.assign(GLIFOS, {
+  nubeJuice:       ['..gGg....', '.gGlGg.g.', 'gGlllGgGg', 'gGllGlGlg', '.gGGlGGg.', 'gGgGgGgGg', '.gG.k.Gg.', '..g.k.g..', '....k....'],
+  frascosJuice:    ['...ww....', '...kk....', '..k44k...', '.k4GGk...', 'k4GllGk..', 'kGllllGk.', 'kGlGlGlk.', '.kGGGGk..', '..kkkk...'],
+  dardoJuice:      ['........l', '.......lG', '......lG.', '.....lG..', '....kG...', '...k1k...', '.Gk1k....', 'GlGk.....', '.G.......'],
+  toxinaJuice:     ['..kkkkk..', '.k44444k.', 'k4kk4kk4k', 'k4kk4kk4k', 'k4444444k', '.k4k4k4k.', '..lGl.G..', '.l.G..l..', 'G...l...G'],
+  rodadaZeek:      ['...fff...', '..fyyyf..', '.fyOOOyf.', 'fyOkkkOyf', 'fyOkRkOyf', 'fyOkkkOyf', '.fyOOOyf.', 'r.fyyyf..', '.r..f....'],
+  columnasZeek:    ['....y....', '...yf..y.', 'y..ff.yf.', 'fy.Rf.ff.', 'ff.Rf.Rf.', 'Rf.Rf.Rf.', 'Rf.Rf.Rf.', 'kk.kk.kk.', '.........'],
+  alientoZeek:     ['kk.......', 'qqk..fy..', 'kqqkfyyy.', 'qqqeffyyy', 'kqqkfyyy.', 'qrqk.fy..', 'kqk......', '.........', '.........'],
+  petroleoZeek:    ['....k....', '...kAk...', '...kAk...', '..kAnAk..', '.kAnnAAk.', '.kAnnnAk.', '.kAAnAAk.', '..kAAAk..', '...kkk...'],
   iaiAzka:         ['........h', '.......hq', '......hq.', '.....hq..', '....hq...', '..yhq....', '.kRy.....', 'kR.y.....', 'k........'],
   clonesAzka:      ['.mm...mm.', 'mPPm.mPPm', '.Pk...Pk.', '.kn...kn.', 'kRRk.kRRk', '.RR...RR.', '.k.k.k.k.', 'h.h...h.h', '.h.....h.'],
   petalosAzka:     ['.h.....h.', 'hMh...hMh', '.h..h..h.', '...hMh...', 'h...h...h', 'Mh.....hM', '.h..h..h.', '...hMh...', '....h....'],
@@ -8766,6 +9197,8 @@ Object.assign(FONDOS, { eliza: ['A', 'I'] });
 Object.assign(FONDOS, { hazak: ['r', 'R'] });
 Object.assign(FONDOS, { pippin: ['A', 'D'] });
 Object.assign(FONDOS, { azka: ['M', 'h'] });
+Object.assign(FONDOS, { juice: ['g', 'G'] });
+Object.assign(FONDOS, { zeek: ['A', 'r'] });
 Object.assign(CAPAS, { cuerpoArgus: L(Object.fromEntries(ARGUS_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { argus: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoArgus'], ['cuerpoArgus']], cabeza: [[], []] } });
 Object.assign(GLIFOS, {
@@ -9519,14 +9952,14 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const r1 = (v) => Math.round(v * 10) / 10;
 
 const DOTS = new Set(['burn', 'dot', 'veneno', 'fuegoAzul']);   // daño en el tiempo: cada fuente es una instancia propia (Seba 31-10)
-const NEGATIVOS = new Set(['encantado', 'aturdido', 'slow', 'silence', 'arrastre', 'burn', 'dot', 'veneno', 'marcado', 'bombaPegada', 'vuln', 'enraizando', 'fuegoAzul', 'marcaLire', 'encadenado', 'gotaZeal']);
+const NEGATIVOS = new Set(['quemaZeek', 'petroleoZeek', 'venenoJuice', 'toxinaJuice', 'encantado', 'aturdido', 'slow', 'silence', 'arrastre', 'burn', 'dot', 'veneno', 'marcado', 'bombaPegada', 'vuln', 'enraizando', 'fuegoAzul', 'marcaLire', 'encadenado', 'gotaZeal']);
 // Kazaro (Seba 29-10): durante Decimar es inmune a todo control
 const LENTO_MINIMO = 0.25;   // Seba (30-10): con todos los lentos juntos, nadie baja del 25% de su velocidad
 const CONTROL = new Set(['encantado', 'aturdido', 'silence', 'slow', 'arrastre', 'enraizando', 'encadenado']);
 // Cargas del ataque básico: 3 para todos, salvo los héroes que definen otras (Gaia: 2)
 const cargasMax = (p) => (p && p.build && HEROES[p.build.heroe]?.cargas) || CONFIG.CARGAS;
 // Canalizaciones (quieto, se cortan con aturdimiento o silencio)
-const CANALES = ['canalAzka', 'canalPippin', 'canalSablazo', 'canalJet', 'canalArena', 'canalGrillete', 'canalPortal', 'canalSiega', 'canalPozo', 'embateGiro', 'canalPatada', 'canalArmario', 'canalImpacto', 'canalPozoM', 'canalMuroAldor', 'canalEcosAldor', 'canalFestin', 'canalChaos', 'canalEstocada', 'canalBendicion', 'canalGeiser', 'canalAncestro', 'canalOcaso', 'canalDanza', 'canalNatura', 'canalAnn', 'canalKO', 'rayoArgus'];
+const CANALES = ['rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canalSablazo', 'canalJet', 'canalArena', 'canalGrillete', 'canalPortal', 'canalSiega', 'canalPozo', 'embateGiro', 'canalPatada', 'canalArmario', 'canalImpacto', 'canalPozoM', 'canalMuroAldor', 'canalEcosAldor', 'canalFestin', 'canalChaos', 'canalEstocada', 'canalBendicion', 'canalGeiser', 'canalAncestro', 'canalOcaso', 'canalDanza', 'canalNatura', 'canalAnn', 'canalKO', 'rayoArgus'];
 // Seba (05-11): las que el jugador puede cancelar con la X (el giro del Embate no es canalización)
 // Seba (09-11): proyectiles que atraviesan el muro de Aldor (magia y lo que vuela). Todo lo demás (físico) se frena.
 // Fatum entero, sombra de Karilthal, orbes de Monh, Rasho, runas de Æthar, orbe de Driiar, corazones de Vario (C) y lo de las ultis.
@@ -10317,6 +10750,7 @@ class Game {
     this.quitarNephilim(p); if (p.fx) delete p.fx.nephilim;
     this.dejaManaArgus(p);   // Argus: Restos de maná
     if (this.esHazak(p)) this.estallidoHazak(p);   // Hazak: Último aliento
+    if (p.fx && p.fx.venenoJuice) { const ju = this.players.get(p.fx.venenoJuice.de); if (ju) this.pozoJuice(ju, p.x, p.y); }   // Juice: quien muere envenenado por el dardo deja un pozo
     if (p.fx && p.fx.marcaPippin) { const pi = this.players.get(p.fx.marcaPippin.de); if (pi) this.monedaPippin(pi, p.x, p.y); }   // Pippin: muere marcado → suelta 1 moneda
     if (this.esPippin(p)) p.monedasPippin = 0;   // Pippin: al morir pierde todas sus monedas (Seba)
     // Tenebris (Seba 30-10): si muere con la maldición del Alma errante encima, el Alma vuelve a 0 de recarga
@@ -10753,6 +11187,217 @@ class Game {
             if (n >= h.disparos) z.t = 0;
           } });
       } });
+  }
+  // ---- Juice (Seba 29-11) — todo con nombre propio («Juice») para no mezclarse con otros héroes
+  esJuice(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'juice'); }
+  exponeJuice(e, ju, dt) {   // pasiva: tiempo bajo sus habilidades → toxina
+    if (!e || e.esUnidad || !e.alive || !ju) return;
+    const P = PASIVAS.toxinaJuice; e.expJuice = e.expJuice || {};
+    const v = (e.expJuice[ju.id] || 0) + dt; e.expJuice[ju.id] = v; e.expJuiceT = this.combatTime;
+    if (v >= P.expone) { e.expJuice[ju.id] = 0; this.aplicarEfecto(e, 'toxinaJuice', { t: P.dur, de: ju.id, prox: 0 }); this.emit({ k: 'toxinaJuice', x: e.x | 0, y: e.y | 0 }); }
+  }
+  venenosJuice(p, dt) {   // cada jugador: daño del veneno del dardo, contagio a sus aliados y toxina
+    if (!p.alive) return;
+    if (p.expJuice && this.combatTime - (p.expJuiceT || 0) > 0.2) for (const k in p.expJuice) p.expJuice[k] = Math.max(0, p.expJuice[k] - dt * 0.5);   // fuera de sus efectos, la exposición baja
+    const v = p.fx.venenoJuice;
+    if (v) {
+      const ju = this.players.get(v.de), H = HABILIDADES.dardoJuice;
+      // Seba (29-11 r5): el veneno ya no hace daño propio; el daño lo hace la nube que le sale al envenenado
+      for (const q of this.players.values()) {   // contagio: aliados de este héroe a 160 o menos por más de 1 s
+        if (q === p || !q.alive || q.fx.venenoJuice || this.teamOf(q.id) !== this.teamOf(p.id)) continue;
+        q.contagioJuice = q.contagioJuice || {};
+        if (dist(q, p) <= H.contagio) { q.contagioJuice[p.id] = (q.contagioJuice[p.id] || 0) + dt; if (q.contagioJuice[p.id] >= H.espera) { q.contagioJuice = {}; this.envenenaJuice(q, v.de); this.emit({ k: 'contagioJuice', x: q.x | 0, y: q.y | 0, x2: p.x | 0, y2: p.y | 0 }); } }
+        else delete q.contagioJuice[p.id];
+      }
+    }
+    const t = p.fx.toxinaJuice;
+    if (t) { const P = PASIVAS.toxinaJuice, ju = this.players.get(t.de); t.prox = (t.prox || 0) - dt; while (t.prox <= 0) { t.prox += P.cada; if (ju) this.damage(p, P.tick, ju, { tipo: 'mag', tick: true, silencioso: true }); } }
+  }
+  nubeJuice(p, h) {
+    this.aplicarEfecto(p, 'nubeJuice', { t: h.dur });
+    this.zonaNubeJuice(p.id, p.id, h.dur);
+    this.emit({ k: 'nubeJuice', id: p.id, x: p.x | 0, y: p.y | 0 });
+  }
+  envenenaJuice(e, own) {   // Seba (29-11 r5): ulti — el envenenado queda con la misma nube de la hab 1 encima (lo sigue); contagia a sus aliados
+    const H = HABILIDADES.dardoJuice, v = e.fx && e.fx.venenoJuice;
+    this.aplicarEfecto(e, 'venenoJuice', { t: H.dur, de: own });
+    if (!(v && v.de === own)) this.zonaNubeJuice(own, e.id, H.dur, true);   // si el mismo Juice lo re-envenena, se renueva el veneno y su nube sigue
+  }
+  zonaNubeJuice(own, sigueId, dur, deVeneno) {   // nube tóxica que sigue a «sigueId» (Juice o el envenenado) y daña a los enemigos de Juice; cada nube con su clave: se suman entre sí
+    const h = HABILIDADES.nubeJuice, sigue = this.players.get(sigueId);
+    const z = { id: this.nextId++, kind: 'nubeJuice', x: sigue.x, y: sigue.y, r: h.r0, t: dur, total: dur, owner: own, e: 0, prox: 0,
+      tick: (z, dt) => {
+        const q = this.players.get(own), f = this.players.get(sigueId);
+        if (!q || !f || !f.alive || (deVeneno && !(f.fx.venenoJuice && f.fx.venenoJuice.de === own))) { z.t = 0; return; }
+        if (deVeneno) z.t = Math.max(z.t, f.fx.venenoJuice.t || 0);   // dura lo que dura el veneno
+        dt = dt || 1 / 30;
+        z.mov = (z.mov || 0) + Math.hypot(f.x - z.x, f.y - z.y); if (z.mov >= 22) { z.mov = 0; this.zones.push({ id: this.nextId++, kind: 'estelaNubeJuice', x: z.x, y: z.y, r: z.r * 0.7, t: 0.9, total: 0.9, owner: own }); }   // Seba (01-12): leve estela de gas que queda atrás con retraso (solo visual)
+        z.x = f.x; z.y = f.y; z.e += dt; z.r = h.r0 + h.crece * Math.min(h.pasos, Math.floor(z.e / h.cada));   // lo sigue y crece
+        z.prox -= dt; const pega = z.prox <= 0; if (pega) z.prox += 0.1;
+        for (const e of this.enemigos(own, false)) {
+          if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, z) > z.r + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+          this.aplicarEfecto(e, 'slow', { t: 0.2, mult: 1 - h.lento, k: 'nubeJuice' + z.id });
+          if (pega) this.damage(e, h.dps * 0.1, q, { tipo: 'mag', tick: true, silencioso: true, desde: z });
+          this.exponeJuice(e, q, dt);
+        }
+      } };
+    this.zones.push(z); return z;
+  }
+  frascosJuice(p, h) {
+    const own = p.id, objs = [...this.players.values()].filter(e => e.alive && this.teamOf(e.id) !== this.teamOf(own) && !(e.hidden && !(e.fx && e.fx.expuesto)) && !(e.fx && e.fx.invisible) && dist(e, p) <= h.alcance);
+    const puntos = objs.length ? objs.map(e => ({ x: e.x, y: e.y })) : [(() => { const a = this._apunte ? this._apunte.a : this.aim(p, h.alcance).a, d = this._apunte && Number.isFinite(this._apunte.d) ? this.distApunte(h.alcance) : h.alcance * 0.7; return { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }; })()];
+    for (const c of puntos) {
+      this.clampWall(c);
+      this.zones.push({ id: this.nextId++, kind: 'frascoJuice', x: c.x, y: c.y, ox: p.x, oy: p.y - 10, r: h.radio, t: h.vuelo, total: h.vuelo, owner: own,
+        fin: () => { const q = this.players.get(own) || p; this.pozoJuice(q, c.x, c.y); } });
+    }
+    this.emit({ k: 'lanzaFrascosJuice', id: own, x: p.x | 0, y: p.y | 0, n: puntos.length });
+  }
+  pozoJuice(p, x, y) {   // pozo de veneno: daño por segundo y 10% de lentitud que se suma con otros pozos
+    const h = HABILIDADES.frascosJuice, own = p.id, c = { x, y }; this.clampWall(c);
+    const z = { id: this.nextId++, kind: 'pozoJuice', x: c.x, y: c.y, r: h.radio, t: h.dur, total: h.dur, owner: own, prox: 0,
+      tick: (z, dt) => {
+        dt = dt || 1 / 30; const q = this.players.get(own) || p; z.prox -= dt; const pega = z.prox <= 0; if (pega) z.prox += 0.1;
+        for (const e of this.enemigos(own, false)) {
+          if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, z) > z.r + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR * 0.6)) continue;
+          this.aplicarEfecto(e, 'slow', { t: 0.2, mult: 1 - h.lento, k: 'pozoJuice' + z.id });   // cada pozo con su clave: se acumulan
+          if (pega) this.damage(e, h.dps * 0.1, q, { tipo: 'mag', tick: true, silencioso: true, desde: z });
+          this.exponeJuice(e, q, dt);
+        }
+      } };
+    this.zones.push(z);
+    this.emit({ k: 'pozoJuice', x: c.x | 0, y: c.y | 0, r: h.radio });
+  }
+  // ---- Zeek (Seba 01-12) — todo con nombre propio («Zeek») para no mezclarse con otros héroes
+  esZeek(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'zeek'); }
+  petroleoZeekDe(e) { const v = e && e.fx && e.fx.petroleoZeek; return v ? v.n : 0; }
+  danoZeek(e, base, p, o) {   // golpe de habilidad de Zeek: suma 5 por carga de petróleo
+    return this.damage(e, base + PASIVAS.petroleoZeek.extra * this.petroleoZeekDe(e), p, Object.assign({ tipo: 'mag' }, o || {}));
+  }
+  cargaPetroleoZeek(e, p) {   // pasiva: cada bola de fuego que acierta deja una carga (hasta 3)
+    const P = PASIVAS.petroleoZeek, v = e.fx && e.fx.petroleoZeek, n = Math.min(P.max, (v ? v.n : 0) + 1);
+    this.aplicarEfecto(e, 'petroleoZeek', { t: P.dur, n, de: p.id });
+    this.emit({ k: 'petroleoZeek', x: e.x | 0, y: e.y | 0, n });
+  }
+  rodadaZeek(p, h) {   // hab 1: rueda envuelto en fuego hacia donde apunta
+    const a = this._apunte ? this._apunte.a : this.aim(p, h.dist).a; p.facing = a;
+    this.aplicarEfecto(p, 'rodadaZeek', { t: h.dist / h.vel + 0.5, a, recorre: 0 });
+    this.emit({ k: 'rodadaZeekSale', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });
+  }
+  rodadaZeekTick(p, dt) {
+    const v = p.fx.rodadaZeek; if (!v) return;
+    const H = HABILIDADES.rodadaZeek, R = CONFIG.RADIO_JUGADOR, ca = Math.cos(v.a), sa = Math.sin(v.a);
+    const paso = Math.min(H.vel * dt, H.dist - v.recorre);
+    for (const e of this.enemigos(p.id, false)) {   // choca con un enemigo: se corta, empujón y daño
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || ((e.hidden || (e.fx && e.fx.invisible)) && !(e.fx && e.fx.expuesto))) continue;
+      const rr = e.esUnidad ? 10 : R, dx = e.x - p.x, dy = e.y - p.y;
+      if (Math.hypot(dx, dy) <= R + rr + 6 && dx * ca + dy * sa >= -4) {
+        delete p.fx.rodadaZeek;
+        this.danoZeek(e, H.dano, p, { desde: p, sinEmpuje: true });
+        if (e.alive) this.knock(e, p.x, p.y, H.empuje);
+        this.emit({ k: 'rodadaZeekGolpe', x: e.x | 0, y: e.y | 0, a: +v.a.toFixed(2) });
+        this.finRodadaZeek(p, v.a);
+        return;
+      }
+    }
+    const nx = p.x + ca * paso, ny = p.y + sa * paso, x0 = p.x, y0 = p.y;
+    const pared = this.cruzaRoca(p.x, p.y, nx + ca * R, ny + sa * R);
+    if (!pared) { p.x = nx; p.y = ny; this.clampWall(p); }
+    v.recorre += paso; p.kbx = p.kby = 0;
+    v.est = (v.est || 0) + paso; if (v.est >= 16) { v.est = 0; this.zones.push({ id: this.nextId++, kind: 'estelaZeek', x: p.x, y: p.y, r: 12, t: H.estela, total: H.estela, owner: p.id, a: v.a }); }   // Seba r2: estela de fuego (solo visual)
+    if (pared || v.recorre >= H.dist - 0.5 || Math.hypot(p.x - x0, p.y - y0) < paso * 0.3) {   // fin: «choca» como contra una pared, retrocede un poco y queda detenido
+      delete p.fx.rodadaZeek;
+      const bx = p.x - ca * H.retro, by = p.y - sa * H.retro;
+      if (!this.cruzaRoca(p.x, p.y, bx, by)) { p.x = bx; p.y = by; this.clampWall(p); }
+      this.emit({ k: 'rodadaZeekChoca', id: p.id, x: p.x | 0, y: p.y | 0, a: +v.a.toFixed(2) });
+      this.finRodadaZeek(p, v.a);
+    }
+  }
+  finRodadaZeek(p, a) {   // Seba r2: al terminar la rodada, mini aturdimiento a Zeek y a los enemigos cerca
+    const H = HABILIDADES.rodadaZeek;
+    for (const e of this.enemigos(p.id, false)) {
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, p) > H.radioAturde + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+      this.aplicarEfecto(e, 'aturdido', { t: H.aturde });
+    }
+    this.aplicarEfecto(p, 'aturdido', { t: H.aturde });
+    this.emit({ k: 'rodadaZeekAturde', x: p.x | 0, y: p.y | 0, r: H.radioAturde });
+  }
+  quemaZeekTick(p, dt) {   // quemadura del ulti: espera 0,5 s y luego 10 por s durante 2 s (2,5 cada 0,25 s)
+    const v = p.fx.quemaZeek, H = HABILIDADES.alientoZeek; if (!v || !p.alive) return;
+    if (v.espera > 0) { v.espera -= dt; return; }
+    v.prox -= dt; if (v.prox > 0) return; v.prox += 0.25;
+    const q = this.players.get(v.de); this.damage(p, H.quemaDps * 0.25, q || null, { tipo: 'mag', tick: true, silencioso: true, desde: p });
+  }
+  columnasZeek(p, h) {   // hab 2: 3 columnas de fuego en línea, una tras otra (cerca → lejos)
+    const a = this._apunte ? this._apunte.a : this.aim(p, h.alcance).a, own = p.id; p.facing = a;
+    for (let i = 0; i < h.columnas; i++) {
+      const d = 45 + i * h.separa, c = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }; this.clampWall(c);
+      const T = h.aviso + i * h.entre;
+      const tot = T + h.quema;
+      this.zones.push({ id: this.nextId++, kind: 'columnaZeek', x: c.x, y: c.y, r: h.radio, t: tot, total: tot, owner: own, sale: T, n: i, hecho: false, w: T / tot, a: i, prox: 0,   /* w: cuándo sale (para el dibujo) */
+        tick: (z, dt) => {
+          if (z.total - z.t < z.sale) return;
+          if (z.hecho) {   // Seba r2: el fuego queda 3 s y quema a quien cruce o toque las llamas
+            z.prox -= dt || 1 / 30; if (z.prox > 0) return; z.prox += 0.25; const q = this.players.get(own) || p;
+            for (const e of this.enemigos(own, false)) {
+              if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, z) > z.r + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+              this.damage(e, h.dps * 0.25, q, { tipo: 'mag', tick: true, silencioso: true, desde: z });
+            }
+            return;
+          }
+          z.hecho = true; z.prox = 0.25; const q = this.players.get(own) || p;
+          for (const e of this.enemigos(own, false)) {
+            if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, z) > z.r + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+            this.danoZeek(e, h.dano, q, { desde: z });
+          }
+          this.emit({ k: 'columnaZeekSale', x: z.x | 0, y: z.y | 0, r: z.r });
+        } });
+    }
+    this.emit({ k: 'columnasZeek', id: own, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });
+  }
+  alientoZeek(p, h) {   // ulti: se infla y respira fuego 3 s plantado; gira con el joystick
+    const cerca = this.jugadoresEnemigos(p.id).filter(e => e.alive && dist(e, p) <= h.alcance + 60 && !((e.hidden || (e.fx && e.fx.invisible)) && !(e.fx && e.fx.expuesto))).sort((x, y) => dist(x, p) - dist(y, p))[0];
+    const a = this._apunte ? this._apunte.a : cerca ? Math.atan2(cerca.y - p.y, cerca.x - p.x) : this.aim(p, h.alcance).a;
+    p.facing = a;
+    this.aplicarEfecto(p, 'alientoZeek', { t: h.dur, a, acc: 0, extra: new Set() });
+    this.emit({ k: 'alientoZeekIni', id: p.id, x: p.x | 0, y: p.y | 0 });
+  }
+  alientoZeekTick(p, dt) {
+    const f = p.fx.alientoZeek; if (!f) return;
+    const H = HABILIDADES.alientoZeek, mx = p.input?.mx || 0, my = p.input?.my || 0;
+    if (p.bot) { const e = this.jugadoresEnemigos(p.id).filter(e => e.alive).sort((x, y) => dist(x, p) - dist(y, p))[0]; if (e) { let d = Math.atan2(e.y - p.y, e.x - p.x) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; f.a += Math.max(-H.giro * dt, Math.min(H.giro * dt, d)); } }
+    else if (Math.hypot(mx, my) > 0.2) { let d = Math.atan2(my, mx) - f.a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const g = H.giro * dt; f.a += Math.max(-g, Math.min(g, d)); }
+    p.facing = f.a; f.acc += dt;
+    const ca = Math.cos(f.a), sa = Math.sin(f.a);
+    while (f.acc >= H.cada) {
+      f.acc -= H.cada;
+      for (const e of this.enemigos(p.id, false)) {
+        if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable)) continue;
+        const rr = e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR, dx = e.x - p.x, dy = e.y - p.y, t = dx * ca + dy * sa;
+        if (t < 0 || t - rr > H.alcance) continue;
+        const ancho = (H.ancho0 + (H.ancho1 - H.ancho0) * Math.min(1, t / H.alcance)) / 2;
+        if (Math.abs(-dx * sa + dy * ca) > ancho + rr) continue;
+        const nuevo = !f.extra.has(e.id), pet = nuevo ? PASIVAS.petroleoZeek.extra * this.petroleoZeekDe(e) : 0; f.extra.add(e.id);
+        if (nuevo && !e.esUnidad) this.aplicarEfecto(e, 'quemaZeek', { t: H.quema + H.quemaEspera, espera: H.quemaEspera, prox: 0, de: p.id });   // Seba (01-12): quemadura, 1 vez por enemigo por ulti   // (C) el petróleo suma una vez por enemigo en la ulti
+        this.damage(e, H.dano + pet, p, { tipo: 'mag', tick: true, silencioso: true, desde: p, ulti: true });
+      }
+    }
+  }
+  dardoJuice(p, h) {   // dardo: atraviesa invocaciones; al primer héroe enemigo lo envenena
+    const a = this._apunte ? this._apunte.a : this.aim(p, h.alcance).a, own = p.id; p.facing = a;
+    this.zones.push({ id: this.nextId++, kind: 'dardoJuice', x: p.x, y: p.y, r: h.radio, a, t: 5, total: 5, owner: own, recorre: 0, deUlti: true,
+      tick: (z, dt) => {
+        dt = dt || 1 / 30; const paso = h.vel * RITMO.proyectil * dt, q = this.players.get(own) || p;
+        z.x += Math.cos(a) * paso; z.y += Math.sin(a) * paso; z.recorre += paso;
+        if (z.recorre > h.alcance || Math.hypot(z.x, z.y) > CONFIG.RADIO_ARENA + 20) { z.t = 0; return; }
+        for (const e of this.players.values()) {
+          if (!e.alive || this.teamOf(e.id) === this.teamOf(own) || (e.fx && e.fx.invisible) || dist(e, z) > h.radio + CONFIG.RADIO_JUGADOR) continue;
+          this.envenenaJuice(e, own);
+          this.emit({ k: 'dardoJuiceGolpe', x: e.x | 0, y: e.y | 0 });
+          z.t = 0; return;
+        }
+      } });
+    this.emit({ k: 'lanzaDardoJuice', id: own, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });
   }
   // ---- Azka (Seba 28-11) — todo con nombre propio («Azka») para no mezclarse con otros héroes
   esAzka(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'azka'); }
@@ -12114,6 +12759,7 @@ class Game {
     if (p.fx.polvo) v *= 1 + p.fx.polvo.n.vel;
     if (p.fx.flotar) v *= 1.05;   // Lei: Flotar
     if (p.fx.energiaKaio) v *= 1 + HABILIDADES.energiaKaio.vel;   // Kaio: Imbuir energía
+    if (p.fx.nubeJuice && this.esJuice(p)) v *= 1 + HABILIDADES.nubeJuice.vel;   // Juice (Seba 29-11): +15% de velocidad con la Nube tóxica
     if (this.esAzka(p) && this.zones.some(z => z.kind === 'petalosAzka' && z.owner === p.id && Math.hypot(p.x - z.x, p.y - z.y) <= z.r)) v *= 1 + HABILIDADES.petalosAzka.vel;   // Azka (Seba 28-11): +10% de velocidad dentro de su Campo de pétalos
     if (p.kaioT !== undefined && this.kaioPas(p) === 1) v *= 1 + PASIVAS.ritmoKaio.vel;   // Kaio: Ritmo de combate
     if (p.fx.cargaLegios) v *= 1 + HABILIDADES.cargaLegios.n1.vel * this.etapaCarga(p.fx.cargaLegios);   // Legios: +20% por segundo de carga
@@ -12591,6 +13237,7 @@ class Game {
       this.emit({ k: 'txt', x: hit.x | 0, y: hit.y | 0, s: 'MARCADO' });
     }
     const hizoPr = this.damage(hit, pr.dmg, src, { tipo: pr.tipo, desde: pr, basico: pr.basico });
+    if (pr.spr === 'bolaFuegoZeek' && hizoPr > 0 && owner && this.esZeek(owner) && hit.alive && hit.fx && hit.kind !== 'muro') this.cargaPetroleoZeek(hit, owner);   // Zeek: Petróleo
     if (pr.efecto === 'chispaBipper' && hizoPr > 0 && owner && !hit.esUnidad) this.golpeMagoBipper(owner);
     if ((pr.spr === 'orbeEliza' || pr.spr === 'estrellaEliza') && hizoPr > 0 && owner && this.esEliza(owner)) {   // Eliza: Noche estrellada
       if (owner.elizaLista) { owner.elizaLista = false; owner.elizaN = 0; this.estrellaPasivaEliza(owner, hit.x, hit.y); }   // el 4.º acierto: cae una estrella ahí 0,25 s después
@@ -13302,6 +13949,12 @@ class Game {
       case 'estrellasEliza': { this.estrellasEliza(p, h); break; }   // Eliza: Lluvia de estrellas
       case 'bumeranEliza': { this.bumeranEliza(p, h); break; }   // Eliza: Bumerán estelar
       case 'nocheEliza': { this.nocheEliza(p, h); break; }   // Eliza: Manto de la noche
+      case 'nubeJuice': { this.nubeJuice(p, h); break; }   // Juice: Nube tóxica
+      case 'frascosJuice': { this.frascosJuice(p, h); break; }   // Juice: Frascos de veneno
+      case 'dardoJuice': { this.dardoJuice(p, h); break; }   // Juice: Dardo de contagio
+      case 'rodadaZeek': { this.rodadaZeek(p, h); break; }   // Zeek: Rodada de fuego
+      case 'columnasZeek': { this.columnasZeek(p, h); break; }   // Zeek: Columnas de fuego
+      case 'alientoZeek': { this.alientoZeek(p, h); break; }   // Zeek: Aliento de dragón (ulti)
       case 'iaiAzka': {   // Azka: Iai — canal corto y sablazo en línea
         const a = this._apunte ? this._apunte.a : this.aim(p, h.largo + 60).a; p.facing = a;
         const zona = { id: this.nextId++, kind: 'iaiAzka', x: p.x, y: p.y, r: h.largo, a, w: h.ancho, t: h.canal, total: h.canal, owner: p.id,
@@ -15222,6 +15875,8 @@ class Game {
         const sl = habilidadesDe(p.build).indexOf('tejer') + 1; if (sl > 0 && p.cd[sl] > 0.5) p.cd[sl] = 0;
       }
       if (this.esPippin(p)) this.pippinTick(p, dt);   // Pippin: cargas de la bolsa, doble y canal de la ulti   // Hazak: giro y furia
+      if (p.fx.rodadaZeek) this.rodadaZeekTick(p, dt); if (p.fx.alientoZeek) this.alientoZeekTick(p, dt); if (p.fx.quemaZeek) this.quemaZeekTick(p, dt);   // Zeek: rodada y aliento
+      this.venenosJuice(p, dt);   // Juice: veneno del dardo (y contagio) y toxina de la pasiva
       if (this.esAzka(p) && p.bot && p.alive && p.fx.recastAzka && p.fx.recastAzka.t < HABILIDADES.iaiAzka.ventana - 0.35 && !p.fx.aturdido && !p.fx.silence) this.corteAzka(p, this.aim(p, HABILIDADES.iaiAzka.largo + 60).a, false);   // Azka (bots): usan el 2.º corte hacia su objetivo   // Pippin: cargas de la bolsa, doble y canal de la ulti   // Hazak: giro y furia
       if (HEROES[p.build?.heroe]?.pasiva === 'ritmoKaio') p.kaioT = (p.kaioT || 0) + dt;   // Kaio: reloj de la pasiva
       if (p.fx.escudoKaio && p.alive) {   // Kaio: el escudo eléctrico quema a los enemigos cercanos (2,5 cada 0,25 s)
@@ -15986,7 +16641,9 @@ class Game {
         (fx.sacrificioOm ? 1 : 0) | (p.alive && this.desventajaOm(p) ? 2 : 0),
         this.esHazak(p) ? ((fx.furiaHazak ? 1 : 0) | (fx.giroHazak ? 2 : 0) | (Math.round(Math.min(HABILIDADES.furiaHazak.medidor, p.medHazak || 0)) << 2)) : 0,
         (fx.oroPippin ? 1 : 0) | (fx.marcaPippin ? 2 : 0) | (fx.canalPippin ? 4 : 0) | (this.esPippin(p) ? Math.min(999, p.monedasPippin || 0) << 3 : 0),   // 81: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; oro y marca valen para cualquiera)   // 80: Hazak (1 furia, 2 giro, medidor <<2)   // 79: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 78: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
-        (fx.recastAzka ? 1 : 0) | (fx.brilloAzka ? 2 : 0) | (fx.canalAzka ? 4 : 0) | (this.esAzka(p) && this.combatTime - (p.ultAtaqueAzka ?? -99) >= PASIVAS.desenvaineAzka.espera ? 8 : 0) | (fx.confusoKiro && fx.confusoKiro.az ? 16 : 0)]);   // 82: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
+        (fx.recastAzka ? 1 : 0) | (fx.brilloAzka ? 2 : 0) | (fx.canalAzka ? 4 : 0) | (this.esAzka(p) && this.combatTime - (p.ultAtaqueAzka ?? -99) >= PASIVAS.desenvaineAzka.espera ? 8 : 0) | (fx.confusoKiro && fx.confusoKiro.az ? 16 : 0),   // 82: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
+        (fx.venenoJuice ? 1 : 0) | (fx.toxinaJuice ? 2 : 0) | (fx.nubeJuice ? 4 : 0),   // 83: Juice (1 veneno del dardo, 2 toxina, 4 nube)
+        (fx.petroleoZeek ? fx.petroleoZeek.n : 0) | (fx.rodadaZeek ? 4 : 0) | (fx.choqueZeek ? 8 : 0) | (fx.alientoZeek ? 16 : 0) | (fx.quemaZeek ? (fx.quemaZeek.espera > 0 ? 32 : 64) : 0)]);   // 84: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
     }
     return {
       t: 's', ph: this.phase, tm: +Math.max(0, this.timer).toFixed(1), ar: Math.round(this.arenaR),
@@ -16258,6 +16915,12 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
       case 'sacrificioOm': { const herido = [...game.players.values()].some(q => q !== p && q.alive && game.teamOf(q.id) === game.teamOf(p.id) && q.hp < q.st.vidaMax * 0.6 && dist(q, p) < HABILIDADES.sacrificioOm.radio); si = p.fx.sacrificioOm ? (!herido || vida < 0.35) : herido && vida > 0.5; break; }
       case 'totemOm': si = d < 200; break;
       case 'murallaOm': si = d < 240 && !target.esUnidad; break;
+      case 'nubeJuice': si = d < 110; break;   // Juice
+      case 'frascosJuice': si = d < 320; break;
+      case 'dardoJuice': si = d < 460 && !target.esUnidad; break;
+      case 'rodadaZeek': si = d < 200 && d > 60; break;   // Zeek
+      case 'columnasZeek': si = d < 230; break;
+      case 'alientoZeek': si = d < 230 && !target.esUnidad; break;
       case 'iaiAzka': si = d < 240 || !!p.fx.recastAzka; break;   // Azka
       case 'clonesAzka': si = d < 320; break;
       case 'petalosAzka': si = d < 180 && !target.esUnidad; break;
@@ -17873,7 +18536,7 @@ class StateBuffer {
     const pa = new Map(a.s.p.map(p => [p[0], p]));
     const players = b.s.p.map(pb => {
       const q = pa.get(pb[0]) || pb;
-      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
+      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
     });
     const ua = new Map((a.s.u || []).map(u => [u[0], u]));
     const units = (b.s.u || []).map(ub => {
@@ -18149,7 +18812,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.5, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.5, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
       f.parts = Array.from({ length: ev.k === 'death' ? 16 : 7 }, (_, i) => ({ a: hash(i, ev.x | 0, ev.y | 0) * TAU, v: 20 + hash(i, 9, ev.x | 0) * (ev.k === 'death' ? 70 : 30) }));
@@ -18176,6 +18839,7 @@ class Renderer {
     if (ev.k === 'slash' && ev.h === 'rin' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.28, T: 0.28, a: ev.a });   // Rin: estocada rápida
     if (ev.k === 'slash' && ev.id !== undefined && ev.h === 'golagore') this.swing.set(ev.id, { t: 0.42, T: 0.42, a: ev.a });
     else if (ev.k === 'slash' && ev.id !== undefined) this.swing.set(ev.id, { t: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, T: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, a: ev.a });
+    if ((ev.k === 'lanzaFrascosJuice' || ev.k === 'lanzaDardoJuice') && ev.id !== undefined) this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'manoJuice' });   // Juice: brazo que lanza
     if (ev.k === 'slash' && ev.h === 'azka') { this.azkaCombo = (this.azkaCombo || 0) + 1; f.lado = this.azkaCombo % 2; f.dur = 0.24; if (ev.id !== undefined) { this.swing.set(ev.id, { t: 0.24, T: 0.24, a: ev.a, tipo: 'tajoAzka', lado: f.lado }); if (!this.desenvAzka) this.desenvAzka = new Map(); this.desenvAzka.set(ev.id, this.time + 0.9); } }   // Azka: desenvaina, corta y vuelve a envainar
     if ((ev.k === 'corteAzka' || ev.k === 'tajoClonAzka') && ev.id !== undefined) { this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: 'tajoAzka', lado: 1 }); if (!this.desenvAzka) this.desenvAzka = new Map(); this.desenvAzka.set(ev.id, this.time + 0.9); }
     if (ev.k === 'slash' && ev.h === 'hazak' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.26, T: 0.26, a: ev.a, tipo: 'tajoHazak', lado: (this.hazakCombo || 0) % 2 });   // Hazak: (el genérico de arriba lo pisa)
@@ -19528,6 +20192,82 @@ class Renderer {
         this.orbeEliza(fx, fy, 5, T); this.estrellitaEliza(fx - 1, fy - 1, 2, PALETA.pergamino2);
         continue;
       }
+      if (z.kind === 'estelaZeek') {   // Zeek: estela de la rodada (fuego que se apaga y sube)
+        const k = z.prog, T2 = this.time;
+        g.globalAlpha = 0.35 * (1 - k); this.bolaPixel(cx, cy, 9, PALETA.tinta); g.globalAlpha = 1;
+        for (let i = 0; i < 4; i++) { const b = z.id * 1.7 + i * 1.9, x = Math.round(cx + Math.cos(b) * 6), y = Math.round(cy + Math.sin(b) * 4 - k * 10 - ((T2 * 8 + i) % 3)); g.globalAlpha = 1 - k; this.llamaZeek(x, y, Math.max(1, Math.round(4 - k * 3 - i * 0.5)), k); }
+        g.globalAlpha = 1; continue;
+      }
+      if (z.kind === 'columnaZeek') {   // Zeek: columna de fuego — aviso en el piso, columna que sube y fuego que queda 3 s (Seba r2)
+        const R = Math.round(z.r * ESC), T2 = this.time, sale = z.w || 0.2, k = z.prog, tot = HABILIDADES.columnasZeek.quema + 0.6;
+        if (k < sale) {   // aviso: círculo que se llena
+          const q = k / sale; g.globalAlpha = 0.4; this.discDither(cx, cy, R, PALETA.carmesi0, 2, 1); g.globalAlpha = 0.5 + 0.4 * q; this.ring(cx, cy, R, PALETA.antorcha, 0.8, 2); this.ring(cx, cy, Math.max(2, Math.round(R * q)), PALETA.oro2, 0.7, 1); g.globalAlpha = 1;
+          for (let i = 0; i < 5; i++) { const b = T2 * 3 + i * TAU / 5; this.llamaZeek(Math.round(cx + Math.cos(b) * R * 0.6), Math.round(cy + Math.sin(b) * R * 0.5), 1, 0.3); }
+        } else {
+          const q = (k - sale) / (1 - sale), seg = q * tot, fin = q > 0.85 ? (1 - q) / 0.15 : 1;
+          g.globalAlpha = 0.55 * fin; this.bolaPixel(cx, cy, R, PALETA.tinta); g.globalAlpha = 0.75 * fin; this.discDither(cx, cy, R, PALETA.carmesi1, 2, Math.floor(T2 * 20)); g.globalAlpha = 0.5 * fin; this.discDither(cx, cy, Math.round(R * 0.7), PALETA.antorcha, 2, Math.floor(T2 * 20) + 1); g.globalAlpha = 1;
+          if (seg < 0.6) {   // la columna que sube
+            const alto = Math.round(54 * Math.min(1, seg * 6)), al = seg > 0.4 ? (0.6 - seg) / 0.2 : 1;
+            for (let i = 0; i < 30; i++) { const ph = (T2 * 3 + i * 0.173) % 1, b = i * 2.4, rr = R * 0.8 * (1 - ph * 0.6), x = Math.round(cx + Math.cos(b + T2 * 4) * rr * 0.8), y = Math.round(cy - ph * alto + Math.sin(b) * rr * 0.3); g.globalAlpha = al * (ph > 0.75 ? (1 - ph) * 4 : 1); this.llamaZeek(x, y, Math.max(1, Math.round(5 - ph * 3)), ph * 0.9); }
+          }
+          for (let i = 0; i < 12; i++) {   // llamas que quedan en el piso
+            const ph = (T2 * 2.2 + i * 0.29 + z.id * 0.1) % 1, b = i * 2.39996, d = R * 0.75 * Math.sqrt((i + 0.5) / 12), x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8 - ph * 10);
+            g.globalAlpha = fin * (ph > 0.7 ? (1 - ph) / 0.3 : 1); this.llamaZeek(x, y, Math.max(1, Math.round(3.5 - ph * 2.5)), ph * 0.8);
+          }
+          g.globalAlpha = fin; this.ring(cx, cy, R, PALETA.antorcha, 0.9, 1); g.globalAlpha = 1;
+        }
+        continue;
+      }
+      if (z.kind === 'estelaNubeJuice') {   // Juice (Seba 01-12): leve estela de la nube — bocanadas que quedan atrás, suben y se deshacen con retraso
+        const R = Math.round(z.r * ESC), k = z.prog, al = (1 - k) * (k < 0.15 ? k / 0.15 : 1);
+        g.globalAlpha = 0.16 * al; this.discDither(cx, cy - 2, Math.round(R * (0.8 + k * 0.3)), PALETA.tinta, 2, 1); g.globalAlpha = 1;
+        for (let i = 0; i < 5; i++) {
+          const b = z.id * 1.3 + i * TAU / 5, d = R * 0.5 * (0.5 + ((i * 37 + z.id) % 10) / 20), x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8 - k * 12), rr = Math.max(1, Math.round(3 + (i % 2) - k * 2));
+          g.globalAlpha = 0.35 * al; this.bolaPixel(x, y + 1, rr, PALETA.bosque0); g.globalAlpha = 0.5 * al; this.bolaPixel(x, y, rr - 1, i % 2 ? PALETA.bosque2 : PALETA.bosque1);
+        }
+        g.globalAlpha = 1; continue;
+      }
+      if (z.kind === 'nubeJuice') {   // Juice: nube de gas verde tóxico que lo sigue y crece (verde ácido con sombra oscura, para que se vea sobre el pasto)
+        const R = Math.round(z.r * ESC), T2 = this.time, fin = z.prog > 0.85, al = fin ? 0.6 : 1;
+        g.globalAlpha = 0.3 * al; this.discDither(cx, cy - 2, R, PALETA.tinta, 2, 1); g.globalAlpha = 0.4 * al; this.discDither(cx, cy - 2, R - 1, PALETA.bosque2, 2, Math.floor(T2 * 6)); g.globalAlpha = 1;
+        for (let i = 0; i < 16; i++) {
+          const b = T2 * (0.5 + (i % 3) * 0.15) + i * TAU / 16, d = R * (0.3 + 0.62 * ((i * 37) % 10) / 10), sube = (T2 * 8 + i * 3) % 12, x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8 - sube), rr = 3 + (i % 3);
+          g.globalAlpha = 0.55 * al * (1 - sube / 14); this.bolaPixel(x, y + 1, rr, PALETA.bosque0); g.globalAlpha = 0.8 * al * (1 - sube / 14); this.bolaPixel(x, y, rr - 1, i % 2 ? PALETA.bosque2 : PALETA.oro2); }
+        g.globalAlpha = 0.9 * al; this.ring(cx, cy, R, PALETA.bosque2, 0.8, 2); this.ring(cx, cy, R - 3, PALETA.bosque0, 0.6, 1); g.globalAlpha = 1;
+        for (let i = 0; i < 3; i++) { const b = T2 * 0.6 + i * TAU / 3, d = R * 0.62, x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8 + Math.sin(T2 * 3 + i) * 2); g.globalAlpha = 0.35 * al; this.bolaPixel(x, y, 9, PALETA.tinta); this.calaveraJuice(x, y, 1, 0.9 * al); }   // Seba (29-11 r4): calaveras flotando en la nube (el centro lo tapa Juice)
+        continue;
+      }
+      if (z.kind === 'pozoJuice') {   // Juice: pozo de veneno verde que burbujea
+        const R = Math.round(z.r * ESC), T2 = this.time, fin = z.prog > 0.8 && Math.floor(T2 * 8) % 2;
+        g.globalAlpha = fin ? 0.35 : 0.6; this.bolaPixel(cx, cy, R, PALETA.bosque0); g.globalAlpha = fin ? 0.3 : 0.55; this.discDither(cx, cy, R - 2, PALETA.bosque2, 2, Math.floor(T2 * 4)); g.globalAlpha = 1;
+        this.ring(cx, cy, R, PALETA.bosque2, 0.9, 1);
+        for (let i = 0; i < 6; i++) { const ph = (T2 * 1.5 + i * 0.37) % 1, b = i * 2.1 + z.id, d = R * 0.6 * ((i * 53) % 10) / 10, x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8); g.globalAlpha = 1 - ph; g.fillStyle = PALETA.tinta; g.fillRect(x - 1, Math.round(y - ph * 4) - 1, 3, 3); g.fillStyle = ph < 0.5 ? PALETA.bosque2 : PALETA.pergamino2; g.fillRect(x, Math.round(y - ph * 4), 1, 1); }   // burbujas
+        { const S = R > 28 ? 2 : 1, bob = Math.round(Math.sin(T2 * 3 + z.id) * 1); g.globalAlpha = (fin ? 0.25 : 0.45); this.bolaPixel(cx, cy, 8 * S, PALETA.tinta); this.calaveraJuice(cx, cy + bob, S, fin ? 0.5 : 0.95); }   // Seba (29-11 r4): calavera al centro del pozo
+        g.globalAlpha = 1; continue;
+      }
+      if (z.kind === 'frascoJuice') {   // Juice: frasco de veneno en parábola, con aviso verde donde cae
+        const k = z.prog, ox = this.gx(z.ox), oy = this.gy(z.oy), x = Math.round(ox + (cx - ox) * k), y = Math.round(oy + (cy - oy) * k - Math.sin(Math.PI * k) * 34) - 6, R = Math.round(z.r * ESC);
+        g.globalAlpha = 0.25 + 0.4 * k; this.ring(cx, cy, R, PALETA.bosque2, 0.6, 1); g.globalAlpha = 1;
+        // Seba (29-11 r2): frasco más grande que da vueltas, con líquido verde que brilla y gotea
+        const gi = Math.floor(this.time * 10) % 4, T2 = this.time;
+        g.globalAlpha = 0.35; this.discDither(x, y, 9, PALETA.bosque2, 2, Math.floor(T2 * 12)); g.globalAlpha = 0.4; this.bolaPixel(Math.round(ox + (cx - ox) * k), Math.round(oy + (cy - oy) * k) + 8, 4, PALETA.tinta); g.globalAlpha = 1;
+        const de = gi % 2 === 0;   // de pie o de lado
+        if (de) { const fl = gi === 2 ? -1 : 1; g.fillStyle = PALETA.tinta; g.fillRect(x - 4, y - 5, 9, 11); g.fillRect(x - 2, y - 8 * fl, 5, 4); g.fillStyle = PALETA.piedra3; g.fillRect(x - 3, y - 4, 7, 9); g.fillStyle = PALETA.bosque1; g.fillRect(x - 3, fl > 0 ? y : y - 4, 7, 5); g.fillStyle = PALETA.bosque2; g.fillRect(x - 2, fl > 0 ? y : y - 3, 3, 2); g.fillStyle = PALETA.pergamino2; g.fillRect(x - 2, y - 3, 1, 3); g.fillStyle = PALETA.madera1; g.fillRect(x - 1, fl > 0 ? y - 7 : y + 6, 3, 2); }
+        else { g.fillStyle = PALETA.tinta; g.fillRect(x - 5, y - 4, 11, 9); g.fillRect(x + (gi === 1 ? 5 : -8), y - 2, 4, 5); g.fillStyle = PALETA.piedra3; g.fillRect(x - 4, y - 3, 9, 7); g.fillStyle = PALETA.bosque1; g.fillRect(x - 4, y, 9, 4); g.fillStyle = PALETA.bosque2; g.fillRect(x - 3, y, 3, 2); g.fillStyle = PALETA.pergamino2; g.fillRect(x - 3, y - 2, 3, 1); g.fillStyle = PALETA.madera1; g.fillRect(x + (gi === 1 ? 6 : -7), y - 1, 2, 3); }
+        if (Math.floor(T2 * 14) % 3 === 0) { g.fillStyle = PALETA.bosque2; g.fillRect(x - 6 + (gi * 3) % 12, y + 7, 1, 2); }
+        continue;
+      }
+      if (z.kind === 'dardoJuice') {   // Juice (Seba 29-11 r2): dardo largo con plumas verdes, punta que brilla y estela de gas
+        const a = z.a, ca = Math.cos(a), sa = Math.sin(a), y = cy - 8, T2 = this.time;
+        for (let i = 1; i <= 8; i++) { g.globalAlpha = 0.55 - i * 0.06; this.discDither(Math.round(cx - ca * (8 + i * 5)), Math.round(y - sa * (8 + i * 5) + Math.sin(T2 * 12 + i) * 1.5), 2 + (i >> 1), i % 2 ? PALETA.bosque2 : PALETA.bosque1, 2, i); }
+        g.globalAlpha = 0.4 + 0.2 * Math.sin(T2 * 20); this.discDither(cx, y, 14, PALETA.bosque2, 2, Math.floor(T2 * 16)); g.globalAlpha = 0.8; this.ring(cx, y, 12 + Math.floor(T2 * 12) % 3, PALETA.bosque2, 0.7, 1); g.globalAlpha = 1;   // Seba (29-11 r3): más visible — halo verde que late
+        const P = (d, s2 = 0) => [Math.round(cx + ca * d * 1.5 - sa * s2 * 1.5), Math.round(y + sa * d * 1.5 + ca * s2 * 1.5)];   // dardo 50% más grande
+        { const [x0, y0] = P(-10), [x1, y1] = P(8); this.linea(x0, y0, x1, y1, PALETA.tinta, 0, 0, 5); this.linea(x0, y0, x1, y1, PALETA.piedra2, 0, 0, 3); const [x2, y2] = P(-2), [x3, y3] = P(6); this.linea(x2, y2, x3, y3, PALETA.piedra3, 0, 0, 1); }
+        { const [x0, y0] = P(-10, -3), [x1, y1] = P(-6, 0), [x2, y2] = P(-10, 3); this.linea(x0, y0, x1, y1, PALETA.bosque1, 0, 0, 2); this.linea(x2, y2, x1, y1, PALETA.bosque1, 0, 0, 2); }   // plumas
+        { const [x0, y0] = P(4), [x1, y1] = P(11); this.linea(x0, y0, x1, y1, PALETA.tinta, 0, 0, 4); this.linea(x0, y0, x1, y1, PALETA.bosque2, 0, 0, 2); const [x2, y2] = P(11); g.fillStyle = PALETA.pergamino2; g.fillRect(x2 - 1, y2 - 1, 2, 2); }   // aguja con veneno
+        { const [x0, y0] = P(-1); g.fillStyle = PALETA.bosque2; g.fillRect(x0 - 1, y0 - 1, 3, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(x0 - 1, y0 - 1, 1, 1); }   // depósito de veneno
+        continue;
+      }
       if (z.kind === 'iaiAzka') {   // Azka (Seba 28-11 r3): canal del Iai — se ve todo el largo y ancho del corte, y se va llenando de rosado hasta el final
         const a = z.a, L = Math.round(z.r * ESC), W2 = Math.max(3, Math.round(z.w * ESC / 2) + 2), k = z.prog, ca = Math.cos(a), sa = Math.sin(a) * 0.85, nx = -Math.sin(a), ny = Math.cos(a) * 0.85, T2 = this.time;
         const P = (d, s2) => [Math.round(cx + ca * d + nx * s2), Math.round(cy + sa * d + ny * s2)];
@@ -20011,8 +20751,9 @@ class Renderer {
     const esKz = meta.build.heroe === 'kazaro' && gigante === 1;   // Kazaro (Seba 28-11): modelo grande, hermano de Hazak
     const esHazak = meta.build.heroe === 'hazak' && gigante === 1, esPippin = meta.build.heroe === 'pippin' && gigante === 1;   // Hazak / Pippin (Seba 27-11)
     const esAzka = meta.build.heroe === 'azka' && gigante === 1;   // Azka (Seba 28-11)
+    const esJuice = meta.build.heroe === 'juice' && gigante === 1, esZeek = meta.build.heroe === 'zeek' && gigante === 1;   // Juice (Seba 29-11) / Zeek (Seba 01-12)
     const esKaio = meta.build.heroe === 'kaio' && gigante === 1, esBip = meta.build.heroe === 'bipper' && gigante === 1; const esBit = meta.build.heroe === 'biteroi' && gigante === 1;   // Biteroi (Seba 24-11, V10.4): rediseño grande 20×24   // Kaio / Bipper (Seba 23-11)
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esZeek ? 1 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -20222,7 +20963,7 @@ class Renderer {
     if (p.f2 & 16384) { ang = this.time * 26; verArma = true; }
     if (p.f2 & 32768) { const k = (this.time * 4) % 1; ang = p.f - (izq ? -1 : 1) * (1.6 - 2.2 * Math.min(1, k * 1.6)); verArma = true; }   // Gaia canalizando la Lluvia de estrellas: gira el brazo con su varita
     const esKazaro = meta.build.heroe === 'kazaro';
-    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
+    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
     const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
@@ -20288,6 +21029,8 @@ class Renderer {
     else if (esKz) this.dibujaKazaro(p, cx, cy, izq, moviendo, sube + alturaSalto);
     else if (esPippin) this.dibujaPippin(p, cx, cy, izq, moviendo, sw, sube);
     else if (esAzka) this.dibujaAzka(p, cx, cy, izq, moviendo, sw, sube);
+    else if (esJuice) this.dibujaJuice(p, cx, cy, izq, moviendo, sw, sube);
+    else if (esZeek) this.dibujaZeek(p, cx, cy, izq, moviendo, sw, sube);
     else if (esArgus) this.dibujaArgus(p, cx, cy, izq, moviendo, sw, sube);
     else if (esKaio) this.dibujaKaio(p, cx, cy, izq, moviendo, sw, sube);
     else if (esBip) this.dibujaBipper(p, cx, cy, izq, moviendo, sw, sube);
@@ -20415,6 +21158,9 @@ class Renderer {
       for (let i = 0; i < 3; i++) { const b = T * 9 + i * 2.1; g.fillStyle = i % 2 ? PALETA.acero2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * 10), Math.round(cy - 9 + Math.sin(b) * 5), 1, 2); }
     }
     if (p.omh & 2) this.statusGuardianOm(cx, cy);   // Om: −10% de daño (pasiva en desventaja)
+    if (p.zk & 3) this.statusPetroleoZeek(cx, cy, p.zk & 3);
+    if (p.zk & 96) this.statusQuemaZeek(cx, cy, (p.zk & 64) !== 0);   // Zeek: quemadura del ulti   // Zeek: cargas de petróleo
+    if (p.ju & 3) this.statusVenenoJuice(cx, cy, p.ju);   // Juice: envenenado (dardo) / intoxicado (pasiva)
     if (p.az & 2) this.statusBrilloAzka(cx, cy);
     if (p.az & 16) this.statusSelloAzka(cx, cy);   // Azka: confundido por el sello   // Azka: alcanzado por el 1.er corte (brillo rosado)
     if (p.pp & 2) this.statusMarcaPippin(cx, cy);   // Pippin: marcado (moneda que gira)
@@ -21235,6 +21981,132 @@ class Renderer {
       g.restore();
       if (sube < 1) { g.globalAlpha = 0.6 * (1 - sube); this.discDither(cx, cy, 8, PALETA.madera1, 2, i); g.globalAlpha = 1; }   // tierra que se levanta
     }
+  }
+  // ---- Juice (Seba 29-11): dibujos propios, con nombre «Juice», para no mezclarse con otros héroes
+  dibujaJuice(p, cx, cy, izq, moviendo, sw, sube) {
+    const g = this.g, T = this.time, ju = p.ju || 0;
+    let fr = 0; if (moviendo) fr = [1, 0, 2, 0][Math.floor(T * 6) % 4];
+    const lx = cx - 10, ly = cy + 8 - 24 - sube, X = (x) => lx + 1 + (izq ? 17 - x : x);   // Seba (29-11 r4): sprite de 18 de ancho (tanque más grande)
+    g.drawImage(juiceGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
+    for (const [x, y] of JUICE_OJOS) { g.fillStyle = Math.floor(T * 4) % 5 ? PALETA.bosque2 : PALETA.pergamino2; g.fillRect(X(x), ly + 1 + y, 1, 1); }
+    { const seg = [[5, 0], [4, 1], [3, 2], [2, 3], [2, 5], [1, 6], [2, 7], [1, 8], [2, 9]], k = Math.floor(T * 10) % seg.length; for (let i = 0; i < 3; i++) { const [x, y] = seg[(k + i * 4) % seg.length]; g.fillStyle = PALETA.pergamino2; g.fillRect(X(x), ly + 1 + y, 1, 1); } }   // Seba (29-11 r2): pulsos de luz que bajan por el tubo
+    g.globalAlpha = 0.5 + 0.3 * Math.sin(T * 6); g.fillStyle = PALETA.bosque2; g.fillRect(Math.min(X(9), X(11)), ly + 1 + 9, 3, 1); g.fillRect(X(10), ly + 1 + 10, 1, 1); g.globalAlpha = 1;   // filtro de la máscara que brilla
+    if (!(sw && sw.t > 0)) { const x = X(17), y = ly + 1 + 14 + Math.round(Math.sin(T * 3)); g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 4, 5, 6); g.fillStyle = PALETA.piedra3; g.fillRect(x - 1, y - 3, 3, 4); g.fillStyle = PALETA.bosque2; g.fillRect(x - 1, y - 1, 3, 2); g.fillStyle = PALETA.madera1; g.fillRect(x - 1, y - 4, 2, 1); }   // frasco en la mano
+    for (let i = 0; i < JUICE_GAS.length; i++) {   // gas verde que sale del tanque, la máscara y las heridas
+      const [x, y] = JUICE_GAS[i], ph = (T * 0.9 + i * 0.27) % 1, gx = X(x) + Math.round(Math.sin(T * 3 + i) * 2 * ph), gy = ly + 1 + y - Math.round(ph * 9);
+      g.globalAlpha = 0.6 * (1 - ph); this.bolaPixel(gx, gy + 1, 1 + Math.round(ph * 2), PALETA.bosque0); g.globalAlpha = 0.85 * (1 - ph); this.bolaPixel(gx, gy, Math.round(ph * 2), PALETA.bosque2); }
+    g.globalAlpha = 1;
+    if (sw && sw.t > 0 && sw.tipo === 'manoJuice') { const k = 1 - sw.t / sw.T, x = X(16), y = ly + 1 + 12; g.globalAlpha = 1 - k; this.ring(x, y, 2 + Math.round(k * 5), PALETA.bosque2, 1, 1); g.globalAlpha = 1; }
+  }
+  calaveraJuice(x, y, s, al) {   // Seba (29-11 r4): calavera tóxica de Juice (centro de pozos y nube) para distinguirlos del pasto
+    const g = this.g, P = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a * s, y + b * s, w * s, h * s); };
+    g.globalAlpha = al;
+    P(-4, -5, 9, 8, PALETA.tinta); P(-3, -6, 7, 1, PALETA.tinta); P(-3, 3, 7, 3, PALETA.tinta);   // contorno
+    P(-3, -5, 7, 7, PALETA.pergamino2); P(-2, 3, 5, 2, PALETA.pergamino1);   // cráneo y mandíbula
+    P(-3, -1, 7, 2, PALETA.pergamino1);
+    P(-2, -2, 2, 2, PALETA.tinta); P(1, -2, 2, 2, PALETA.tinta);   // ojos
+    P(-2, -2, 1, 1, PALETA.bosque2); P(2, -2, 1, 1, PALETA.bosque2);   // brillo verde en los ojos
+    P(0, 1, 1, 1, PALETA.tinta);   // nariz
+    P(-1, 3, 1, 2, PALETA.tinta); P(1, 3, 1, 2, PALETA.tinta);   // dientes
+    g.globalAlpha = 1;
+  }
+  // ---- Zeek (Seba 01-12): dibujos propios, con nombre «Zeek», para no mezclarse con otros héroes
+  llamaZeek(x, y, r, k) {   // bolita de fuego de Zeek: borde oscuro, rojo, naranja y centro amarillo (k = 0 nueva … 1 se apaga)
+    const g = this.g;
+    if (k < 0.75) this.bolaPixel(x, y, r + 1, PALETA.carmesi0);
+    this.bolaPixel(x, y, r, k > 0.6 ? PALETA.carmesi1 : PALETA.antorcha);
+    if (r > 1 && k < 0.6) this.bolaPixel(x, y - (r > 2 ? 1 : 0), r - 1, k < 0.3 ? PALETA.oro2 : PALETA.antorcha);
+    if (r > 2 && k < 0.25) { g.fillStyle = PALETA.pergamino2; g.fillRect(x, y - 1, 1, 1); }
+  }
+  dibujaZeek(p, cx, cy, izq, moviendo, sw, sube) {
+    const g = this.g, T = this.time, zk = p.zk || 0, H = HABILIDADES.alientoZeek;
+    if (zk & 4) {   // Rodada (Seba r2: más fuego): bola de fuego grande que gira, con lenguas de fuego hacia atrás
+      const yc = cy - 8 - sube, dir = p.f || 0, ca = Math.cos(dir), sa = Math.sin(dir), giro = T * 18 * (ca < 0 ? -1 : 1);
+      g.globalAlpha = 0.35; this.bolaPixel(cx, cy + 7, 10, PALETA.tinta); g.globalAlpha = 0.5; this.discDither(cx, yc, 20, PALETA.antorcha, 2, Math.floor(T * 20)); g.globalAlpha = 1;
+      for (let i = 0; i < 14; i++) {   // lenguas de fuego que salen hacia atrás
+        const ph = (T * 4 + i * 0.071) % 1, ab = dir + Math.PI + (((i * 0.618) % 1) - 0.5) * 2.2, d = 8 + ph * 18;
+        g.globalAlpha = 1 - ph * 0.8; this.llamaZeek(Math.round(cx + Math.cos(ab) * d), Math.round(yc + Math.sin(ab) * d * 0.8 - ph * 6), Math.max(1, Math.round(4 - ph * 3)), ph);
+      }
+      g.globalAlpha = 1;
+      this.bolaPixel(cx, yc, 14, PALETA.tinta); this.bolaPixel(cx, yc, 13, PALETA.carmesi1); this.bolaPixel(cx, yc, 11, PALETA.antorcha); this.bolaPixel(cx, yc, 8, PALETA.vacio1); this.bolaPixel(cx, yc, 5, PALETA.carmesi1);
+      for (let i = 0; i < 12; i++) { const b = giro + i * TAU / 12; this.llamaZeek(Math.round(cx + Math.cos(b) * 12), Math.round(yc + Math.sin(b) * 12), 3 + (i % 2), (i % 3) * 0.15); }
+      for (let i = 0; i < 6; i++) { const b = -giro * 0.7 + i * TAU / 6; this.llamaZeek(Math.round(cx + Math.cos(b) * 6), Math.round(yc + Math.sin(b) * 6), 2, 0.1); }
+      const hb = giro * 0.5; g.fillStyle = PALETA.oro2; g.fillRect(Math.round(cx + Math.cos(hb) * 9) - 1, Math.round(yc + Math.sin(hb) * 9) - 1, 3, 3); g.fillRect(Math.round(cx - Math.cos(hb) * 9) - 1, Math.round(yc - Math.sin(hb) * 9) - 1, 3, 3);   // cascabeles girando
+      this.bolaPixel(cx, yc, 2, PALETA.pergamino2);
+      return;
+    }
+    const gordo = (zk & 16) !== 0;
+    let fr = 0; if (moviendo && !gordo) fr = [1, 0, 2, 0][Math.floor(T * 6) % 4];
+    const W = gordo ? 21 : 17, lx = cx - (gordo ? 11 : 9), ly = cy + 8 - 24 - sube, X = (x) => lx + 1 + (izq ? W - 1 - x : x);
+    const spr = gordo ? zeekGordo() : zeekGrande(fr);
+    if (gordo) { const k = 1 + 0.05 * Math.sin(T * 14); g.drawImage(spr[izq ? 'izq' : 'der'], Math.round(cx - (W + 2) * k / 2), Math.round(ly + 26 - 26 * k), Math.round((W + 2) * k), Math.round(26 * k)); }   // inflado: late con la respiración
+    else g.drawImage(spr[izq ? 'izq' : 'der'], lx, ly);
+    const off = gordo ? 2 : 0;
+    for (const [x, y] of ZEEK_CASCABELES) if (Math.floor(T * 3 + x) % 4 === 0) { g.fillStyle = PALETA.pergamino2; g.fillRect(X(x + off), ly + 1 + y, 1, 1); }   // cascabeles que brillan
+    const bx = X(ZEEK_BOCA[0] + off), by = ly + 1 + ZEEK_BOCA[1];
+    if (!gordo) {   // Seba (01-12 r4): sin malabares; el modelo lleva fuego leve — llamitas en las manos, brasas que suben y humo en la boca
+      const hy = ly + 1 + 17;
+      for (const hx of [X(1), X(15)]) { const fl = Math.sin(T * 16 + hx) > 0 ? 1 : 0; this.llamaZeek(hx, hy - 2 - fl, 2, 0.15 + 0.1 * fl); g.fillStyle = PALETA.oro2; g.fillRect(hx, hy - 4 - fl, 1, 1); }   // llamita en cada guante
+      for (let i = 0; i < 5; i++) {   // brasas que suben alrededor del cuerpo
+        const ph = (T * 0.7 + i * 0.2) % 1, x = Math.round(cx + Math.sin(i * 2.3 + T * 1.5) * (6 + (i % 3) * 3)), y = Math.round(cy - 4 - ph * 26);
+        g.globalAlpha = ph < 0.2 ? ph * 5 : (1 - ph); g.fillStyle = ph < 0.5 ? PALETA.oro2 : PALETA.antorcha; g.fillRect(x, y, 1, 1);
+      }
+      g.globalAlpha = 1;
+      { const ph = (T * 1.2) % 1; g.globalAlpha = 0.35 * (1 - ph); this.bolaPixel(bx + (izq ? -2 : 2), by - 2 - Math.round(ph * 8), 1 + Math.round(ph * 2), PALETA.piedra1); g.globalAlpha = 1; }   // hilo de humo de la boca
+    }
+    if (!gordo && Math.floor(T * 4) % 5 === 0) { const ph = (T * 4) % 1; this.llamaZeek(bx + (izq ? -2 : 2), by - 1 - Math.round(ph * 3), 1, 0.2 + ph * 0.5); }   // chispa en la boca
+    if (gordo) {   // Aliento de dragón (Seba r2: MÁS FUEGO, parejo en todo el chorro)
+      const a = p.f || 0, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca, L = Math.round(H.alcance * ESC);
+      const mx0 = bx + Math.round(ca * 4), my0 = by + Math.round(sa * 3);
+      const w0 = H.ancho0 * ESC / 2, w1 = H.ancho1 * ESC / 2, P = (t, l) => { const w = (w0 + (w1 - w0) * t) * l; return [Math.round(mx0 + ca * L * t + nx * w), Math.round(my0 + sa * L * t + ny * w)]; };
+      g.globalAlpha = 0.3; for (let t = 0; t <= 1.001; t += 0.06) { const [x, y] = P(t, 0); this.bolaPixel(x, y, Math.round(w0 + (w1 - w0) * t), PALETA.carmesi0); } g.globalAlpha = 1;   // sombra roja del área
+      g.globalAlpha = 0.55; for (let t = 0; t <= 1.001; t += 0.06) { const [x, y] = P(t, 0); this.discDither(x, y, Math.round((w0 + (w1 - w0) * t) * 0.9), PALETA.antorcha, 2, Math.floor(T * 24) + Math.round(t * 10)); } g.globalAlpha = 1;
+      for (let i = 0; i < 150; i++) {   // llamas que avanzan llenando todo el ancho
+        const ph = (T * 2.4 + i * 0.0731) % 1, l = ((i * 0.618034) % 1) * 2 - 1, [x, y] = P(ph, l * 0.92);
+        const r = Math.max(1, Math.round(2 + ph * 4 * (0.6 + 0.4 * ((i * 7) % 5) / 5) * (1 - Math.abs(l) * 0.4)));
+        g.globalAlpha = ph > 0.85 ? (1 - ph) / 0.15 : 1; this.llamaZeek(x + Math.round(Math.sin(T * 22 + i) * 1.5), y - Math.round(ph * 3), r, Math.abs(l) * 0.55 + ph * 0.35);
+      }
+      g.globalAlpha = 1;
+      for (let i = 0; i < 26; i++) { const ph = (T * 3.3 + i * 0.0383) % 1, [x, y] = P(ph, (((i * 0.37) % 1) - 0.5) * 0.5); this.bolaPixel(x, y, Math.max(1, Math.round(1 + ph * 2)), ph < 0.5 ? PALETA.pergamino2 : PALETA.oro2); }   // núcleo blanco-amarillo
+      for (let i = 0; i < 12; i++) { const ph = (T * 1.7 + i * 0.083) % 1, [x, y] = P(0.25 + ph * 0.8, (((i * 0.71) % 1) * 2 - 1) * 1.2); g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.antorcha; g.globalAlpha = 1 - ph; g.fillRect(x, y - Math.round(ph * 14), 1, 1); }   // brasas
+      for (let i = 0; i < 6; i++) { const ph = (T * 1.5 + i / 6) % 1, [x, y] = P(0.85 + ph * 0.2, (((i * 0.53) % 1) * 2 - 1) * 0.8); g.globalAlpha = 0.45 * (1 - ph); this.bolaPixel(x, y - Math.round(ph * 14), 3 + (i % 2), PALETA.piedra1); }   // humo en la punta
+      g.globalAlpha = 1; this.bolaPixel(mx0, my0, 4, PALETA.antorcha); this.bolaPixel(mx0, my0, 3, PALETA.oro2); this.bolaPixel(mx0, my0, 1, PALETA.pergamino2);
+    }
+  }
+  statusQuemaZeek(cx, cy, activa) {   // quemadura de Zeek: llamas sobre el cuerpo (tenues mientras espera, fuertes cuando daña) y un ícono de fuego junto a la cabeza
+    const g = this.g, T = this.time;
+    for (let i = 0; i < (activa ? 5 : 2); i++) { const ph = (T * 2.5 + i * 0.21) % 1, x = Math.round(cx - 6 + ((i * 5) % 13)), y = Math.round(cy - 2 - ph * 16); g.globalAlpha = (activa ? 1 : 0.5) * (1 - ph); this.llamaZeek(x, y, Math.max(1, Math.round(3 - ph * 2)), ph); }
+    g.globalAlpha = 1;
+    const x = cx - 14, y = cy - 30, fl = Math.floor(T * 8) % 2;
+    g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 4, 7, 8); this.llamaZeek(x, y + 1 - fl, 2, activa ? 0.1 : 0.5); g.fillStyle = PALETA.oro2; g.fillRect(x, y - 2 - fl, 1, 1);
+  }
+  statusPetroleoZeek(cx, cy, n) {   // petróleo: gotas negras con brillo morado sobre la cabeza (una por carga)
+    const g = this.g, T = this.time;
+    for (let i = 0; i < n; i++) {
+      const x = cx - (n - 1) * 3 + i * 6, y = cy - 36 + Math.round(Math.sin(T * 4 + i) * 1);
+      g.fillStyle = PALETA.antorcha; g.globalAlpha = 0.5 + 0.3 * Math.sin(T * 8 + i); g.fillRect(x - 3, y - 3, 7, 9); g.globalAlpha = 1;
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 1, 5, 6); g.fillRect(x - 1, y - 3, 3, 2); g.fillRect(x, y - 4, 1, 1);
+      g.fillStyle = PALETA.noche; g.fillRect(x - 1, y, 3, 4); g.fillStyle = PALETA.vacio2; g.fillRect(x - 1, y, 1, 2);
+    }
+    if (Math.floor(T * 6) % 3 === 0) { g.fillStyle = PALETA.tinta; g.fillRect(cx + 5, cy - 8 + Math.round((T * 20) % 10), 1, 2); }   // gotea
+  }
+  statusVenenoJuice(cx, cy, ju) {   // envenenado: calavera verde (dardo) o gotas verdes (toxina) sobre la cabeza
+    const g = this.g, T = this.time, x = cx - 13, y = cy - 30 + Math.round(Math.sin(T * 4));
+    if (ju & 1) {
+      g.globalAlpha = 0.4; this.discDither(x, y, 6, PALETA.bosque2, 2, Math.floor(T * 8)); g.globalAlpha = 1;
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 3, 7, 7); g.fillStyle = PALETA.bosque2; g.fillRect(x - 2, y - 2, 5, 4); g.fillRect(x - 1, y + 2, 3, 1);
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 1, 1); g.fillRect(x + 1, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1);
+      g.globalAlpha = 0.25 + 0.15 * Math.sin(T * 5); this.ring(cx, cy, Math.round(HABILIDADES.dardoJuice.contagio * ESC), PALETA.bosque2, 0.35, 1); g.globalAlpha = 1;   // radio de contagio
+    }
+    if (ju & 2) {   // Seba (29-11 r2): intoxicado por la pasiva — status claro: gota tóxica con burbujas sobre la cabeza (a la derecha) y gotas verdes que le caen
+      const x = cx + 13, y = cy - 30 + Math.round(Math.sin(T * 4 + 1));
+      g.globalAlpha = 0.45; this.discDither(x, y, 6, PALETA.bosque2, 2, Math.floor(T * 10)); g.globalAlpha = 1;
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 2, 7, 7); g.fillRect(x - 2, y - 4, 5, 2); g.fillRect(x - 1, y - 6, 3, 2);
+      g.fillStyle = PALETA.bosque1; g.fillRect(x - 2, y - 1, 5, 5); g.fillRect(x - 1, y - 3, 3, 2); g.fillRect(x, y - 5, 1, 2); g.fillStyle = PALETA.bosque2; g.fillRect(x - 1, y, 2, 2); g.fillStyle = PALETA.pergamino2; g.fillRect(x - 1, y - 1, 1, 1);
+      for (let i = 0; i < 2; i++) { const ph = (T * 2 + i * 0.5) % 1; g.fillStyle = PALETA.bosque2; g.fillRect(x + 3 + i, Math.round(y - 3 - ph * 6), 1, 1); }
+      for (let i = 0; i < 3; i++) { const ph = (T * 1.6 + i * 0.33) % 1, dx = (i - 1) * 5; g.globalAlpha = 1 - ph; g.fillStyle = PALETA.tinta; g.fillRect(cx + dx - 1, Math.round(cy - 20 + ph * 14) - 1, 3, 4); g.fillStyle = PALETA.bosque2; g.fillRect(cx + dx, Math.round(cy - 20 + ph * 14), 1, 2); }
+    }
+    g.globalAlpha = 1;
   }
   // ---- Azka (Seba 28-11): dibujos propios, con nombre «Azka», para no mezclarse con otros héroes
   dibujaAzka(p, cx, cy, izq, moviendo, sw, sube, esClon = false) {   // Seba (28-11 r2): solo trabajo visual
@@ -22722,6 +23594,25 @@ class Renderer {
       if (big && Math.floor(T * 12) % 2) { g.fillStyle = PALETA.marea2; g.fillRect(cx + 3, y - 3, 1, 1); g.fillRect(cx - 3, y + 2, 1, 1); }
       return;
     }
+    if (p.spr === 'bolaFuegoZeek') {   // Zeek (Seba 01-12): bola de fuego con estela de llamas y humo
+      const g = this.g, T = this.time, y = cy - 8, ca = Math.cos(p.a), sa = Math.sin(p.a);
+      for (let i = 1; i <= 6; i++) { const ph = i / 6, x = Math.round(cx - ca * i * 4 + Math.sin(T * 20 + i) * 1.5), yy = Math.round(y - sa * i * 4 - ph * 2); g.globalAlpha = 1 - ph * 0.7; this.llamaZeek(x, yy, Math.max(1, 4 - (i >> 1)), ph); }
+      g.globalAlpha = 0.45; this.bolaPixel(Math.round(cx - ca * 26), Math.round(y - sa * 26 - 3), 2, PALETA.piedra1); g.globalAlpha = 1;
+      this.bolaPixel(cx, y, 7, PALETA.tinta); this.bolaPixel(cx, y, 6, PALETA.carmesi1); this.bolaPixel(cx, y, 5, PALETA.antorcha); this.bolaPixel(cx + Math.round(ca), y - 1, 3, PALETA.oro2); g.fillStyle = PALETA.pergamino2; g.fillRect(cx + Math.round(ca * 2) - 1, y - 2, 2, 1);
+      return;
+    }
+    if (p.spr === 'escupitajoJuice') {   // Juice (Seba 29-11 r3): escupitajo envuelto en gas — bocanadas gris-moradas con borde oscuro que se arremolinan detrás, para que no se pierda en el pasto
+      const g = this.g, T = this.time, y = cy - 8, ca = Math.cos(p.a), sa = Math.sin(p.a), nx = -sa, ny = ca;
+      for (let i = 1; i <= 6; i++) {
+        const w = Math.sin(T * 14 + i * 1.3) * (1 + i * 0.5), x = Math.round(cx - ca * i * 4 + nx * w), yy = Math.round(y - sa * i * 4 + ny * w), r = Math.max(1, 4 - (i >> 1));
+        g.globalAlpha = 0.85 - i * 0.11; this.bolaPixel(x, yy, r + 1, PALETA.tinta); this.bolaPixel(x, yy, r, i % 2 ? PALETA.piedra2 : PALETA.piedra1); if (i < 4) { g.fillStyle = PALETA.bosque2; g.fillRect(x, yy - 1, 1, 1); }
+      }
+      g.globalAlpha = 1;
+      for (let k = 0; k < 3; k++) { const b = T * 9 + k * TAU / 3, x = Math.round(cx + Math.cos(b) * 7), yy = Math.round(y + Math.sin(b) * 5); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, yy - 1, 3, 3); g.fillStyle = PALETA.piedra3; g.fillRect(x, yy, 1, 1); }   // gas que gira alrededor
+      this.bolaPixel(cx, y, 7, PALETA.tinta); this.bolaPixel(cx, y, 6, PALETA.bosque1); this.bolaPixel(cx - 1, y - 1, 4, PALETA.bosque2); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 3, y - 3, 2, 1); g.fillRect(cx - 3, y - 2, 1, 1);
+      g.fillStyle = PALETA.bosque0; g.fillRect(cx + 2, y + 3, 2, 1);
+      return;
+    }
     if (p.spr === 'orbePippin') {   // Pippin: orbe dorado con destellos morados
       const g = this.g, T = this.time, y = cy - 8, ca = Math.cos(p.a), sa = Math.sin(p.a);
       for (let i = 1; i <= 4; i++) { g.globalAlpha = 0.6 - i * 0.12; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.oro1; g.fillRect(Math.round(cx - ca * i * 4), Math.round(y - sa * i * 4 + Math.sin(T * 10 + i)), 2, 2); }
@@ -23559,6 +24450,14 @@ class Renderer {
           for (let i = 0; i < 8; i++) { const b = i * TAU / 8 + 0.2, d = 6 + t * 20; g.fillStyle = i % 2 ? PALETA.piedra2 : PALETA.oro1; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d * 0.6 - Math.sin(Math.PI * t) * 10), 3, 3); }
           g.globalAlpha = 1; break;
         }
+        case 'pozoJuice': case 'dardoJuiceGolpe': { g.globalAlpha = 1 - t; const R = f.r ? Math.round(f.r * ESC) : 10; this.ring(cx, cy - (f.r ? 0 : 8), Math.round(R * (0.4 + t * 0.8)), PALETA.bosque2, 1, 2); for (let i = 0; i < 8; i++) { const b = i * TAU / 8, d = 3 + t * R; g.fillStyle = i % 2 ? PALETA.bosque2 : PALETA.bosque1; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy - (f.r ? 0 : 8) + Math.sin(b) * d * 0.7 - Math.sin(Math.PI * t) * 6), 2, 2); } g.globalAlpha = 1; break; }   // salpicadura verde
+        case 'toxinaJuice': case 'nubeJuice': case 'lanzaFrascosJuice': case 'lanzaDardoJuice': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(3 + t * 10), PALETA.bosque2, 0.8, 1); g.globalAlpha = 1; break; }
+        case 'petroleoZeek': { g.globalAlpha = 1 - t; for (let i = 0; i < 5; i++) { const b = i * TAU / 5; g.fillStyle = PALETA.tinta; g.fillRect(Math.round(cx + Math.cos(b) * (3 + t * 9)), Math.round(cy - 8 + Math.sin(b) * (3 + t * 9) * 0.7 + t * 6), 2, 2); } g.globalAlpha = 1; break; }   // Zeek: salpica petróleo
+        case 'rodadaZeekGolpe': case 'columnaZeekSale': { g.globalAlpha = 1 - t; const R = f.r ? Math.round(f.r * ESC) : 12; this.ring(cx, cy - (f.r ? 0 : 8), Math.round(R * (0.5 + t * 0.7)), PALETA.antorcha, 1, 2); for (let i = 0; i < 8; i++) { const b = i * TAU / 8, d = 3 + t * R; this.llamaZeek(Math.round(cx + Math.cos(b) * d), Math.round(cy - (f.r ? 0 : 8) + Math.sin(b) * d * 0.7 - Math.sin(Math.PI * t) * 8), 2, t); } g.globalAlpha = 1; break; }   // Zeek: estallido de fuego
+        case 'rodadaZeekChoca': { g.globalAlpha = 1 - t; const a = f.a || 0; for (let i = 0; i < 6; i++) { const b = a + Math.PI + (i - 2.5) * 0.4, d = 4 + t * 14; this.llamaZeek(Math.round(cx + Math.cos(a) * 8 + Math.cos(b) * d), Math.round(cy - 8 + Math.sin(b) * d * 0.7), 1 + (i % 2), t); } this.ring(cx + Math.round(Math.cos(a) * 10), cy - 8, Math.round(3 + t * 8), PALETA.pergamino2, 0.8, 1); g.globalAlpha = 1; break; }   // Zeek: choca y rebota
+        case 'rodadaZeekAturde': { g.globalAlpha = 1 - t; const R = Math.round((f.r || 55) * ESC); this.ring(cx, cy, Math.round(R * (0.4 + t * 0.6)), PALETA.oro2, 0.9, 2); for (let i = 0; i < 6; i++) { const b = i * TAU / 6 + t * 3; this.llamaZeek(Math.round(cx + Math.cos(b) * R * (0.4 + t * 0.6)), Math.round(cy + Math.sin(b) * R * 0.5 * (0.4 + t * 0.6)), 2, t); } g.globalAlpha = 1; break; }   // Zeek: onda del mini aturdimiento
+        case 'rodadaZeekSale': case 'columnasZeek': case 'alientoZeekIni': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(3 + t * 12), PALETA.antorcha, 0.8, 1); g.globalAlpha = 1; break; }
+        case 'contagioJuice': { g.globalAlpha = 1 - t; const x2 = this.gx(f.x2), y2 = this.gy(f.y2); this.linea(x2, y2 - 8, cx, cy - 8, PALETA.bosque2, 1, Math.floor(this.time * 20), 1); this.ring(cx, cy - 8, Math.round(3 + t * 10), PALETA.bosque2, 1, 1); g.globalAlpha = 1; break; }   // el veneno salta a un aliado
         case 'corteAzka': case 'ilusionAzka': {   // Azka: sablazo en línea con estela de siluetas rosadas; la ilusión aparece, cruza y se va
           const x1 = this.gx(f.x1), y1 = this.gy(f.y1) - 6, x2 = this.gx(f.x2), y2 = this.gy(f.y2) - 6, e = 1 - t, izq = x2 < x1;
           if (t < 0.55) {
@@ -25967,6 +26866,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V12.2', f: '01-12-2026', n: [
+    'Héroes nuevos: Juice (Renegados), envenenador con nube de gas, frascos y un dardo que contagia; y Zeek (Renegados), payaso que rueda en fuego, levanta columnas y respira llamas.',
+    'Tabla de matchups actualizada.',
+  ] },
   { v: 'V12.1', f: '28-11-2026', n: [
     'Tabla de matchups con 10 duelos por pareja (antes 4): más precisa.',
   ] },
