@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V12.3</title>
+<title>LOLA V12.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V12.3</p>
+        <p class="sub version">LOLA V12.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -9983,7 +9983,7 @@ const CANALES = ['rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canal
 const PASA_MURO_ALDOR = new Set(['fuegoVerde', 'castigo', 'sombra', 'orbe', 'rayoBola', 'runaAethar', 'orbeNeph', 'corazonVario', 'corazonVarioChico', 'dagaUlti', 'ruedaLei', 'flechaBosque', 'flechaElfica']);
 // Seba (29-11 y 01-12, V12.3): trampas de Zinro «a tierra» — mientras dura el atrapado no puede usar habilidades que lo muevan, y si estaba en medio de una se corta
 const MOVILIDAD = new Set(['saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek']);
-const MOV_EN_CURSO = ['bolaArgus', 'rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza'];
+const MOV_EN_CURSO = ['rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza'];
 const CANCELABLES = CANALES.filter(k => k !== 'embateGiro').concat(['canalLluvia', 'danzaCarmesi']);
 const canalizando = (fx) => CANALES.some(k => fx[k]);
 
@@ -15179,12 +15179,13 @@ class Game {
       const own = this.players.get(u.owner);
       for (const e of this.jugadoresEnemigos(u.owner)) {
         if (!e.alive || dist(e, u) > H.radio) continue;
+        if (e.fx.bolaArgus) continue;   // Seba (01-12): la Bola rúnica le gana a la trampa (pasa por encima sin activarla)
         u.alive = false;
         this.damage(e, H.dano, own || null, { tipo: 'fis', ulti: true, desde: u });
         if (e.alive && !e.fx.trampaZ) {
           this.aplicarEfecto(e, 'slow', { t: H.lentoDur, mult: 1 - H.lento, k: 'trampaZinro' }); this.aplicarEfecto(e, 'trampaZ', { t: H.lentoDur, owner: u.owner });
           let corto = false;   // a tierra: corta el movimiento que estaba haciendo (queda donde pisó la trampa)
-          for (const k of MOV_EN_CURSO) if (e.fx[k]) { delete e.fx[k]; corto = true; if (k === 'bolaArgus') this.emit({ k: 'bolaArgusFin', id: e.id, x: e.x | 0, y: e.y | 0 }); }
+          for (const k of MOV_EN_CURSO) if (e.fx[k]) { delete e.fx[k]; corto = true; }
           if (corto) { e.kbx = e.kby = 0; this.chocarRocas(e, CONFIG.RADIO_JUGADOR); }
           delete e.almaTp;
         }
@@ -26903,6 +26904,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V12.4', f: '01-12-2026', n: [
+    'Zinro: la Bola rúnica de Argus pasa por encima de las trampas sin activarlas; si Argus ya está atrapado, no puede usarla.',
+  ] },
   { v: 'V12.3', f: '01-12-2026', n: [
     'Argus: el Rayo rúnico llega 15% más lejos (400 → 460) y atraviesa a los enemigos (los muros lo siguen cortando): 20 de daño por segundo a cada uno, y 10 al tocar a cada enemigo (una vez por activación, cada 5 s como mucho por enemigo).',
     'Zinro: las trampas de la ulti dejan a tierra al atrapado mientras dura el efecto (3 s): no puede usar saltos, cargas, embestidas ni teletransportes, y si estaba en medio de uno se corta.',
