@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V13.3</title>
+<title>LOLA V13.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V13.3</p>
+        <p class="sub version">LOLA V13.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2375,7 +2375,7 @@ Object.assign(HABILIDADES, {
                   desc: (n) => `Bebes de tu botella: recuperas ${HABILIDADES.tragoTon.cura} de vida y vas ${Math.round(HABILIDADES.tragoTon.vel * 100)}% más rápido, pero quedas confundido ${fmtN(HABILIDADES.tragoTon.espera)} s. Después sueltas un eructo que aturde ${HABILIDADES.tragoTon.aturde} s a los enemigos cerca. Si vuelves a apretar, eructas antes, pero aturde solo un ${Math.round(HABILIDADES.tragoTon.corte * 100)}%.` },
   barrilTon:     { nombre: 'Barril rodante', glifo: 'barrilTon', cd: 10, cdFijo: true, alcance: 288, vel: 225, radio: 70, dano: 50,   /* Seba r2: alcance −10% (320 → 288), 25% más lento (300 → 225); si choca con un enemigo revienta */ confunde: 2, lento: 0.33, lentoDur: 2, estela: 3, estelaRadio: 22, mitad: 0.5, cada: 0.5,   // Seba: barril que deja vino en su camino y explota al final (50, confunde y lentea 33% 2 s); la estela hace la mitad, cada 0,5 s; (C) alcance 320, radio 70, estela 3 s, recarga 10
                   desc: (n) => `Haces rodar un barril que deja vino por el camino y revienta al chocar con un enemigo o al final: ${HABILIDADES.barrilTon.dano} de daño y los enemigos quedan confundidos y ${Math.round(HABILIDADES.barrilTon.lento * 100)}% más lentos ${HABILIDADES.barrilTon.confunde} s. Pisar el vino hace la mitad.` },
-  botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 85.5, radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
+  botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 77, radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
   // ---- Arkion (Seba 03-12; números (C) salvo los que fijó Seba)
   escudoArkion:  { nombre: 'Coraza del abismo', glifo: 'escudoArkion', cd: 13, cdFijo: true, canal: 0.25, escudo: 150, dur: 4, pesado: 2, lento: 0.2,   // Seba: 0,25 s y luego escudo de 150 (4 s o hasta romperse); 2 s sin básicos y 20% más lento; (C) recarga 12
@@ -20323,7 +20323,7 @@ class Renderer {
     const M = this._formas || (this._formas = new Map());
     let c = M.get(key);
     if (!c) {
-      if (M.size > 600 || (this._formasPx || 0) > 24e6) { M.clear(); this._formasPx = 0; }
+      if (M.size > 1500 || (this._formasPx || 0) > 24e6) { M.clear(); this._formasPx = 0; }
       c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
       dibujar(c.getContext('2d'));
       M.set(key, c); this._formasPx = (this._formasPx || 0) + w * h;
@@ -23640,7 +23640,7 @@ class Renderer {
       g.globalAlpha = 0.2 * al; this.discDither(cx, cy, R, PALETA.antorcha, 2, Math.floor(T2 * 5)); g.globalAlpha = 1;   // resplandor tibio (sin fondo negro)
       for (let i = 0; i < 7; i++) { const b = hs(z.id * 7 + i) * TAU, d = R * 0.65 * Math.sqrt(hs(i + 50)), x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8); g.globalAlpha = (0.12 + 0.08 * Math.sin(T2 * 3 + i)) * al; this.bolaPixel(x, y, Math.round(R * 0.22), PALETA.carmesi2); }   // manchas de calor irregulares
       for (let i = 0; i < 40; i++) { const k = Math.floor(R * 1.2 + i * 8) % 360; const b = i * 2.39996 + Math.sin(T2 * 0.7 + i) * 0.05, rr = R * (0.94 + 0.05 * Math.sin(T2 * 3 + i * 1.7)); g.globalAlpha = (0.5 + 0.3 * Math.sin(T2 * 6 + i * 2.1)) * al; const ex = Math.round(cx + Math.cos(b) * rr), ey = Math.round(cy + Math.sin(b) * rr * 0.8); g.fillStyle = i % 3 ? PALETA.antorcha : PALETA.carmesi2; g.fillRect(ex - 1, ey, 3, 1); g.fillStyle = PALETA.oro2; g.fillRect(ex, ey - 1 - ((i + Math.floor(T2 * 8)) % 3), 1, 1); }   // borde de brasas (se ve hasta dónde llega)
-      const N = Math.max(14, Math.round(R * R / 70));
+      const N = Math.max(14, Math.round(R * R / 140));   // Seba (03-12, lag): la mitad de llamas (cada una más barata de dibujar)
       for (let i = 0; i < N; i++) {   // llamas: cada una nace, crece y se apaga en otro lugar
         const vel = 1.1 + hs(i + 9) * 0.9, u = T2 * vel + hs(i + 3), ciclo = Math.floor(u), ph = u - ciclo, sd = z.id * 31 + i * 13 + ciclo * 7;
         const b = hs(sd) * TAU, d = R * 0.92 * Math.sqrt(hs(sd + 1)), x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + Math.sin(b) * d * 0.8);
@@ -23653,12 +23653,14 @@ class Renderer {
     }
   }
   llamaSueloArkion(x, y, h, f) {   // Arkion: lengua de fuego sin contorno (rojo abajo, naranja, amarillo y punta clara)
-    const g = this.g;
-    for (let k = 0; k < h; k++) {
-      const q = k / h, w = q < 0.3 ? 5 : q < 0.55 ? 3 : q < 0.8 ? 2 : 1, dx = (k > 1 && (f + k) % 3 === 0) ? ((f >> 1) % 2 ? 1 : -1) : 0;
-      g.fillStyle = q < 0.25 ? PALETA.carmesi1 : q < 0.55 ? PALETA.antorcha : q < 0.85 ? PALETA.oro2 : PALETA.pergamino2;
-      g.fillRect(x - (w >> 1) + dx, y - k, w, 1);
-    }
+    f = ((f % 6) + 6) % 6;   // Seba (03-12, lag): cada llama (alto × cuadro) se guarda como imagen; antes eran hasta 15 rectángulos por llama y cuadro
+    this.formaEn(`lsa${h}|${f}`, 7, h + 1, (cg) => {
+      for (let k = 0; k < h; k++) {
+        const q = k / h, w = q < 0.3 ? 5 : q < 0.55 ? 3 : q < 0.8 ? 2 : 1, dx = (k > 1 && (f + k) % 3 === 0) ? ((f >> 1) % 2 ? 1 : -1) : 0;
+        cg.fillStyle = q < 0.25 ? PALETA.carmesi1 : q < 0.55 ? PALETA.antorcha : q < 0.85 ? PALETA.oro2 : PALETA.pergamino2;
+        cg.fillRect(3 - (w >> 1) + dx, h - k, w, 1);
+      }
+    }, x - 3, y - h);
   }
   capaArkion(cx, y0, moviendo, izq, id) {   // Arkion: capa roja rasgada que ondea detrás (se abre más al caminar y se va hacia atrás)
     // Seba (03-12): movimiento fluido — el vuelo y el corrimiento hacia atrás se acercan de a poco a su valor (sin saltos al arrancar, frenar o girar)
@@ -24887,6 +24889,12 @@ class Renderer {
     }
   }
   bolaPixel(cx, cy, r, col) {
+    r = Math.round(r);
+    if (r >= 2) {   // Seba (03-12, lag en 3v3): las bolas grandes se guardan como imagen y se pegan de una vez (antes eran 2r+1 rectángulos por cuadro)
+      const lado = r * 2 + 1;
+      this.formaEn(`b${r}|${col}`, lado, lado, (cg) => { cg.fillStyle = col; for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); cg.fillRect(r - w, r + dy, w * 2 + 1, 1); } }, Math.round(cx) - r, Math.round(cy) - r);
+      return;
+    }
     const g = this.g; g.fillStyle = col;
     for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); g.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
   }
@@ -28807,6 +28815,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V13.4', f: '03-12-2026', n: [
+    'Ton: las botellas de su ulti siguen 10% menos al objetivo.',
+  ] },
   { v: 'V13.3', f: '03-12-2026', n: [
     'Ton: las botellas de su ulti siguen un poco menos al objetivo (5% menos).',
   ] },
