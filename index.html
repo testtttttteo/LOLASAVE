@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V13.2</title>
+<title>LOLA V13.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V13.2</p>
+        <p class="sub version">LOLA V13.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2375,7 +2375,7 @@ Object.assign(HABILIDADES, {
                   desc: (n) => `Bebes de tu botella: recuperas ${HABILIDADES.tragoTon.cura} de vida y vas ${Math.round(HABILIDADES.tragoTon.vel * 100)}% más rápido, pero quedas confundido ${fmtN(HABILIDADES.tragoTon.espera)} s. Después sueltas un eructo que aturde ${HABILIDADES.tragoTon.aturde} s a los enemigos cerca. Si vuelves a apretar, eructas antes, pero aturde solo un ${Math.round(HABILIDADES.tragoTon.corte * 100)}%.` },
   barrilTon:     { nombre: 'Barril rodante', glifo: 'barrilTon', cd: 10, cdFijo: true, alcance: 288, vel: 225, radio: 70, dano: 50,   /* Seba r2: alcance −10% (320 → 288), 25% más lento (300 → 225); si choca con un enemigo revienta */ confunde: 2, lento: 0.33, lentoDur: 2, estela: 3, estelaRadio: 22, mitad: 0.5, cada: 0.5,   // Seba: barril que deja vino en su camino y explota al final (50, confunde y lentea 33% 2 s); la estela hace la mitad, cada 0,5 s; (C) alcance 320, radio 70, estela 3 s, recarga 10
                   desc: (n) => `Haces rodar un barril que deja vino por el camino y revienta al chocar con un enemigo o al final: ${HABILIDADES.barrilTon.dano} de daño y los enemigos quedan confundidos y ${Math.round(HABILIDADES.barrilTon.lento * 100)}% más lentos ${HABILIDADES.barrilTon.confunde} s. Pisar el vino hace la mitad.` },
-  botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 90, radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
+  botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 85.5, radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
   // ---- Arkion (Seba 03-12; números (C) salvo los que fijó Seba)
   escudoArkion:  { nombre: 'Coraza del abismo', glifo: 'escudoArkion', cd: 13, cdFijo: true, canal: 0.25, escudo: 150, dur: 4, pesado: 2, lento: 0.2,   // Seba: 0,25 s y luego escudo de 150 (4 s o hasta romperse); 2 s sin básicos y 20% más lento; (C) recarga 12
@@ -28807,6 +28807,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V13.3', f: '03-12-2026', n: [
+    'Ton: las botellas de su ulti siguen un poco menos al objetivo (5% menos).',
+  ] },
   { v: 'V13.1', f: '03-12-2026', n: [
     'Nuevo héroe: Arkion (Renegados), tanque · control. Se cubre con un escudo, enciende el piso a su alrededor (más daño y velocidad por cada enemigo dentro) y su ulti obliga a los enemigos que toca a ir a pegarle mientras recibe menos daño.',
     'Ton: cegado por el Ocaso de Smok, su ulti igual lanza botellas a los héroes en rango y ahora las ve salir.',
