@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V13.7</title>
+<title>LOLA V13.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V13.7</p>
+        <p class="sub version">LOLA V13.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -2676,7 +2676,7 @@ const PASIVAS = {
   ratasIkik:     { nombre: 'Mil ratas', glifo: 'ratasIkik', n: 15, vida: 10, dano: 1, pct: 0.05, dur: 6, cd: 40,   /* Seba r5: recarga 30 → 40 s */ vel: 150, ve: 140, cadencia: 0.6, rango: 18,   // Seba: al morir se divide en 15 ratas (10 de vida, 1 de daño, 5% de su vida cada una); a los 6 s vuelve donde la última rata viva con 5% por rata; solo es kill si no vuelve; recarga 30 s; (C) velocidad 150, ven a 140, muerden cada 0,6 s
                   desc: 'Cada básico deja una marca (máx. 3, duran 5 s): +2 de tu daño contra el marcado y 4% más lento por marca; con 3, cada golpe tuyo te cura 20. Al morir te divides en 15 ratas (10 de vida cada una) que corren sin rumbo por el mapa y muerden a quien se les cruce de frente. Si a los 6 s queda alguna, vuelves donde está con 5% de vida por rata viva. Solo cuenta como muerte si no vuelves. Una vez cada 40 s.' },
   tormentaArkion: { nombre: 'Tormenta contenida', glifo: 'tormentaArkion', prob: 0.2, probUlti: 0.5, dano: 20, radio: 90,   // Seba r3 (03-12): radio 90 (el de la Tierra corrupta antes de agrandarla); objetivo al azar dentro, cae del cielo. Seba: al recibir un básico, 20% de lanzar un rayo de 20 a un enemigo cerca, sin recarga; (C) radio 200
-                  desc: 'Cuando recibes un ataque básico (venga de donde venga), tienes 20% de que un rayo haga 20 de daño a un enemigo al azar cerca de ti.' },
+                  desc: 'Cuando recibes un ataque básico o el golpe de una invocación, tienes 20% de que un rayo haga 20 de daño a un enemigo o invocación al azar cerca de ti.' },
   desenvaineAzka: { nombre: 'Desenvaine', glifo: 'desenvaineAzka', espera: 2, extra: 0.25,   // Seba: el primer golpe tras 2 s sin atacar (katana envainada) hace +25%
                     desc: 'Corre con la katana envainada. El primer golpe después de 2 s sin atacar sale de un desenvaine y hace +25% de daño.' },
   monedasPippin: { nombre: 'Monedas robadas', glifo: 'monedasPippin', cada: 10, dura: 8, recoge: 24,   // Seba (27-11): las monedas duran 8 s en el suelo (antes 15)
@@ -11600,7 +11600,8 @@ class Game {
     let amt = amount;
     if ((o.basico || o.martilloIkik) && src && !src.esUnidad && target.fx && target.fx.marcaIkik && target.fx.marcaIkik.de === src.id) amt += HABILIDADES.marcasIkik.dano * target.fx.marcaIkik.n;   // Ikik: +3 por marca
     if (o.basico && src && !src.esUnidad && src.fx && src.fx.corrupcionArkion && this.esArkion(src)) amt += HABILIDADES.corrupcionArkion.dano * (src.fx.corrupcionArkion.n || 0);   // Arkion: +5 de básico por héroe enemigo en su zona
-    if (o.basico && esJugador && src && src !== target && this.esArkion(target) && target.alive && this.teamOf(src.esUnidad ? src.owner : src.id) !== this.teamOf(target.id)) this.rayoArkion(target, src.esUnidad ? this.players.get(src.owner) : src);   // Arkion: pasiva
+    const golpeInvocacion = !!(src && src.esUnidad && src.kind !== 'muro' && !o.tick && !o.silencioso && !o.ulti && !o.pct);   // Seba (03-12): los golpes de invocaciones (esqueleto, gólem, ratas…) cuentan para la pasiva de Arkion
+    if ((o.basico || golpeInvocacion) && esJugador && src && src !== target && this.esArkion(target) && target.alive && this.teamOf(src.esUnidad ? src.owner : src.id) !== this.teamOf(target.id)) this.rayoArkion(target, src.esUnidad ? this.players.get(src.owner) : src);   // Arkion: pasiva
     if (o.basico && target.fx && target.fx.marcaMiller) amt *= 1 + HABILIDADES.granadaMiller.extra;   // Miller (Seba 02-12): +25% de daño de básicos tras la granada
     if (src && !src.esUnidad && src.desenvAzka === this.combatTime && this.esAzka(src) && !o.tick) amt *= 1 + PASIVAS.desenvaineAzka.extra;   // Azka: Desenvaine (+25%)
     if (src && !src.esUnidad && this.esPippin(src) && src !== target && (src.monedasPippin || 0) > 0 && !o.tick) amt += src.monedasPippin;   // Pippin: +1 de daño por moneda
@@ -29432,6 +29433,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V13.8', f: '03-12-2026', n: [
+    'Arkion · Tormenta contenida: los golpes de invocaciones (esqueletos, gólems, ratas y similares) también pueden hacer caer el rayo, y el rayo puede caer sobre invocaciones enemigas cercanas.',
+  ] },
   { v: 'V13.7', f: '03-12-2026', n: [
     'Ikik: velocidad 155 → 157 y recarga del básico 1,15 → 1,05.',
     'Ikik · Martillazo real: 15% más rápido y 15% más largo (200 → 230). El daño ahora cae justo cuando el bastón toca el piso.',
