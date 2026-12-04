@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V13.4</title>
+<title>LOLA V13.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V13.4</p>
+        <p class="sub version">LOLA V13.5</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -1851,7 +1851,17 @@ Object.assign(HEROES, {
     ataque: { tipo: 'melee', rango: 60, arco: 110 },   // Seba: puños, cuerpo a cuerpo
     habs: ['escudoArkion', 'corrupcionArkion', 'ondaArkion'],
     pasiva: 'tormentaArkion',
+  },// Seba (03-12): Ikik, el rey rata (Renegados) — rata gris con corona dorada, capa carmesí con armiño, túnica negra con cadenas de oro; pelea con un bastón de oro con gema roja. Números (C) salvo los de Seba
+  ikik: {
+    casa: 'renegados',
+    nombre: 'Ikik', rol: 'Luchador · desgaste', fondo: 'ikik', arma: 'ninguna',
+    desc: 'El rey rata. Marca a golpes de bastón a sus enemigos, los aplasta con un martillazo, escarba túneles que dejan ratas y salta sobre su cetro. Cuando cae, se deshace en ratas que pueden devolverle la vida.',
+    vida: 365, dano: 25, recarga: 1.15, ultiCarga: 300, velocidad: 155,   // Seba r4: vida 390 → 365. (C) luchador: menos vida que Arkion (425), las marcas le suman hasta +6 de daño
+    ataque: { tipo: 'melee', rango: 64, arco: 100 },   // Seba: bastón; (C) alcance un poco mayor que un puño
+    habs: ['martilloIkik', 'tunelIkik', 'saltoIkik'],   // Seba r2: la marca pasa a la pasiva; la 2 es el Túnel
+    pasiva: 'ratasIkik',
   },
+
 
 
 
@@ -2377,6 +2387,15 @@ Object.assign(HABILIDADES, {
                   desc: (n) => `Haces rodar un barril que deja vino por el camino y revienta al chocar con un enemigo o al final: ${HABILIDADES.barrilTon.dano} de daño y los enemigos quedan confundidos y ${Math.round(HABILIDADES.barrilTon.lento * 100)}% más lentos ${HABILIDADES.barrilTon.confunde} s. Pisar el vino hace la mitad.` },
   botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 77, radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
+  // ---- Ikik (Seba 03-12; números (C) salvo los que fijó Seba)
+  martilloIkik:  { nombre: 'Martillazo real', glifo: 'martilloIkik', cd: 8, cdFijo: true, canal: 0.22, largo: 200,   /* Seba r4: 10% más rápida (alza 0,24 → 0,22) */   /* Seba r2: largo +33% (150 → 200) y el golpe 20% más lento (alza 0,2 → 0,24); lo frena y lo gira */ ancho: 34, dano: 50, extra: 25, aturde: 1,   // Seba: bastonazo de arriba abajo que estira su rango, 50; con 3 marcas +25 y aturde 1 s (y las marcas se gastan); (C) alza 0,2 s, largo 150, ancho 34, recarga 8
+                  desc: (n) => `Alzas el bastón y lo dejas caer en línea: ${HABILIDADES.martilloIkik.dano} de daño. A quien tenga 3 marcas le haces ${HABILIDADES.martilloIkik.extra} más, lo aturdes ${HABILIDADES.martilloIkik.aturde} s y gastas sus marcas.` },
+  tunelIkik:     { nombre: 'Madriguera', glifo: 'tunelIkik', cd: 10, cdFijo: true, escarba: 0.25, alcance: 300, dur: 2.5,   /* Seba r4: 0,25 s escarbando antes de meterse (un aturdido lo corta) */ vel: 0.15, ratas: 3, viveRata: 6,   // Seba r2: escarba un túnel (como el hundido de Smok) dejando un camino de tierra levantada; sale al llegar al alcance o al volver a apretar; donde entró salen 3 ratas como las de la pasiva (no cuentan para volver); (C) alcance 300, máx. 2,5 s, +15% de velocidad, ratas 6 s, recarga 10 al salir
+                  desc: (n) => `Escarbas un túnel: bajo tierra nadie te alcanza y vas ${Math.round(HABILIDADES.tunelIkik.vel * 100)}% más rápido. Sales al recorrer ${DIST(HABILIDADES.tunelIkik.alcance)} distancia, a los ${fmtN(HABILIDADES.tunelIkik.dur)} s o al volver a apretar. Donde entraste salen ${HABILIDADES.tunelIkik.ratas} ratas que muerden durante ${HABILIDADES.tunelIkik.viveRata} s.` },
+  marcasIkik:    { nombre: 'Marca del rey', glifo: 'marcasIkik', cd: 0, cdFijo: true,   /* Seba r2: ahora es parte de la pasiva Mil ratas (estos números se usan desde ahí) */ max: 3, dano: 2,   /* Seba r5: +3 → +2 por marca */ lento: 0.04, cura: 20, dur: 5,   // Seba: pasiva en el botón 2: cada básico deja 1 marca (máx. 3); +3 de daño por marca y 4% de lento por marca; con 3, cada golpe le cura 20; (C) las marcas duran 5 s
+                  desc: (n) => `Pasiva. Cada ataque básico deja una marca (máx. ${HABILIDADES.marcasIkik.max}, duran ${HABILIDADES.marcasIkik.dur} s). Por marca: +${HABILIDADES.marcasIkik.dano} de tu daño contra él y ${Math.round(HABILIDADES.marcasIkik.lento * 100)}% más lento. Si ya tiene 3, cada golpe tuyo te cura ${HABILIDADES.marcasIkik.cura}.` },
+  saltoIkik:     { nombre: 'Cetro saltarín', glifo: 'saltoIkik', cd: 50, cdFijo: true, ulti: true, saltos: 3, salto: 0.45, largo: 110, radio: 80, dano: 65, aturde: 1, espera: 2,   /* Seba r3: el 1.º salto sale al castear; los otros hay que volver a apretar la ulti y se apuntan con el joystick; (C) 2 s para cada uno, montado y quieto */   // Seba: monta el bastón y salta 3 veces hacia donde apuntas; cada caída 65 en radio; la 3.ª aturde 1 s; inmune al control; (C) 0,45 s por salto, 110 de largo, radio 80, recarga 50
+                  desc: (n) => `Montas tu bastón y saltas hacia donde apuntas. Vuelve a apretar para el 2.º y el 3.º salto (tienes ${HABILIDADES.saltoIkik.espera} s para cada uno). Cada caída hace ${HABILIDADES.saltoIkik.dano} de daño alrededor; la última aturde ${HABILIDADES.saltoIkik.aturde} s. No te afecta el control mientras saltas.` },
   // ---- Arkion (Seba 03-12; números (C) salvo los que fijó Seba)
   escudoArkion:  { nombre: 'Coraza del abismo', glifo: 'escudoArkion', cd: 13, cdFijo: true, canal: 0.25, escudo: 150, dur: 4, pesado: 2, lento: 0.2,   // Seba: 0,25 s y luego escudo de 150 (4 s o hasta romperse); 2 s sin básicos y 20% más lento; (C) recarga 12
                   desc: (n) => `Tras ${fmtN(HABILIDADES.escudoArkion.canal)} s te cubres con un escudo de ${HABILIDADES.escudoArkion.escudo} que dura ${HABILIDADES.escudoArkion.dur} s o hasta romperse. Durante ${HABILIDADES.escudoArkion.pesado} s no puedes atacar y vas ${Math.round(HABILIDADES.escudoArkion.lento * 100)}% más lento.` },
@@ -2654,6 +2673,8 @@ const PASIVAS = {
                   desc: 'Al disparar tu ataque básico tienes 10% de recargar 1 bala al instante y bajar 1 s la espera de tu Rodada (una vez cada 3 s).' },
   resacaTon:     { nombre: 'Resaca feliz', glifo: 'resacaTon', cura: 10,   // Seba: cada vez que un enemigo queda confundido, Ton recupera 10
                   desc: 'Cada vez que un enemigo queda confundido, recuperas 10 de vida.' },
+  ratasIkik:     { nombre: 'Mil ratas', glifo: 'ratasIkik', n: 15, vida: 10, dano: 1, pct: 0.05, dur: 6, cd: 40,   /* Seba r5: recarga 30 → 40 s */ vel: 150, ve: 140, cadencia: 0.6, rango: 18,   // Seba: al morir se divide en 15 ratas (10 de vida, 1 de daño, 5% de su vida cada una); a los 6 s vuelve donde la última rata viva con 5% por rata; solo es kill si no vuelve; recarga 30 s; (C) velocidad 150, ven a 140, muerden cada 0,6 s
+                  desc: 'Cada básico deja una marca (máx. 3, duran 5 s): +2 de tu daño contra el marcado y 4% más lento por marca; con 3, cada golpe tuyo te cura 20. Al morir te divides en 15 ratas (10 de vida cada una) que corren sin rumbo por el mapa y muerden a quien se les cruce de frente. Si a los 6 s queda alguna, vuelves donde está con 5% de vida por rata viva. Solo cuenta como muerte si no vuelves. Una vez cada 40 s.' },
   tormentaArkion: { nombre: 'Tormenta contenida', glifo: 'tormentaArkion', prob: 0.2, probUlti: 0.5, dano: 20, radio: 90,   // Seba r3 (03-12): radio 90 (el de la Tierra corrupta antes de agrandarla); objetivo al azar dentro, cae del cielo. Seba: al recibir un básico, 20% de lanzar un rayo de 20 a un enemigo cerca, sin recarga; (C) radio 200
                   desc: 'Cuando recibes un ataque básico (venga de donde venga), tienes 20% de que un rayo haga 20 de daño a un enemigo al azar cerca de ti.' },
   desenvaineAzka: { nombre: 'Desenvaine', glifo: 'desenvaineAzka', espera: 2, extra: 0.25,   // Seba: el primer golpe tras 2 s sin atacar (katana envainada) hace +25%
@@ -2707,6 +2728,7 @@ const UNIDADES = {
   clonSmok:  { vel: 0 },   // Smok: clon quieto que ataca con su básico
   clonAzka: { vel: 130 },   // Azka: Sombras de sakura
   clonPippin: { vel: 0 },   // Pippin: Doble de oro (quieto)
+  rataIkik: { vel: 150 },   // Ikik: rata de la pasiva (se mueve en su propio bucle)
   trampaZinro: { vel: 0, invulnerable: true },   // Zinro: trampa del Cazador maestro
   tela:      { vel: 0, invulnerable: true },
   orbeVida:  { vel: 0, invulnerable: true },
@@ -2831,6 +2853,7 @@ const GUIAS = {
   rodadaZeek: { tipo: 'linea', alcance: 190, ancho: 28 }, columnasZeek: { tipo: 'linea', alcance: 235, ancho: 74 }, alientoZeek: { tipo: 'linea', alcance: 260, ancho: 60 },
   truequeNymora: { tipo: 'linea', alcance: 400, ancho: 20 }, unionNymora: { tipo: 'propio', r: 193 }, muroNymora: { tipo: 'linea', alcance: 100, ancho: 220 },
   rodadaMiller: { tipo: 'linea', alcance: 130, ancho: 24 }, granadaMiller: { tipo: 'punto', alcance: 200, r: 75 }, disparosMiller: { tipo: 'cono', alcance: 360, arco: 36 },
+  martilloIkik: { tipo: 'linea', alcance: 200, ancho: 34 }, tunelIkik: { tipo: 'linea', alcance: 300, ancho: 24 }, marcasIkik: { tipo: 'propio', r: 24 }, saltoIkik: { tipo: 'linea', alcance: 110, ancho: 40 },
   escudoArkion: { tipo: 'propio', r: 30 }, corrupcionArkion: { tipo: 'propio', r: 158 }, ondaArkion: { tipo: 'propio', r: 230 },
   tragoTon: { tipo: 'propio', r: 95 }, barrilTon: { tipo: 'linea', alcance: 288, ancho: 40 }, botellasTon: { tipo: 'propio', r: 450 },
   iaiAzka: { tipo: 'linea', alcance: 220, ancho: 27 }, clonesAzka: { tipo: 'propio', r: 24 }, petalosAzka: { tipo: 'propio', r: 264 },
@@ -9522,6 +9545,100 @@ const TON_GRANDE = [   // Seba (02-12 r4): 10% más grande (25×29, columnas y f
 ];
 const TON_MANO = [21, 19], TON_CARA = [11, 8], TON_BOCA = [11, 10];   // mano de la botella y nariz roja
 function tonGrande(frame) { return grandeDe('to' + frame, 25, 29, TON_GRANDE[frame]); }
+// Seba (03-12): Ikik, el rey rata (Renegados) — rata gris de perfil con hocico largo, dientes y ojo rojo; corona de oro, cuello de armiño, capa carmesí, túnica negra con cadena y medallón de oro. 22×26; el bastón y la cola se dibujan aparte
+const IKIK_GRANDE = [
+  [
+    '..........y..y..y.....',
+    '..........yOyOyOy.....',
+    '.....kk...kOOeOOk.....',
+    '....k3ek..kyyyyyk.....',
+    '....k3eek2222222k.....',
+    '....k3ek223kkk22kk....',
+    '.....kk2222kek2222kk..',
+    '......k22222333322233k',
+    '......kk2223kqkqkqeek.',
+    '....kqkqqPqqkkkkkk....',
+    '..kRqPqkqPqqPqqPk.....',
+    '.kRRkqqPknnOnnPqRk....',
+    '.kRRRkPknnOyOnnkRRk...',
+    'kRRrRRknOnnOnnOnkqPk..',
+    'kRRrRRknnOnnnOnnk33k..',
+    'kRRRrRknnnyyynnnkk....',
+    'kRRRrRkOOOyeyOOOk.....',
+    'kRRrRRknnnyyynnnk.....',
+    'kRRRrRknnnnOnnnnk.....',
+    'kRrRRRknnnnOnnnnk.....',
+    'kqPqRRkknnnOnnnkk.....',
+    '.kqPqPqkn2nkn2nk......',
+    '..kkkkkkn2nkn2nk......',
+    '........kn2kkn2k......',
+    '.......k33kk33k.......',
+    '.......kkkk.kkkk......',
+  ],
+  [
+    '..........y..y..y.....',
+    '..........yOyOyOy.....',
+    '.....kk...kOOeOOk.....',
+    '....k3ek..kyyyyyk.....',
+    '....k3eek2222222k.....',
+    '....k3ek223kkk22kk....',
+    '.....kk2222kek2222kk..',
+    '......k22222333322233k',
+    '......kk2223kqkqkqeek.',
+    '....kqkqqPqqkkkkkk....',
+    '..kRqPqkqPqqPqqPk.....',
+    '.kRRkqqPknnOnnPqRk....',
+    '.kRRRkPknnOyOnnkRRk...',
+    'kRRrRRknOnnOnnOnkqPk..',
+    'kRRrRRknnOnnnOnnk33k..',
+    'kRRRrRknnnyyynnnkk....',
+    'kRRRrRkOOOyeyOOOk.....',
+    'kRRrRRknnnyyynnnk.....',
+    'kRRRrRknnnnOnnnnk.....',
+    'kRrRRRknnnnOnnnnk.....',
+    'kqPqRRkknnnOnnnkk.....',
+    '..kkkkkkn2nkn2nk......',
+    '.......kn2k..kn2k.....',
+    '......k33k...k33k.....',
+    '......kkkk...kkkk.....',
+    '......................',
+  ],
+  [
+    '..........y..y..y.....',
+    '..........yOyOyOy.....',
+    '.....kk...kOOeOOk.....',
+    '....k3ek..kyyyyyk.....',
+    '....k3eek2222222k.....',
+    '....k3ek223kkk22kk....',
+    '.....kk2222kek2222kk..',
+    '......k22222333322233k',
+    '......kk2223kqkqkqeek.',
+    '....kqkqqPqqkkkkkk....',
+    '..kRqPqkqPqqPqqPk.....',
+    '.kRRkqqPknnOnnPqRk....',
+    '.kRRRkPknnOyOnnkRRk...',
+    'kRRrRRknOnnOnnOnkqPk..',
+    'kRRrRRknnOnnnOnnk33k..',
+    'kRRRrRknnnyyynnnkk....',
+    'kRRRrRkOOOyeyOOOk.....',
+    'kRRrRRknnnyyynnnk.....',
+    'kRRRrRknnnnOnnnnk.....',
+    'kRrRRRknnnnOnnnnk.....',
+    'kqPqRRkknnnOnnnkk.....',
+    '..kkkkkkn2nkn2nk......',
+    '........kn2kn2k.......',
+    '........kn2kn2k.......',
+    '.......k33kk33k.......',
+    '.......kkkkkkkk.......',
+  ],
+];
+const IKIK_MANO = [18, 14], IKIK_OJO = [12, 6], IKIK_COLA = [2, 20];
+function ikikGrande(frame) { return grandeDe('ik' + frame, 22, 26, IKIK_GRANDE[frame]); }
+const RATA_IKIK = [   // Ikik: rata de la pasiva (8×5, 2 cuadros); la cola rosada se dibuja aparte
+  ['.kk.....', 'k4ekkkk.', 'k3333332', '.k323k3e', '..k.k...'],
+  ['.kk.....', 'k4ekkkk.', 'k3333332', '.k323k3e', '.k...k..'],
+];
+function rataIkik(frame) { return grandeDe('rk' + frame, 8, 5, RATA_IKIK[frame]); }
 // Seba (03-12): Arkion (Renegados) — r5: guerrero semidesnudo de piel bronceada (pecho, brazos y mandíbula), medallón con gema roja; r2: general de guerra infernal: cuernos curvos con puntas ardientes, yelmo con visor en T y cresta de fuego, hombreras con púas, núcleo de magma en el pecho; la capa roja se dibuja aparte (ondea)
 const ARKION_GRANDE = [
   [
@@ -10031,6 +10148,8 @@ Object.assign(APARIENCIA, { miller: { piel: OCULTO, back: [[], []], cuerpo: [['c
 Object.assign(CAPAS, { cuerpoTon: L(Object.fromEntries(TON_GRANDE[0].slice(4, 26).map((r, i) => [i, r.slice(2, 21)]))) });
 Object.assign(APARIENCIA, { ton: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoTon'], ['cuerpoTon']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoArkion: L(Object.fromEntries(ARKION_GRANDE[0].map((r, y) => { const b = ARKION_BRAZO[y - 17]; if (!b) return r; const a = r.split(''); for (let x = 0; x < 6; x++) if (b[x] !== '.') { a[x] = b[x]; a[24 - x] = b[x]; } return a.join(''); }).slice(6, 28).map((r, i) => [i, r.slice(3, 22)]))) });
+Object.assign(CAPAS, { cuerpoIkik: L(Object.fromEntries(IKIK_GRANDE[0].slice(2, 24).map((r, i) => [i, r.slice(2, 21)]))) });
+Object.assign(APARIENCIA, { ikik: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoIkik'], ['cuerpoIkik']], cabeza: [[], []] } });
 Object.assign(APARIENCIA, { arkion: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoArkion'], ['cuerpoArkion']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoPippin: L(Object.fromEntries(PIPPIN_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { pippin: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoPippin'], ['cuerpoPippin']], cabeza: [[], []] } });
@@ -10061,6 +10180,11 @@ Object.assign(GLIFOS, {
   barrilTon:       ['.........', '.kkkkkkk.', 'kWmWmWmWk', 'kmkkkkkmk', 'kWmWmWmWk', 'kmkkkkkmk', 'kWmWmWmWk', '.kkkkkkk.', 'rR.rR.rR.'],
   botellasTon:     ['..k...k..', '.kGk.kGk.', '.kGk.kGk.', 'kGGGkGGGk', 'kGqGkGqGk', 'kGGGkGGGk', 'kGGGkGGGk', '.kkk.kkk.', 'rRr.rRr..'],
   resacaTon:       ['.........', '..kkkkk..', '.kPPPPPk.', 'kPkPPPkPk', 'kPPPePPPk', 'kPkkkkkPk', '.kPPPPPk.', '..kkkkk..', '.........'],
+  martilloIkik:    ['.....kyk.', '....kyek.', '...kyyk..', '..kOk....', '.kOk.....', 'kOk..k.k.', 'kk..k.k.k', '...kkkkk.', '.........'],
+  tunelIkik:       ['.........', '....kyk..', '...k3e3k.', '..k3333k.', '.kWWmmWWk', 'kWmWWmWmk', 'WmWkkkWmW', 'kkk...kkk', '.........'],
+  marcasIkik:      ['.........', '.k.k.k...', 'kykykyk..', 'kyyyyyk..', '.kkkkk...', '...k.k.k.', '..kek.kek', '...k...k.', '.........'],
+  saltoIkik:       ['...kyk...', '..kyeyk..', '...kOk...', '...kOk...', '...kOk...', '.k.kOk.k.', 'k.kkOkk.k', '.k..k..k.', '.........'],
+  ratasIkik:       ['.........', '.kk...kk.', 'k3ek.k3ek', 'k222kk222', '.k2e..k2e', '..kk...kk', '.kk...kk.', 'k3ek.k3ek', 'k222kk222'],
   escudoArkion:    ['..kkkkk..', '.kOoooOk.', 'kO1111oOk', 'ko1RRR1ok', 'ko1RoR1ok', 'ko11R11ok', '.ko111ok.', '..kooOk..', '...kkk...'],
   corrupcionArkion: ['....R....', '...rRr...', '..RrfrR..', '.rRfyfRr.', 'RrfyyyfrR', 'kkkkkkkkk', 'k1k1k1k1k', '.........', '.........'],
   ondaArkion:      ['.kRRRRRk.', 'kR.....Rk', 'R..kkk..R', 'R.knenk.R', 'R.kOoOk.R', 'R..kkk..R', 'kR.....Rk', '.kRRRRRk.', '.........'],
@@ -10092,6 +10216,7 @@ Object.assign(FONDOS, { nymora: ['A', 'g'] });
 Object.assign(FONDOS, { miller: ['n', '2'] });
 Object.assign(FONDOS, { ton: ['g', 'W'] });
 Object.assign(FONDOS, { arkion: ['n', 'R'] });
+Object.assign(FONDOS, { ikik: ['A', 'R'] });
 Object.assign(CAPAS, { cuerpoArgus: L(Object.fromEntries(ARGUS_GRANDE[0].slice(1, 23).map((r, i) => [i, '.' + r + '..']))) });
 Object.assign(APARIENCIA, { argus: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoArgus'], ['cuerpoArgus']], cabeza: [[], []] } });
 Object.assign(GLIFOS, {
@@ -10845,20 +10970,20 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const r1 = (v) => Math.round(v * 10) / 10;
 
 const DOTS = new Set(['burn', 'dot', 'veneno', 'fuegoAzul']);   // daño en el tiempo: cada fuente es una instancia propia (Seba 31-10)
-const NEGATIVOS = new Set(['provocadoArkion', 'marcaMiller', 'quemaZeek', 'petroleoZeek', 'venenoJuice', 'toxinaJuice', 'encantado', 'aturdido', 'slow', 'silence', 'arrastre', 'burn', 'dot', 'veneno', 'marcado', 'bombaPegada', 'vuln', 'enraizando', 'fuegoAzul', 'marcaLire', 'encadenado', 'gotaZeal']);
+const NEGATIVOS = new Set(['marcaIkik', 'provocadoArkion', 'marcaMiller', 'quemaZeek', 'petroleoZeek', 'venenoJuice', 'toxinaJuice', 'encantado', 'aturdido', 'slow', 'silence', 'arrastre', 'burn', 'dot', 'veneno', 'marcado', 'bombaPegada', 'vuln', 'enraizando', 'fuegoAzul', 'marcaLire', 'encadenado', 'gotaZeal']);
 // Kazaro (Seba 29-10): durante Decimar es inmune a todo control
 const LENTO_MINIMO = 0.25;   // Seba (30-10): con todos los lentos juntos, nadie baja del 25% de su velocidad
 const CONTROL = new Set(['provocadoArkion', 'encantado', 'aturdido', 'silence', 'slow', 'arrastre', 'enraizando', 'encadenado']);
 // Cargas del ataque básico: 3 para todos, salvo los héroes que definen otras (Gaia: 2)
 const cargasMax = (p) => (p && p.build && HEROES[p.build.heroe]?.cargas) || CONFIG.CARGAS;
 // Canalizaciones (quieto, se cortan con aturdimiento o silencio)
-const CANALES = ['canalEscudoArkion', 'canalOndaArkion', 'rodadaMiller', 'apuntaMiller', 'unidaNymora', 'rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canalSablazo', 'canalJet', 'canalArena', 'canalGrillete', 'canalPortal', 'canalSiega', 'canalPozo', 'embateGiro', 'canalPatada', 'canalArmario', 'canalImpacto', 'canalPozoM', 'canalMuroAldor', 'canalEcosAldor', 'canalFestin', 'canalChaos', 'canalEstocada', 'canalBendicion', 'canalGeiser', 'canalAncestro', 'canalOcaso', 'canalDanza', 'canalNatura', 'canalAnn', 'canalKO', 'rayoArgus'];
+const CANALES = ['canalMartilloIkik', 'canalTunelIkik', 'canalEscudoArkion', 'canalOndaArkion', 'rodadaMiller', 'apuntaMiller', 'unidaNymora', 'rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canalSablazo', 'canalJet', 'canalArena', 'canalGrillete', 'canalPortal', 'canalSiega', 'canalPozo', 'embateGiro', 'canalPatada', 'canalArmario', 'canalImpacto', 'canalPozoM', 'canalMuroAldor', 'canalEcosAldor', 'canalFestin', 'canalChaos', 'canalEstocada', 'canalBendicion', 'canalGeiser', 'canalAncestro', 'canalOcaso', 'canalDanza', 'canalNatura', 'canalAnn', 'canalKO', 'rayoArgus'];
 // Seba (05-11): las que el jugador puede cancelar con la X (el giro del Embate no es canalización)
 // Seba (09-11): proyectiles que atraviesan el muro de Aldor (magia y lo que vuela). Todo lo demás (físico) se frena.
 // Fatum entero, sombra de Karilthal, orbes de Monh, Rasho, runas de Æthar, orbe de Driiar, corazones de Vario (C) y lo de las ultis.
 const PASA_MURO_ALDOR = new Set(['fuegoVerde', 'castigo', 'sombra', 'orbe', 'rayoBola', 'runaAethar', 'orbeNeph', 'corazonVario', 'corazonVarioChico', 'dagaUlti', 'ruedaLei', 'flechaBosque', 'flechaElfica']);
 // Seba (29-11 y 01-12, V12.3): trampas de Zinro «a tierra» — mientras dura el atrapado no puede usar habilidades que lo muevan, y si estaba en medio de una se corta
-const MOVILIDAD = new Set(['unionNymora', 'saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek', 'rodadaMiller']);
+const MOVILIDAD = new Set(['tunelIkik', 'saltoIkik', 'unionNymora', 'saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek', 'rodadaMiller']);
 const MOV_EN_CURSO = ['rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza', 'rodadaMiller'];
 const CANCELABLES = CANALES.filter(k => k !== 'embateGiro').concat(['canalLluvia', 'danzaCarmesi']);
 const canalizando = (fx) => CANALES.some(k => fx[k]);
@@ -11297,7 +11422,7 @@ class Game {
   enemigos(ownerId, conMuros = true) {
     const out = [];
     const team = this.teamOf(ownerId);
-    for (const q of this.players.values()) if (q.alive && this.teamOf(q.id) !== team && !(q.fx && (q.fx.hundidoSmok || q.fx.unidaNymora))) out.push(q);   // Nymora unida: nada la alcanza   // Seba (28-10): en un árbol igual recibe daño y proyectiles (Smok hundido: no)
+    for (const q of this.players.values()) if (q.alive && this.teamOf(q.id) !== team && !(q.fx && (q.fx.hundidoSmok || q.fx.unidaNymora || q.fx.ratasIkik || q.fx.tunelIkik))) out.push(q);   // Ikik hecho ratas: nada lo alcanza (se alcanzan las ratas)   // Nymora unida: nada la alcanza   // Seba (28-10): en un árbol igual recibe daño y proyectiles (Smok hundido: no)
     for (const u of this.units) {
       if (!u.alive || this.teamOf(u.owner) === team || u.kind === 'torreta' || u.kind === 'torretaBrasas' || u.sinCuerpo) continue;
       if (u.kind === 'muro' && !conMuros) continue;
@@ -11309,7 +11434,7 @@ class Game {
   // Objetivos principales: jugadores rivales y, en PvE, los enemigos (no son invocaciones).
   jugadoresEnemigos(ownerId) {
     const team = this.teamOf(ownerId);
-    const out = [...this.players.values()].filter(q => q.alive && this.teamOf(q.id) !== team && !(q.fx && (q.fx.hundidoSmok || q.fx.unidaNymora)));
+    const out = [...this.players.values()].filter(q => q.alive && this.teamOf(q.id) !== team && !(q.fx && (q.fx.hundidoSmok || q.fx.unidaNymora || q.fx.ratasIkik || q.fx.tunelIkik)));
     for (const u of this.units) if (u.alive && u.enemigo && this.teamOf(u.owner) !== team) out.push(u);
     return out;
   }
@@ -11354,6 +11479,7 @@ class Game {
     if (esJugador && target.fx && target.fx.jetpack) return 0;   // Biteroi en el aire: nada lo daña (Seba)
     if (esJugador && target.fx && target.fx.hundidoSmok && !o.dotPropio) return 0;   // Smok hundido: nada nuevo lo alcanza; Seba (16-11, V9.2): las quemaduras, venenos y maldiciones que ya traía siguen haciéndole daño
     if (esJugador && target.fx && target.fx.unidaNymora) return 0;   // Nymora unida a un héroe: invulnerable (Seba)
+    if (esJugador && target.fx && (target.fx.ratasIkik || target.fx.tunelIkik)) return 0;   // Ikik bajo tierra: nada lo alcanza   // Ikik hecho ratas: el daño va a las ratas
     if (o.desde && Number.isFinite(o.desde.x) && this.hayMuroNymora()) {   // Nymora (Seba 01-12): nada le pega a través de su muro (las zonas de área que lo tocan sí)
       const D = o.desde, esArea = !this.players.has(D.id) && Number.isFinite(D.r) && D.r > 24 && dist(D, target) <= D.r + 24;
       if (!esArea && this.cruzaMuroNymora(D.x, D.y, target.x, target.y)) return 0;
@@ -11374,6 +11500,7 @@ class Game {
       }
     }
     let amt = amount;
+    if ((o.basico || o.martilloIkik) && src && !src.esUnidad && target.fx && target.fx.marcaIkik && target.fx.marcaIkik.de === src.id) amt += HABILIDADES.marcasIkik.dano * target.fx.marcaIkik.n;   // Ikik: +3 por marca
     if (o.basico && src && !src.esUnidad && src.fx && src.fx.corrupcionArkion && this.esArkion(src)) amt += HABILIDADES.corrupcionArkion.dano * (src.fx.corrupcionArkion.n || 0);   // Arkion: +5 de básico por héroe enemigo en su zona
     if (o.basico && esJugador && src && src !== target && this.esArkion(target) && target.alive && this.teamOf(src.esUnidad ? src.owner : src.id) !== this.teamOf(target.id)) this.rayoArkion(target, src.esUnidad ? this.players.get(src.owner) : src);   // Arkion: pasiva
     if (o.basico && target.fx && target.fx.marcaMiller) amt *= 1 + HABILIDADES.granadaMiller.extra;   // Miller (Seba 02-12): +25% de daño de básicos tras la granada
@@ -11505,6 +11632,7 @@ class Game {
         if (src.alive) { this.aplicarEfecto(src, 'slow', { t: H.shockDur, mult: 1 - H.shockLento, k: 'shockBipper' }); src.fx.chocadoKaio = { t: H.shockDur }; }
       }
     }
+    if (o.basico && atacante && atacante === src && real > 0 && (esJugador || target.enemigo) && this.esIkik(atacante) && this.teamOf(atacante.id) !== this.teamOf(target.id) && target.alive) this.marcaIkik(atacante, target);   // Ikik: cada básico deja una marca
     if (target.hp <= 0 && HEROES[target.build?.heroe]?.pasiva === 'dosVidasBipper' && !(target.bp && target.bp.mago)) { this.rompeRobot(target); return amt; }   // Bipper: el robot se rompe, sigue a pie
     if (target.hp <= 0) this.kill(target, src);
     return amt;
@@ -11590,6 +11718,9 @@ class Game {
     if (key === 'aturdido' && t.fx.cargaGolagore) { const sl = (HEROES[t.build?.heroe]?.habs || []).indexOf('cargaGolagore'); if (sl >= 0 && t.cd) t.cd[sl + 1] *= 1 - HABILIDADES.cargaGolagore.devuelve; delete t.fx.cargaGolagore;   /* Seba (13-11, V7.5): aturdido en la carga → recupera 50% de la recarga */ this.emit({ k: 'chocaGolagore', x: t.x | 0, y: t.y | 0 }); }   // Golagore (C): un aturdido corta la Embestida (sin golpe)
     if (t.fx.saltoGol && CONTROL.has(key)) return;   // Golagore (C): en el aire no le afecta el control
     if ((key === 'aturdido' || key === 'silence' || key === 'encantado') && t.fx.canalBlast) { const z = t.fx.canalBlast.zona; if (z) { z.cancelado = true; z.t = 0; } delete t.fx.canalBlast; }   // Xerxius: se corta el Estallido   // Golagore (C): aturdido o silencio hacen explotar el Núcleo antes
+    if (t.fx && t.fx.ratasIkik) return;   // Ikik hecho ratas: no le afecta nada
+    if (t.fx && t.fx.tunelIkik && (CONTROL.has(key) || key === 'dot' || key === 'burn' || key === 'confusoKiro')) return;   // Ikik bajo tierra (C)
+    if (t.fx && (t.fx.saltoIkik || t.fx.montaIkik) && (CONTROL.has(key) || key === 'confusoKiro')) return;   // Ikik (Seba): sobre el bastón es inmune al control
     if (t.fx && t.fx.unidaNymora && (CONTROL.has(key) || key === 'dot' || key === 'burn' || key === 'confusoKiro' || key === 'slow')) return;   // Nymora unida: no le afecta nada
     if (t.fx && t.fx.hundidoSmok && (CONTROL.has(key) || key === 'dot' || key === 'burn' || key === 'confusoKiro')) return;   // Smok hundido (C)   // Golagore (C): en el aire no le afecta el control
     if ((CONTROL.has(key) || key === 'confusoKiro') && val && val.t && !t.esUnidad && HEROES[t.build?.heroe]?.pasiva === 'amuletosBambaa') val = { ...val, t: val.t * (1 - PASIVAS.amuletosBambaa.red) };   // Bambaa: Amuletos viejos, −5% de control
@@ -11662,6 +11793,7 @@ class Game {
   }
 
   kill(p, src) {
+    if (!p._muerteIkik && this.esIkik(p) && this.ratasIkik(p, src)) return;   // Ikik: Mil ratas — en vez de morir se divide en ratas
     this.quitarSobre(p);
     this.quitarNephilim(p); if (p.fx) delete p.fx.nephilim;
     this.dejaManaArgus(p);   // Argus: Restos de maná
@@ -11755,6 +11887,7 @@ class Game {
 
   knock(t, fromX, fromY, force) {
     if (t.esUnidad && (t.mapaU || t.kind === 'torreta' || t.kind === 'torretaBrasas' || t.kind === 'muro' || t.kind === 'golem' || t.kind === 'cucko')) return;
+    if (t.fx && (t.fx.saltoIkik || t.fx.montaIkik || t.fx.ratasIkik)) return;   // Ikik: saltando o hecho ratas no lo empujan
     if (t.fx && (t.fx.vendaval || t.fx.canalEcosAldor || t.fx.canalFestin || t.fx.bolaArgus)) return;   // Lei: no la mueve nada mientras levita; Aldor: tampoco mientras canaliza la ulti
     const dx = t.x - fromX, dy = t.y - fromY, d = Math.hypot(dx, dy) || 1;
     t.kbx = (t.kbx || 0) + dx / d * force;
@@ -12244,6 +12377,182 @@ class Game {
     this.emit({ k: 'pozoJuice', x: c.x | 0, y: c.y | 0, r: h.radio });
   }
   // ---- Arkion (Seba 03-12) — todo con nombre propio («Arkion») para no mezclarse con otros héroes
+  // ---- Ikik (Seba 03-12): el rey rata
+  esIkik(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'ikik'); }
+  marcaIkik(p, t) {   // hab 2 (pasiva): cada básico deja una marca (máx. 3); con 3 ya puestas, el golpe le cura 20
+    const H = HABILIDADES.marcasIkik, m = t.fx.marcaIkik && t.fx.marcaIkik.de === p.id ? t.fx.marcaIkik : null;
+    if (m && m.n >= H.max) this.curaIkik(p);
+    const n = Math.min(H.max, (m ? m.n : 0) + 1);
+    this.aplicarEfecto(t, 'marcaIkik', { t: H.dur, n, de: p.id });
+    if (t.fx.marcaIkik) this.aplicarEfecto(t, 'slow', { t: H.dur, mult: 1 - H.lento * n, k: 'marcaIkik' });
+    this.emit({ k: 'marcaIkik', x: t.x | 0, y: t.y | 0, n });
+  }
+  quitaMarcaIkik(t) { delete t.fx.marcaIkik; if (t.fx.lentos) { delete t.fx.lentos.marcaIkik; this.recalcLento(t); } }
+  curaIkik(p) { const H = HABILIDADES.marcasIkik; this.heal(p, H.cura, p); this.emit({ k: 'heal', x: p.x | 0, y: p.y | 0 }); this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: `+${H.cura}`, id: p.id }); }
+  canalMartilloIkikTick(p, dt) {
+    const v = p.fx.canalMartilloIkik; p.facing = v.a; p.kbx = p.kby = 0; v.resta -= dt; if (v.resta > 0) return;   // Seba r2: queda mirando hacia donde castea
+    delete p.fx.canalMartilloIkik; this.golpeMartilloIkik(p, v.a);
+  }
+  golpeMartilloIkik(p, a) {   // hab 1: el bastón cae en línea; con 3 marcas: +25, aturde 1 s, gasta las marcas y cura 20
+    const H = HABILIDADES.martilloIkik, ca = Math.cos(a), sa = Math.sin(a);
+    for (const e of this.enemigos(p.id, false)) {
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable)) continue;
+      const rr = e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR, dx = e.x - p.x, dy = e.y - p.y, along = dx * ca + dy * sa, perp = Math.abs(-dx * sa + dy * ca);
+      if (along < -rr || along > H.largo + rr || perp > H.ancho / 2 + rr) continue;
+      if (this.hayMuroNymora() && this.cruzaMuroNymora(p.x, p.y, e.x, e.y)) continue;
+      const m = e.fx && e.fx.marcaIkik && e.fx.marcaIkik.de === p.id ? e.fx.marcaIkik.n : 0;
+      const hizo = this.damage(e, H.dano + (m >= HABILIDADES.marcasIkik.max ? H.extra : 0), p, { tipo: 'fis', martilloIkik: true, desde: p });
+      if (m >= HABILIDADES.marcasIkik.max) {
+        if (e.alive) { this.aplicarEfecto(e, 'aturdido', { t: H.aturde }); this.quitaMarcaIkik(e); }
+        if (hizo > 0) this.curaIkik(p);
+        this.emit({ k: 'coronaIkik', x: e.x | 0, y: e.y | 0 });
+      }
+    }
+    this.emit({ k: 'martilloIkik', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2), l: H.largo });
+  }
+  canalTunelIkikTick(p, dt) {
+    const v = p.fx.canalTunelIkik, h = HABILIDADES.tunelIkik; p.kbx = p.kby = 0; v.resta -= dt; if (v.resta > 0) return;
+    delete p.fx.canalTunelIkik;
+    this.aplicarEfecto(p, 'tunelIkik', { t: h.dur + 1, inicio: this.combatTime, x0: p.x, y0: p.y, lx: p.x, ly: p.y, recorrido: 0, prox: 0 });
+    for (let i = 0; i < h.ratas; i++) this.rataIkikNueva(p, p.x, p.y, true);
+    this.emit({ k: 'entraTunelIkik', id: p.id, x: p.x | 0, y: p.y | 0 });
+  }
+  tunelIkikTick(p, dt) {   // Madriguera: cuenta lo recorrido; deja tierra levantada; sale al llegar al alcance o a los 2,5 s
+    const v = p.fx.tunelIkik, H = HABILIDADES.tunelIkik;
+    v.recorrido += Math.hypot(p.x - v.lx, p.y - v.ly); v.lx = p.x; v.ly = p.y;
+    v.prox -= dt; if (v.prox <= 0) { v.prox = 0.07; this.emit({ k: 'tierraIkik', x: p.x | 0, y: p.y | 0 }); }
+    if (v.recorrido >= H.alcance || this.combatTime - v.inicio >= H.dur) this.saleTunelIkik(p);
+  }
+  saleTunelIkik(p) {
+    const v = p.fx.tunelIkik; if (!v) return;
+    delete p.fx.tunelIkik;
+    const sl = HEROES[p.build.heroe]?.habs.indexOf('tunelIkik'); if (sl >= 0) p.cd[sl + 1] = HABILIDADES.tunelIkik.cd;
+    this.emit({ k: 'saleTunelIkik', id: p.id, x: p.x | 0, y: p.y | 0 });
+  }
+  rataIkikNueva(p, x, y, tunel) {   // una rata (pasiva o Madriguera); las de la Madriguera viven aparte y no cuentan para volver
+    const P = PASIVAS.ratasIkik, a = Math.random() * TAU;
+    const u = { id: this.nextId++, kind: 'rataIkik', owner: p.id, esUnidad: true, alive: true, x: x + Math.cos(a) * 6, y: y + Math.sin(a) * 6, hp: P.vida, maxHp: P.vida, cd: Math.random() * P.cadencia, t: 0, dur: 0, dano: P.dano, dir: a, giro: 0.4 + Math.random() * 0.8, facing: a, fx: {}, kbx: 0, kby: 0, tunel: !!tunel };
+    this.units.push(u); return u;
+  }
+  siguienteSaltoIkik(p) {   // Seba r3: el 2.º y 3.º salto se apuntan con el joystick de la ulti (o hacia donde camina)
+    const v = p.fx.montaIkik; if (!v) return;
+    delete p.fx.montaIkik;
+    let a = this._apunte ? this._apunte.a : null;
+    if (a === null) { const mx = p.input ? p.input.mx || 0 : 0, my = p.input ? p.input.my || 0 : 0; a = Math.hypot(mx, my) > 0.2 ? Math.atan2(my, mx) : p.facing; }
+    this.saltoIkikInicia(p, a, v.n);
+  }
+  montaIkikTick(p, dt) {   // montado esperando el siguiente salto; si no aprieta a tiempo, se baja
+    const v = p.fx.montaIkik; v.resta -= dt; p.kbx = p.kby = 0;
+    if (p.bot && v.resta < HABILIDADES.saltoIkik.espera - 0.35) { const t = this.target(p, 400); this._apunte = t ? { a: Math.atan2(t.y - p.y, t.x - p.x) } : null; this.siguienteSaltoIkik(p); this._apunte = null; return; }
+    if (v.resta <= 0) { delete p.fx.montaIkik; this.emit({ k: 'bajaIkik', id: p.id, x: p.x | 0, y: p.y | 0 }); }
+  }
+  saltoIkikInicia(p, a, n) {   // ulti: un salto sobre el bastón (el 1.º hacia donde apuntó; los siguientes, hacia donde mueve el joystick)
+    const H = HABILIDADES.saltoIkik, d = a === null ? 0 : H.largo;
+    const ang = a === null ? p.facing : a, fin = { x: p.x + Math.cos(ang) * d, y: p.y + Math.sin(ang) * d }; this.clampWall(fin);
+    if (this.cruzaRoca(p.x, p.y, fin.x, fin.y) || (this.hayMuroNymora() && this.cruzaMuroNymora(p.x, p.y, fin.x, fin.y))) { fin.x = p.x; fin.y = p.y; }
+    if (a !== null) p.facing = a;
+    this.aplicarEfecto(p, 'saltoIkik', { t: H.salto + 5, T: H.salto, e: 0, n, x0: p.x, y0: p.y, x1: fin.x, y1: fin.y });
+    this.emit({ k: 'saltaIkik', id: p.id, x: p.x | 0, y: p.y | 0 });
+  }
+  saltoIkikTick(p, dt) {
+    const v = p.fx.saltoIkik, H = HABILIDADES.saltoIkik; v.e += dt;
+    const k = Math.min(1, v.e / v.T); p.x = v.x0 + (v.x1 - v.x0) * k; p.y = v.y0 + (v.y1 - v.y0) * k; p.kbx = p.kby = 0;
+    if (k < 1) return;
+    delete p.fx.saltoIkik; p.x = v.x1; p.y = v.y1;
+    const ultimo = v.n >= H.saltos - 1;
+    for (const e of this.enemigos(p.id, false)) {   // cae: 65 en el radio; la 3.ª aturde
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, p) > H.radio + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+      this.damage(e, H.dano, p, { tipo: 'fis', ulti: true, desde: p });
+      if (ultimo && e.alive) this.aplicarEfecto(e, 'aturdido', { t: H.aturde });
+    }
+    this.emit({ k: 'caeIkik', id: p.id, x: p.x | 0, y: p.y | 0, r: H.radio, ultimo });
+    if (ultimo || !p.alive) return;
+    this.aplicarEfecto(p, 'montaIkik', { t: H.espera + 1, resta: H.espera, n: v.n + 1 });   // Seba r3: espera montado a que vuelva a apretar
+  }
+  ratasIkik(p, src) {   // pasiva: al morir se divide en 15 ratas; si queda alguna a los 6 s, vuelve
+    const P = PASIVAS.ratasIkik;
+    if (this.combatTime < (p.ratasIkikCd || 0) || this.phase !== 'combat') return false;
+    p.ratasIkikCd = this.combatTime + P.cd;
+    p.fx = {}; p.hp = 1; p.kbx = p.kby = 0; p.disparo = null; p.input.atk = false;
+    p.fx.ratasIkik = { t: P.dur + 30, resta: P.dur, src: src ? (src.esUnidad ? src.owner : src.id) : null };
+    const a0 = Math.random() * TAU;
+    for (let i = 0; i < P.n; i++) { const a = a0 + i * TAU / P.n + (Math.random() - 0.5) * 1.2, u = this.rataIkikNueva(p, p.x, p.y, false); u.dir = a; u.facing = a; u.x = p.x + Math.cos(a) * 10; u.y = p.y + Math.sin(a) * 10; }   // Seba r3: cada una hacia un lado
+    this.emit({ k: 'ratasIkik', id: p.id, x: p.x | 0, y: p.y | 0 });
+    this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: 'MIL RATAS', id: p.id });
+    return true;
+  }
+  ratasIkikTick(p, dt) {
+    const v = p.fx.ratasIkik, P = PASIVAS.ratasIkik; v.resta -= dt;
+    const ratas = this.units.filter(u => u.alive && u.kind === 'rataIkik' && u.owner === p.id && !u.tunel);   // las de la Madriguera no cuentan
+    if (!ratas.length) {   // mataron a todas: ahora sí muere (y cuenta como kill)
+      delete p.fx.ratasIkik; p._muerteIkik = true;
+      try { this.kill(p, v.src ? this.players.get(v.src) || null : null); } finally { p._muerteIkik = false; }
+      return;
+    }
+    const sig = ratas.find(u => u.id === v.sigue) || ratas[0]; v.sigue = sig.id; p.x = sig.x; p.y = sig.y;   // la cámara sigue a una rata
+    if (v.resta > 0) return;
+    const r = ratas.length === 1 ? ratas[0] : ratas[Math.floor(Math.random() * ratas.length)];
+    delete p.fx.ratasIkik;
+    p.x = r.x; p.y = r.y; this.clampWall(p);
+    p.hp = Math.max(1, Math.round(p.st.vidaMax * P.pct * ratas.length));
+    for (const u of ratas) { u.alive = false; this.emit({ k: 'vuelveRataIkik', x: u.x | 0, y: u.y | 0, x2: p.x | 0, y2: p.y | 0 }); }
+    this.emit({ k: 'vuelveIkik', id: p.id, x: p.x | 0, y: p.y | 0, n: ratas.length });
+    this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: `VUELVE ${Math.round(P.pct * ratas.length * 100)}%`, id: p.id });
+  }
+  ratasIkikUnidades(dt) {   // las ratas: corren al azar; si ven a un enemigo cerca, lo persiguen y lo muerden
+    const P = PASIVAS.ratasIkik, vel = UNIDADES.rataIkik.vel;
+    for (const u of this.units) {
+      if (!u.alive || u.kind !== 'rataIkik') continue;
+      const own = this.players.get(u.owner);
+      u.t += dt; u.cd -= dt; this.tickEfectos(u, dt);
+      if (!own || (u.tunel ? u.t >= HABILIDADES.tunelIkik.viveRata : !own.fx.ratasIkik)) { u.alive = false; this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0 }); continue; }
+      if (!u.alive || u.fx.aturdido) continue;
+      const slow = u.fx.slow ? u.fx.slow.mult : 1;
+      if (!u.tunel) {   // Seba r4: las de la pasiva corren sin rumbo (giros bruscos, cambios de velocidad y frenadas); solo muerden a quien se les cruce de frente
+        let presa = u.presa ? this.enemigos(own.id, false).find(q => q === u.presa || (q.id === u.presa.id && q.esUnidad === u.presa.esUnidad)) : null;
+        if (presa && (!presa.alive || dist(presa, u) > (presa.esUnidad ? 10 : CONFIG.RADIO_JUGADOR) + P.rango + 12)) presa = null;
+        if (!presa) for (const q of this.enemigos(own.id, false)) {   // ¿alguien justo delante?
+          if (!q.alive || q.kind === 'muro' || (q.esUnidad && UNIDADES[q.kind]?.invulnerable) || (q.hidden && !(q.fx && q.fx.expuesto)) || (q.fx && q.fx.invisible)) continue;
+          const rr = q.esUnidad ? 10 : CONFIG.RADIO_JUGADOR, d = dist(q, u);
+          if (d <= rr + P.rango + 6 && Math.abs(angDiff(Math.atan2(q.y - u.y, q.x - u.x), u.dir)) < 1.0) { presa = q; break; }
+        }
+        u.presa = presa || null;
+        if (presa) {
+          const a = Math.atan2(presa.y - u.y, presa.x - u.x); u.facing = a;
+          if (u.cd <= 0) { u.cd = P.cadencia; this.damage(presa, u.dano, u, { tipo: 'fis' }); this.emit({ k: 'mordidaIkik', x: presa.x | 0, y: presa.y | 0 }); }
+          continue;
+        }
+        u.giro -= dt;
+        if (u.giro <= 0) {
+          u.giro = 0.12 + Math.random() * 0.4;
+          if (Math.random() < 0.12) { u.para = 0.15 + Math.random() * 0.3; }   // frenada
+          else { u.dir += (Math.random() - 0.5) * (Math.random() < 0.3 ? 3.2 : 1.6); u.vf = 0.6 + Math.random() * 0.9; }
+        }
+        if (u.para > 0) { u.para -= dt; u.facing = u.dir; continue; }
+        const na = u.dir, sp = vel * (u.vf || 1) * slow * dt;
+        const q = { x: u.x + Math.cos(na) * sp, y: u.y + Math.sin(na) * sp }, qx = q.x, qy = q.y; this.clampWall(q);
+        if (q.x !== qx || q.y !== qy || this.cruzaRoca(u.x, u.y, q.x, q.y)) u.dir = na + Math.PI * (0.5 + Math.random()); else { u.x = q.x; u.y = q.y; }
+        u.facing = u.dir; this.clampWall(u); this.chocarRocas(u, 6); this.chocarMuroNymora(u, 6);
+        continue;
+      }
+      let obj = null, bd = P.ve;
+      for (const q of this.enemigos(own.id, false)) {
+        if (!q.alive || q.kind === 'muro' || (q.esUnidad && UNIDADES[q.kind]?.invulnerable) || (q.hidden && !(q.fx && q.fx.expuesto)) || (q.fx && q.fx.invisible)) continue;
+        const d = dist(q, u); if (d < bd) { bd = d; obj = q; }
+      }
+      if (obj) {
+        const a = Math.atan2(obj.y - u.y, obj.x - u.x), rr = obj.esUnidad ? 10 : CONFIG.RADIO_JUGADOR; u.facing = a; u.dir = a;
+        if (bd > rr + P.rango - 4) { u.x += Math.cos(a) * vel * slow * dt; u.y += Math.sin(a) * vel * slow * dt; }
+        if (bd <= rr + P.rango && u.cd <= 0) { u.cd = P.cadencia; this.damage(obj, u.dano, u, { tipo: 'fis' }); this.emit({ k: 'mordidaIkik', x: obj.x | 0, y: obj.y | 0 }); }
+      } else {
+        u.giro -= dt; if (u.giro <= 0) { u.giro = 0.4 + Math.random() * 0.8; u.dir += (Math.random() - 0.5) * 1.6; }   // zigzag de rata
+        const q = { x: u.x + Math.cos(u.dir) * vel * slow * dt, y: u.y + Math.sin(u.dir) * vel * slow * dt }, qx = q.x, qy = q.y; this.clampWall(q);
+        if (q.x !== qx || q.y !== qy || this.cruzaRoca(u.x, u.y, q.x, q.y)) u.dir = Math.random() * TAU; else { u.x = q.x; u.y = q.y; }
+        u.facing = u.dir;
+      }
+      this.clampWall(u); this.chocarRocas(u, 6); this.chocarMuroNymora(u, 6);
+    }
+  }
   esArkion(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'arkion'); }
   rayoArkion(t, atacante) {   // pasiva: al recibir un básico, 20% (50% en la ulti) de lanzar un rayo de 20 a un enemigo cerca
     const P = PASIVAS.tormentaArkion, prob = t.fx.bastionArkion ? P.probUlti : P.prob;
@@ -13367,6 +13676,8 @@ class Game {
       if (k === 'halconZinro') si = !!(p.halconZ && !p.halconZ.done);
       else if (k === 'trampasZinro') si = !!(p.trampasZ && p.trampasZ.quedan > 0);
       else if (k === 'hundidoSmok') si = !!f.hundidoSmok;
+      else if (k === 'tunelIkik') si = !!f.tunelIkik;
+      else if (k === 'saltoIkik') si = !!f.montaIkik;   // Ikik: siguiente salto   // Ikik: salir del túnel
       else if (k === 'escudoAthena') si = !!f.canalEscudo;
       else if (k === 'cargaGolagore') si = !!f.cargaGolagore;
       else if (k === 'patadaFenix') si = !!f.canalPatada;
@@ -14099,6 +14410,8 @@ class Game {
   velocidadDe(p) {
     if (!p.fx.aturdido && p.fx.cargaGolagore) return this.velocidadBase(p) * (1 + HABILIDADES.cargaGolagore.vel);   // Golagore: Embestida +20%
     if (p.fx.saltoGol) return 0;   // Golagore: en el aire lo mueve el salto
+    if (p.fx.saltoIkik || p.fx.montaIkik || p.fx.ratasIkik || p.fx.canalMartilloIkik || p.fx.canalTunelIkik) return 0;   // Ikik: lo mueve el salto / hecho ratas / Seba r2: frenado al alzar el bastón
+    if (!p.fx.aturdido && p.fx.tunelIkik) return this.velocidadBase(p) * (1 + HABILIDADES.tunelIkik.vel);   // Ikik: Madriguera +15%
     if (p.fx.enredado || p.fx.saltoAnn) return 0;   // Xerxius: enredado en las raíces   // Ann: en el aire la mueve el salto
     if (!p.fx.aturdido && p.fx.rafagaAnn) return this.velocidadBase(p) * (1 + HABILIDADES.rafagaAnn.prisa);   // Ann: +33% en la ráfaga
     if (p.fx.canalOcaso) return 0;
@@ -14160,6 +14473,7 @@ class Game {
   }
 
   basicAttack(p, ang = null, dd = null) {
+    if (p.fx.saltoIkik || p.fx.montaIkik || p.fx.ratasIkik || p.fx.canalMartilloIkik || p.fx.canalTunelIkik || p.fx.tunelIkik) return;   // Ikik: saltando, hecho ratas, alzando el bastón o bajo tierra no ataca
     if (p.fx.pesadoArkion || p.fx.canalEscudoArkion || p.fx.canalOndaArkion || (p.fx.provocadoArkion && !this._forzadoArkion)) return;   // Arkion: con la coraza no ataca; provocado solo le pega a Arkion
     if (p.fx.canalBlast || p.fx.rafagaAnn || p.fx.saltoAnn || p.fx.paraguasAnn || p.fx.saltoBipper || p.fx.ganchoKaio || p.fx.montaBipper || p.fx.rayoArgus || p.fx.bolaArgus || p.fx.giroHazak || p.fx.canalTon || p.fx.bebeTon) return;   // Xerxius canalizando / Ann en la ráfaga o saltando: sin básicos
     if (p.esMuneco) return;
@@ -14731,6 +15045,10 @@ class Game {
     if (key === 'trampasZinro' && p.trampasZ && p.trampasZ.quedan > 0) { if (!p.fx.aturdido && !p.fx.silence && !canalizando(p.fx)) this.ponerTrampa(p, slot); return; }   // Zinro: las trampas que quedan en la ventana
     if (key === 'cargaGolagore' && p.fx.cargaGolagore) { if (p.fx.cargaGolagore.edad >= 0.2) this.golpeEmbestida(p); return; }   // Golagore (Seba 13-11): segunda apretada = golpe anticipado
     if (key === 'fortalezaGolagore' && p.fx.canalGolagore) { if (this.combatTime - p.fx.canalGolagore.inicio >= 0.3) this.explotaGolagore(p); return; }   // Golagore: segunda apretada = explotar antes
+    if (key === 'saltoIkik' && p.fx.montaIkik) { this.siguienteSaltoIkik(p); return; }   // Ikik (Seba r3): volver a apretar = siguiente salto
+    if (p.fx.saltoIkik || p.fx.montaIkik || p.fx.ratasIkik || p.fx.canalMartilloIkik || p.fx.canalTunelIkik) return;   // Ikik: saltando, montado, hecho ratas o alzando el bastón no usa habilidades
+    if (key === 'tunelIkik' && p.fx.tunelIkik) { if (this.combatTime - p.fx.tunelIkik.inicio >= 0.25) this.saleTunelIkik(p); return; }   // Ikik: volver a apretar = salir
+    if (p.fx.tunelIkik) return;   // Ikik: bajo tierra no usa otras habilidades
     if (p.fx.cargaGolagore || p.fx.canalGolagore || p.fx.saltoGol) return;   // Golagore: embistiendo, saltando o en el Núcleo no usa otras habilidades
     if (key === 'estocada' && p.vueltaVat && this.combatTime < p.vueltaVat.hasta) {   // Vatrius: segunda apretada = estocada de regreso
       if (!p.fx.aturdido && !p.fx.silence && !p.fx.estocadaV && !canalizando(p.fx)) { const v = p.vueltaVat; p.vueltaVat = null; this.lanzarEstocada(p, v.x, v.y, v.n.dano / 2, v.n); }
@@ -15347,6 +15665,14 @@ class Game {
       case 'tragoTon': { this.tragoTon(p, h); break; }   // Ton
       case 'barrilTon': { this.barrilTon(p, h); break; }
       case 'botellasTon': { this.botellasTon(p, h); break; }
+      case 'martilloIkik': { const a = this._apunte ? this._apunte.a : this.aim(p, h.largo + 40).a; p.facing = a; this.aplicarEfecto(p, 'canalMartilloIkik', { t: h.canal + 0.5, resta: h.canal, a }); this.emit({ k: 'alzaIkik', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) }); break; }   // Ikik
+      case 'tunelIkik': {   // Ikik: Madriguera — escarba 0,25 s (Seba r4) y se mete bajo tierra; donde entra salen 3 ratas
+        this.aplicarEfecto(p, 'canalTunelIkik', { t: h.escarba + 0.5, resta: h.escarba });
+        p.disparo = null; p.cd[slot + 1] = h.cd + h.escarba + h.dur;
+        this.emit({ k: 'escarbaIkik', id: p.id, x: p.x | 0, y: p.y | 0 });
+        break;
+      }
+      case 'saltoIkik': { const a = this._apunte ? this._apunte.a : this.aim(p, h.largo + 60).a; p.facing = a; p.disparo = null; this.saltoIkikInicia(p, a, 0); break; }
       case 'escudoArkion': { this.escudoArkion(p, h); break; }   // Arkion
       case 'corrupcionArkion': { this.corrupcionArkion(p, h); break; }
       case 'ondaArkion': { this.ondaArkion(p, h); break; }
@@ -16736,6 +17062,7 @@ class Game {
         if (HEROES[own.build.heroe]?.pasiva === 'sentidoAracnido') this.aplicarEfecto(q, 'expuesto', { t: 0.25 });
       }
     }
+    this.ratasIkikUnidades(dt);   // Ikik: Mil ratas
     // Azka: Sombras de sakura — corren solas a enemigos distintos (prefieren héroes) y pegan con el básico a la mitad
     for (const u of this.units) {
       if (!u.alive || u.kind !== 'clonAzka') continue;
@@ -16861,7 +17188,7 @@ class Game {
       if (u.t >= u.dur) { u.alive = false; this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0, c: 'magia' }); }
     }
     for (const u of this.units) {
-      if (!u.alive || u.enemigo || u.mapaU || u.kind === 'orbeVida' || u.kind === 'circuloVida' || u.kind === 'mina' || u.kind === 'nubeTormenta' || u.kind === 'clon' || u.kind === 'trampaZinro' || u.kind === 'clonSmok' || u.kind === 'clonPippin' || u.kind === 'clonAzka' || u.kind === 'tela' || u.kind === 'lanza' || u.kind === 'arenaEstepa' || u.kind === 'muroRoca' || u.kind === 'almaErrante' || u.kind === 'totemGaia' || u.kind === 'torretaBrasas') continue;
+      if (!u.alive || u.enemigo || u.mapaU || u.kind === 'orbeVida' || u.kind === 'circuloVida' || u.kind === 'mina' || u.kind === 'nubeTormenta' || u.kind === 'clon' || u.kind === 'trampaZinro' || u.kind === 'clonSmok' || u.kind === 'rataIkik' || u.kind === 'clonPippin' || u.kind === 'clonAzka' || u.kind === 'tela' || u.kind === 'lanza' || u.kind === 'arenaEstepa' || u.kind === 'muroRoca' || u.kind === 'almaErrante' || u.kind === 'totemGaia' || u.kind === 'torretaBrasas') continue;
       const d = UNIDADES[u.kind];
       const own = this.players.get(u.owner);
       if (u.kind === 'cucko') { this.tickEfectos(u, dt); continue; }   // se mueve en updateCucko
@@ -17288,6 +17615,7 @@ class Game {
       if (p.fx.trazoNymora) this.trazoNymoraTick(p);   // Nymora: dibuja el muro al caminar
       if (p.fx.rodadaMiller) this.rodadaMillerTick(p, dt); if (p.fx.apuntaMiller) this.apuntaMillerTick(p, dt); if (p.fx.bebeTon) this.bebeTonTick(p, dt); if (p.fx.eructoTon) this.eructoTonTick(p, dt); if (p.fx.canalTon) this.canalTonTick(p, dt);   // Miller y Ton   // Nymora: unida   // Zeek: rodada y aliento
       if (p.fx.canalEscudoArkion) this.canalEscudoArkionTick(p, dt); if (p.fx.canalOndaArkion) this.canalOndaArkionTick(p, dt); if (p.fx.ondaViajeArkion) this.ondaViajeArkionTick(p, dt); if (p.fx.provocadoArkion) this.provocadoArkionTick(p);   // Arkion
+      if (p.fx.canalMartilloIkik) this.canalMartilloIkikTick(p, dt); if (p.fx.canalTunelIkik) this.canalTunelIkikTick(p, dt); if (p.fx.tunelIkik) this.tunelIkikTick(p, dt); if (p.fx.saltoIkik) this.saltoIkikTick(p, dt); if (p.fx.montaIkik) this.montaIkikTick(p, dt); if (p.fx.ratasIkik) this.ratasIkikTick(p, dt);   // Ikik
       this.venenosJuice(p, dt);   // Juice: veneno del dardo (y contagio) y toxina de la pasiva
       if (this.esAzka(p) && p.bot && p.alive && p.fx.recastAzka && p.fx.recastAzka.t < HABILIDADES.iaiAzka.ventana - 0.35 && !p.fx.aturdido && !p.fx.silence) this.corteAzka(p, this.aim(p, HABILIDADES.iaiAzka.largo + 60).a, false);   // Azka (bots): usan el 2.º corte hacia su objetivo   // Pippin: cargas de la bolsa, doble y canal de la ulti   // Hazak: giro y furia
       if (HEROES[p.build?.heroe]?.pasiva === 'ritmoKaio') p.kaioT = (p.kaioT || 0) + dt;   // Kaio: reloj de la pasiva
@@ -18070,7 +18398,8 @@ class Game {
         (fx.rodadaMiller ? 1 : 0) | (fx.apuntaMiller ? 2 : 0) | (fx.marcaMiller ? 4 : 0) | (fx.prisaMiller ? 8 : 0) | ((fx.apuntaMiller ? fx.apuntaMiller.quedan : 0) << 4),   // 86: Miller (1 rodando, 2 apuntando, 4 marcado, 8 prisa, 16·n disparos que quedan)
         (fx.eructoTon ? 1 : 0) | (fx.tragoTon ? 2 : 0) | (fx.canalTon ? 4 : 0) | (fx.confusoKiro && fx.confusoKiro.ton ? 8 : 0) | (fx.bebeTon ? 16 : 0),
         fx.apuntaMiller ? +fx.apuntaMiller.a0.toFixed(2) : 0, fx.apuntaMiller ? +fx.apuntaMiller.a.toFixed(2) : 0,   // 89: Miller, hacia dónde apunta (ya limitado al cono)   // 88: Miller, dirección fija del cono de la ulti   // 87: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
-        (fx.escudoArkion ? 1 : 0) | (fx.pesadoArkion ? 2 : 0) | (fx.corrupcionArkion ? 4 : 0) | (fx.bastionArkion ? 8 : 0) | (fx.provocadoArkion ? 16 : 0) | (fx.canalEscudoArkion || fx.canalOndaArkion ? 32 : 0) | (fx.canalEscudoArkion ? 256 : 0) | ((fx.corrupcionArkion ? Math.min(3, fx.corrupcionArkion.n || 0) : 0) << 6)]);   // 90: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
+        (fx.escudoArkion ? 1 : 0) | (fx.pesadoArkion ? 2 : 0) | (fx.corrupcionArkion ? 4 : 0) | (fx.bastionArkion ? 8 : 0) | (fx.provocadoArkion ? 16 : 0) | (fx.canalEscudoArkion || fx.canalOndaArkion ? 32 : 0) | (fx.canalEscudoArkion ? 256 : 0) | ((fx.corrupcionArkion ? Math.min(3, fx.corrupcionArkion.n || 0) : 0) << 6),   // 90: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai
+        (fx.ratasIkik ? 1 : 0) | (fx.canalMartilloIkik ? 2 : 0) | (fx.saltoIkik ? 4 : 0) | (fx.tunelIkik ? 8 : 0) | (fx.montaIkik ? 64 : 0) | (fx.canalTunelIkik ? 128 : 0) | ((fx.marcaIkik ? fx.marcaIkik.n : 0) << 4), fx.saltoIkik ? +Math.min(1, fx.saltoIkik.e / fx.saltoIkik.T).toFixed(2) : fx.canalMartilloIkik ? +Math.min(1, 1 - fx.canalMartilloIkik.resta / HABILIDADES.martilloIkik.canal).toFixed(2) : 0]);   // 91: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 64 montado, 128 escarbando, 16·n marcas que tiene); 92: Ikik, avance del salto o del alzado (0–1)
     }
     return {
       t: 's', ph: this.phase, tm: +Math.max(0, this.timer).toFixed(1), ar: Math.round(this.arenaR),
@@ -18357,6 +18686,9 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
       case 'tragoTon': si = d < 110 || p.hp < p.st.vidaMax * 0.5; break;   // Ton
       case 'barrilTon': si = d < 300; break;
       case 'botellasTon': si = d < 400 && !target.esUnidad; break;
+      case 'martilloIkik': si = d < 150; break;   // Ikik
+      case 'tunelIkik': si = d < 90 && p.hp < p.st.vidaMax * 0.5 || d > 250 && d < 450; break;   // escapar o acercarse
+      case 'saltoIkik': si = d < 220 && !target.esUnidad; break;
       case 'escudoArkion': si = d < 200 || p.hp < p.st.vidaMax * 0.6; break;   // Arkion
       case 'corrupcionArkion': si = d < 120; break;
       case 'ondaArkion': si = d < 220 && !target.esUnidad; break;
@@ -19975,7 +20307,7 @@ class StateBuffer {
     const pa = new Map(a.s.p.map(p => [p[0], p]));
     const players = b.s.p.map(pb => {
       const q = pa.get(pb[0]) || pb;
-      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, ny: pb[85] || 0, mi: pb[86] || 0, to: pb[87] || 0, mA: pb[88] || 0, mAp: pb[89] || 0, ak: pb[90] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
+      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, ny: pb[85] || 0, mi: pb[86] || 0, to: pb[87] || 0, mA: pb[88] || 0, mAp: pb[89] || 0, ak: pb[90] || 0, ik: pb[91] || 0, ikk: pb[92] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
     });
     const ua = new Map((a.s.u || []).map(u => [u[0], u]));
     const units = (b.s.u || []).map(ub => {
@@ -20252,6 +20584,7 @@ class Renderer {
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
     const dur = { fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.5, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
       f.parts = Array.from({ length: ev.k === 'death' ? 16 : 7 }, (_, i) => ({ a: hash(i, ev.x | 0, ev.y | 0) * TAU, v: 20 + hash(i, 9, ev.x | 0) * (ev.k === 'death' ? 70 : 30) }));
@@ -20259,7 +20592,8 @@ class Renderer {
     if (ev.k === 'hit' || ev.k === 'cura') f.ox = Math.round((hash(ev.x | 0, ev.y | 0, this.time * 1000 | 0) - 0.5) * 10);
     if (ev.k === 'recargaMiller' && ev.id !== undefined) (this.recargaMillerVista = this.recargaMillerVista || new Map()).set(ev.id, this.time);   // Miller: su pasiva se ve como un revólver sobre la cabeza (Seba r7)
     if (ev.k === 'fogonazoMiller' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.35, T: 0.35, a: ev.a, tipo: 'tiroMiller' });   // Miller: apunta el revólver al disparar
-    if (ev.k === 'slash' && ev.h === 'arkion') { f.k = 'punoArkion'; f.dur = 0.3; }   // Arkion (Seba 03-12): puñetazo propio
+    if (ev.k === 'slash' && ev.h === 'arkion') { f.k = 'punoArkion'; f.dur = 0.3; }
+    if (ev.k === 'slash' && ev.h === 'ikik') { f.k = 'bastonazoIkik'; f.dur = 0.3; }   // Ikik: golpe de bastón propio   // Arkion (Seba 03-12): puñetazo propio
     if (ev.k === 'slash' && ev.h === 'ton') { f.k = 'golpeTon'; f.dur = 0.5; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.4, T: 0.4, a: ev.a, tipo: 'botellaTon' }); }   // Ton (Seba 02-12 r2): botellazo propio
     if (ev.k === 'slash' && ev.h === 'hazak') { this.hazakCombo = (this.hazakCombo || 0) + 1; f.lado = this.hazakCombo % 2; f.dur = 0.26; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.26, T: 0.26, a: ev.a, tipo: 'tajoHazak', lado: f.lado }); }   // Hazak (Seba 27-11 r2): tajo cuerpo a cuerpo, alterna cimitarra
     if (ev.k === 'slash' && ev.h === 'kazaro') { this.kazaroCombo = (this.kazaroCombo || 0) + 1; f.lado = this.kazaroCombo % 2; f.dur = 0.26; }   // Kazaro (Seba 28-11): tajo de lanza que alterna de lado, como su hermano Hazak
@@ -20279,10 +20613,11 @@ class Renderer {
     if (ev.k === 'slash' && ev.h === 'ann' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a });   // Ann: paraguazo
     if (ev.k === 'slash' && ev.h === 'zinro' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'cuchillo' });   // Zinro: cuchillada
     if (ev.k === 'tiraBolea' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: ev.grande ? 'bolea' : 'kunai' });   // Zinro: boleadora (Volea) o kunai (básico)
+    if (ev.k === 'slash' && ev.h === 'ikik' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: 'bastonIkik' });   // Ikik: bastonazo
     if (ev.k === 'slash' && ev.h === 'arkion' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.28, T: 0.28, a: ev.a, tipo: 'punoArkion', lado: Math.cos(ev.a || 0) >= 0 ? 1 : 0 });   // Arkion (Seba r3): puñetazo con el brazo del lado del objetivo
     if (ev.k === 'slash' && ev.h === 'rin' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.28, T: 0.28, a: ev.a });   // Rin: estocada rápida
     if (ev.k === 'slash' && ev.id !== undefined && ev.h === 'golagore') this.swing.set(ev.id, { t: 0.42, T: 0.42, a: ev.a });
-    else if (ev.k === 'slash' && ev.id !== undefined && ev.h !== 'ton' && ev.h !== 'arkion') this.swing.set(ev.id, { t: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, T: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, a: ev.a });
+    else if (ev.k === 'slash' && ev.id !== undefined && ev.h !== 'ton' && ev.h !== 'arkion' && ev.h !== 'ikik') this.swing.set(ev.id, { t: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, T: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, a: ev.a });
     if ((ev.k === 'lanzaFrascosJuice' || ev.k === 'lanzaDardoJuice') && ev.id !== undefined) this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'manoJuice' });   // Juice: brazo que lanza
     if (ev.k === 'slash' && ev.h === 'azka') { this.azkaCombo = (this.azkaCombo || 0) + 1; f.lado = this.azkaCombo % 2; f.dur = 0.24; if (ev.id !== undefined) { this.swing.set(ev.id, { t: 0.24, T: 0.24, a: ev.a, tipo: 'tajoAzka', lado: f.lado }); if (!this.desenvAzka) this.desenvAzka = new Map(); this.desenvAzka.set(ev.id, this.time + 0.9); } }   // Azka: desenvaina, corta y vuelve a envainar
     if ((ev.k === 'corteAzka' || ev.k === 'tajoClonAzka') && ev.id !== undefined) { this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: 'tajoAzka', lado: 1 }); if (!this.desenvAzka) this.desenvAzka = new Map(); this.desenvAzka.set(ev.id, this.time + 0.9); }
@@ -20912,6 +21247,7 @@ class Renderer {
     this.zonasNymoraVista = view.zones.filter(z => z.kind === 'muroNymora');   // Nymora: sus muros (para cortar rayos y chorros en el dibujo)
     this.dibujaVinoTon(view.zones);   // Ton: vino en el piso, debajo de todo
     this.dibujaSueloArkion(view.zones);   // Arkion: Tierra corrupta en el piso
+    this.dibujaTierraIkik();   // Ikik: camino de tierra levantada de la Madriguera
     // Avisos en el suelo (golpes fuertes, bombas, miras)
     for (const z of view.zones) {
       const cx = this.gx(z.x), cy = this.gy(z.y), r = Math.round(z.r * ESC);
@@ -22215,7 +22551,8 @@ class Renderer {
   }
 
   drawPlayer(p, meta, isMe, dt) {
-    if ((p.ny & 1) && meta && meta.build && meta.build.heroe === 'nymora') return;   // Nymora unida a un héroe: no se dibuja (ni nombre ni vida); se ve como espíritu sobre él
+    if ((p.ny & 1) && meta && meta.build && meta.build.heroe === 'nymora') return;
+    if ((p.ik & 1) && meta && meta.build && meta.build.heroe === 'ikik') return;   // Ikik hecho ratas: solo se ven las ratas   // Nymora unida a un héroe: no se dibuja (ni nombre ni vida); se ve como espíritu sobre él
     if (!meta) return;
     const g = this.g;
     const cx = this.gx(p.x), cy = this.gy(p.y);
@@ -22269,6 +22606,7 @@ class Renderer {
     const enAire = p.flags & 1073741824;   // Biteroi con el jetpack: sube y deja sombra y llamas
     // Kazaro saltando a su lanza (Seba 29-10): sube en arco por el aire, con sombra y estela de fuego azul
     const alturaSalto = p.salto > 0 ? Math.round(Math.sin(Math.PI * p.salto) * 34) : 0;
+    const altIkik = (p.ik & 4) && meta && meta.build && meta.build.heroe === 'ikik' ? Math.round(Math.sin(Math.PI * (p.ikk || 0)) * 26) : 0;   // Ikik: salta sobre su bastón (sube el nombre)
     if (alturaSalto) {
       g.globalAlpha = 0.4; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       this.llamasAzules(cx, cy + 4 - Math.round(alturaSalto * 0.5), 3, 8);
@@ -22288,8 +22626,9 @@ class Renderer {
     const esNymora = meta.build.heroe === 'nymora' && gigante === 1;   // Nymora (Seba 01-12)
     const esMiller = meta.build.heroe === 'miller' && gigante === 1, esTon = meta.build.heroe === 'ton' && gigante === 1;   // Miller y Ton (Seba 02-12)
     const esArkion = meta.build.heroe === 'arkion' && gigante === 1;   // Arkion (Seba 03-12)
+    const esIkik = meta.build.heroe === 'ikik' && gigante === 1;   // Ikik (Seba 03-12)
     const esKaio = meta.build.heroe === 'kaio' && gigante === 1, esBip = meta.build.heroe === 'bipper' && gigante === 1; const esBit = meta.build.heroe === 'biteroi' && gigante === 1;   // Biteroi (Seba 24-11, V10.4): rediseño grande 20×24   // Kaio / Bipper (Seba 23-11)
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -22499,7 +22838,7 @@ class Renderer {
     if (p.f2 & 16384) { ang = this.time * 26; verArma = true; }
     if (p.f2 & 32768) { const k = (this.time * 4) % 1; ang = p.f - (izq ? -1 : 1) * (1.6 - 2.2 * Math.min(1, k * 1.6)); verArma = true; }   // Gaia canalizando la Lluvia de estrellas: gira el brazo con su varita
     const esKazaro = meta.build.heroe === 'kazaro';
-    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
+    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
     const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
@@ -22571,6 +22910,7 @@ class Renderer {
     else if (esMiller) this.dibujaMiller(p, cx, cy, izq, moviendo, sw, sube);
     else if (esTon) this.dibujaTon(p, cx, cy, izq, moviendo, sw, sube);
     else if (esArkion) this.dibujaArkion(p, cx, cy, izq, moviendo, sw, sube);
+    else if (esIkik) this.dibujaIkik(p, cx, cy, izq, moviendo, sw, sube);
     else if (esArgus) this.dibujaArgus(p, cx, cy, izq, moviendo, sw, sube);
     else if (esKaio) this.dibujaKaio(p, cx, cy, izq, moviendo, sw, sube);
     else if (esBip) this.dibujaBipper(p, cx, cy, izq, moviendo, sw, sube);
@@ -22698,6 +23038,7 @@ class Renderer {
       for (let i = 0; i < 3; i++) { const b = T * 9 + i * 2.1; g.fillStyle = i % 2 ? PALETA.acero2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * 10), Math.round(cy - 9 + Math.sin(b) * 5), 1, 2); }
     }
     if (p.omh & 2) this.statusGuardianOm(cx, cy);   // Om: −10% de daño (pasiva en desventaja)
+    if ((p.ik >> 4) & 3) this.statusMarcaIkik(cx, cy, (p.ik >> 4) & 3);   // Ikik: marcas del rey (1 a 3)
     if (p.mi & 4) this.statusMarcaMiller(cx, cy);   // Miller: marcado por la granada
     if (p.to & 8) this.statusBorrachoTon(cx, cy);
     if (p.to & 3) this.statusTragoTon(cx, cy);   // Ton: jarro sobre la cabeza mientras dura el trago
@@ -23559,6 +23900,125 @@ class Renderer {
   // ---- Zeek (Seba 01-12): dibujos propios, con nombre «Zeek», para no mezclarse con otros héroes
   // ---- Nymora (Seba 01-12): dibujos propios, con nombre «Nymora», para no mezclarse con otros héroes
   // ---- Miller (Seba 02-12): dibujos propios, con nombre «Miller», para no mezclarse con otros héroes
+  // ---- Ikik (Seba 03-12): dibujos propios, con nombre «Ikik», para no mezclarse con otros héroes
+  bastonIkik(x0, y0, x1, y1, brillo) {   // Ikik: bastón de oro con la cabeza de garra y la gema roja en la punta (x1, y1)
+    const g = this.g, a = Math.atan2(y1 - y0, x1 - x0);
+    this.linea(x0, y0, x1, y1, PALETA.tinta, 0, 0, 4); this.linea(x0, y0, x1, y1, PALETA.oro0, 0, 0, 2); this.linea(x0, y0, x1, y1, PALETA.oro1, 0, 0, 1);
+    const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 6)); g.fillStyle = PALETA.oro2;
+    for (let i = 1; i < n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1);   // anillos
+    const px = -Math.sin(a), py = Math.cos(a), hx = Math.round(x1), hy = Math.round(y1);
+    g.fillStyle = PALETA.tinta; g.fillRect(hx - 3, hy - 3, 7, 7);
+    g.fillStyle = PALETA.oro1; for (const s of [-1, 1]) g.fillRect(Math.round(hx + px * s * 3 + Math.cos(a) * 1) - 1, Math.round(hy + py * s * 3 + Math.sin(a) * 1) - 1, 2, 2);   // garras
+    g.fillStyle = PALETA.oro2; g.fillRect(hx - 2, hy - 2, 5, 5); g.fillStyle = PALETA.carmesi1; g.fillRect(hx - 1, hy - 1, 3, 3); g.fillStyle = brillo ? PALETA.pergamino2 : PALETA.carmesi2; g.fillRect(hx - 1, hy - 1, 1, 1);
+    const tx = Math.round(x1 + Math.cos(a) * 4), ty = Math.round(y1 + Math.sin(a) * 4); g.fillStyle = PALETA.tinta; g.fillRect(tx - 1, ty - 1, 3, 3); g.fillStyle = PALETA.oro2; g.fillRect(tx, ty, 1, 1);   // pico de la corona del bastón
+    if (brillo) { g.globalAlpha = 0.5; this.bolaPixel(hx, hy, 4, PALETA.carmesi2); g.globalAlpha = 1; }
+  }
+  colaIkik(x, y, izq, T, moviendo) {   // Ikik: cola rosada larga que se mueve (atrás, en el suelo)
+    const g = this.g, s = izq ? 1 : -1, amp = moviendo ? 3 : 1.5;
+    let px = x, py = y;
+    for (let i = 1; i <= 12; i++) {
+      const nx = Math.round(x + s * i * 1.1), ny = Math.round(y + i * 0.45 + Math.sin(T * 6 - i * 0.6) * amp * i / 12 - (i > 8 ? (i - 8) * 1.2 : 0));
+      g.fillStyle = PALETA.tinta; g.fillRect(Math.min(px, nx) - 1, Math.min(py, ny) - 1, Math.abs(nx - px) + 3, Math.abs(ny - py) + 3);
+      px = nx; py = ny;
+    }
+    px = x; py = y;
+    for (let i = 1; i <= 12; i++) {
+      const nx = Math.round(x + s * i * 1.1), ny = Math.round(y + i * 0.45 + Math.sin(T * 6 - i * 0.6) * amp * i / 12 - (i > 8 ? (i - 8) * 1.2 : 0));
+      g.fillStyle = i < 5 ? PALETA.carmesi1 : PALETA.carmesi2; g.fillRect(nx, ny, 1, 1); if (i < 7) g.fillRect(nx, ny + 1, 1, 1);
+      px = nx; py = ny;
+    }
+  }
+  dibujaIkik(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (03-12): el rey rata — cola que se mueve, bastón aparte (golpe, martillazo y salto montado)
+    if ((p.ik || 0) & 8) { this.montonIkik(cx, cy, moviendo); return; }   // Madriguera: bajo tierra, solo se ve el montículo que avanza
+    const g = this.g, T = this.time, ik = p.ik || 0, salta = (ik & 68) !== 0, alto = (ik & 4) ? Math.round(Math.sin(Math.PI * (p.ikk || 0)) * 26) : (ik & 64) ? Math.round(3 + Math.abs(Math.sin(T * 7)) * 4) : 0;   // Seba r3: montado esperando el siguiente salto, rebota en el lugar
+    let fr = 0; if (moviendo && !salta) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
+    const lx = cx - 11, ly = cy + 8 - 26 - sube - alto, X = (x) => lx + 1 + (izq ? 21 - x : x), Y = (y) => ly + 1 + y;
+    const hx = X(IKIK_MANO[0]), hy = Y(IKIK_MANO[1]), dirX = izq ? -1 : 1;
+    if (salta) {   // ulti: montado en el bastón — el bastón va vertical bajo él y toca el piso al caer
+      const piso = cy + 8 - Math.round(alto * 0.15);
+      g.globalAlpha = 0.35; g.fillStyle = PALETA.tinta; g.fillRect(cx - 7, cy + 7, 15, 2); g.globalAlpha = 1;
+      this.bastonIkik(cx, piso, cx + dirX * 2, Y(-3), false);   // pogo: la punta abajo toca el piso, la gema arriba
+    }
+    this.colaIkik(X(IKIK_COLA[0]), Y(IKIK_COLA[1]), izq, T, moviendo);
+    // el bastón en reposo / al caminar va detrás de la mano (vertical, la gema arriba)
+    const pu = sw && sw.tipo === 'bastonIkik' && sw.t > 0 ? sw : null, alza = (ik & 2) !== 0;
+    let base = null, punta = null, brillo = false;
+    if (!salta) {
+      if (alza) { const q = Math.min(1, p.ikk || 0), e = 1 - (1 - q) * (1 - q), b = -Math.PI / 2 - dirX * (0.2 + 1.15 * e); base = [hx - dirX * Math.round(e * 2), hy - Math.round(e * 3)]; punta = [base[0] + Math.cos(b) * (24 + e * 4), base[1] + Math.sin(b) * (24 + e * 4)]; brillo = Math.floor(T * 16) % 2 === 0; }   // Seba r2: martillazo — lo alza y lo lleva bien atrás de la cabeza mientras carga
+      else if (pu) {   // bastonazo: baja desde arriba hacia el objetivo
+        const k = 1 - pu.t / (pu.T || 0.3), e = k < 0.35 ? 0 : Math.min(1, (k - 0.35) / 0.3), a0 = -Math.PI / 2 - dirX * 0.4, a1 = pu.a || 0;
+        let d = a1 - a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+        const b = a0 + d * e; base = [hx, hy]; punta = [hx + Math.cos(b) * 24, hy + Math.sin(b) * 22];
+      } else { const bob = moviendo ? (Math.floor(T * 7) % 2) : 0; base = [hx, hy + 9]; punta = [hx + dirX * 1, hy - 17 - bob]; }
+    }
+    if (base && !pu && !alza) this.bastonIkik(base[0], base[1], punta[0], punta[1], false);
+    g.drawImage(ikikGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
+    if (pu) {   // Seba r2: estela de energía dorada y roja detrás de la punta del bastón
+      const k = 1 - pu.t / (pu.T || 0.3), e = k < 0.35 ? 0 : Math.min(1, (k - 0.35) / 0.3), a0 = -Math.PI / 2 - dirX * 0.4, a1 = pu.a || 0;
+      let d = a1 - a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+      const fin = e, ini = Math.max(0, e - 0.9), fade = k > 0.8 ? (1 - k) / 0.2 : 1;
+      if (e > 0) for (let i = 0; i <= 14; i++) {
+        const q = ini + (fin - ini) * i / 14, b = a0 + d * q, w = i / 14;
+        for (const [r, col, al] of [[25, PALETA.carmesi2, 0.55], [23, PALETA.oro2, 0.85], [21, PALETA.pergamino2, 0.6]]) {
+          g.globalAlpha = al * w * fade; g.fillStyle = col; g.fillRect(Math.round(hx + Math.cos(b) * r), Math.round(hy + Math.sin(b) * r * 0.92), 2, 2);
+        }
+      }
+      if (e >= 1) for (let i = 0; i < 5; i++) { const b = a1 + (i - 2) * 0.35, dd = 26 + (k - 0.65) * 30; g.globalAlpha = fade; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.carmesi2; g.fillRect(Math.round(hx + Math.cos(b) * dd), Math.round(hy + Math.sin(b) * dd), 1, 1); }
+      g.globalAlpha = 1;
+    }
+    if (alza) {   // Seba r2: carga — chispas que van hacia la gema y polvo a los pies
+      const q = Math.min(1, p.ikk || 0);
+      for (let i = 0; i < 8; i++) { const ph = (T * 3 + i / 8) % 1, b = i * TAU / 8 + T, d = 16 * (1 - ph); g.globalAlpha = ph * (0.4 + 0.6 * q); g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.carmesi2; g.fillRect(Math.round(punta[0] + Math.cos(b) * d), Math.round(punta[1] + Math.sin(b) * d), 1, 1); }
+      g.globalAlpha = 0.25 + 0.35 * q; this.bolaPixel(Math.round(punta[0]), Math.round(punta[1]), Math.round(3 + q * 4), PALETA.oro2); g.globalAlpha = 1;
+      for (let i = 0; i < 3; i++) { const ph = (T * 2.5 + i / 3) % 1; g.globalAlpha = 0.5 * (1 - ph); g.fillStyle = PALETA.pergamino0; g.fillRect(cx - 8 + i * 7, cy + 6 - Math.round(ph * 4), 2, 1); } g.globalAlpha = 1;
+    }
+    if (base && (pu || alza)) this.bastonIkik(base[0], base[1], punta[0], punta[1], brillo);
+    g.fillStyle = PALETA.tinta; g.fillRect(hx - 1, hy - 1, 3, 3); g.fillStyle = PALETA.piedra2; g.fillRect(hx, hy, 1, 1);   // la mano encima del bastón
+    if (ik & 128) {   // Seba r4: escarba 0,25 s antes de meterse — hoyo que se abre y tierra que vuela hacia atrás
+      g.fillStyle = PALETA.tinta; g.fillRect(cx - 8, cy + 5, 17, 4); g.fillStyle = PALETA.madera0; g.fillRect(cx - 7, cy + 6, 15, 2);
+      for (let i = 0; i < 8; i++) { const ph = (T * 5 + i / 8) % 1, b = -Math.PI / 2 - dirX * (0.6 + (i % 4) * 0.25), d = 6 + ph * 16, x = Math.round(cx + Math.cos(b) * d), y = Math.round(cy + 4 + Math.sin(b) * d + ph * ph * 14); g.globalAlpha = 1 - ph * 0.6; g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = i % 2 ? PALETA.madera1 : PALETA.madera2; g.fillRect(x, y, 2, 2); }
+      g.globalAlpha = 1;
+    }
+    { const ex = X(IKIK_OJO[0]), ey = Y(IKIK_OJO[1]); g.fillStyle = Math.floor(T * 2.5) % 5 ? PALETA.carmesi2 : PALETA.pergamino2; g.fillRect(ex, ey, 1, 1); }   // ojo rojo que brilla
+    { g.fillStyle = PALETA.piedra3; const wx = X(20), wy = Y(7); for (const dy of [-1, 1]) g.fillRect(Math.min(wx, wx + dirX * 3), wy + dy + (Math.floor(T * 3) % 2 && dy > 0 ? 1 : 0), 3, 1); }   // bigotes
+    if (alza) { g.globalAlpha = 0.6; this.ring(punta[0], punta[1], 5 + (Math.floor(T * 20) % 2), PALETA.oro2, 1, 1); g.globalAlpha = 1; }
+  }
+  dibujaTierraIkik() {   // Madriguera: camino de tierra levantada que queda 2,5 s en el piso
+    const L = this.tierraIkik; if (!L || !L.length) return;
+    const g = this.g, D = 2.5; this.tierraIkik = L.filter(m => this.time - m.t0 < D);
+    for (const m of this.tierraIkik) {
+      const t = (this.time - m.t0) / D, al = t < 0.75 ? 1 : (1 - t) / 0.25, cx = this.gx(m.x), cy = this.gy(m.y), sd = ((m.x * 7 + m.y * 13) | 0) & 7;
+      g.globalAlpha = 0.9 * al; g.fillStyle = PALETA.madera0; g.fillRect(cx - 5, cy + 3, 11, 4); g.fillStyle = PALETA.madera1; g.fillRect(cx - 4, cy + 2, 9, 3); g.fillStyle = PALETA.madera2; g.fillRect(cx - 2 + (sd % 3), cy + 2, 3, 1); g.fillStyle = PALETA.pergamino0; g.fillRect(cx - 3 + sd, cy + 2, 1, 1);
+    }
+    g.globalAlpha = 1;
+  }
+  montonIkik(cx, cy, moviendo) {   // Ikik bajo tierra: montículo de tierra que tiembla y suelta terrones (con la punta de la corona asomando)
+    const g = this.g, T = this.time, j = moviendo ? (Math.floor(T * 14) % 2) : 0;
+    g.globalAlpha = 0.35; g.fillStyle = PALETA.tinta; g.fillRect(cx - 10, cy + 6, 21, 3); g.globalAlpha = 1;
+    const filas = [[-9, 9, 6], [-8, 8, 4], [-7, 7, 2], [-5, 5, 0], [-3, 3, -2]];
+    for (const [a, b, y] of filas) { g.fillStyle = PALETA.tinta; g.fillRect(cx + a - 1, cy + y - 1 - j, b - a + 3, 3); }
+    for (const [a, b, y] of filas) { g.fillStyle = y < 2 ? PALETA.madera2 : PALETA.madera1; g.fillRect(cx + a, cy + y - j, b - a + 1, 2); }
+    g.fillStyle = PALETA.pergamino0; g.fillRect(cx - 2, cy - 2 - j, 3, 1); g.fillRect(cx + 3, cy + 1 - j, 2, 1);
+    g.fillStyle = PALETA.oro2; for (const dx of [-2, 0, 2]) g.fillRect(cx + dx, cy - 5 - j, 1, 2);   // la corona asoma
+    if (moviendo) for (let i = 0; i < 4; i++) { const ph = (T * 3 + i / 4) % 1, x = Math.round(cx + (i - 1.5) * 6 + Math.sin(i * 3) * 2), y = Math.round(cy - ph * 8 + ph * ph * 10); g.globalAlpha = 1 - ph; g.fillStyle = i % 2 ? PALETA.madera1 : PALETA.madera2; g.fillRect(x, y, 2, 2); } g.globalAlpha = 1;
+  }
+  statusMarcaIkik(cx, cy, n) {   // marcado por Ikik: 1 a 3 coronitas de oro sobre la cabeza (la 3.ª late)
+    const g = this.g, T = this.time;
+    for (let i = 0; i < 3; i++) {
+      const x = cx - 8 + i * 6, y = cy - 40 - (i === 1 ? 1 : 0), on = i < n, lat = n === 3 && Math.floor(T * 6) % 2;
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 6, 5);
+      g.fillStyle = on ? (lat ? PALETA.pergamino2 : PALETA.oro2) : PALETA.piedra0; g.fillRect(x, y + 1, 4, 2); g.fillRect(x, y, 1, 1); g.fillRect(x + 3, y, 1, 1); g.fillRect(x + 1, y - 1 + 1, 2, 1);
+      if (on) { g.fillStyle = PALETA.carmesi2; g.fillRect(x + 1, y + 1, 1, 1); }
+    }
+  }
+  dibujaRataIkik(u) {   // Ikik: rata de la pasiva — corre con la cola rosada
+    const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y), T = this.time, izq = Math.cos(u.f) < 0, fr = Math.floor(T * 12 + u.id) % 2;
+    g.globalAlpha = 0.3; g.fillStyle = PALETA.tinta; g.fillRect(cx - 4, cy + 2, 9, 2); g.globalAlpha = 1;
+    const s = izq ? 1 : -1; g.fillStyle = PALETA.carmesi2;
+    for (let i = 1; i <= 5; i++) g.fillRect(cx + s * (3 + i), cy - 1 + Math.round(Math.sin(T * 14 + u.id - i) * (i / 3)), 1, 1);   // colita
+    g.drawImage(rataIkik(fr)[izq ? 'izq' : 'der'], cx - 5, cy - 5);
+    { const k = Math.max(0, Math.min(1, u.hp / (u.mh || 10))), al = this.esAliadoDe(u.owner); g.fillStyle = PALETA.tinta; g.fillRect(cx - 5, cy - 9, 11, 3); g.fillStyle = al ? PALETA.bosque2 : PALETA.carmesi2; g.fillRect(cx - 4, cy - 8, Math.max(1, Math.round(9 * k)), 1); }   // Seba r3: barra de vida
+  }
   // ---- Arkion (Seba 03-12): dibujos propios, con nombre «Arkion», para no mezclarse con otros héroes
   llamaArkion(x, y, r, k) {   // llama corrupta de Arkion: rojo oscuro con centro dorado (k = 0 viva … 1 se apaga)
     const g = this.g;
@@ -25213,6 +25673,7 @@ class Renderer {
       this.oroPippin(Math.min(1, 0.1 + k * 0.9), () => this.dibujaPippin({ id: 'c' + u.id, pp: 0 }, cx, cy, izq, false, null, 0, true), cx, cy);
       return;
     }
+    if (u.kind === 'rataIkik') { this.dibujaRataIkik(u); return; }   // Ikik: Mil ratas
     if (u.kind === 'clonSmok') {   // Smok: clon idéntico (los aliados lo ven un poco translúcido), con barra de vida
       const cx = this.gx(u.x), cy = this.gy(u.y), izq = Math.cos(u.f) < -0.05, al = this.esAliadoDe(u.owner);
       this.dibujaSmok({ id: 'c' + u.id, sm: 0 }, cx, cy, izq, false, 0, al ? 0.7 : 1, 0);
@@ -26364,6 +26825,55 @@ class Renderer {
           g.globalAlpha = 1 - t; for (let i = 0; i <= n; i++) { const x = Math.round(cx + (x2 - cx) * i / n), y = Math.round(cy - 8 + (y2 - cy) * i / n); g.fillStyle = grueso ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(x, y, grueso ? 2 : 1, grueso ? 2 : 1); }
           this.bolaPixel(cx, cy - 8, grueso ? 4 : 2, PALETA.oro2); if (grueso && f.golpe) { this.ring(x2, y2 - 8, Math.round(3 + t * 10), PALETA.carmesi2, 1, 2); }
           g.globalAlpha = 1; break; }
+        case 'bastonazoIkik': {   // Ikik: golpe de bastón — destello dorado donde pega
+          const a = f.a || 0, x = Math.round(cx + Math.cos(a) * 24), y = Math.round(cy - 6 + Math.sin(a) * 20); if (t < 0.35) break; const q = (t - 0.35) / 0.65;
+          g.globalAlpha = 1 - q; this.ring(x, y, Math.round(2 + q * 7), PALETA.oro2, 1, 1); for (let i = 0; i < 4; i++) { const b = a + (i - 1.5) * 0.7, d = 3 + q * 7; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(Math.round(x + Math.cos(b) * d), Math.round(y + Math.sin(b) * d), 1, 1); }
+          g.globalAlpha = 1; break; }
+        case 'martilloIkik': {   // Ikik: Martillazo real (Seba r2) — el bastón baja con estela, crece y revienta el piso: destello, ondas, grietas, polvo y piedras
+          const a = f.a || 0, L = Math.round((f.l || 200) * ESC), ca = Math.cos(a), sa = Math.sin(a), TB = 0.3 / 0.6, k = Math.min(1, t / TB), sal = Math.max(0, (t - TB) / (1 - TB)), ke = k * k;
+          const x0 = cx + Math.round(ca * 4), y0 = cy - 8, ex = (q) => Math.round(cx + ca * L * q), ey = (q, alto) => Math.round(cy + sa * L * q * 0.9 - alto);
+          if (k < 1) for (let gh = 3; gh >= 0; gh--) { const q = Math.max(0, ke - gh * 0.12), alto = (1 - q) * 34; g.globalAlpha = gh ? 0.18 * (4 - gh) : 1; if (gh) { this.linea(x0, y0, ex(q), ey(q, alto), PALETA.oro2, 0, 0, 3); } else this.bastonIkik(x0, y0, ex(q), ey(q, alto), true); }   // estela del golpe
+          if (sal > 0) {
+            const xi = ex(1), yi = ey(1, 0);
+            if (sal < 0.85) { g.globalAlpha = 1 - sal / 0.85; this.bastonIkik(x0, y0, xi, yi, sal < 0.2); }
+            if (sal < 0.18) { g.globalAlpha = 0.8 * (1 - sal / 0.18); this.bolaPixel(xi, yi, 12, PALETA.pergamino2); this.bolaPixel(xi, yi, 8, PALETA.oro2); }   // destello del impacto
+            g.globalAlpha = 1 - sal;
+            this.ring(xi, yi + 2, Math.round(5 + sal * 22), PALETA.tinta, 1, 3); this.ring(xi, yi + 2, Math.round(5 + sal * 22), PALETA.oro2, 1, 1); this.ring(xi, yi + 2, Math.round(3 + sal * 13), PALETA.carmesi2, 1, 1);
+            for (let s2 = -1; s2 <= 1; s2 += 2) { let px = cx, py = cy + 4; for (let i = 1; i <= 10; i++) { const q = i / 10, nx = Math.round(cx + ca * L * q - sa * s2 * ((i * 7) % 5 - 2)), ny = Math.round(cy + 4 + sa * L * q * 0.9 + ca * s2 * ((i * 5) % 4 - 1.5)); this.linea(px, py, nx, ny, PALETA.tinta, 0, 0, 1); px = nx; py = ny; } }   // grietas
+            for (let i = 0; i < 9; i++) { const q = (i + 1) / 9, x = ex(q), y = ey(q, 0) + 4, h = Math.round(sal * (6 + (i % 3) * 3)), r2 = Math.max(1, Math.round(3 - sal * 2 + (i % 2))); this.bolaPixel(x, y - h, r2, i % 2 ? PALETA.piedra2 : PALETA.pergamino0); }   // polvo a lo largo
+            for (let i = 0; i < 7; i++) { const b = -Math.PI / 2 + (i - 3) * 0.45, v = 18 + (i % 3) * 6, x = Math.round(xi + Math.cos(b) * v * sal), y = Math.round(yi + Math.sin(b) * v * sal + 30 * sal * sal); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 4, 4); g.fillStyle = i % 2 ? PALETA.madera1 : PALETA.piedra2; g.fillRect(x, y, 2, 2); }   // piedras que saltan
+            for (let i = 0; i < 8; i++) { const b = i * TAU / 8 + 0.2, d = 6 + sal * 20; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.carmesi2; g.fillRect(Math.round(xi + Math.cos(b) * d), Math.round(yi + Math.sin(b) * d * 0.6), 1, 1); }   // chispas
+          }
+          g.globalAlpha = 1; break; }
+        case 'escarbaIkik': { g.globalAlpha = 1 - t; this.ring(cx, cy + 6, Math.round(4 + t * 8), PALETA.madera2, 1, 1); g.globalAlpha = 1; break; }
+        case 'entraTunelIkik': case 'saleTunelIkik': {   // Madriguera: estallido de tierra y hoyo
+          const sale = f.k === 'saleTunelIkik';
+          g.globalAlpha = 1 - t; g.fillStyle = PALETA.tinta; g.fillRect(cx - 7, cy + 2, 15, 5); g.fillStyle = PALETA.madera0; g.fillRect(cx - 6, cy + 3, 13, 3);
+          for (let i = 0; i < 10; i++) { const b = -Math.PI / 2 + (i - 4.5) * 0.33, v = (sale ? 26 : 18) + (i % 3) * 5, x = Math.round(cx + Math.cos(b) * v * t), y = Math.round(cy + 2 + Math.sin(b) * v * t + 36 * t * t); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 4, 4); g.fillStyle = i % 2 ? PALETA.madera1 : PALETA.madera2; g.fillRect(x, y, 2, 2); }
+          g.globalAlpha = 1; break; }
+        case 'coronaIkik': {   // Ikik: martillazo con 3 marcas — corona dorada que estalla
+          g.globalAlpha = 1 - t; const y = cy - 30 - Math.round(t * 8);
+          g.fillStyle = PALETA.tinta; g.fillRect(cx - 6, y - 4, 13, 8); g.fillStyle = PALETA.oro2; g.fillRect(cx - 5, y, 11, 3); for (const dx of [-5, 0, 5]) g.fillRect(cx + dx, y - 3, 1, 3); g.fillStyle = PALETA.carmesi2; g.fillRect(cx, y + 1, 1, 1);
+          for (let i = 0; i < 8; i++) { const b = i * TAU / 8, d = 6 + t * 14; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy - 10 + Math.sin(b) * d * 0.7), 1, 1); }
+          g.globalAlpha = 1; break; }
+        case 'saltaIkik': { g.globalAlpha = 1 - t; for (let i = 0; i < 5; i++) { const b = Math.PI + i * Math.PI / 4, d = 4 + t * 10; g.fillStyle = PALETA.piedra2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + 6 + Math.sin(b) * d * 0.4), 2, 1); } g.globalAlpha = 1; break; }
+        case 'caeIkik': {   // Ikik: cae del salto — onda dorada y de polvo del radio; la última, más fuerte con estrellitas
+          const R = Math.round((f.r || 80) * ESC), r = Math.round(R * (0.3 + 0.7 * Math.min(1, t * 2)));
+          g.globalAlpha = (1 - t) * 0.25; this.discDither(cx, cy, r, PALETA.pergamino0, 2, 0); g.globalAlpha = 1 - t;
+          this.ring(cx, cy, r, PALETA.tinta, 1, 3); this.ring(cx, cy, r, f.ultimo ? PALETA.oro2 : PALETA.pergamino1, 1, 1);
+          for (let i = 0; i < 10; i++) { const b = i * TAU / 10, d = r * 0.9; g.fillStyle = i % 2 ? PALETA.piedra2 : PALETA.pergamino0; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d) - Math.round(t * 5), 2, 2); }
+          if (f.ultimo) for (let i = 0; i < 5; i++) { const b = this.time * 4 + i * TAU / 5, x = Math.round(cx + Math.cos(b) * 10), y = Math.round(cy - 6 + Math.sin(b) * 4); g.fillStyle = PALETA.oro2; g.fillRect(x, y - 1, 1, 3); g.fillRect(x - 1, y, 3, 1); }
+          g.globalAlpha = 1; break; }
+        case 'marcaIkik': { g.globalAlpha = 1 - t; const y = cy - 14 - Math.round(t * 6); g.fillStyle = PALETA.tinta; g.fillRect(cx - 2, y - 2, 5, 5); g.fillStyle = (f.n || 1) >= 3 ? PALETA.carmesi2 : PALETA.oro2; g.fillRect(cx - 1, y - 1, 3, 3); g.globalAlpha = 1; break; }
+        case 'ratasIkik': {   // Ikik: se deshace en ratas — humo gris y la corona que cae
+          g.globalAlpha = 1 - t; for (let i = 0; i < 10; i++) { const b = i * TAU / 10 + 0.3, d = 4 + t * 22; this.bolaPixel(Math.round(cx + Math.cos(b) * d), Math.round(cy - 6 + Math.sin(b) * d * 0.6), Math.max(1, Math.round(4 - t * 3)), i % 2 ? PALETA.piedra1 : PALETA.piedra2); }
+          const y = cy - 26 + Math.round(t * t * 30); g.fillStyle = PALETA.tinta; g.fillRect(cx - 4, y - 3, 9, 6); g.fillStyle = PALETA.oro2; g.fillRect(cx - 3, y, 7, 2); for (const dx of [-3, 0, 3]) g.fillRect(cx + dx, y - 2, 1, 2);
+          g.globalAlpha = 1; break; }
+        case 'vuelveRataIkik': { const x2 = this.gx(f.x2), y2 = this.gy(f.y2), x = Math.round(cx + (x2 - cx) * t), y = Math.round(cy + (y2 - cy) * t); g.globalAlpha = 1 - t * 0.5; g.fillStyle = PALETA.piedra2; g.fillRect(x - 1, y - 1, 3, 2); g.fillStyle = PALETA.carmesi2; g.fillRect(x + 2, y, 1, 1); g.globalAlpha = 1; break; }
+        case 'vuelveIkik': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(20 - t * 14), PALETA.oro2, 1, 2); for (let i = 0; i < 8; i++) { const b = i * TAU / 8, d = 22 * (1 - t); g.fillStyle = PALETA.piedra2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy - 4 + Math.sin(b) * d * 0.6), 2, 2); } g.globalAlpha = 1; break; }
+        case 'mordidaIkik': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.pergamino2; for (const dx of [-2, 0, 2]) { g.fillRect(cx + dx, cy - 10, 1, 2); g.fillRect(cx + dx, cy - 6, 1, 2); } g.globalAlpha = 1; break; }
+        case 'alzaIkik': break;
+        case 'bajaIkik': { g.globalAlpha = 1 - t; for (let i = 0; i < 4; i++) { g.fillStyle = PALETA.piedra2; g.fillRect(cx - 6 + i * 4, cy + 6 - Math.round(t * 3), 2, 1); } g.globalAlpha = 1; break; }
         case 'rayoArkion': {   // Arkion (Seba r3): rayo eléctrico rojo que cae del cielo sobre el objetivo
           const yb = cy - 6, yt = yb - 110, sem = Math.floor(f.x || 0) + Math.floor(f.y || 0), on = t < 0.55;
           if (on) {
@@ -28815,6 +29325,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V13.5', f: '03-12-2026', n: [
+    'Nuevo héroe: Ikik (Renegados), luchador · desgaste. Sus básicos marcan a los enemigos, aplasta en línea con un martillazo, escarba un túnel que deja ratas y en su ulti salta tres veces sobre su cetro. Al morir se deshace en ratas que pueden devolverle la vida.',
+    'La trampa de Zinro también bloquea la Madriguera y el Cetro saltarín de Ikik.',
+  ] },
   { v: 'V13.4', f: '03-12-2026', n: [
     'Ton: las botellas de su ulti siguen 10% menos al objetivo.',
   ] },
