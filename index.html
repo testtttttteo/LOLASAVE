@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V13.9</title>
+<title>LOLA V14.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1130,7 +1130,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       <div class="logo">
         <h1>LOLA</h1>
         <p class="sub">Elige tu héroe y sobrevive en el claro del bosque.</p>
-        <p class="sub version">LOLA V13.9</p>
+        <p class="sub version">LOLA V14.0</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="parade" id="parade"></div>
@@ -11081,6 +11081,7 @@ const CANALES = ['canalMartilloIkik', 'canalTunelIkik', 'canalEscudoArkion', 'ca
 // Fatum entero, sombra de Karilthal, orbes de Monh, Rasho, runas de Æthar, orbe de Driiar, corazones de Vario (C) y lo de las ultis.
 const PASA_MURO_ALDOR = new Set(['fuegoVerde', 'castigo', 'sombra', 'orbe', 'rayoBola', 'runaAethar', 'orbeNeph', 'corazonVario', 'corazonVarioChico', 'dagaUlti', 'ruedaLei', 'flechaBosque', 'flechaElfica']);
 // Seba (29-11 y 01-12, V12.3): trampas de Zinro «a tierra» — mientras dura el atrapado no puede usar habilidades que lo muevan, y si estaba en medio de una se corta
+const ESCUDOS = ['escudo', 'escudoArkion', 'escudoKaio', 'manto', 'juramento'];   // Seba (03-12): todo lo que cuenta como escudo (para lo que rompe escudos); al agregar un escudo nuevo, sumarlo aquí
 const MOVILIDAD = new Set(['tunelIkik', 'saltoIkik', 'unionNymora', 'saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek', 'rodadaMiller']);
 const MOV_EN_CURSO = ['rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza', 'rodadaMiller'];
 const CANCELABLES = CANALES.filter(k => k !== 'embateGiro').concat(['canalLluvia', 'danzaCarmesi']);
@@ -16430,7 +16431,7 @@ class Game {
               if (d > CONFIG.RADIO_JUGADOR && angDiff(Math.atan2(e.y - p.y, e.x - p.x), a) > mitad + 0.2) continue;
               if (e.esUnidad) { this.damage(e, e.kind === 'esqueleto' ? e.hp + 1 : e.hp * n.pct, p, { tipo: 'puro', desde: p }); continue; }
               // rompe escudos y los silencia 1 s; después quita la mitad de la vida actual
-              if (e.fx.escudo || e.fx.manto || e.fx.juramento || e.fx.escudoKaio) { delete e.fx.escudo; delete e.fx.manto; delete e.fx.juramento; delete e.fx.escudoKaio;   /* Seba (12-11): también el Escudo del juramento de Legios */ this.emit({ k: 'escudoRoto', x: e.x | 0, y: e.y | 0 }); }
+              if (ESCUDOS.some(k => e.fx[k])) { for (const k of ESCUDOS) delete e.fx[k];   /* Seba (03-12): la Siega rompe todos los escudos (también la Coraza de Arkion), salvo que se diga lo contrario */ this.emit({ k: 'escudoRoto', x: e.x | 0, y: e.y | 0 }); }
               /* Seba (25-11, V10.7): ya no bloquea las habilidades de escudo */
               this.damage(e, e.hp * n.pct, p, { tipo: 'puro', desde: p, pct: true });
               this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'SEGADO' });
@@ -29433,6 +29434,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V14.0', f: '03-12-2026', n: [
+    'Tenebris · Siega: rompe todos los escudos, también la Coraza del abismo de Arkion.',
+  ] },
   { v: 'V13.9', f: '03-12-2026', n: [
     'Arkion · Tormenta contenida: los golpes de invocaciones (esqueletos, gólems, ratas, clones e ilusiones; no torretas) también pueden hacer caer el rayo, y el rayo puede caer sobre invocaciones enemigas cercanas.',
   ] },
