@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.9</title>
+<title>LOLA V15.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.9</p>
+        <p class="sub version">LOLA V15.0</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -2436,7 +2436,7 @@ Object.assign(HABILIDADES, {
   botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 61.6, esperaPoza: 0.5,   /* Seba (05-12): sigue 20% peor (77 → 61,6); la poza de la ulti empieza a pegar 0,5 s después del golpe */ radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
   // ---- Hamsa (Seba 05-12; números (C) salvo los que fijó Seba)
-  orbeHamsa:     { nombre: 'Orbe errante', glifo: 'orbeHamsa', cd: 9, cdFijo: true, alcance: 336, vel: 387.6,   /* Seba (05-12): 5% más lento (408 → 387,6) */ radio: 20, dano: 60,   /* Seba r2: 25% más grande (16 → 20), 15% más lento (480 → 408), 5% más alcance (320 → 336) */   // Seba: orbe que atraviesa (60 a cada enemigo) y desaparece; volver a apretar teletransporta a donde está el orbe (solo mientras vuela); (C) alcance 320, velocidad 480, recarga 9
+  orbeHamsa:     { nombre: 'Orbe errante', glifo: 'orbeHamsa', cd: 9, cdFijo: true, alcance: 336, vel: 336,   /* Seba (05-12): 5% más lento (408 → 387,6); después: dura 1 s exacto (alcance 336 a 336 por segundo) */ radio: 20, dano: 60,   /* Seba r2: 25% más grande (16 → 20), 15% más lento (480 → 408), 5% más alcance (320 → 336) */   // Seba: orbe que atraviesa (60 a cada enemigo) y desaparece; volver a apretar teletransporta a donde está el orbe (solo mientras vuela); (C) alcance 320, velocidad 480, recarga 9
                   desc: (n) => `Lanzas un orbe que atraviesa a los enemigos (${HABILIDADES.orbeHamsa.dano} a cada uno). Mientras vuela, vuelve a apretar para aparecer donde está.` },
   rayoHamsa:     { nombre: 'Rayo del horizonte', glifo: 'rayoHamsa', cd: 11, cdFijo: true, vel: 750, ancho: 30,   /* Seba r2: 25% más lento (1000 → 750) */ dano: 40, extra: 10, prisa: 0.05, prisaDur: 1,   // Seba: proyectil que cruza todo el mapa; 40 y +10 por cada enemigo (héroe o invocación) que ya alcanzó; +5% de velocidad 1 s por enemigo; (C) recarga 11, ancho 30
                   desc: (n) => `Disparas un rayo que cruza todo el mapa. Hace ${HABILIDADES.rayoHamsa.dano} al primero que alcanza y ${HABILIDADES.rayoHamsa.extra} más a cada siguiente. Por cada enemigo alcanzado ganas ${Math.round(HABILIDADES.rayoHamsa.prisa * 100)}% de velocidad durante ${HABILIDADES.rayoHamsa.prisaDur} s.` },
@@ -12854,6 +12854,7 @@ class Game {
       const pa = H.vel * (dt || 1 / 30), nx = z.x + Math.cos(a) * pa, ny = z.y + Math.sin(a) * pa;
       if (this.cruzaRoca(z.x, z.y, nx, ny) || (this.hayMuroNymora() && this.cruzaMuroNymora(z.x, z.y, nx, ny))) { z.t = 0; return; }
       const q = { x: nx, y: ny }; this.clampWall(q); if (q.x !== nx || q.y !== ny) { z.x = q.x; z.y = q.y; z.t = 0; return; }
+      for (const u of this.units) if (u.alive && u.kind === 'muro' && distA(u, q) <= UNIDADES.muro.grosor / 2 + 8) { z.t = 0; return; }   // Seba (05-12): tampoco atraviesa el muro de Maidas (de ningún equipo)
       z.x = nx; z.y = ny;
       const pj = this.players.get(own) || p;
       for (const e of this.enemigos(own, false)) {
@@ -30313,6 +30314,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V15.0', f: '05-12-2026', n: [
+    'Hamsa · Orbe errante: dura 1 s en vuelo (viaja más lento, mismo alcance) y ya no atraviesa ningún muro (tampoco el de Maidas).',
+  ] },
   { v: 'V14.9', f: '05-12-2026', n: [
     'Hamsa · Orbe errante: viaja 5% más lento.',
   ] },
