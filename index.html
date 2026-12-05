@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.1</title>
+<title>LOLA V14.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.1</p>
+        <p class="sub version">LOLA V14.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -20340,6 +20340,7 @@ class Renderer {
     if (this.arena && this.arenaMapa === mapa) return;
     this.arenaMapa = mapa;
     this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
+    if (mapa === 'cumbre' && typeof cmPrecargar === 'function') cmPrecargar();   // Seba (05-12, rendimiento): neblina y rocas del paso se arman antes, de a una, y no de golpe cuando aparecen en la partida
     this.copa = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i));
     this.copaDither = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i, true));
     if (mapa === 'volcan') { this.copa = this.copa.map(c => recolorear(c, ARBOL_QUEMADO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_QUEMADO)); }   // Seba (13-11): árboles en brasas
@@ -27838,6 +27839,13 @@ function cmNiebla(lado) {
   cmCacheNiebla.set(lado, o);
   return o;
 }
+// Seba (05-12, rendimiento): arma de a una (cada 0,4 s, en tiempo libre) las texturas de la neblina y de las rocas del paso,
+// para que no se armen de golpe (y den un tirón) en el cuadro en que aparecen
+function cmPrecargar() {
+  const tareas = [() => cmNiebla(-1), () => cmNiebla(1), () => cmNiebla(2), ...[...new Set(CM_PASO.map(q => q[2]))].map(r => () => cmSpriteRoca(r))];
+  const sig = () => { const t = tareas.shift(); if (!t) return; try { t(); } catch (e) {} setTimeout(sig, 400); };
+  setTimeout(sig, 400);
+}
 // Bandera: asta de madera y paño dorado con una estrella; grande para el portador
 const CM_BANDERA = ['wOOOOOOOy', 'wOyyOOOOy', 'wOyqqyOOO', 'wOOyyOOOy', 'wOOOOOOy.', 'w........', 'w........', 'w........', 'w........', 'w........', 'w........', 'm........'];
 const cmCacheBandera = new Map();
@@ -28156,15 +28164,19 @@ function act(msg) {
 
 let bannerT = null;
 // Marcador compacto 1v1 / 2v2: kills de cada equipo con barra hacia 10, reloj, círculos y The Cucko
+// Seba (05-12, rendimiento): el HUD se escribe solo si cambia (antes se reescribía en cada cuadro)
+const _hudCache = new Map();
+function txt(id, v) { v = String(v); if (_hudCache.get(id) !== v) { _hudCache.set(id, v); $(id).textContent = v; } }
+function ancho(id, v) { v = String(v); const k = id + '@w'; if (_hudCache.get(k) !== v) { _hudCache.set(k, v); $(id).style.width = v; } }
 function actualizarMarcador(latest) {
   const K = S.meta.killsMeta || CONFIG.OBJETIVOS.killsParaGanar, mk = S.meta.marcador, miEq = S.meta.equipos ? S.meta.equipos[S.myId] : null;
-  $('mc-a').textContent = mk.A; $('mc-b').textContent = mk.B;
+  txt('mc-a', mk.A); txt('mc-b', mk.B);
   const bd = latest.bd;   // Seba (05-12): Cumbre — las barras son los medidores de la bandera
-  $('mc-ab').style.width = (bd ? bd.m[0] * 100 : Math.min(100, mk.A / K * 100)) + '%';
-  $('mc-bb').style.width = (bd ? bd.m[1] * 100 : Math.min(100, mk.B / K * 100)) + '%';
+  ancho('mc-ab', (bd ? bd.m[0] * 100 : Math.min(100, mk.A / K * 100)) + '%');
+  ancho('mc-bb', (bd ? bd.m[1] * 100 : Math.min(100, mk.B / K * 100)) + '%');
   $('mc-eqa').classList.toggle('mio', miEq === 'A'); $('mc-eqb').classList.toggle('mio', miEq === 'B');
   const s = latest.ph === 'combat' ? Math.ceil(latest.tm) : bd ? CONFIG.CUMBRE.duracion : CONFIG.OBJETIVOS.duracionRonda;
-  $('mc-t').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  txt('mc-t', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
   const zo = latest.zo;
   let html = '';
   const vc = latest.vc;   // Seba (13-11): Volcán — jefe del centro y su bendición
@@ -28176,7 +28188,7 @@ function actualizarMarcador(latest) {
   }
   $('marcador').classList.toggle('cm', !!bd);   // Seba (05-12): Cumbre — el avance de la bandera manda; las kills van chicas
   if (bd) {
-    $('mc-pa').textContent = Math.floor(bd.m[0] * 100) + '%'; $('mc-pb').textContent = Math.floor(bd.m[1] * 100) + '%';
+    txt('mc-pa', Math.floor(bd.m[0] * 100) + '%'); txt('mc-pb', Math.floor(bd.m[1] * 100) + '%');
     $('mc-eqa').classList.toggle('carga', bd.cg === 'A'); $('mc-eqb').classList.toggle('carga', bd.cg === 'B');
     $('mc-fla').classList.toggle('on', bd.e === 2 && bd.eq === 'A'); $('mc-flb').classList.toggle('on', bd.e === 2 && bd.eq === 'B');   // banderita en quien la tiene
   }
@@ -29057,35 +29069,35 @@ function updateHud(latest, now) {
   S.hudT = now;
   const pv = latest.pv;
   if (pv) {
-    $('hud-round').textContent = `Nivel ${pv.nv} · ${pv.nn}`;
-    $('hud-timer').textContent = `${pv.et}/${pv.ne}`;
+    txt('hud-round', `Nivel ${pv.nv} · ${pv.nn}`);
+    txt('hud-timer', `${pv.et}/${pv.ne}`);
     const st = $('hud-storm');
     st.classList.remove('hidden');
     st.textContent = pv.est === 'respiro' ? `Respiro ${pv.esp}` : pv.est !== 'oleada' ? `Reintento en ${pv.esp}`
       : `${NOMBRE_ETAPA[pv.tipo]} · quedan ${pv.q}${pv.reloj ? ` · llegan más en ${pv.reloj}` : ''}${pv.fallos ? ` · intento ${pv.fallos + 1}/${PVE.INTENTOS}` : ''}`;
     $('hud-jefe').classList.toggle('hidden', !pv.jefe);
-    if (pv.jefe) { $('jefe-n').textContent = `${pv.jefe[2]} · ${Math.max(0, Math.ceil(pv.jefe[0]))} / ${pv.jefe[1]}`; $('jefe-hp').style.width = Math.max(0, pv.jefe[0] / pv.jefe[1] * 100) + '%'; }
+    if (pv.jefe) { txt('jefe-n', `${pv.jefe[2]} · ${Math.max(0, Math.ceil(pv.jefe[0]))} / ${pv.jefe[1]}`); ancho('jefe-hp', Math.max(0, pv.jefe[0] / pv.jefe[1] * 100) + '%'); }
   } else {
     $('hud-jefe').classList.add('hidden');
     const eqs = S.meta && S.meta.modo === 'equipos' && S.meta.marcador;
     $('marcador').classList.toggle('hidden', !eqs);
     $('hud-top').classList.toggle('hidden', !!eqs);
     if (eqs) actualizarMarcador(latest);
-    $('hud-round').textContent = eqs ? `Azul ${S.meta.marcador.A} – ${S.meta.marcador.B} Rojo /${S.meta.killsMeta || CONFIG.OBJETIVOS.killsParaGanar}` : `Ronda ${S.meta ? S.meta.round : ''}`;
+    txt('hud-round', eqs ? `Azul ${S.meta.marcador.A} – ${S.meta.marcador.B} Rojo /${S.meta.killsMeta || CONFIG.OBJETIVOS.killsParaGanar}` : `Ronda ${S.meta ? S.meta.round : ''}`);
     const reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    $('hud-timer').textContent = latest.ph === 'combat' ? (eqs ? reloj(Math.ceil(latest.tm)) : Math.ceil(latest.tm)) : (eqs ? reloj(CONFIG.OBJETIVOS.duracionRonda) : CONFIG.TIEMPO_COMBATE);
+    txt('hud-timer', latest.ph === 'combat' ? (eqs ? reloj(Math.ceil(latest.tm)) : Math.ceil(latest.tm)) : (eqs ? reloj(CONFIG.OBJETIVOS.duracionRonda) : CONFIG.TIEMPO_COMBATE));
     if (latest.zo) {
       // o[6] = quién lo tiene capturado (null = libre), o[7] = lado al que pertenece
       const est = (o) => `${o[7] === 'N' ? 'Norte' : 'Sur'} ${o[6] ? (o[6] === 'A' ? 'de AZUL' : 'de ROJO') : 'libre'}`;
       const ck = latest.zo.ck > 0 ? ` · Cucko ${latest.zo.ck}` : latest.zo.ck < 0 ? ' · ¡Cucko!' : '';
-      $('hud-storm').textContent = latest.zo.ab > 0 ? `Círculos en ${latest.zo.ab}${ck}` : `${est(latest.zo.o[0])} · ${est(latest.zo.o[1])}${ck}`;
+      txt('hud-storm', latest.zo.ab > 0 ? `Círculos en ${latest.zo.ab}${ck}` : `${est(latest.zo.o[0])} · ${est(latest.zo.o[1])}${ck}`);
       $('hud-storm').classList.remove('hidden');
     } else {
-      $('hud-storm').textContent = 'Tormenta';
+      txt('hud-storm', 'Tormenta');
       $('hud-storm').classList.toggle('hidden', !(latest.ar < CONFIG.RADIO_ARENA - 1));
     }
   }
-  $('hud-players').innerHTML = latest.p.map(p => {
+  const hpHtml = latest.p.map(p => {
     const meta = S.metaById.get(p[0]);
     if (!meta) return '';
     const vivo = p[6] & 1;
@@ -29096,6 +29108,7 @@ function updateHud(latest, now) {
     const vuelve = !vivo && p[11] < 0 ? `vuelve en ${Math.ceil(-p[11])}` : '';
     return `<div class="hp-row ${vivo ? '' : 'dead'}"><span class="dot" style="background:${col}"></span><span class="bar"><i style="width:${pct}%"></i></span>${esc(meta.name)}${extra} ${vivo ? Math.ceil(Math.max(0, p[3])) : caido ? 'CAÍDO' : vuelve}</div>`;
   }).join('');
+  if (hpHtml !== S._hpHtml) { S._hpHtml = hpHtml; $('hud-players').innerHTML = hpHtml; }   // Seba (05-12, rendimiento): solo se rehace la lista si cambió algo (con 10 jugadores se rehacía en cada cuadro)
   const me = latest.p.find(p => p[0] === S.myId);
   const vivo = me && (me[6] & 1);
   // Seba (28-10): cuenta grande al centro para el que espera reaparecer (1v1 / 2v2)
