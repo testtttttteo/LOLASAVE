@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.8</title>
+<title>LOLA V14.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.8</p>
+        <p class="sub version">LOLA V14.9</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -2436,7 +2436,7 @@ Object.assign(HABILIDADES, {
   botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 61.6, esperaPoza: 0.5,   /* Seba (05-12): sigue 20% peor (77 → 61,6); la poza de la ulti empieza a pegar 0,5 s después del golpe */ radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
   // ---- Hamsa (Seba 05-12; números (C) salvo los que fijó Seba)
-  orbeHamsa:     { nombre: 'Orbe errante', glifo: 'orbeHamsa', cd: 9, cdFijo: true, alcance: 336, vel: 408, radio: 20, dano: 60,   /* Seba r2: 25% más grande (16 → 20), 15% más lento (480 → 408), 5% más alcance (320 → 336) */   // Seba: orbe que atraviesa (60 a cada enemigo) y desaparece; volver a apretar teletransporta a donde está el orbe (solo mientras vuela); (C) alcance 320, velocidad 480, recarga 9
+  orbeHamsa:     { nombre: 'Orbe errante', glifo: 'orbeHamsa', cd: 9, cdFijo: true, alcance: 336, vel: 387.6,   /* Seba (05-12): 5% más lento (408 → 387,6) */ radio: 20, dano: 60,   /* Seba r2: 25% más grande (16 → 20), 15% más lento (480 → 408), 5% más alcance (320 → 336) */   // Seba: orbe que atraviesa (60 a cada enemigo) y desaparece; volver a apretar teletransporta a donde está el orbe (solo mientras vuela); (C) alcance 320, velocidad 480, recarga 9
                   desc: (n) => `Lanzas un orbe que atraviesa a los enemigos (${HABILIDADES.orbeHamsa.dano} a cada uno). Mientras vuela, vuelve a apretar para aparecer donde está.` },
   rayoHamsa:     { nombre: 'Rayo del horizonte', glifo: 'rayoHamsa', cd: 11, cdFijo: true, vel: 750, ancho: 30,   /* Seba r2: 25% más lento (1000 → 750) */ dano: 40, extra: 10, prisa: 0.05, prisaDur: 1,   // Seba: proyectil que cruza todo el mapa; 40 y +10 por cada enemigo (héroe o invocación) que ya alcanzó; +5% de velocidad 1 s por enemigo; (C) recarga 11, ancho 30
                   desc: (n) => `Disparas un rayo que cruza todo el mapa. Hace ${HABILIDADES.rayoHamsa.dano} al primero que alcanza y ${HABILIDADES.rayoHamsa.extra} más a cada siguiente. Por cada enemigo alcanzado ganas ${Math.round(HABILIDADES.rayoHamsa.prisa * 100)}% de velocidad durante ${HABILIDADES.rayoHamsa.prisaDur} s.` },
@@ -9716,7 +9716,7 @@ const TON_GRANDE = [   // Seba (02-12 r4): 10% más grande (25×29, columnas y f
 const TON_MANO = [21, 19], TON_CARA = [11, 8], TON_BOCA = [11, 10];   // mano de la botella y nariz roja
 function tonGrande(frame) { return grandeDe('to' + frame, 25, 29, TON_GRANDE[frame]); }
 // Seba (05-12): Hamsa, el mago explorador (Errantes) — pelo castaño revuelto, antiparras doradas con lentes celestes, bufanda celeste, chaqueta azul con ribetes dorados, camisa clara, correa y bolso marrón, botas con hebillas. 20×26; el guante, el brazo que dispara y la cola de la bufanda se dibujan aparte
-const HAMSA_GRANDE = [   // Seba r2: pelo más desordenado, cara con ceja y ojo (blanco y ámbar), botas con puño, hebilla y suela
+const HAMSA_GRANDE = [   // Seba (05-12): al caminar solo se levanta un pie 1 px (antes las botas se corrían a los lados)
   [
     '......k.kk.kk.......',
     '....kkWkmWkWmk.k....',
@@ -9768,10 +9768,10 @@ const HAMSA_GRANDE = [   // Seba r2: pelo más desordenado, cara con ceja y ojo 
     '..kbBkWWWWkWmWmk....',
     '..kbk.kWWkWWWWWk....',
     '......kwWkWwk.......',
-    '....kPpPk.kPpPk.....',
-    '....kwOwk.kwOwk.....',
-    '....kWwmkkkWwmk.....',
-    '....kkkkk.kkkkkk....',
+    '.....kwOwkPpPk......',
+    '.....kWwmkwOwk......',
+    '.....kkkkkWwmkk.....',
+    '..........kkkkk.....',
   ],
   [
     '......k.kk.kk.......',
@@ -9796,12 +9796,13 @@ const HAMSA_GRANDE = [   // Seba r2: pelo más desordenado, cara con ceja y ojo 
     '..kbBkWWWWkWmWmk....',
     '..kbk.kWWkWWWWWk....',
     '......kwWkWwk.......',
-    '......kPpPkPpPk.....',
-    '......kwOwkwOwk.....',
-    '......kWwmkWwmkk....',
-    '......kkkkkkkkkk....',
+    '.....kPpPkwOwk......',
+    '.....kwOwkWwmkk.....',
+    '.....kWwmkkkkkk.....',
+    '.....kkkkk..........',
   ],
 ];
+
 const HAMSA_MANO = [16, 15], HAMSA_HOMBRO = [13, 12], HAMSA_CUELLO = [3, 10], HAMSA_OJO = [10, 7];
 function hamsaGrande(frame) { return grandeDe('hm' + frame, 20, 26, HAMSA_GRANDE[frame]); }
 // Seba (04-12): Reuk, el espadachín errante (Errantes) — pelo negro revuelto, bufanda roja, kimono gris oscuro con mangas blancas rotas, vendas, sandalias. 20×26; la espada enorme y la cola de la bufanda se dibujan aparte
@@ -20641,7 +20642,9 @@ class StateBuffer {
       const q = pra.get(pb[0]);
       return { id: pb[0], x: q ? lerp(q[1], pb[1], k) : pb[1], y: q ? lerp(q[2], pb[2], k) : pb[2], spr: pb[3], c: pb[4], a: pb[5], owner: pb[6] };
     });
-    const zones = (b.s.z || []).map(z => ({ id: z[0], x: z[1], y: z[2], r: z[3], kind: z[4], prog: z[5], a: z[6], w: z[7], ox: z[8], oy: z[9], owner: z[10] || 0, rev: z[12] || 0, oculto: z[11] || 0 }));
+    // Seba (05-12): lo que viaja como zona (orbe de Hamsa, botellas, barriles…) se interpola entre cuadros, igual que los jugadores: se mueve fluido
+    const za = new Map((a.s.z || []).map(z => [z[0], z])), zl = (z, i) => { const q = za.get(z[0]); return q && Math.abs(q[1] - z[1]) + Math.abs(q[2] - z[2]) < 90 ? lerp(q[i], z[i], k) : z[i]; };
+    const zones = (b.s.z || []).map(z => ({ id: z[0], x: zl(z, 1), y: zl(z, 2), r: z[3], kind: z[4], prog: z[5], a: z[6], w: z[7], ox: z[8], oy: z[9], owner: z[10] || 0, rev: z[12] || 0, oculto: z[11] || 0 }));
     return { players, units, projs, zones, ar: lerp(a.s.ar, b.s.ar, k), vc: b.s.vc || null, bd: b.s.bd || null, zo: b.s.zo || null };
   }
 }
@@ -22317,7 +22320,7 @@ class Renderer {
         this.orbeEliza(fx, fy, 5, T); this.estrellitaEliza(fx - 1, fy - 1, 2, PALETA.pergamino2);
         continue;
       }
-      if (z.kind === 'orbeHamsa') { this.orbeHamsaDibujo(cx, cy - 8, z.a || 0); continue; }   // Hamsa: orbe
+      if (z.kind === 'orbeHamsa') { this.orbeHamsaDibujo(cx, cy - 8, z.a || 0, z); continue; }   // Hamsa: orbe
       if (z.kind === 'rayoHamsa') { this.rayoHamsaDibujo(cx, cy - 8, z.a || 0); continue; }   // Hamsa: rayo
       if (z.kind === 'sentenciaReuk') continue;   // Reuk: se dibuja antes, en el piso (dibujaSueloReuk)
       if (z.kind === 'ondaReuk') {   // Reuk: onda de energía del 3.er corte — media luna blanca con borde carmesí que avanza dejando estela
@@ -24292,9 +24295,12 @@ class Renderer {
         g.globalAlpha = (1 - k) * (j % 2 ? 0.9 : 0.5); g.fillStyle = j % 3 ? PALETA.espectro1 : PALETA.espectro2; g.fillRect(px, py, 1, 1); } }
     g.globalAlpha = 1;
   }
-  bufandaHamsa(x, y, izq, T, fuerte) {   // cola de la bufanda celeste, continua, con flecos
-    const s = izq ? 1 : -1, amp = fuerte ? 1.6 : 1, pts = [];
-    for (let i = 0; i <= 9; i++) pts.push([Math.round(x + s * i * 1.3), Math.round(y + i * (fuerte ? 0.25 : 0.55) + Math.sin(T * 5 - i * 0.55) * amp * i / 9)]);
+  bufandaHamsa(x, y, izq, T, fuerte, id) {   // cola de la bufanda celeste, continua, con flecos
+    // Seba (05-12): fluida — al caminar o frenar la caída y el vuelo cambian de a poco (sin saltos) y ondea más suave
+    const M = this._bufH || (this._bufH = new Map()); let st = M.get(id); if (!st) { st = { m: 0, t: T }; M.set(id, st); if (M.size > 20) M.clear(); }
+    const dtb = Math.min(0.1, Math.max(0, T - st.t)); st.t = T; st.m += ((fuerte ? 1 : 0) - st.m) * (1 - Math.exp(-dtb * 4));
+    const s = izq ? 1 : -1, amp = 0.9 + 0.5 * st.m, caida = 0.55 - 0.3 * st.m, pts = [];
+    for (let i = 0; i <= 9; i++) pts.push([Math.round(x + s * i * 1.3), Math.round(y + i * caida + Math.sin(T * 3.5 - i * 0.45) * amp * i / 9)]);
     for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], PALETA.tinta, 0, 0, i < 5 ? 5 : 4);
     for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], i % 4 === 3 ? PALETA.acero1 : PALETA.marea2, 0, 0, i < 5 ? 3 : 2);
     const [ex, ey] = pts[pts.length - 1]; this.g.fillStyle = PALETA.oro1; this.g.fillRect(ex, ey, 1, 1);
@@ -24308,7 +24314,7 @@ class Renderer {
       g.globalAlpha = 1;
     }
     if (hm & 3) for (let i = 0; i < 3; i++) { const ph = (T * 5 + i / 3) % 1; g.globalAlpha = 0.6 * (1 - ph); g.fillStyle = PALETA.espectro2; g.fillRect(Math.round(cx - dirX * (8 + ph * 12)), cy - 12 + i * 6, 5, 1); } g.globalAlpha = 1;   // líneas de velocidad
-    this.bufandaHamsa(X(HAMSA_CUELLO[0]), Y(HAMSA_CUELLO[1]), izq, T, moviendo);
+    this.bufandaHamsa(X(HAMSA_CUELLO[0]), Y(HAMSA_CUELLO[1]), izq, T, moviendo, p.id);
     g.drawImage(hamsaGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
     const pu = sw && sw.tipo === 'saetaHamsa' && sw.t > 0 ? sw : null, lanza = (hm & 8) !== 0;
     if (pu || lanza) {   // brazo estirado hacia el disparo, con el guante y los anillos de energía
@@ -24326,17 +24332,33 @@ class Renderer {
     for (let i = 0; i < k; i++) { const x = cx - 3 * k + i * 6 + 1, y = cy - 40 + ((Math.floor(T * 8) + i) % 2);
       g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 6, 5); g.fillStyle = PALETA.espectro2; g.fillRect(x, y + 1, 2, 1); g.fillRect(x + 1, y, 2, 1); g.fillRect(x + 1, y + 2, 2, 1); g.fillRect(x + 3, y + 1, 1, 1); g.fillStyle = PALETA.espectro1; g.fillRect(x, y + 1, 1, 1); }
   }
-  saetaHamsa(cx, cy, a) {   // saeta rápida: punta blanca, cuerpo celeste y estela dorada
-    const g = this.g, ca = Math.cos(a), sa = Math.sin(a);
-    for (let i = 10; i >= 0; i--) { const x = Math.round(cx - ca * i * 1.8), y = Math.round(cy - sa * i * 1.8), w = i < 3 ? 3 : i < 6 ? 2 : 1; g.globalAlpha = i < 6 ? 1 : 0.65; g.fillStyle = PALETA.tinta; if (i < 6) g.fillRect(x - (w >> 1) - 1, y - (w >> 1) - 1, w + 2, w + 2); g.fillStyle = i === 0 ? PALETA.pergamino2 : i < 3 ? PALETA.espectro2 : i < 6 ? PALETA.espectro1 : PALETA.oro2; g.fillRect(x - (w >> 1), y - (w >> 1), w, w); }   // Seba r2: más grande
-    g.globalAlpha = 1;
+  saetaHamsa(cx, cy, a) {   // Seba (05-12): saeta 20% más grande y redonda, con halo y estela de esferas que se apagan (todo con bolas guardadas como imagen)
+    const g = this.g, T = this.time, ca = Math.cos(a), sa = Math.sin(a); cx = Math.round(cx); cy = Math.round(cy);
+    g.globalAlpha = 0.22; this.bolaPixel(cx, cy + 8, 3, PALETA.tinta);   // sombra en el piso
+    for (let i = 5; i >= 1; i--) { const x = Math.round(cx - ca * i * 3.4), y = Math.round(cy - sa * i * 3.4); g.globalAlpha = 0.6 - i * 0.09; this.bolaPixel(x, y, Math.max(2, Math.round(5 - i * 0.7)), i % 2 ? PALETA.espectro1 : PALETA.oro2); }   // estela
+    g.globalAlpha = 0.22 + 0.08 * Math.sin(T * 14); this.bolaPixel(cx, cy, 8, PALETA.espectro1); g.globalAlpha = 0.45; this.bolaPixel(cx, cy, 6, PALETA.espectro2); g.globalAlpha = 1;   // halo
+    this.bolaPixel(cx, cy, 5, PALETA.tinta); this.bolaPixel(cx, cy, 4, PALETA.espectro1); this.bolaPixel(cx, cy, 2, PALETA.espectro2); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 2, cy - 2, 2, 2);
+    for (let j = 0; j < 3; j++) { const b = T * 12 + j * TAU / 3, x = Math.round(cx + Math.cos(b) * 7), y = Math.round(cy + Math.sin(b) * 5); g.fillStyle = j % 2 ? PALETA.oro2 : PALETA.espectro2; g.fillRect(x, y, 1, 1); }   // chispas alrededor
   }
-  orbeHamsaDibujo(cx, cy, a) {   // orbe celeste con anillos que giran y estela de chispas
-    const g = this.g, T = this.time;
-    for (let i = 1; i <= 4; i++) { g.globalAlpha = 0.5 - i * 0.1; g.fillStyle = i % 2 ? PALETA.espectro1 : PALETA.oro2; g.fillRect(Math.round(cx - Math.cos(a) * i * 5 + Math.sin(T * 20 + i) * 2), Math.round(cy - Math.sin(a) * i * 5), 2, 2); }
-    g.globalAlpha = 0.35; this.bolaPixel(cx, cy, 11, PALETA.espectro1); g.globalAlpha = 1;
-    this.bolaPixel(cx, cy, 8, PALETA.tinta); this.bolaPixel(cx, cy, 7, PALETA.espectro0); this.bolaPixel(cx, cy, 5, PALETA.espectro1); this.bolaPixel(cx, cy, 2, PALETA.espectro2); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 2, cy - 3, 2, 2);
+  orbeHamsaDibujo(cx, cy, a, z) {   // orbe esmeralda con anillos que giran; Seba (05-12): más aura, estela de fantasmas y chispas que quedan atrás
+    const g = this.g, T = this.time; cx = Math.round(cx); cy = Math.round(cy);
+    if (z) {   // estela: las últimas posiciones del orbe (en el mundo), que se apagan
+      const M = this.estelaOrbe || (this.estelaOrbe = new Map()); let h = M.get(z.id); if (!h) { h = []; M.set(z.id, h); if (M.size > 12) M.delete(M.keys().next().value); }
+      const ult = h[h.length - 1]; if (!ult || Math.abs(ult.x - z.x) + Math.abs(ult.y - z.y) > 6) h.push({ x: z.x, y: z.y, t: T }); while (h.length && T - h[0].t > 0.35) h.shift(); if (h.length > 10) h.shift();
+      for (let i = 0; i < h.length; i++) {
+        const q = h[i], e = (T - q.t) / 0.35, x = this.gx(q.x), y = this.gy(q.y) - 8;
+        g.globalAlpha = 0.3 * (1 - e); this.bolaPixel(x, y, Math.max(2, Math.round(7 * (1 - e))), PALETA.espectro1);
+        g.globalAlpha = 0.8 * (1 - e); g.fillStyle = i % 2 ? PALETA.espectro2 : PALETA.oro2;
+        g.fillRect(Math.round(x + (hash(i, z.id, 1) - 0.5) * 14), Math.round(y + (hash(i, z.id, 2) - 0.5) * 10 - e * 6), 1, 1);   // chispa que sube y se apaga
+      }
+      g.globalAlpha = 1;
+    }
+    const lat = 0.5 + 0.5 * Math.sin(T * 10);
+    g.globalAlpha = 0.14 + 0.08 * lat; this.bolaPixel(cx, cy, 15, PALETA.espectro1); g.globalAlpha = 0.3; this.bolaPixel(cx, cy, 11, PALETA.espectro1); g.globalAlpha = 1;   // aura
+    this.bolaPixel(cx, cy, 8, PALETA.tinta); this.bolaPixel(cx, cy, 7, PALETA.espectro0); this.bolaPixel(cx, cy, 5, PALETA.espectro1); this.bolaPixel(cx, cy, 2 + Math.round(lat), PALETA.espectro2); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 2, cy - 3, 2, 2);
     for (let j = 0; j < 12; j++) { const b = j * TAU / 12 + T * 7, x = Math.round(cx + Math.cos(b) * 10), y = Math.round(cy + Math.sin(b) * 4); g.fillStyle = j % 2 ? PALETA.espectro2 : PALETA.oro2; g.fillRect(x, y, 1, 1); }
+    for (let j = 0; j < 6; j++) { const b = -j * TAU / 6 - T * 5, x = Math.round(cx + Math.cos(b) * 4), y = Math.round(cy + Math.sin(b) * 11); g.globalAlpha = 0.7; g.fillStyle = PALETA.espectro2; g.fillRect(x, y, 1, 1); }   // anillo cruzado
+    g.globalAlpha = 1;
   }
   rayoHamsaDibujo(cx, cy, a) {   // rayo que cruza el mapa: cabeza blanca, cuerpo celeste y estela larga dorada
     const g = this.g, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca, T = this.time;
@@ -30291,6 +30313,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V14.9', f: '05-12-2026', n: [
+    'Hamsa · Orbe errante: viaja 5% más lento.',
+  ] },
   { v: 'V14.7', f: '05-12-2026', n: [
     'Zinro: la trampa ahora bloquea el Orbe de Hamsa (lanzarlo y saltar a él) y ya no bloquea la ulti de Reuk.',
   ] },
