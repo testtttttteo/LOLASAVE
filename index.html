@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.6</title>
+<title>LOLA V14.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.6</p>
+        <p class="sub version">LOLA V14.7</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -11346,7 +11346,7 @@ const CANALES = ['avanceReuk', 'canalCorteReuk', 'canalMartilloIkik', 'canalTune
 const PASA_MURO_ALDOR = new Set(['fuegoVerde', 'castigo', 'sombra', 'orbe', 'rayoBola', 'runaAethar', 'orbeNeph', 'corazonVario', 'corazonVarioChico', 'dagaUlti', 'ruedaLei', 'flechaBosque', 'flechaElfica']);
 // Seba (29-11 y 01-12, V12.3): trampas de Zinro «a tierra» — mientras dura el atrapado no puede usar habilidades que lo muevan, y si estaba en medio de una se corta
 const ESCUDOS = ['escudo', 'escudoArkion', 'escudoKaio', 'manto', 'juramento'];   // Seba (03-12): todo lo que cuenta como escudo (para lo que rompe escudos); al agregar un escudo nuevo, sumarlo aquí
-const MOVILIDAD = new Set(['avanceReuk', 'corteReuk', 'tunelIkik', 'saltoIkik', 'unionNymora', 'saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek', 'rodadaMiller']);
+const MOVILIDAD = new Set(['avanceReuk', 'orbeHamsa', 'tunelIkik', 'saltoIkik', 'unionNymora', 'saltoArgus', 'bolaArgus', 'sablazo', 'saltoJuicio', 'pasoCeleste', 'tajoKiro', 'estocada', 'danzaCarmesi', 'hachazoGolagore', 'cargaGolagore', 'tormentaAnn', 'jetpack', 'patadaFenix', 'iaiAzka', 'pozoMaldad', 'estocadaRin', 'embate', 'hundidoSmok', 'rodadaZeek', 'rodadaMiller']);
 const MOV_EN_CURSO = ['rodadaZeek', 'cargaGolagore', 'saltoGol', 'canalAnn', 'saltoAnn', 'canalJet', 'jetpack', 'hundidoSmok', 'embateGiro', 'canalEstocada', 'estocadaV', 'danzaCarmesi', 'dashRin', 'dashKiro', 'canalPatada', 'saltoPatada', 'canalPortal', 'canalAzka', 'recastAzka', 'canalPozo', 'canalSablazo', 'saltoLanza', 'rodadaMiller'];
 const CANCELABLES = CANALES.filter(k => k !== 'embateGiro').concat(['canalLluvia', 'danzaCarmesi']);
 const canalizando = (fx) => CANALES.some(k => fx[k]);
@@ -30156,6 +30156,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V14.7', f: '05-12-2026', n: [
+    'Zinro: la trampa ahora bloquea el Orbe de Hamsa (lanzarlo y saltar a él) y ya no bloquea la ulti de Reuk.',
+  ] },
   { v: 'V14.6', f: '05-12-2026', n: [
     'Nuevo héroe: Reuk (Errantes), luchador · espadachín. Avanza dando tres golpes que dejan vulnerable al último alcanzado, abre a su alrededor un círculo que daña, ralentiza y silencia, y en su ulti encadena hasta tres cortes que cruzan el campo.',
     'Nuevo héroe: Hamsa (Errantes), mago · explorador. Lanza un orbe al que puede saltar, dispara un rayo que cruza todo el mapa y en su ulti recarga sus habilidades casi al instante.',
