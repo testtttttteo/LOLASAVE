@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.3</title>
+<title>LOLA V14.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.3</p>
+        <p class="sub version">LOLA V14.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1866,7 +1866,7 @@ Object.assign(HEROES, {
     casa: 'errantes',
     nombre: 'Ton', rol: 'Pelea · apoyo', fondo: 'ton', arma: 'ninguna',
     desc: 'Maestro borracho. Bebe para curarse y salir disparado, rueda barriles que dejan vino por el suelo y llueve botellas sobre amigos y enemigos.',
-    vida: 400, dano: 27, recarga: 1.15, ultiCarga: 300, velocidad: 145,   /* Seba (02-12): vida 440 → 400, daño 28 → 27 */   // (C) peleador cuerpo a cuerpo con apoyo; más vida que Hazak (380)
+    vida: 390, dano: 27, recarga: 1.15, ultiCarga: 300, velocidad: 145,   /* Seba (02-12): vida 440 → 400, daño 28 → 27; (05-12): vida 400 → 390 */   // (C) peleador cuerpo a cuerpo con apoyo; más vida que Hazak (380)
     ataque: { tipo: 'melee', rango: 60, arco: 110 },   // (C) golpe con la botella, cuerpo a cuerpo
     habs: ['tragoTon', 'barrilTon', 'botellasTon'],
     pasiva: 'resacaTon',
@@ -2413,7 +2413,7 @@ Object.assign(HABILIDADES, {
                   desc: (n) => `Bebes de tu botella: recuperas ${HABILIDADES.tragoTon.cura} de vida y vas ${Math.round(HABILIDADES.tragoTon.vel * 100)}% más rápido, pero quedas confundido ${fmtN(HABILIDADES.tragoTon.espera)} s. Después sueltas un eructo que aturde ${HABILIDADES.tragoTon.aturde} s a los enemigos cerca. Si vuelves a apretar, eructas antes, pero aturde solo un ${Math.round(HABILIDADES.tragoTon.corte * 100)}%.` },
   barrilTon:     { nombre: 'Barril rodante', glifo: 'barrilTon', cd: 10, cdFijo: true, alcance: 288, vel: 225, radio: 70, dano: 50,   /* Seba r2: alcance −10% (320 → 288), 25% más lento (300 → 225); si choca con un enemigo revienta */ confunde: 2, lento: 0.33, lentoDur: 2, estela: 3, estelaRadio: 22, mitad: 0.5, cada: 0.5,   // Seba: barril que deja vino en su camino y explota al final (50, confunde y lentea 33% 2 s); la estela hace la mitad, cada 0,5 s; (C) alcance 320, radio 70, estela 3 s, recarga 10
                   desc: (n) => `Haces rodar un barril que deja vino por el camino y revienta al chocar con un enemigo o al final: ${HABILIDADES.barrilTon.dano} de daño y los enemigos quedan confundidos y ${Math.round(HABILIDADES.barrilTon.lento * 100)}% más lentos ${HABILIDADES.barrilTon.confunde} s. Pisar el vino hace la mitad.` },
-  botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 77, radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
+  botellasTon:   { nombre: 'Ronda de la casa', glifo: 'botellasTon', cd: 55, cdFijo: true, ulti: true, canal: 2, tandas: [0.5, 1.5], busca: 450, vuelo: 1.2,   /* Seba r2: botellas 33% más lentas (0,8 → 1,2 s de vuelo), 1 s entre tandas */ sigue: 61.6, esperaPoza: 0.5,   /* Seba (05-12): sigue 20% peor (77 → 61,6); la poza de la ulti empieza a pegar 0,5 s después del golpe */ radioImpacto: 40, dano: 75, cura: 75, confunde: 2, poza: 4.5, radioPoza: 40, mitad: 0.5, cada: 0.5,   // Seba: canaliza 2 s; en 2 tandas lanza botellas a aliados y enemigos (siguen un poco al héroe); 75 de daño (confunde 2 s) o 75 de curación; la poza dura 4,5 s y hace la mitad cada 0,5 s; (C) radio 450, vuelo 0,8 s, sigue a 90 por s, radio 40
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
   // ---- Ikik (Seba 03-12; números (C) salvo los que fijó Seba)
   martilloIkik:  { nombre: 'Martillazo real', glifo: 'martilloIkik', cd: 8, cdFijo: true, canal: 0.19, cae: 0.23, largo: 230,   /* Seba (03-12): 15% más rápido (alza 0,22 → 0,19; el bastón baja 0,23 s y el daño cae al tocar el piso) y 15% más largo (200 → 230) */   /* Seba r4: 10% más rápida (alza 0,24 → 0,22) */   /* Seba r2: largo +33% (150 → 200) y el golpe 20% más lento (alza 0,2 → 0,24); lo frena y lo gira */ ancho: 34, dano: 50, extra: 25, aturde: 1,   // Seba: bastonazo de arriba abajo que estira su rango, 50; con 3 marcas +25 y aturde 1 s (y las marcas se gastan); (C) alza 0,2 s, largo 150, ancho 34, recarga 8
@@ -2699,8 +2699,8 @@ const PASIVAS = {
                   desc: 'Tus mariposas atraviesan a tus aliados y les curan 5 al pasar. Reapareces un 10% más rápido.' },
   recargaMiller: { nombre: 'Mano rápida', glifo: 'recargaMiller', prob: 0.10, cd: 3, acortaRodada: 1,   /* Seba r9: espera de la pasiva 5 → 3 s */   /* Seba r8: también baja 1 s la espera de la Rodada */   // Seba: al disparar el básico, 10% de recargar 1 bala al instante (recarga de 5 s)
                   desc: 'Al disparar tu ataque básico tienes 10% de recargar 1 bala al instante y bajar 1 s la espera de tu Rodada (una vez cada 3 s).' },
-  resacaTon:     { nombre: 'Resaca feliz', glifo: 'resacaTon', cura: 10,   // Seba: cada vez que un enemigo queda confundido, Ton recupera 10
-                  desc: 'Cada vez que un enemigo queda confundido, recuperas 10 de vida.' },
+  resacaTon:     { nombre: 'Resaca feliz', glifo: 'resacaTon', cura: 5, cd: 2,   /* Seba (05-12): 10 → 5, como máximo una vez cada 2 s */   // Seba: cada vez que un enemigo queda confundido, Ton recupera 10
+                  desc: 'Cada vez que un héroe enemigo queda confundido, recuperas 5 de vida (como máximo una vez cada 2 s).' },
   ratasIkik:     { nombre: 'Mil ratas', glifo: 'ratasIkik', n: 15, vida: 10, dano: 1, pct: 0.05, dur: 6, cd: 40,   /* Seba r5: recarga 30 → 40 s */ vel: 150, ve: 140, cadencia: 0.6, rango: 18,   // Seba: al morir se divide en 15 ratas (10 de vida, 1 de daño, 5% de su vida cada una); a los 6 s vuelve donde la última rata viva con 5% por rata; solo es kill si no vuelve; recarga 30 s; (C) velocidad 150, ven a 140, muerden cada 0,6 s
                   desc: 'Cada básico deja una marca (máx. 3, duran 5 s): +2 de tu daño contra el marcado y 4% más lento por marca; con 3, cada golpe tuyo te cura 20. Al morir te divides en 15 ratas (10 de vida cada una) que corren sin rumbo por el mapa y muerden a quien se les cruce de frente. Si a los 6 s queda alguna, vuelves donde está con 5% de vida por rata viva. Solo cuenta como muerte si no vuelves. Una vez cada 40 s.' },
   tormentaArkion: { nombre: 'Tormenta contenida', glifo: 'tormentaArkion', prob: 0.2, probUlti: 0.5, dano: 20, radio: 90,   // Seba r3 (03-12): radio 90 (el de la Tierra corrupta antes de agrandarla); objetivo al azar dentro, cae del cielo. Seba: al recibir un básico, 20% de lanzar un rayo de 20 a un enemigo cerca, sin recarga; (C) radio 200
@@ -12860,6 +12860,8 @@ class Game {
   resacaTon(e) {   // pasiva: cada vez que un enemigo queda confundido, Ton recupera 10
     for (const q of this.players.values()) {
       if (!q.alive || !this.esTon(q) || this.teamOf(q.id) === this.teamOf(e.id)) continue;
+      { const r = q.resacaCd; if (r != null && r > this.combatTime && r - this.combatTime <= PASIVAS.resacaTon.cd) continue; }   // Seba (05-12): como máximo una vez cada 2 s (si el reloj se reinició en otra ronda, no bloquea)
+      q.resacaCd = this.combatTime + PASIVAS.resacaTon.cd;
       this.heal(q, PASIVAS.resacaTon.cura, q); this.emit({ k: 'resacaTon', x: q.x | 0, y: q.y | 0 });
     }
   }
@@ -12887,10 +12889,12 @@ class Game {
     }
     this.emit({ k: 'eructoTon', x: p.x | 0, y: p.y | 0, r: H.radio, c: k < 1 ? 1 : 0 });
   }
-  vinoTon(own, x, y, r, dur, cds, efecto, kind) {   // poza de vino: al pisarla, cada 0,5 s por héroe (cds compartidos entre las pozas de un mismo lanzamiento)
+  vinoTon(own, x, y, r, dur, cds, efecto, kind, espera = 0) {   // poza de vino: al pisarla, cada 0,5 s por héroe (cds compartidos entre las pozas de un mismo lanzamiento)
+    const desde = this.combatTime + espera;   // Seba (05-12): la poza de la ulti espera 0,5 s antes de pegar (antes pegaba junto con la botella)
     this.zones.push({ id: this.nextId++, kind, x, y, r, t: dur, total: dur, owner: own,
       tick: (z) => {
         const q = this.players.get(own) || null, ahora = this.combatTime;
+        if (ahora < desde) return;
         for (const e of this.players.values()) {
           if (!e.alive || dist(e, z) > z.r + CONFIG.RADIO_JUGADOR || (cds[e.id] ?? -99) > ahora) continue;
           const enemigo = this.teamOf(e.id) !== this.teamOf(own);
@@ -12953,7 +12957,7 @@ class Game {
             if (this.teamOf(t.id) === this.teamOf(own)) this.heal(t, H.cura, q);
             else { this.damage(t, H.dano, q, { tipo: 'mag', desde: z, ulti: true }); this.aplicarEfecto(t, 'confusoKiro', { t: H.confunde, ton: true }); }
           }
-          this.vinoTon(own, z.x, z.y, H.radioPoza, H.poza, cds, efPoza, 'pozaTon');
+          this.vinoTon(own, z.x, z.y, H.radioPoza, H.poza, cds, efPoza, 'pozaTon', H.esperaPoza);
           this.emit({ k: 'botellaTonRompe', x: z.x | 0, y: z.y | 0, r: H.radioImpacto });
         } });
     }
@@ -29400,6 +29404,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V14.4', f: '05-12-2026', n: [
+    'Ton: vida 400 → 390.',
+    'Ton · Ronda de la casa: las botellas siguen 20% menos al objetivo, y la poza de vino empieza a pegar 0,5 s después del golpe de la botella (antes pegaba al mismo tiempo).',
+    'Ton · Resaca feliz: recupera 5 de vida (antes 10) cuando un héroe enemigo queda confundido, como máximo una vez cada 2 s.',
+  ] },
   { v: 'V14.1', f: '05-12-2026', n: [
     'Nuevo modo: Captura la bandera, en el mapa nuevo Cumbre (3v3 o 5v5). La bandera aparece al centro y se puede tomar desde los 25 s; mantenerla en tu base llena tu medidor (90 s) y gana quien lo llena, o quien lo tenga más lleno a los 10 min.',
     'Cumbre: un punto de Heleo cura 30 de vida por segundo a quien esté encima (se enciende al norte o al sur, al azar); desde la 1:30 baja neblina que oculta a los que están lejos, y a los 3:30 se derrumban rocas que abren nuevas entradas.',
