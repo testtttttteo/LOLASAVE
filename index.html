@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.2</title>
+<title>LOLA V14.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.2</p>
+        <p class="sub version">LOLA V14.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -20611,8 +20611,12 @@ class Renderer {
     } else if (giro <= 0) { g.fillStyle = PALETA.oro2; g.fillRect(cx, y - 1, 1, 3); g.fillRect(cx - 1, y, 3, 1); }   // dorso: estrella
   }
   // Æthar (Seba 05-11): rombo rúnico celeste con contorno oscuro y centro blanco; k = 1 chico, 2 grande
-  rombo(x, y, k = 1) {
-    const g = this.g, R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(a, b, w, h); };
+  rombo(x, y, k = 1) {   // Seba (05-12, rendimiento): el rombito se guarda como imagen (2 tamaños)
+    const gr = k > 1, m = gr ? 3 : 2;
+    this.formaEn(gr ? 'rombo2' : 'rombo1', m * 2 + 1, m * 2 + 1, (cg) => this.romboPinta(cg, m, m, k), Math.round(x) - m, Math.round(y) - m);
+  }
+  romboPinta(g, x, y, k) {
+    const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(a, b, w, h); };
     if (k > 1) {
       for (const [dx, dy] of [[0, -3], [-1, -2], [1, -2], [-2, -1], [2, -1], [-3, 0], [3, 0], [-2, 1], [2, 1], [-1, 2], [1, 2], [0, 3]]) R(x + dx, y + dy, 1, 1, PALETA.tinta);
       for (const [dx, dy] of [[0, -2], [-1, -1], [1, -1], [-2, 0], [2, 0], [-1, 1], [1, 1], [0, 2]]) R(x + dx, y + dy, 1, 1, PALETA.acero2);
@@ -20972,13 +20976,23 @@ class Renderer {
     const g = this.g;
     g.fillStyle = col;
     const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
-    const px = -(y1 - y0) / n, py = (x1 - x0) / n;
+    const px = -(y1 - y0) / n, py = (x1 - x0) / n, o = grosor >> 1;
+    // Seba (05-12, rendimiento): los puntos seguidos en la misma fila (o columna) se pintan como un solo rectángulo (mismo dibujo, muchas menos llamadas)
+    let sx = 0, sy = 0, lx = 0, ly = 0, dir = 0, hay = false;
+    const vacia = () => g.fillRect(Math.min(sx, lx), Math.min(sy, ly), Math.abs(lx - sx) + grosor, Math.abs(ly - sy) + grosor);
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       const j = zig ? Math.round((hash(Math.floor(i / 4), seed, 3) - 0.5) * zig * 2) * (i % n ? 1 : 0) : 0;
-      const o = grosor >> 1;
-      g.fillRect(Math.round(x0 + (x1 - x0) * t + px * j) - o, Math.round(y0 + (y1 - y0) * t + py * j) - o, grosor, grosor);
+      const x = Math.round(x0 + (x1 - x0) * t + px * j) - o, y = Math.round(y0 + (y1 - y0) * t + py * j) - o;
+      if (hay) {
+        if (x === lx && y === ly) continue;
+        if (dir !== 2 && y === sy && y === ly && Math.abs(x - lx) === 1) { dir = 1; lx = x; continue; }
+        if (dir !== 1 && x === sx && x === lx && Math.abs(y - ly) === 1) { dir = 2; ly = y; continue; }
+        vacia();
+      }
+      sx = lx = x; sy = ly = y; dir = 0; hay = true;
     }
+    if (hay) vacia();
   }
 
   // -------------------------------------------------------- frame principal
@@ -23487,17 +23501,22 @@ class Renderer {
     const ml = mango == null ? R * 0.9 : mango, hx = Math.round(cx - ca * ml), hy = Math.round(cy - sa * ml);
     this.linea(cx, cy, hx, hy, PALETA.tinta, 0, 0, 3); this.linea(cx, cy, hx, hy, PALETA.madera2, 0, 0, 1);
     g.fillStyle = PALETA.madera2; g.fillRect(hx - 1 + Math.round(-sa * 2), hy - 1 + Math.round(ca * 2), 2, 2);
-    for (let y = -B; y <= B; y++) for (let x = -B; x <= B; x++) {
-      const u = x * ca + y * sa, v = -x * sa + y * ca;   // u: hacia la punta; v: a lo ancho
-      if (u < 0 || Math.abs(v) > R) continue;
-      const lim = H * Math.sqrt(Math.max(0, 1 - (v / R) * (v / R)));
-      if (u > lim + 0.8) continue;
-      let col;
-      if (u > lim - 0.6 || Math.abs(v) > R - 0.8) col = PALETA.tinta;
-      else if (u < 1.6) col = (Math.floor(v + 50) % 3 === 0) ? PALETA.tinta : PALETA.pergamino2;   // encaje
-      else { const sec = Math.floor(((v / R) + 1) * 3 + giro) % 2; col = sec ? PALETA.acero1 : PALETA.acero0; if (u > lim - 2) col = PALETA.acero2; }
-      g.fillStyle = col; g.fillRect(cx + x, cy + y, 1, 1);
-    }
+    // Seba (05-12, rendimiento): la tela se guarda como imagen por tamaño, ángulo (64 posiciones) y giro (6); antes era un rectángulo por píxel en cada cuadro
+    const qA = ((Math.round(ang / TAU * 64) % 64) + 64) % 64, qG = ((Math.round(giro * 3) % 6) + 6) % 6;
+    { const ang = qA * TAU / 64, giro = qG / 3, ca = Math.cos(ang), sa = Math.sin(ang);
+      this.formaEn(`parag${Math.round(R * 2)}|${qA}|${qG}`, B * 2 + 1, B * 2 + 1, (cg) => {
+        for (let y = -B; y <= B; y++) for (let x = -B; x <= B; x++) {
+          const u = x * ca + y * sa, v = -x * sa + y * ca;   // u: hacia la punta; v: a lo ancho
+          if (u < 0 || Math.abs(v) > R) continue;
+          const lim = H * Math.sqrt(Math.max(0, 1 - (v / R) * (v / R)));
+          if (u > lim + 0.8) continue;
+          let col;
+          if (u > lim - 0.6 || Math.abs(v) > R - 0.8) col = PALETA.tinta;
+          else if (u < 1.6) col = (Math.floor(v + 50) % 3 === 0) ? PALETA.tinta : PALETA.pergamino2;   // encaje
+          else { const sec = Math.floor(((v / R) + 1) * 3 + giro) % 2; col = sec ? PALETA.acero1 : PALETA.acero0; if (u > lim - 2) col = PALETA.acero2; }
+          cg.fillStyle = col; cg.fillRect(B + x, B + y, 1, 1);
+        }
+      }, Math.round(cx) - B, Math.round(cy) - B); }
     g.fillStyle = PALETA.oro2; g.fillRect(Math.round(cx + ca * (H + 1)) - 1, Math.round(cy + sa * (H + 1)) - 1, 2, 2);   // puntera
     g.globalAlpha = 1;
   }
@@ -23628,8 +23647,9 @@ class Renderer {
     for (const [x, y, i] of piedras) {
       const cx = this.gx(x), cy = this.gy(y) + 3, H2 = 17 + Math.round(hash(i, 3, u.id) * 4), W2 = 8, top = cy - H2 + Math.round(H2 * (1 - sube));
       if (sube <= 0) continue;
-      g.save(); g.beginPath(); g.rect(cx - W2 - 3, cy - 40, W2 * 2 + 7, 42); g.clip();
       if (acaba) g.globalAlpha = 0.6;
+      // Seba (05-12, rendimiento): cada piedra del muro, ya levantada, se guarda como imagen (antes ~130 rectángulos por piedra y por cuadro)
+      const pinta = (g, cx, cy, top) => {
       g.fillStyle = PALETA.tinta; g.fillRect(cx - W2 - 1, top - 1, W2 * 2 + 3, cy - top + 3);
       g.fillStyle = PALETA.piedra0; g.fillRect(cx - W2, top, W2 * 2 + 1, cy - top + 1);   // mortero
       for (let fila = 0, yy = top; yy < cy; fila++, yy += 5) {
@@ -23652,9 +23672,14 @@ class Renderer {
       g.fillStyle = PALETA.bosque1; g.fillRect(cx - W2, top + 2, 1, 2); g.fillRect(cx - W2 + 5, top + 7 + (i % 2) * 5, 2, 1);
       if (i % 3 === 1) {   // greca tallada con turquesa
         const yy = top + 8; g.fillStyle = PALETA.piedra0; g.fillRect(cx - 3, yy - 1, 7, 5);
-        g.fillStyle = PALETA.oro0; g.fillRect(cx - 2, yy, 5, 3); g.fillStyle = (Math.floor(T * 3) + i) % 4 ? PALETA.marea1 : PALETA.marea2; g.fillRect(cx - 1, yy + 1, 3, 1);
+        g.fillStyle = PALETA.oro0; g.fillRect(cx - 2, yy, 5, 3); g.fillStyle = PALETA.marea1; g.fillRect(cx - 1, yy + 1, 3, 1);
       }
-      g.restore();
+      };
+      if (sube >= 1) {
+        this.formaEn(`muroOm|${u.id}|${i}`, W2 * 2 + 7, 42, (cg) => pinta(cg, W2 + 3, 40, 40 - H2), Math.round(cx) - W2 - 3, Math.round(cy) - 40);
+        if (i % 3 === 1 && (Math.floor(T * 3) + i) % 4 === 0) { g.fillStyle = PALETA.marea2; g.fillRect(cx - 1, top + 9, 3, 1); }   // destello de la turquesa
+      } else { g.save(); g.beginPath(); g.rect(cx - W2 - 3, cy - 40, W2 * 2 + 7, 42); g.clip(); pinta(g, cx, cy, top); g.restore(); }
+      g.globalAlpha = 1;
       if (sube < 1) { g.globalAlpha = 0.6 * (1 - sube); this.discDither(cx, cy, 8, PALETA.madera1, 2, i); g.globalAlpha = 1; }   // tierra que se levanta
     }
   }
@@ -23867,8 +23892,8 @@ class Renderer {
     const g = this.g; g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = PALETA.oro1; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = PALETA.oro2; g.fillRect(x - 1, y - 1, 2, 1); g.fillStyle = PALETA.carmesi1; g.fillRect(x, y, 1, 1);
   }
   escudoUltiArkion(x, y) {   // Arkion (ulti): escudo de lágrima rojo con borde dorado y calavera
-    const g = this.g, F = ['.kkkkk.', 'kOyyyOk', 'kOqqqOk', 'kOkqkOk', 'kRqqqRk', '.kRRRk.', '..kRk..', '...k...'];
-    for (let r = 0; r < F.length; r++) for (let c = 0; c < 7; c++) { const ch = F[r][c]; if (ch === '.') continue; g.fillStyle = CHAR[ch]; g.fillRect(x - 3 + c, y - 4 + r, 1, 1); }
+    const F = ['.kkkkk.', 'kOyyyOk', 'kOqqqOk', 'kOkqkOk', 'kRqqqRk', '.kRRRk.', '..kRk..', '...k...'];   // Seba (05-12, rendimiento): imagen guardada (antes 1 rectángulo por píxel)
+    this.formaEn('escUltiAk', 7, 8, (cg) => { for (let r = 0; r < F.length; r++) for (let c = 0; c < 7; c++) { const ch = F[r][c]; if (ch === '.') continue; cg.fillStyle = CHAR[ch]; cg.fillRect(c, r, 1, 1); } }, Math.round(x) - 3, Math.round(y) - 4);
   }
   escudosUltiArkion(cx, cy, frente) {   // Arkion (ulti, Seba r6): 4 escudos que giran alrededor (los de atrás antes del cuerpo) y el anillo de fuego a los pies
     const T = this.time;
@@ -24913,11 +24938,24 @@ class Renderer {
   esAliadoDe(id) { return id === this._myId || !!(this.equipos && this.equipos[id] && this.equipos[id] === this.equipos[this._myId]); }
   // Bambaa: círculo rúnico (anillos, estrella de cinco puntas y runas), como el de la referencia
   circuloVudu(cx, cy, r, rot, col = PALETA.vacio2, a = 1) {   // Bambaa (renombrado V7.9: antes pisaba el circuloRunico de Æthar)
-    const g = this.g; g.globalAlpha = a;
-    this.ring(cx, cy, r, PALETA.tinta, 1, 3); this.ring(cx, cy, r, col, 1, 1); this.ring(cx, cy, Math.max(2, r - 4), PALETA.vacio1, 1, 1);
-    const P = []; for (let i = 0; i < 5; i++) { const b = rot + i * TAU / 5 - Math.PI / 2; P.push([Math.round(cx + Math.cos(b) * (r - 4)), Math.round(cy + Math.sin(b) * (r - 4) * 0.9)]); }
-    for (let i = 0; i < 5; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 2) % 5]; this.linea(x0, y0, x1, y1, PALETA.magia, 0, 0, 1); }
-    for (let i = 0; i < 10; i++) { const b = -rot * 0.7 + i * TAU / 10, x = Math.round(cx + Math.cos(b) * (r + 3)), y = Math.round(cy + Math.sin(b) * (r + 3) * 0.95); g.fillStyle = i % 2 ? PALETA.magia : PALETA.vacio2; g.fillRect(x, y - 1, 1, 3); g.fillRect(x - 1, y, 3, 1); }
+    // Seba (05-12, rendimiento): el círculo y el pentagrama se guardan como imagen por radio y por giro (18 posiciones cada 72°, que es lo que tarda en repetirse);
+    // antes eran ~250 rectángulos por cuadro y por círculo
+    const g = this.g; g.globalAlpha = a; cx = Math.round(cx); cy = Math.round(cy);
+    const P5 = TAU / 5, P10 = TAU / 5, N = 18, m = r + 6, lado = m * 2 + 1;
+    const qa = ((Math.round(rot / P5 * N) % N) + N) % N, ra = qa * P5 / N;
+    this.formaEn(`cvu${r}|${col}|${qa}`, lado, lado, (cg) => {
+      const T0 = this.g; this.g = cg;
+      try {
+        this.ring(m, m, r, PALETA.tinta, 1, 3); this.ring(m, m, r, col, 1, 1); this.ring(m, m, Math.max(2, r - 4), PALETA.vacio1, 1, 1);
+        const P = []; for (let i = 0; i < 5; i++) { const b = ra + i * TAU / 5 - Math.PI / 2; P.push([Math.round(m + Math.cos(b) * (r - 4)), Math.round(m + Math.sin(b) * (r - 4) * 0.9)]); }
+        for (let i = 0; i < 5; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 2) % 5]; this.linea(x0, y0, x1, y1, PALETA.magia, 0, 0, 1); }
+      } finally { this.g = T0; }
+    }, cx - m, cy - m);
+    const qb = ((Math.round(-rot * 0.7 / P10 * N) % N) + N) % N, rb = qb * P10 / N;
+    this.formaEn(`cvt${r}|${qb}`, lado, lado, (cg) => {
+      const g = cg, cx = m, cy = m, rot = -rb / 0.7;
+      for (let i = 0; i < 10; i++) { const b = -rot * 0.7 + i * TAU / 10, x = Math.round(cx + Math.cos(b) * (r + 3)), y = Math.round(cy + Math.sin(b) * (r + 3) * 0.95); g.fillStyle = i % 2 ? PALETA.magia : PALETA.vacio2; g.fillRect(x, y - 1, 1, 3); g.fillRect(x - 1, y, 3, 1); }
+    }, cx - m, cy - m);
     g.globalAlpha = 1;
   }
   // Bambaa: bocanada de humo morado (capas sin contorno duro, borde tramado)
@@ -25669,19 +25707,24 @@ class Renderer {
   // (inspirada en el chakram de Timbersaw): sombra y área en el suelo, varillas que giran, borde dentado de luz, eje dorado
   // y cintas de viento alrededor. Avanzando deja estela; detenida, suelta chispas de viento.
   ruedaLei(p, cx, cy) {
+    cx = Math.round(cx); cy = Math.round(cy);
     const g = this.g, T = this.time, R = Math.round(HABILIDADES.ojoVendaval.rueda * ESC), Y = 0.72, M = this.ruedasPrev || (this.ruedasPrev = new Map()), prev = M.get(p.id), mov = !prev || Math.abs(prev.x - p.x) + Math.abs(prev.y - p.y) > 0.5 || (prev.mov && T - prev.t < 0.1), rot = T * (mov ? 14 : 9);
     const P = (r, a) => [Math.round(cx + Math.cos(a) * r), Math.round(cy - 6 + Math.sin(a) * r * Y)];
     if (!prev || prev.x !== p.x || prev.y !== p.y) M.set(p.id, { x: p.x, y: p.y, t: T, mov: !!prev }); if (M.size > 20) M.clear();
     g.globalAlpha = 0.3; this.discDither(cx, cy + 2, R, PALETA.tinta, 2, 0); g.globalAlpha = 0.22; this.discDither(cx, cy, R, PALETA.acero1, 3, Math.floor(T * 8)); g.globalAlpha = 1;
     if (mov) for (let i = 1; i <= 4; i++) { const a = p.a + Math.PI, d = R * 0.5 + i * 6; g.globalAlpha = 0.6 - i * 0.12; const [x, y] = P(d, a); this.arc(x, y, R - i * 3, p.a + Math.PI - 0.9, p.a + Math.PI + 0.9, PALETA.acero2, 1); }
     g.globalAlpha = 1;
-    for (let i = 0; i < 72; i++) { const a = i * TAU / 72; const [x1, y1] = P(R + 2, a); g.fillStyle = PALETA.tinta; g.fillRect(x1 - 1, y1 - 1, 3, 3); }   // contorno
-    for (let r2 = R + 1; r2 > 0; r2--) for (let i = 0, n = Math.max(8, r2 * 6); i < n; i++) { const a = i * TAU / n; const [x, y] = P(r2, a); g.fillStyle = PALETA.acero1; g.fillRect(x, y, 1, 1); }   // tela celeste del abanico
+    // Seba (05-12, rendimiento): contorno, tela y borde de luz no cambian: se guardan como imagen (antes ~3.000 rectángulos por cuadro)
+    const mR = R + 4, ladoR = mR * 2 + 1, Q = (r, a) => [Math.round(mR + Math.cos(a) * r), Math.round(mR + Math.sin(a) * r * Y)];
+    this.formaEn(`rlei${R}a`, ladoR, ladoR, (cg) => {
+      for (let i = 0; i < 72; i++) { const a = i * TAU / 72; const [x1, y1] = Q(R + 2, a); cg.fillStyle = PALETA.tinta; cg.fillRect(x1 - 1, y1 - 1, 3, 3); }   // contorno
+      cg.fillStyle = PALETA.acero1; for (let r2 = R + 1; r2 > 0; r2--) for (let i = 0, n = Math.max(8, r2 * 6); i < n; i++) { const a = i * TAU / n; const [x, y] = Q(r2, a); cg.fillRect(x, y, 1, 1); }   // tela celeste del abanico
+    }, cx - mR, cy - 6 - mR);
     for (let i = 0; i < 24; i++) {   // varillas: pliegues claros y oscuros que giran
       const a = rot + i * TAU / 24; const [x0, y0] = P(R * 0.2, a), [x1, y1] = P(R * 0.95, a);
       this.linea(x0, y0, x1, y1, i % 2 ? PALETA.acero2 : PALETA.acero0, 0, 0, 1);
     }
-    for (let i = 0; i < 72; i++) { const a = i * TAU / 72; const [x, y] = P(R, a), [x2, y2] = P(R - 1, a); g.fillStyle = PALETA.acero2; g.fillRect(x, y, 1, 1); g.fillStyle = PALETA.pergamino2; if (i % 6 === 0) g.fillRect(x2, y2, 1, 1); }   // borde de luz
+    this.formaEn(`rlei${R}b`, ladoR, ladoR, (cg) => { for (let i = 0; i < 72; i++) { const a = i * TAU / 72; const [x, y] = Q(R, a), [x2, y2] = Q(R - 1, a); cg.fillStyle = PALETA.acero2; cg.fillRect(x, y, 1, 1); cg.fillStyle = PALETA.pergamino2; if (i % 6 === 0) cg.fillRect(x2, y2, 1, 1); } }, cx - mR, cy - 6 - mR);   // borde de luz
     for (let i = 0; i < 12; i++) { const a = rot + i * TAU / 12; const [x, y] = P(R + 2, a); g.fillStyle = i % 2 ? PALETA.pergamino2 : PALETA.acero2; g.fillRect(x - 1, y - 1, 2, 2); }   // dientes
     for (let i = 0; i < 3; i++) { const a = -rot * 0.6 + i * TAU / 3; const [x, y] = P(R * 0.6, a); this.arc(x, y, Math.round(R * 0.3), a, a + 1.6, PALETA.pergamino2, 1); }   // remolinos interiores
     const [hx, hy] = P(0, 0);
