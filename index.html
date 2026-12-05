@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.4</title>
+<title>LOLA V14.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.4</p>
+        <p class="sub version">LOLA V14.5</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1417,7 +1417,7 @@ const CONFIG = {
     esperaBot: 1.5,   // lo que tarda un bot en jugar su turno
   },
   REAPARECER: 5,                // todos contra todos
-  REAPARECER_PASO: 3,           // 1v1 / 2v2 (Seba 29-10): 3 s la 1ª muerte, 6 s la 2ª, 9 s la 3ª...
+  REAPARECER_PASO: 2.5,         // 1v1 / 2v2 (Seba 29-10): 3 s la 1ª muerte, 6 s la 2ª…; (05-12): de a 2,5 s (2,5 · 5 · 7,5…); en pantalla se ve redondeado hacia arriba
   INVULNERABLE_REAPARECER: 1.5,   // Seba (28-10): al reaparecer, 1,5 s sin recibir daño (tampoco ataca ni lanza habilidades; sí se mueve)
   // 1v1 / 2v2 (Seba 28-10): una sola partida, sin rondas. Dos círculos al norte, uno en el lado de cada equipo.
   // Dos círculos neutrales (norte y sur): cualquier equipo toma cualquiera y se los roban. Se abren a los 25 s; 5 s solo dentro.
@@ -29404,6 +29404,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V14.5', f: '05-12-2026', n: [
+    'Duelos por equipos: el tiempo para reaparecer sube de a 2,5 s por muerte (antes de a 3 s).',
+  ] },
   { v: 'V14.4', f: '05-12-2026', n: [
     'Ton: vida 400 → 390.',
     'Ton · Ronda de la casa: las botellas siguen 20% menos al objetivo, y la poza de vino empieza a pegar 0,5 s después del golpe de la botella (antes pegaba al mismo tiempo).',
