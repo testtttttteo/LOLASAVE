@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V14.7</title>
+<title>LOLA V14.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V14.7</p>
+        <p class="sub version">LOLA V14.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -6325,35 +6325,37 @@ const OTROS = {
     '..q.qqqq.q..', '....qkqk....', '.....qq.....', '....q..q....',
     '....q..q....', '...qq..qq...'],
   // Gólem (Seba 28-10): más grande e imponente, levemente más alto que un jugador; ojos y runa en el pecho color magia
+  // Seba (05-12): gólem de Karilthal, mezcla de hueso y piedra — cráneo, hombreras y costillas de hueso sobre bloques de piedra, núcleo y runas verdes (brillan en el render)
   golem: [
     '..........kkkkkk..........',
-    '.........k444443k.........',
-    '........k44333332k........',
-    '........k4vv33vv2k........',
-    '........k43333332k........',
-    '.........k3kkkk2k.........',
-    '....kkkkk2233322kkkkk.....',
-    '...k4444k22222222k4443k...',
-    '..k44333kkkkkkkkkk33332k..',
-    '..k43333443333443l33332k..',
-    '.k433332k4333334k233332k..',
-    '.k43332k433vv3334k23332k..',
-    '.k4332kk4333333334kk2332k.',
-    '.k432k.k433333333l2k.k32k.',
-    '.k432k.k4l33333332k..k32k.',
-    '.k332k.kk433333322k..k22k.',
-    '.k3222k.k44333322kk.k222k.',
+    '.........kqqqqqPk.........',
+    '........kqqqqqqqPk........',
+    '........kqkkqqkkPk........',
+    '........kqqqkkqqPk........',
+    '.........kqkqkqPk.........',
+    '....kkkkk2kkkkk2kkkkk.....',
+    '...kqqPk4433333322kPqqk...',
+    '..kqPq4kk433333332kk2Pqk..',
+    '..k43334k4kqkqkqk2k23332k.',
+    '.k433332k4kkkkkkk2k233332k',
+    '.k43332k43kqjjqk32k23332k.',
+    '.k4332kk43kjuujk32kk2332k.',
+    '.k432k.k43kqjjqk32k.k32k..',
+    '.k432k.k433kkkk332k..k32k.',
+    '.kj32k.kk4333333322k.kj2k.',
+    '.k3j22k.k443333322kk.k2j2k',
     '..k2221kk2222222221kk1221k',
-    '..k21111k222222221k.k1111k',
+    '..kqq11kk22j222j221k.k1qqk',
     '...kkkkk.k3332k332k..kkkk.',
     '.........k4322k4322k......',
     '........k44322k44322k.....',
-    '........k43322k43322k.....',
+    '........k4j322k4j322k.....',
     '.......k443322k443322k....',
-    '.......k4l3322kk43l322k...',
+    '.......k4q3322kk4q3322k...',
     '......kk333222kk333222kk..',
     '......k1111111kk1111111k..',
-    '......kkkkkkkkkkkkkkkkkk..'],
+    '......kkkkkkkkkkkkkkkkkk..',
+  ],
   // Seba (30-10): dragón más vistoso — alas que aletean (2 cuadros), cuernos dorados, vientre dorado, ojo negro
   dragon: [
     ['......rr..........rr..........', '.....rRRr........rRRr.........', '....rRReRr......rRReRr........', '...rRReeRRr....rRReeRRr.......', '..rRReeeRRRr..rRReeeRRRr......', '..rReeeeRRRRrrRReeeeRRRr..o.o.', '...rrRRRRRRRRRRRRRRRRrr..oOoO.', '......rRRRRRRRRRRRRRRRr.rRRRRr', '.....rRRRyyyyyyyRRRRRRrRRRyRkR', '....rRRyyyyyyyyyyRRRRRRRRRRRRR', '...rRRRyyyyyyyyyRRRRRRRRRRqRqR', '..rRR.rRRRRRRRRRRRr..rRRRRRr..', '.rR...rRr..rRr..rRr...rrrr....', 'rR....rRr..rRr..rRr...........', 'r....rRqr.rRqr.rRqr...........'],
@@ -7513,7 +7515,7 @@ function caraHeroe(heroe, color = 0) {
   g.restore();
   // Detalles para reconocer a los de cara oscura (Seba 30-10)
   const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-  if (heroe === 'nigromante') { for (const x of [7, 10]) { px(x, 9, PALETA.magia); px(x, 10, PALETA.magia); px(x, 9, PALETA.pergamino2); } }   // Karilthal: ojos encendidos
+  if (heroe === 'nigromante') { px(11, 5, PALETA.espectro2); px(12, 5, PALETA.espectro2); }   // Karilthal (Seba 05-12): cuencas con fuego verde
   if (heroe === 'shai') { for (const x of [7, 10]) { px(x, 9, PALETA.magia); px(x, 8, PALETA.tinta); } }   // Shai: ojos color magia
   if (heroe === 'fatum') { for (const x of [7, 10]) px(x, 6, PALETA.espectro2); }
   if (heroe === 'vatrius') { px(7, 7, PALETA.carmesi2); px(10, 7, PALETA.carmesi2); }   // Vatrius: ojos rojos
@@ -10200,6 +10202,99 @@ const KAZARO_GRANDE = HAZAK_GRANDE.map(fr => fr.map((row, y) => {
 }));
 const KAZARO_TATU = HAZAK_TATU, KAZARO_OJOS = HAZAK_OJOS;
 function kazaroGrande(frame) { return grandeDe('kz' + frame, 17, 25, KAZARO_GRANDE[frame]); }
+// Seba (05-12): rework visual de Karilthal — viejo invocador mitad cadáver (mitad anciano de barba gris, mitad calavera con costillas a la vista),
+// capucha y túnica negras rasgadas con runas y fuego verde espectral; báculo de hueso con calavera (se dibuja aparte). 21×26: 5% más grande que el modelo de antes.
+const KARILTHAL_GRANDE = [
+  [
+    '.........kkkk........',
+    '.......kknnnnkk......',
+    '......knnnnnnnnk.....',
+    '.....knnnn1nnnnnk....',
+    '.....knnn1kkkkknnk...',
+    '....knnn1k23qPqkknk..',
+    '....knnn1k3kqkkqknk..',
+    '....knnn1k32qPqqk1k..',
+    '....knnnk43qkqkqk1k..',
+    '...kjnnnk434kqkqknjk.',
+    '..kqqkjnk3434kkkjkqqk',
+    '.kqPqqkjk4343kjkqqPqk',
+    '.kPkqkkk.k43kk.kkqkPk',
+    '.k1nk.knnk4knnk.knnqk',
+    '.knnk.knnnkqqqqkkqqqk',
+    '.knnk.knjnkkkkkk.kqk.',
+    '.kqk..knnJkqqqqk.....',
+    '.kk...knnjkkkkkk.....',
+    '......knnnnkqqnk.....',
+    '.....knnnnnnnnnnk....',
+    '.....knjnnnnnnjnk....',
+    '....knnnJnnnnnJnnk...',
+    '....knnnnnnnnnnnnk...',
+    '...kn1nn1nnn1nnn1nk..',
+    '...k1k1kk1nk1kk1k1k..',
+    '....k.k..kk.k..k.k...',
+  ],
+  [
+    '.........kkkk........',
+    '.......kknnnnkk......',
+    '......knnnnnnnnk.....',
+    '.....knnnn1nnnnnk....',
+    '.....knnn1kkkkknnk...',
+    '....knnn1k23qPqkknk..',
+    '....knnn1k3kqkkqknk..',
+    '....knnn1k32qPqqk1k..',
+    '....knnnk43qkqkqk1k..',
+    '...kjnnnk434kqkqknjk.',
+    '..kqqkjnk3434kkkjkqqk',
+    '.kqPqqkjk4343kjkqqPqk',
+    '.kPkqkkk.k43kk.kkqkPk',
+    '.k1nk.knnk4knnk.knnqk',
+    '.knnk.knnnkqqqqkkqqqk',
+    '.knnk.knjnkkkkkk.kqk.',
+    '.kqk..knnJkqqqqk.....',
+    '.kk...knnjkkkkkk.....',
+    '......knnnnkqqnk.....',
+    '.....knnnnnnnnnnk....',
+    '.....knjnnnnnnjnk....',
+    '....knnnJnnnnnJnnk...',
+    '....knnnnnnnnnnnnk...',
+    '....kn1nn1nnn1nnn1nk.',
+    '....k1k1kk1nk1kk1k1k.',
+    '.....k.k..kk.k..k.k..',
+  ],
+  [
+    '.........kkkk........',
+    '.......kknnnnkk......',
+    '......knnnnnnnnk.....',
+    '.....knnnn1nnnnnk....',
+    '.....knnn1kkkkknnk...',
+    '....knnn1k23qPqkknk..',
+    '....knnn1k3kqkkqknk..',
+    '....knnn1k32qPqqk1k..',
+    '....knnnk43qkqkqk1k..',
+    '...kjnnnk434kqkqknjk.',
+    '..kqqkjnk3434kkkjkqqk',
+    '.kqPqqkjk4343kjkqqPqk',
+    '.kPkqkkk.k43kk.kkqkPk',
+    '.k1nk.knnk4knnk.knnqk',
+    '.knnk.knnnkqqqqkkqqqk',
+    '.knnk.knjnkkkkkk.kqk.',
+    '.kqk..knnJkqqqqk.....',
+    '.kk...knnjkkkkkk.....',
+    '......knnnnkqqnk.....',
+    '.....knnnnnnnnnnk....',
+    '.....knjnnnnnnjnk....',
+    '....knnnJnnnnnJnnk...',
+    '....knnnnnnnnnnnnk...',
+    '..kn1nn1nnn1nnn1nk...',
+    '..k1k1kk1nk1kk1k1k...',
+    '...k.k..kk.k..k.k....',
+  ],
+];
+const GOLEM_VERDE = [[12,11],[13,11],[11,12],[12,12],[13,12],[14,12],[12,13],[13,13],[2,15],[22,15],[3,16],[23,16],[11,18],[15,18],[10,22],[16,22]], GOLEM_OJOS = [[10, 3], [11, 3], [14, 3], [15, 3]];
+const KARILTHAL_OJOS = [[13, 6], [14, 6]], KARILTHAL_OJO_VIEJO = [11, 6], KARILTHAL_RUNAS = [[4,9],[18,9],[6,10],[16,10],[7,11],[14,11],[8,15],[9,16],[9,17],[7,20],[14,20],[8,21],[14,21]];
+function karilthalGrande(frame) { return grandeDe('kar' + frame, 21, 26, KARILTHAL_GRANDE[frame]); }
+Object.assign(CAPAS, { cuerpoKarilthal: L(Object.fromEntries(KARILTHAL_GRANDE[0].slice(1, 23).map((r, i) => [i, r.slice(1)]))) });   // retrato con el modelo nuevo
+Object.assign(APARIENCIA.nigromante, { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoKarilthal'], ['cuerpoKarilthal']], cabeza: [[], []] });
 // Cimitarra de Hazak (Seba 27-11 r2: inspirada en la de Kiro): hoja de acero curva con el filo encendido en rojo, guarda de oro y empuñadura oscura; agarre en (1,3)
 // Rotada fina (48 pasos), normal o doble; «da vuelta» la refleja para que la curva mire hacia afuera en las dos manos y en los dos sentidos
 const CIMITARRA_HAZAK = [
@@ -22879,6 +22974,7 @@ class Renderer {
     const esZin = meta.build.heroe === 'zinro' && gigante === 1;   // Zinro (Seba 22-11): 22×29 con el halcón aparte   // Zizzer (Seba 17-11): espantapájaros 26×29 con las garras aparte
     const esXer = meta.build.heroe === 'xerxius' && gigante === 1, esAnn = meta.build.heroe === 'ann' && gigante === 1;   // Xerxius / Ann (Seba 22-11)   // Zinro (Seba 22-11): 22×29 con el halcón aparte   // Zizzer (Seba 17-11): espantapájaros 26×29 con las garras aparte
     const esArgus = meta.build.heroe === 'argus' && gigante === 1, esEliza = meta.build.heroe === 'eliza' && gigante === 1, esOm = meta.build.heroe === 'om' && gigante === 1;   // Argus / Eliza / Om (Seba 25 y 26-11)
+    const esKar = meta.build.heroe === 'nigromante' && gigante === 1;   // Karilthal (Seba 05-12): modelo nuevo, viejo invocador mitad cadáver
     const esKz = meta.build.heroe === 'kazaro' && gigante === 1;   // Kazaro (Seba 28-11): modelo grande, hermano de Hazak
     const esHazak = meta.build.heroe === 'hazak' && gigante === 1, esPippin = meta.build.heroe === 'pippin' && gigante === 1;   // Hazak / Pippin (Seba 27-11)
     const esAzka = meta.build.heroe === 'azka' && gigante === 1;   // Azka (Seba 28-11)
@@ -22891,7 +22987,7 @@ class Renderer {
     const esReuk = meta.build.heroe === 'reuk' && gigante === 1;   // Reuk (Seba 04-12)
     const esHamsa = meta.build.heroe === 'hamsa' && gigante === 1;   // Hamsa (Seba 05-12)
     const altReuk = esReuk && (p.rk & 64) ? Math.round((1 - (1 - (p.rkk || 0)) ** 2) * 70) : 0;   // Reuk (Seba r2/r5): sube muy alto, apunta arriba y cae 0,15 s después de la onda
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -23101,7 +23197,7 @@ class Renderer {
     if (p.f2 & 16384) { ang = this.time * 26; verArma = true; }
     if (p.f2 & 32768) { const k = (this.time * 4) % 1; ang = p.f - (izq ? -1 : 1) * (1.6 - 2.2 * Math.min(1, k * 1.6)); verArma = true; }   // Gaia canalizando la Lluvia de estrellas: gira el brazo con su varita
     const esKazaro = meta.build.heroe === 'kazaro';
-    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
+    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
     const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
@@ -23165,6 +23261,7 @@ class Renderer {
     else if (esEliza) this.dibujaEliza(p, cx, cy, izq, moviendo, sw, sube);
     else if (esHazak) this.dibujaHazak(p, cx, cy, izq, moviendo, sw, sube);
     else if (esKz) this.dibujaKazaro(p, cx, cy, izq, moviendo, sube + alturaSalto);
+    else if (esKar) this.dibujaKarilthal(p, cx, cy, izq, moviendo, sw, sube);
     else if (esPippin) this.dibujaPippin(p, cx, cy, izq, moviendo, sw, sube);
     else if (esAzka) this.dibujaAzka(p, cx, cy, izq, moviendo, sw, sube);
     else if (esJuice) this.dibujaJuice(p, cx, cy, izq, moviendo, sw, sube);
@@ -25097,6 +25194,38 @@ class Renderer {
   }
   // ---- Hazak (Seba 27-11): dibujos propios, con nombre «Hazak», para no mezclarse con otros héroes
   // Kazaro (Seba 28-11): hermano de Hazak — mismo cuerpo, bufanda azul que flamea, tatuajes azules que laten (encendidos al girar o con la arena) y ojos azules
+  dibujaKarilthal(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (05-12): viejo invocador mitad cadáver, fuego verde espectral y báculo de hueso con calavera
+    const g = this.g, T = this.time;
+    let fr = 0; if (moviendo) fr = [1, 0, 2, 0][Math.floor(T * 6) % 4];
+    const lx = cx - 11, ly = cy + 8 - 26 - sube, X = (x) => lx + 1 + (izq ? 20 - x : x), Y = (y) => ly + 1 + y;
+    // báculo: va en la mano huesuda de adelante; al atacar se inclina hacia el objetivo
+    let inc = 0; if (sw && sw.t > 0) { const k = 1 - Math.max(0, sw.t) / (sw.T || 0.18); inc = Math.sin(Math.PI * Math.min(1, k * 1.2)) * 0.5; }
+    const hx = X(18), hy = Y(14), dx = Math.round(Math.sin(inc) * (izq ? -1 : 1) * 16), tx = hx + dx, ty = hy - 16 + Math.round((1 - Math.cos(inc)) * 4);
+    const baculo = () => {
+      this.linea(hx - Math.round(dx * 0.6), hy + 10, tx, ty, PALETA.tinta, 0, 0, 3); this.linea(hx - Math.round(dx * 0.6), hy + 10, tx, ty, PALETA.pergamino1, 0, 0, 1);
+      for (const q of [0.3, 0.6]) { const bx = Math.round(tx + (hx - Math.round(dx * 0.6) - tx) * q), by = Math.round(ty + (hy + 10 - ty) * q); g.fillStyle = PALETA.pergamino2; g.fillRect(bx - 1, by, 3, 1); }   // nudos de hueso
+      // calavera en la punta
+      g.fillStyle = PALETA.tinta; g.fillRect(tx - 3, ty - 6, 7, 6); g.fillRect(tx - 2, ty - 7, 5, 8);
+      g.fillStyle = PALETA.pergamino2; g.fillRect(tx - 2, ty - 6, 5, 4); g.fillRect(tx - 1, ty - 2, 3, 2);
+      g.fillStyle = PALETA.pergamino1; g.fillRect(tx + 2, ty - 5, 1, 3);
+      const ojo = Math.floor(T * 5) % 4 ? PALETA.espectro2 : PALETA.espectro1; g.fillStyle = ojo; g.fillRect(tx - 1, ty - 4, 1, 1); g.fillRect(tx + 1, ty - 4, 1, 1);
+      // fuego verde sobre la calavera
+      for (let i = 0; i < 5; i++) { const ph = (T * 3 + i * 0.37) % 1, fx = tx - 2 + ((i * 3) % 5) + Math.round(Math.sin(T * 9 + i) * 0.8), fy = ty - 7 - Math.round(ph * 7); g.globalAlpha = 1 - ph; g.fillStyle = ph < 0.4 ? PALETA.espectro2 : PALETA.espectro1; g.fillRect(fx, fy, 1, ph < 0.3 ? 2 : 1); }
+      g.globalAlpha = 1;
+    };
+    const atras = Math.cos(p.f) * (izq ? -1 : 1) < -0.3;   // si mira hacia atrás, el báculo queda detrás del cuerpo
+    if (atras) baculo();
+    g.drawImage(karilthalGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
+    // runas de la túnica que laten
+    g.globalAlpha = 0.5 + 0.5 * Math.sin(T * 3); for (const [x, y] of KARILTHAL_RUNAS) { g.fillStyle = (x + y + Math.floor(T * 4)) % 3 ? PALETA.espectro1 : PALETA.espectro2; g.fillRect(X(x), Y(y), 1, 1); } g.globalAlpha = 1;
+    // ojos: la cuenca de la calavera arde verde; el ojo del viejo brilla apenas
+    for (const [x, y] of KARILTHAL_OJOS) { g.fillStyle = Math.floor(T * 6 + x) % 5 ? PALETA.espectro2 : PALETA.pergamino2; g.fillRect(X(x), Y(y), 1, 1); }
+    if (Math.floor(T * 2) % 3) { g.fillStyle = PALETA.espectro1; g.fillRect(X(KARILTHAL_OJO_VIEJO[0]), Y(KARILTHAL_OJO_VIEJO[1]), 1, 1); }
+    // almas que suben desde el borde de la túnica
+    for (let i = 0; i < 3; i++) { const ph = (T * 0.8 + i / 3) % 1, x = X(6 + i * 4) + Math.round(Math.sin(T * 4 + i * 2) * 1.5), y = Y(23) - Math.round(ph * 12); g.globalAlpha = 0.7 * (1 - ph); g.fillStyle = i % 2 ? PALETA.espectro1 : PALETA.espectro2; g.fillRect(x, y, 1, 2); }
+    g.globalAlpha = 1;
+    if (!atras) baculo();
+  }
   dibujaKazaro(p, cx, cy, izq, moviendo, sube) {
     const g = this.g, T = this.time, activo = !!(p.flags & (128 | 512 | 1024));
     let fr = 0; if (moviendo) fr = [1, 0, 2, 0][Math.floor(T * 7) % 4];
@@ -26297,6 +26426,12 @@ class Renderer {
     }
     if (estira) g.drawImage(s, cx - (s.width >> 1) + lx, cy - s.height + 6 + vuela + ly - estira, s.width, s.height + estira);
     else g.drawImage(s, cx - (s.width >> 1) + lx, cy - s.height + 6 + vuela + ly);
+    if (u.kind === 'golem') {   // Seba (05-12): núcleo, runas y ojos verdes que laten
+      const T = this.time, ox = cx - (s.width >> 1) + lx, oy = cy - s.height + 6 + vuela + ly - estira, W = s.width, G0 = (x) => izq ? W - 2 - x : x + 1;
+      g.globalAlpha = 0.55 + 0.45 * Math.sin(T * 4); for (const [x, y] of GOLEM_VERDE) { g.fillStyle = (x + y + Math.floor(T * 5)) % 3 ? PALETA.espectro1 : PALETA.espectro2; g.fillRect(ox + G0(x), oy + 1 + y, 1, 1); }
+      g.globalAlpha = 1; for (const [x, y] of GOLEM_OJOS) { g.fillStyle = Math.floor(T * 6 + x) % 5 ? PALETA.espectro2 : PALETA.pergamino2; g.fillRect(ox + G0(x), oy + 1 + y, 1, 1); }
+      g.globalAlpha = 0.25 + 0.15 * Math.sin(T * 4); this.bolaPixel(ox + G0(12) + (izq ? -1 : 1) * 0, oy + 1 + 12, 4, PALETA.espectro1); g.globalAlpha = 1;
+    }
     // marca del dueño
     const own = metaById.get(u.owner);
     if (own) {
