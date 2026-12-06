@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.1</title>
+<title>LOLA V15.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.1</p>
+        <p class="sub version">LOLA V15.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -24309,8 +24309,8 @@ class Renderer {
   llamaHamsa(x, y, h, f) {   // lengua de fuego esmeralda (guardada como imagen por alto y cuadro)
     f = ((f % 6) + 6) % 6;
     // con contorno oscuro para que se lea sobre el pasto (el verde del fuego se confundía con el piso)
-    this.formaEn(`lhm2${h}|${f}`, 9, h + 2, (cg) => {
-      const fila = (k) => { const q = k / h, w = q < 0.3 ? 5 : q < 0.55 ? 3 : q < 0.8 ? 2 : 1, dx = (k > 1 && (f + k) % 3 === 0) ? ((f >> 1) % 2 ? 1 : -1) : 0; return [4 - (w >> 1) + dx, w, q]; };
+    this.formaEn(`lhm3${h}|${f}`, 9, h + 2, (cg) => {
+      const fila = (k) => { const q = k / h, w = q < 0.35 ? 3 : q < 0.7 ? 2 : 1, dx = (k > 1 && (f + k) % 3 === 0) ? ((f >> 1) % 2 ? 1 : -1) : 0; return [4 - (w >> 1) + dx, w, q]; };
       cg.fillStyle = PALETA.tinta; for (let k = 0; k < h; k++) { const [x0, w] = fila(k); cg.fillRect(x0 - 1, h - k, w + 2, 1); } { const [x0, w] = fila(h - 1); cg.fillRect(x0, 0, w, 1); }
       for (let k = 0; k < h; k++) { const [x0, w, q] = fila(k); cg.fillStyle = q < 0.35 ? PALETA.espectro1 : q < 0.75 ? PALETA.espectro2 : PALETA.pergamino2; cg.fillRect(x0, h - k, w, 1); }
     }, Math.round(x) - 4, Math.round(y) - h - 1);
@@ -24318,13 +24318,13 @@ class Renderer {
   fuegoHamsa(cx, ly, T, delante) {   // Seba (05-12): fuego del color del orbe que envuelve a Hamsa mientras dura la ulti
     const g = this.g, N = delante ? 4 : 9;
     for (let i = 0; i < N; i++) {
-      const b = delante ? -0.9 + i * 0.6 : i * TAU / N + T * 0.6, ox = Math.round(Math.cos(b) * (delante ? 7 : 12)), base = ly + 27 - (delante ? 0 : Math.round(Math.abs(Math.sin(b)) * 3));
-      const fase = Math.floor(T * 10 + i * 1.7), h = (delante ? 8 : 14) + ((fase + i) % 4) * (delante ? 2 : 3) + (delante ? 0 : Math.round(Math.abs(Math.cos(b)) * 6));
-      g.globalAlpha = delante ? 0.6 : 1; this.llamaHamsa(cx + ox, base, h, fase + i);
+      const b = delante ? -0.9 + i * 0.6 : i * TAU / N + T * 0.6, ox = Math.round(Math.cos(b) * (delante ? 7 : 10)), base = ly + 27 - (delante ? 0 : Math.round(Math.abs(Math.sin(b)) * 3));
+      const fase = Math.floor(T * 10 + i * 1.7), h = (delante ? 8 : 9) + ((fase + i) % 4) * 2 + (delante ? 0 : Math.round(Math.abs(Math.cos(b)) * 4));   // Seba (05-12): más bajas y angostas, solo un detalle
+      g.globalAlpha = 0.45; this.llamaHamsa(cx + ox, base, h, fase + i);
     }
     if (!delante) {   // brillo en el piso y brasas esmeralda que suben
-      g.globalAlpha = 0.25 + 0.1 * Math.sin(T * 8); this.bolaPixel(cx, ly + 27, 10, PALETA.espectro1);
-      for (let i = 0; i < 5; i++) { const ph = (T * 1.4 + i / 5) % 1; g.globalAlpha = 0.9 * (1 - ph); g.fillStyle = i % 2 ? PALETA.espectro2 : PALETA.pergamino2; g.fillRect(Math.round(cx - 9 + i * 4.5 + Math.sin(T * 5 + i) * 2), Math.round(ly + 22 - ph * 30), 1, 2); }
+      g.globalAlpha = 0.12 + 0.05 * Math.sin(T * 8); this.bolaPixel(cx, ly + 27, 9, PALETA.espectro1);
+      for (let i = 0; i < 4; i++) { const ph = (T * 1.4 + i / 4) % 1; g.globalAlpha = 0.5 * (1 - ph); g.fillStyle = i % 2 ? PALETA.espectro2 : PALETA.pergamino2; g.fillRect(Math.round(cx - 9 + i * 4.5 + Math.sin(T * 5 + i) * 2), Math.round(ly + 22 - ph * 30), 1, 2); }
     }
     g.globalAlpha = 1;
   }
@@ -24341,7 +24341,6 @@ class Renderer {
     if (ulti) this.fuegoHamsa(cx, ly, T, false);   // Seba (05-12): ulti activa — fuego esmeralda que envuelve al héroe (atrás)
     this.bufandaHamsa(X(HAMSA_CUELLO[0]), Y(HAMSA_CUELLO[1]), izq, T, moviendo, p.id);
     g.drawImage(hamsaGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
-    if (ulti) this.fuegoHamsa(cx, ly, T, true);   // lenguas por delante, translúcidas
     const pu = sw && sw.tipo === 'saetaHamsa' && sw.t > 0 ? sw : null, lanza = (hm & 8) !== 0;
     if (pu || lanza) {   // brazo estirado hacia el disparo, con el guante y los anillos de energía
       const a = lanza ? (p.hmA || 0) : (pu.a || 0), k = pu ? 1 - pu.t / (pu.T || 0.2) : 0.3, sx = X(HAMSA_HOMBRO[0]), sy = Y(HAMSA_HOMBRO[1]), L = 11, hx = Math.round(sx + Math.cos(a) * L), hy = Math.round(sy + Math.sin(a) * L * 0.85);
