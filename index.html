@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.3</title>
+<title>LOLA V15.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.3</p>
+        <p class="sub version">LOLA V15.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -9988,7 +9988,7 @@ const RATA_IKIK = [   // Ikik: rata de la pasiva (8×5, 2 cuadros); la cola rosa
   ['.kk.....', 'k4ekkkk.', 'k3333332', '.k323k3e', '..k.k...'],
   ['.kk.....', 'k4ekkkk.', 'k3333332', '.k323k3e', '.k...k..'],
 ];
-function rataIkik(frame) { return grandeDe('rk' + frame, 8, 5, RATA_IKIK[frame]); }
+function rataIkik(frame) { return grandeDe('rataIk' + frame, 8, 5, RATA_IKIK[frame]); }   // Seba (06-12): clave propia (antes 'rk', la misma de Reuk: las ratas se veían como Reuk)
 // Seba (03-12): Arkion (Renegados) — r5: guerrero semidesnudo de piel bronceada (pecho, brazos y mandíbula), medallón con gema roja; r2: general de guerra infernal: cuernos curvos con puntas ardientes, yelmo con visor en T y cresta de fuego, hombreras con púas, núcleo de magma en el pecho; la capa roja se dibuja aparte (ondea)
 const ARKION_GRANDE = [
   [
