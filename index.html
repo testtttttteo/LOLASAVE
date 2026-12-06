@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.7</title>
+<title>LOLA V15.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.7</p>
+        <p class="sub version">LOLA V15.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -20416,6 +20416,8 @@ class Controls {
       if (this.joy.id !== null) return;
       // Seba (30-10): el joystick solo nace en la mitad izquierda de la pantalla (la derecha es de los botones)
       if (e.clientX > window.innerWidth / 2) { e.preventDefault(); return; }
+      // Seba (06-12): tampoco en el 30% de arriba (lejos del borde donde se abre el centro de notificaciones)
+      if (e.clientY < window.innerHeight * 0.3) { e.preventDefault(); return; }
       this.joy.id = e.pointerId;
       this.joy.ox = e.clientX; this.joy.oy = e.clientY;
       this.joy.mx = this.joy.my = 0;
