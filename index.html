@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.6</title>
+<title>LOLA V15.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.6</p>
+        <p class="sub version">LOLA V15.7</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -2440,8 +2440,8 @@ Object.assign(HABILIDADES, {
                   desc: (n) => `Lanzas un orbe que atraviesa a los enemigos (${HABILIDADES.orbeHamsa.dano} a cada uno). Mientras vuela, vuelve a apretar para aparecer donde está.` },
   rayoHamsa:     { nombre: 'Rayo del horizonte', glifo: 'rayoHamsa', cd: 11, cdFijo: true, vel: 750, ancho: 30,   /* Seba r2: 25% más lento (1000 → 750) */ dano: 40, extra: 10, prisa: 0.05, prisaDur: 1,   // Seba: proyectil que cruza todo el mapa; 40 y +10 por cada enemigo (héroe o invocación) que ya alcanzó; +5% de velocidad 1 s por enemigo; (C) recarga 11, ancho 30
                   desc: (n) => `Disparas un rayo que cruza todo el mapa. Hace ${HABILIDADES.rayoHamsa.dano} al primero que alcanza y ${HABILIDADES.rayoHamsa.extra} más a cada siguiente. Por cada enemigo alcanzado ganas ${Math.round(HABILIDADES.rayoHamsa.prisa * 100)}% de velocidad durante ${HABILIDADES.rayoHamsa.prisaDur} s.` },
-  impulsoHamsa:  { nombre: 'Viento de aventura', glifo: 'impulsoHamsa', cd: 50, cdFijo: true, ulti: true, dur: 4, cdMax: 0.5, vel: 0.33,   // Seba: 4 s con recargas de 0,5 s en sus habilidades y +33% de velocidad; (C) recarga 50
-                  desc: (n) => `Durante ${HABILIDADES.impulsoHamsa.dur} s tus habilidades se recargan en ${HABILIDADES.impulsoHamsa.cdMax} s y vas ${Math.round(HABILIDADES.impulsoHamsa.vel * 100)}% más rápido.` },
+  impulsoHamsa:  { nombre: 'Viento de aventura', glifo: 'impulsoHamsa', cd: 50, cdFijo: true, ulti: true, dur: 4, cdMax: 0.3, vel: 0.33,   /* Seba (06-12): recargas 0,5 → 0,3 s */   // Seba: 4 s con recargas de 0,5 s en sus habilidades y +33% de velocidad; (C) recarga 50
+                  desc: (n) => `Durante ${HABILIDADES.impulsoHamsa.dur} s tus habilidades se recargan en ${fmtN(HABILIDADES.impulsoHamsa.cdMax)} s y vas ${Math.round(HABILIDADES.impulsoHamsa.vel * 100)}% más rápido.` },
   // ---- Reuk (Seba 04-12; números (C) salvo los que fijó Seba)
   avanceReuk:    { nombre: 'Avance de acero', glifo: 'avanceReuk', cd: 9, cdFijo: true, golpes: 3, cada: 0.35, largo: 165, rango: 85, arco: 150, dano: 35,   /* Seba r2: 1.º giro (alrededor), 2.º corte horizontal al frente, 3.º corte vertical (en línea); se traslada 5% más lento y 10% más lejos (150 → 165) */ vulnera: 0.05, vulneraDur: 3,   // Seba: avanza hacia una dirección dando 3 golpes sin poder controlarlo; 35 cada uno; el 3.º deja vulnerables (+5% de daño solo de Reuk, 3 s); (C) 0,3 s por golpe, recorre 150, alcance 85 en arco de 150°, recarga 9
                   desc: (n) => `Avanzas hacia donde apuntas (no puedes desviarte): giras con la espada, cortas de lado y bajas un corte vertical; ${HABILIDADES.avanceReuk.dano} de daño cada uno. El último deja vulnerables a los que alcanza: reciben ${Math.round(HABILIDADES.avanceReuk.vulnera * 100)}% más de tu daño durante ${HABILIDADES.avanceReuk.vulneraDur} s.` },
@@ -30366,6 +30366,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V15.7', f: '06-12-2026', n: [
+    'Hamsa · Viento de aventura: durante la ulti sus habilidades se recargan en 0,3 s (antes 0,5 s).',
+  ] },
   { v: 'V15.0', f: '05-12-2026', n: [
     'Hamsa · Orbe errante: dura 1 s en vuelo (viaja más lento, mismo alcance) y ya no atraviesa ningún muro (tampoco el de Maidas).',
   ] },
