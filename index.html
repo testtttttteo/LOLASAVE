@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.8</title>
+<title>LOLA V15.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -816,6 +816,15 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 #b-h2 { right: 26px; bottom: 110px; width: 74px; height: 74px; }
 #b-h3 { right: 176px; bottom: 38px; }
 #actions { height: 230px; }
+/* Seba (06-12): botones más parejos y que ocupen ~12% menos en total — básico 101 → 78, habilidades 65 → 69, ulti 74 → 75 */
+.act.atk { width: 78px; height: 78px; }
+.act.ab { width: 69px; height: 69px; }
+#b-h0 { right: 88px; bottom: 0; }
+#b-h1 { right: 84px; bottom: 78px; }
+#b-h2 { right: 2px; bottom: 88px; width: 75px; height: 75px; }
+#b-h3 { right: 166px; bottom: 34px; }
+#b-cancel { bottom: 172px; }
+#actions { height: 210px; }
 /* Seba (30-10): Patch Notes */
 #scr-patch { overflow-y: auto; }
 .pn { background: var(--noche); border: 3px solid var(--tinta); box-shadow: inset 3px 3px 0 var(--piedra0); padding: 8px 12px 10px; }
@@ -1171,7 +1180,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.8</p>
+        <p class="sub version">LOLA V15.9</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -30027,7 +30036,7 @@ function renderOver() {
 function setupActionButtons() {
   const me = S.metaById.get(S.myId);
   if (!me || !me.build.heroe) return;
-  $('b-atk').querySelector('.ic').src = armaSprite(me.build) === 'ninguna' ? imgIcono('colmillo', me.build.heroe, 3) : imgArma(armaSprite(me.build), 3);
+  $('b-atk').querySelector('.ic').src = imgArma('sable', 3);   // Seba (06-12): el mismo ícono para todos — una espada = ataque básico
   BTN_HAB[3].classList.add('hidden');
   habilidadesDe(me.build).forEach((k, i) => {
     const btn = BTN_HAB[i];
