@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.2</title>
+<title>LOLA V15.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.2</p>
+        <p class="sub version">LOLA V15.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -23406,7 +23406,6 @@ class Renderer {
     if (p.omh & 2) this.statusGuardianOm(cx, cy);   // Om: −10% de daño (pasiva en desventaja)
     if ((p.ik >> 4) & 3) this.statusMarcaIkik(cx, cy, (p.ik >> 4) & 3);   // Ikik: marcas del rey (1 a 3)
     if (p.rk & 512) this.statusVulneraReuk(cx, cy);   // Reuk: vulnerable (+5% de su daño)
-    if (p.hm & 2) this.statusPrisaHamsa(cx, cy, p.hmN || 1);   // Hamsa: velocidad del rayo
     if (p.mi & 4) this.statusMarcaMiller(cx, cy);   // Miller: marcado por la granada
     if (p.to & 8) this.statusBorrachoTon(cx, cy);
     if (p.to & 3) this.statusTragoTon(cx, cy);   // Ton: jarro sobre la cabeza mientras dura el trago
@@ -23893,6 +23892,7 @@ class Renderer {
     const nombre = texto(meta.name, colNombre);
     g.drawImage(nombre, cx - (nombre.width >> 1), by - 13);
     this.iconosStatus(p.flags, cx, by - 20);
+    if (p.hm & 2) this.statusPrisaHamsa(cx, by - 30, p.hmN || 1);   // Hamsa: más rápido por el rayo — sobre el nombre (Seba 05-12)
     if (p.ak & 16) this.statusProvocadoArkion(cx, by - 30);   // Arkion: provocado — yelmo sobre el nombre (Seba 03-12: antes quedaba tapado)
     if (isMe && (p.flags & 8)) {
       const t = texto('OCULTO', PALETA.bosque2);
@@ -24318,9 +24318,9 @@ class Renderer {
   fuegoHamsa(cx, ly, T, delante) {   // Seba (05-12): fuego del color del orbe que envuelve a Hamsa mientras dura la ulti
     const g = this.g, N = delante ? 4 : 9;
     for (let i = 0; i < N; i++) {
-      const b = delante ? -0.9 + i * 0.6 : i * TAU / N + T * 0.6, ox = Math.round(Math.cos(b) * (delante ? 7 : 10)), base = ly + 27 - (delante ? 0 : Math.round(Math.abs(Math.sin(b)) * 3));
-      const fase = Math.floor(T * 10 + i * 1.7), h = (delante ? 8 : 9) + ((fase + i) % 4) * 2 + (delante ? 0 : Math.round(Math.abs(Math.cos(b)) * 4));   // Seba (05-12): más bajas y angostas, solo un detalle
-      g.globalAlpha = 0.45; this.llamaHamsa(cx + ox, base, h, fase + i);
+      const b = delante ? -0.9 + i * 0.6 : i * TAU / N + T * 0.6, ox = Math.round(Math.cos(b) * (delante ? 7 : 10)), base = ly + 22 - (delante ? 0 : Math.round(Math.abs(Math.sin(b)) * 3));   // Seba (05-12): nacen más arriba (a media altura)
+      const fase = Math.floor(T * 10 + i * 1.7), h = 13 + ((fase + i) % 4) * 2 + Math.round(Math.abs(Math.cos(b)) * 5);   // Seba (05-12): angostas y translúcidas, pero más altas (llegan sobre la cabeza)
+      g.globalAlpha = 0.55; this.llamaHamsa(cx + ox, base, h, fase + i);
     }
     if (!delante) {   // brillo en el piso y brasas esmeralda que suben
       g.globalAlpha = 0.12 + 0.05 * Math.sin(T * 8); this.bolaPixel(cx, ly + 27, 9, PALETA.espectro1);
@@ -24338,6 +24338,7 @@ class Renderer {
     }
     if (hm & 3) for (let i = 0; i < 3; i++) { const ph = (T * 5 + i / 3) % 1; g.globalAlpha = 0.6 * (1 - ph); g.fillStyle = PALETA.espectro2; g.fillRect(Math.round(cx - dirX * (8 + ph * 12)), cy - 12 + i * 6, 5, 1); } g.globalAlpha = 1;   // líneas de velocidad
     const ulti = (hm & 1) !== 0;
+    if (hm & 2) this.vientoPrisaHamsa(cx, cy, izq, T);   // Seba (05-12): se nota que corre más rápido
     if (ulti) this.fuegoHamsa(cx, ly, T, false);   // Seba (05-12): ulti activa — fuego esmeralda que envuelve al héroe (atrás)
     this.bufandaHamsa(X(HAMSA_CUELLO[0]), Y(HAMSA_CUELLO[1]), izq, T, moviendo, p.id);
     g.drawImage(hamsaGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
@@ -24352,10 +24353,20 @@ class Renderer {
     { const ex = X(HAMSA_OJO[0]), ey = Y(HAMSA_OJO[1]); g.fillStyle = Math.floor(T * 1.3) % 6 ? PALETA.oro1 : PALETA.madera0; g.fillRect(ex, ey, 1, 1); }   // ojo ámbar (parpadea)
     if (Math.floor(T * 2) % 4 === 0) { g.fillStyle = PALETA.pergamino2; g.fillRect(X(10), Y(3), 1, 1); }   // brillo de las antiparras
   }
-  statusPrisaHamsa(cx, cy, n) {   // Seba r2: status de la velocidad del rayo — flechas esmeralda (una por enemigo, hasta 3) sobre la cabeza
-    const g = this.g, T = this.time, k = Math.min(3, n);
-    for (let i = 0; i < k; i++) { const x = cx - 3 * k + i * 6 + 1, y = cy - 40 + ((Math.floor(T * 8) + i) % 2);
-      g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 6, 5); g.fillStyle = PALETA.espectro2; g.fillRect(x, y + 1, 2, 1); g.fillRect(x + 1, y, 2, 1); g.fillRect(x + 1, y + 2, 2, 1); g.fillRect(x + 3, y + 1, 1, 1); g.fillStyle = PALETA.espectro1; g.fillRect(x, y + 1, 1, 1); }
+  statusPrisaHamsa(cx, y, n) {   // Seba (05-12): estado de la velocidad del rayo — bota alada esmeralda sobre el nombre, con una flecha por golpe (hasta 3) que corre
+    const g = this.g, T = this.time, k = Math.min(3, n), w = 9 + k * 4, x0 = Math.round(cx - w / 2), yy = y + (Math.floor(T * 6) % 2);
+    this.formaEn(`prisaHm${k}`, w + 2, 11, (cg) => {
+      cg.fillStyle = PALETA.tinta; cg.fillRect(0, 1, w + 2, 9);
+      const B = ['..kk.', '.kuuk', '.kuuk', 'kuuuk', 'kuJJk', 'kkkkk'];   // bota
+      for (let r = 0; r < B.length; r++) for (let c = 0; c < 5; c++) { const ch = B[r][c]; if (ch === '.') continue; cg.fillStyle = ch === 'k' ? PALETA.tinta : ch === 'u' ? PALETA.espectro2 : PALETA.espectro1; cg.fillRect(2 + c, 2 + r, 1, 1); }
+      cg.fillStyle = PALETA.pergamino2; cg.fillRect(1, 3, 2, 1); cg.fillRect(0, 5, 2, 1);   // ala
+      for (let i = 0; i < k; i++) { const x = 9 + i * 4; cg.fillStyle = PALETA.espectro2; cg.fillRect(x, 5, 2, 1); cg.fillRect(x + 1, 4, 2, 1); cg.fillRect(x + 1, 6, 2, 1); cg.fillRect(x + 3, 5, 1, 1); }
+    }, x0, yy - 5);
+  }
+  vientoPrisaHamsa(cx, cy, izq, T) {   // estelas de viento esmeralda detrás de los pies mientras corre más rápido
+    const g = this.g, dir = izq ? 1 : -1;
+    for (let i = 0; i < 4; i++) { const ph = (T * 4 + i / 4) % 1, x = Math.round(cx + dir * (6 + ph * 16)), y = cy + 2 + (i % 2) * 4 - (i >> 1) * 8; g.globalAlpha = 0.7 * (1 - ph); g.fillStyle = i % 2 ? PALETA.espectro1 : PALETA.espectro2; g.fillRect(dir > 0 ? x : x - 6, y, 6, 1); }
+    g.globalAlpha = 1;
   }
   saetaHamsa(cx, cy, a) {   // Seba (05-12): saeta 20% más grande y redonda, con halo y estela de esferas que se apagan (todo con bolas guardadas como imagen)
     const g = this.g, T = this.time, ca = Math.cos(a), sa = Math.sin(a); cx = Math.round(cx); cy = Math.round(cy);
