@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.4</title>
+<title>LOLA V15.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.4</p>
+        <p class="sub version">LOLA V15.5</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -10704,8 +10704,18 @@ Object.assign(GLIFOS, {
   dosVidasBipper:['...RR....', '..RRDk...', '.yOyOy...', '..qqq..y.', '.kkkkk.W.', 'k3fyf3kW.', 'k3yqy3k..', 'k22222k..', '.kk.kk...'],
 });
 Object.assign(FONDOS, { kaio: ['F', 'y'], bipper: ['2', 'f'] });
+// Seba (06-12): protección contra choques de nombre — cada clave guarda el dibujo con que se creó; si otro dibujo pide la misma
+// clave (pasó con las ratas de Ikik y Reuk, y antes con Xerxius y Lire), recibe una clave propia en vez de robarle el sprite al otro.
+const dueñoXA = new Map();   // clave → texto del dibujo con que se creó
 function grandeDe(k, W, H, F) {
+  const d = dueñoXA.get(k);
+  if (d !== undefined && d.ref !== F) {   // otro arreglo: si el dibujo es el mismo (copias que se arman en cada cuadro) se usa igual; si es otro, clave propia
+    const sig = F.join('|');
+    if (sig === d.sig) d.ref = F;
+    else { let n = 2; while (dueñoXA.has(k + '#' + n) && dueñoXA.get(k + '#' + n).sig !== sig) n++; if (!dueñoXA.has(k + '#' + n)) console.warn('LOLA: clave de sprite repetida', k); k = k + '#' + n; }
+  }
   if (cacheXA.has(k)) return cacheXA.get(k);
+  dueñoXA.set(k, { ref: F, sig: F.join('|') });
   const m = matrizVacia(W, H); pintar(m, F);
   const der = aCanvas(contornear(m)), r = { der, izq: espejo(der) };
   cacheXA.set(k, r); return r;
@@ -20972,6 +20982,7 @@ class Renderer {
   // Seba (13-11, V7.1): una forma se guarda recién la 2.ª vez que se pide; la 1.ª se pinta directo (los anillos que crecen o se achican
   // cambian de radio en cada cuadro y antes creaban un lienzo nuevo por cuadro, que daba tirones)
   formaEn(key, w, h, dibujar, x, y) {
+    key = key + '@' + w + 'x' + h;   // Seba (06-12): el tamaño va en la clave — dos dibujos distintos con el mismo nombre no se pisan si miden distinto
     const M = this._formas || (this._formas = new Map());
     if (!M.has(key)) {
       const V = this._formasVistas || (this._formasVistas = new Set());
