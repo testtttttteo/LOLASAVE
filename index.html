@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.5</title>
+<title>LOLA V15.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1171,7 +1171,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.5</p>
+        <p class="sub version">LOLA V15.6</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -22722,9 +22722,16 @@ class Renderer {
         // Zinro: el halcón patrulla en círculos; Zinro y sus aliados ven el radio
         // Seba (22-11 r3): vuelo fluido en rondas definidas (ángulo calculado en el cliente), aleteo y planeo, brillo dorado para que el rival lo note; el radio solo lo ve su equipo
         this.halconT = this.halconT || new Map();
-        let hv = this.halconT.get(z.id); if (!hv) { hv = { t0: this.time, a0: z.a }; this.halconT.set(z.id, hv); }
-        const el = this.time - hv.t0, ll = Math.min(1, 0.3 + el * 0.7), Rr = z.r * 0.45 * ll * ESC, ang = hv.a0 + el * 0.9;
-        const fx = cx + Math.cos(ang) * Rr, fy = cy + Math.sin(ang) * Rr * 0.6, dir = Math.atan2(Math.cos(ang) * 0.6, -Math.sin(ang));
+        // Seba (06-12): un solo halcón — el mismo que sale del brazo de Zinro vuela hasta el punto y ahí empieza a patrullar (antes aparecía otro patrullando de inmediato)
+        let hv = this.halconT.get(z.id);
+        if (!hv) { const due = (view.players || []).find(q => q.id === z.owner); const ox = due ? due.x : z.x, oy = due ? due.y : z.y;
+          hv = { t0: this.time, a0: z.a, ox, oy, vuelo: Math.max(0.25, Math.min(0.9, Math.hypot(z.x - ox, z.y - oy) / 520)) }; this.halconT.set(z.id, hv); if (this.halconT.size > 30) this.halconT.delete(this.halconT.keys().next().value); }
+        const el0 = this.time - hv.t0, el = Math.max(0, el0 - hv.vuelo), ll = Math.min(1, 0.3 + el * 0.7), Rr = z.r * 0.45 * ll * ESC, ang = hv.a0 + el * 0.9;
+        let fx = cx + Math.cos(ang) * Rr, fy = cy + Math.sin(ang) * Rr * 0.6, dir = Math.atan2(Math.cos(ang) * 0.6, -Math.sin(ang)), alto = 30;
+        if (el0 < hv.vuelo) {   // tramo de ida: del brazo de Zinro a su primera vuelta, en arco
+          const k = el0 / hv.vuelo, sx = this.gx(hv.ox), sy = this.gy(hv.oy) - 14, kk = k * k * (3 - 2 * k);
+          dir = Math.atan2(fy - sy, fx - sx); fx = sx + (fx - sx) * kk; fy = sy + (fy - sy) * kk - Math.sin(k * Math.PI) * 18; alto = 30 * kk + 8 * (1 - kk);
+        }
         if (this.esAliadoDe(z.owner)) {
           const RR = Math.round(z.r * ESC);
           // V10.0 (rendimiento): el radio (trama + bordes) se pinta una sola vez por tamaño y se reusa; cada cuadro es 1 imagen + 12 puntos que giran
@@ -22734,7 +22741,7 @@ class Renderer {
           g.globalAlpha = 1;
         }
         g.globalAlpha = 0.3; g.fillStyle = PALETA.tinta; g.fillRect(Math.round(fx) - 6, Math.round(fy) + 2, 13, 2); g.globalAlpha = 1;   // sombra
-        this.halconVolando(Math.round(fx), Math.round(fy) - 30, dir, el, z.prog > 0.9);
+        this.halconVolando(Math.round(fx), Math.round(fy) - Math.round(alto), dir, el0, z.prog > 0.9);
       } else if (z.kind === 'picadaHalcon') {
         // Zinro: picada — el halcón baja en diagonal con estela
         const ca = Math.cos(z.a), sa = Math.sin(z.a);
@@ -27897,8 +27904,7 @@ class Renderer {
         }
         case 'chillido': { if (Math.floor(t * 8) % 2) this.signoAlerta(cx, cy - 34); break; }   // el halcón chilla al lanzarse
         case 'sueltaHalcon': {   // Zinro suelta al halcón: vuela del brazo al punto
-          const x2 = this.gx(f.x2), y2 = this.gy(f.y2), k = Math.min(1, t * 1.6), hx = Math.round(cx + (x2 - cx) * k), hy = Math.round(cy - 14 + (y2 - cy) * k - Math.sin(k * Math.PI) * 20);
-          this.halconVolando(hx, hy - 8, Math.atan2(y2 - cy, x2 - cx), t * 3, false); break;
+          break;   // Seba (06-12): el vuelo de ida lo dibuja el propio halcón de la patrulla (un solo halcón)
         }
         case 'trampaZinro': case 'trampaSalta': {   // polvo al enterrar / chasquido de las mandíbulas
           g.globalAlpha = 1 - t; for (let i = 0; i < 6; i++) { const b = i * TAU / 6, d = 3 + t * 12; g.fillStyle = i % 2 ? PALETA.madera2 : PALETA.piedra2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d * 0.5 - t * 4), 2, 1); }
