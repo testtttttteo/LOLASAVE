@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.4</title>
+<title>LOLA V17.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1204,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.4</p>
+        <p class="sub version">LOLA V17.5</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -29564,7 +29564,7 @@ function boletin(text, tipo = '') {
 const ESPADA_KF = `<svg class="kf-esp" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a1424" d="M7 0h4v4h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1zM1 6h2v1h1v1h1v1h-1v1h-1v1h-2v-2h-1v-1h1z"/><path fill="#e8e0c8" d="M8 1h2v2h-1v1h-1v1h-1v1h-1v-1h1v-1h1z"/><path fill="#c89a3a" d="M2 7h1v1h1v1h-1v1h-1v-1h-1v-1h1z"/></svg>`;
 function avisoKill(ev) {
   const a = S.metaById.get(ev.ka), b = S.metaById.get(ev.kb);
-  if (!a || !b || !a.build.heroe || !b.build.heroe) { boletin(ev.s, 'kill'); return; }
+  if (!a || !b || !a.build.heroe || !b.build.heroe) return;   // Seba (07-12): sin mensajes al centro
   const eqs = S.meta && S.meta.modo === 'equipos' ? S.meta.equipos : null;
   const colJ = (m) => eqs ? (eqs[m.id] === 'A' ? 'az' : 'ro') : 'c' + (m.colorIdx % 4);
   const caraC = (m) => eqs ? (eqs[m.id] === 'A' ? 1 : 0) : m.colorIdx;
@@ -30628,7 +30628,7 @@ function frame(now) {
   lastFrame = now;
   const latest = S.buf.latest();
   renderer.myId = S.myId;
-  const view = S.buf.sample(now - (isAuth() ? 40 : 110), (ev) => { if (ev.k === 'anuncio') { if (!es5v5()) boletin(ev.s, ev.chico ? 'racha' : ''); sonido.anuncio(ev.s, ev.chico ? 'racha' : ''); } else if (ev.k === 'feedKill') { avisoKill(ev); sonido.anuncio(ev.s, 'kill'); } else { renderer.addEvent(ev); sonido.evento(ev); } });
+  const view = S.buf.sample(now - (isAuth() ? 40 : 110), (ev) => { if (ev.k === 'anuncio') { /* Seba (07-12): sin mensajes al centro durante la partida (rachas, etc.); se mejorará más adelante */ sonido.anuncio(ev.s, ev.chico ? 'racha' : ''); } else if (ev.k === 'feedKill') { avisoKill(ev); sonido.anuncio(ev.s, 'kill'); } else { renderer.addEvent(ev); sonido.evento(ev); } });
   sonido.lx = renderer.cam.x; sonido.ly = renderer.cam.y;
   { const mm = S.metaById && S.metaById.get(S.myId); sonido.nombre = mm ? mm.name : ''; }
   if (view && latest && (latest.ph === 'combat' || latest.ph === 'countdown')) sonido.vista(view, S.myId);
