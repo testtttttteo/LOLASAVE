@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.9</title>
+<title>LOLA V17.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1203,7 +1203,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.9</p>
+        <p class="sub version">LOLA V17.0</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -2130,9 +2130,10 @@ const HEROES_GUARDADOS = {
 // Seba (07-12): skins — solo cambian cómo se ve el héroe (mismas habilidades y números). 'base' es el aspecto normal
 const SKINS = {
   ton: [{ k: 'base', nombre: 'Clásico' }, { k: 'simio', nombre: 'Simio', codigo: true }],   // Seba (07-12): Simio se desbloquea con código
+  smok: [{ k: 'base', nombre: 'Clásico' }, { k: 'marea', nombre: 'Marea', codigo: true }],   // Seba (07-12): Smok de agua, se desbloquea con código
 };
 // Seba (07-12): códigos que desbloquean skins (se escriben exacto). Sin cuentas: lo desbloqueado dura hasta cerrar el juego
-const CODIGOS_SKIN = { M0NKE: [['ton', 'simio']] };
+const CODIGOS_SKIN = { M0NKE: [['ton', 'simio']], MAREA: [['smok', 'marea']] };
 const skinsLibres = new Set();
 const skinLibre = (k, sk) => !sk || sk === 'base' || !(SKINS[k] || []).some(s => s.k === sk && s.codigo) || skinsLibres.has(k + ':' + sk);
 const skinElegida = (k) => { const sk = (S.skinDraft || {})[k]; return skinLibre(k, sk) ? sk : undefined; };
@@ -10960,6 +10961,12 @@ const SMOK_GRANDE = [   // Seba (16-11): 15% más grande (25×24), cabeza más g
   ],
 ];
 const cacheSmok = new Map();
+// Seba (07-12): skin «Marea» de Smok — el mismo cuerpo hecho de agua: azul con brillos celestes, espuma blanca en la cabeza y los hombros, ojos blancos
+const aguaSmokFila = (r, y) => r.replace(/[n1ku]/g, (c, x) => c === 'n' ? ((x * 7 + y * 3) % 11 === 0 ? 'H' : 'F') : c === '1' ? 'H' : c === 'k' ? 'E' : 'q');
+const SMOK_AGUA_GRANDE = SMOK_GRANDE.map(F => F.map((r, y) => { let t = aguaSmokFila(r, y); if (y <= 1 || y === 9 || y === 10) t = t.replace(/H/g, 'q'); return t; }));
+function smokAguaGrande(frame) { return grandeDe('smA' + frame, 25, 24, SMOK_AGUA_GRANDE[frame]); }
+Object.assign(CAPAS, { cuerpoSmokAgua: L(Object.fromEntries(Object.entries(CAPAS.cuerpoSmok).map(([k, r]) => [k, aguaSmokFila(r, +k).replace(/J/g, 'q')]))) });
+Object.assign(APARIENCIA, { smok_marea: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoSmokAgua'], ['cuerpoSmokAgua']], cabeza: [[], []] } });
 function smokGrande(frame) {
   if (cacheSmok.has(frame)) return cacheSmok.get(frame);
   const m = matrizVacia(25, 24);
@@ -12213,7 +12220,7 @@ class Game {
     this.actoFinal(atacante, target, o); this.resonar(atacante, target, o); this.gotear(atacante, target, o);
     if (target.fx && target.fx.furiaHazak && amt > 0) amt = Math.min(amt, Math.max(0, target.hp - 1));   // Hazak: Sangre que no cae — no baja de 1 de vida
     const real = Math.min(amt, Math.max(0, target.hp));
-    if (o.basico && atacante && atacante === src && real > 0 && HEROES[atacante.build?.heroe]?.pasiva === 'ecosSmok') { atacante.smokN = (atacante.smokN || 0) + 1; if (atacante.smokN >= PASIVAS.ecosSmok.cada) { atacante.smokN = 0; this.clonSmok(atacante, atacante.x, atacante.y); this.emit({ k: 'clonPasivaSmok', x: atacante.x | 0, y: atacante.y | 0 }); } }   // Seba (16-11): cada 4.º básico acertado (a héroes) deja un clon
+    if (o.basico && atacante && atacante === src && real > 0 && HEROES[atacante.build?.heroe]?.pasiva === 'ecosSmok') { atacante.smokN = (atacante.smokN || 0) + 1; if (atacante.smokN >= PASIVAS.ecosSmok.cada) { atacante.smokN = 0; this.clonSmok(atacante, atacante.x, atacante.y); this.emit({ k: 'clonPasivaSmok', o: atacante.id, x: atacante.x | 0, y: atacante.y | 0 }); } }   // Seba (16-11): cada 4.º básico acertado (a héroes) deja un clon
     if (atacante !== target) this.sedZeal(atacante, real, o);
     if (o.basico && atacante && atacante !== target && real > 0 && HEROES[atacante.build?.heroe]?.pasiva === 'gotasOra') this.gotasOra(atacante);   // Ora: Gotas suspendidas
     // Festín (Aracnida): recuerda quién la dañó hace poco
@@ -14590,7 +14597,7 @@ class Game {
       if (e.alive && !e.esUnidad) this.aplicarEfecto(e, 'confusoKiro', { t: H.confusion, smok: true });
     }
     const sl = HEROES[p.build.heroe]?.habs.indexOf('hundidoSmok'); if (sl >= 0) p.cd[sl + 1] = H.cd;
-    this.emit({ k: 'emergeSmok', x: p.x | 0, y: p.y | 0, r: H.radio });
+    this.emit({ k: 'emergeSmok', o: p.id, x: p.x | 0, y: p.y | 0, r: H.radio });
     this.clonSmok(p, p.x - Math.cos(p.facing) * 24, p.y - Math.sin(p.facing) * 24);   // Seba (16-11): al reaparecer también deja un clon (C: a su espalda)
   }
   // Bambaa: rayo del tótem (nunca falla; no cuenta para su propio conteo)
@@ -16658,7 +16665,7 @@ class Game {
         this.clonSmok(p, p.x, p.y);
         this.aplicarEfecto(p, 'hundidoSmok', { t: h.dur + 1, inicio: this.combatTime, n });
         p.disparo = null; p.cd[slot + 1] = h.cd + h.dur;
-        this.emit({ k: 'hundeSmok', x: p.x | 0, y: p.y | 0 });
+        this.emit({ k: 'hundeSmok', o: p.id, x: p.x | 0, y: p.y | 0 });
         break;
       }
       case 'esferaSmok': {   // Smok: esfera de humo que se abre en una nube creciente; al disiparse deja un clon en el centro
@@ -16666,7 +16673,7 @@ class Game {
         const d = this._apunte ? this.distApunte(h.alcance) : ob ? Math.min(h.alcance, dist(ob, p)) : h.alcance;
         const c = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }; this.clampWall(c);
         p.facing = a; p.disparo = null;
-        this.emit({ k: 'esferaSmok', x: p.x | 0, y: p.y | 0, x2: c.x | 0, y2: c.y | 0, t: h.vuelo });
+        this.emit({ k: 'esferaSmok', o: p.id, x: p.x | 0, y: p.y | 0, x2: c.x | 0, y2: c.y | 0, t: h.vuelo });
         const tk = {};
         this.zones.push({ id: this.nextId++, kind: 'nubeSmok', x: c.x, y: c.y, r: h.r0, t: h.dur + h.vuelo, total: h.dur + h.vuelo, owner: p.id, e: 0, prox: 0,
           tick: (z, dt) => {
@@ -16683,7 +16690,7 @@ class Game {
               if (pega) this.damage(e, n.tick, p, { tipo: 'mag', tick: true, silencioso: true, desde: z });
             }
           },
-          fin: (z) => { if (p.alive || true) this.clonSmok(p, z.x, z.y); this.emit({ k: 'nubeSmokFin', x: z.x | 0, y: z.y | 0 }); } });
+          fin: (z) => { if (p.alive || true) this.clonSmok(p, z.x, z.y); this.emit({ k: 'nubeSmokFin', o: z.owner, x: z.x | 0, y: z.y | 0 }); } });
         break;
       }
       case 'ocasoSmok': {   // Smok: canaliza 1 s y cae el ocaso sobre los héroes enemigos
@@ -17919,7 +17926,7 @@ class Game {
       if (!u.alive || u.kind !== 'clonSmok') continue;
       const own = this.players.get(u.owner), A = HEROES.smok.ataque;
       u.t += dt; u.cd -= dt; this.tickEfectos(u, dt);
-      if (!own || u.t >= u.dur) { u.alive = false; this.emit({ k: 'clonSmokSeVa', x: u.x | 0, y: u.y | 0 }); continue; }
+      if (!own || u.t >= u.dur) { u.alive = false; this.emit({ k: 'clonSmokSeVa', o: u.owner, x: u.x | 0, y: u.y | 0 }); continue; }
       if (u.fx.aturdido || u.cd > 0) continue;
       let obj = null, bd = A.alcance;
       for (const q of this.enemigos(own.id, false)) { if (q.kind === 'muro' || (q.esUnidad && UNIDADES[q.kind]?.invulnerable) || (q.hidden && !(q.fx && q.fx.expuesto)) || (q.fx && q.fx.invisible)) continue; const d = dist(q, u) + (q.esUnidad ? 200 : 0); if (d < bd) { bd = d; obj = q; } }
@@ -21116,6 +21123,7 @@ class Renderer {
     if (ev.k === 'slash' && ev.h === 'arkion') { f.k = 'punoArkion'; f.dur = 0.3; }
     if (ev.k === 'slash' && ev.h === 'ikik') { f.k = 'bastonazoIkik'; f.dur = 0.3; }
     if (ev.k === 'slash' && ev.h === 'reuk') { f.k = 'espadazoReuk'; f.dur = 0.36; }   // Reuk: corte propio   // Ikik: golpe de bastón propio   // Arkion (Seba 03-12): puñetazo propio
+    if (/Smok/.test(ev.k)) f.agua = this.esAguaSmok(ev.o !== undefined ? ev.o : ev.id);   // skin Marea: el humo de Smok sale de agua
     if (/Ton/.test(ev.k) || (ev.k === 'slash' && ev.h === 'ton')) f.simio = this.esSimioTon(ev.id !== undefined ? ev.id : ev.o);   // skin Simio: plátano en vez de vino
     if (ev.k === 'slash' && ev.h === 'ton') { f.k = 'golpeTon'; f.dur = 0.5; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.4, T: 0.4, a: ev.a, tipo: 'botellaTon' }); }   // Ton (Seba 02-12 r2): botellazo propio
     if (ev.k === 'slash' && ev.h === 'hazak') { this.hazakCombo = (this.hazakCombo || 0) + 1; f.lado = this.hazakCombo % 2; f.dur = 0.26; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.26, T: 0.26, a: ev.a, tipo: 'tajoHazak', lado: f.lado }); }   // Hazak (Seba 27-11 r2): tajo cuerpo a cuerpo, alterna cimitarra
@@ -21541,7 +21549,7 @@ class Renderer {
     const L = [[0, 0, r], [-r * 0.8, r * 0.25, r * (0.5 + h(1, 1) * 0.25)], [r * 0.85, r * 0.2, r * (0.45 + h(2, 2) * 0.3)], [(h(3, 3) - 0.5) * r, -r * 0.55, r * 0.5]];
     const x0 = x - Math.ceil(r * 1.9), x1 = x + Math.ceil(r * 1.9), y0 = y - Math.ceil(r * 1.3), y1 = y + Math.ceil(r * 1.1);
     // Seba (16-11, V9.1): el cuerpo de la nube se pinta una vez por tamaño y semilla y se reusa (antes se calculaba píxel a píxel cada cuadro)
-    this.formaEn('nh' + r + '|' + (seed % 16), x1 - x0 + 1, y1 - y0 + 1, (gg) => {
+    this.formaEn((this._agua ? 'nhA' : 'nh') + r + '|' + (seed % 16), x1 - x0 + 1, y1 - y0 + 1, (gg) => {
     for (let py = y0; py <= y1; py++) {
       let run = null, rx = 0, rl = 0;
       const flush = () => { if (run) { gg.fillStyle = run; gg.fillRect(rx - x0, py - y0, rl, 1); } run = null; rl = 0; };
@@ -21551,10 +21559,10 @@ class Renderer {
         let c = null;
         if (d > 0) {
           const n = h(px - x0, py - y0), rel = (py - y) / r;
-          if (d < 0.22) c = n < 0.45 ? (rel > 0.1 ? PALETA.tinta : PALETA.noche) : null;   // borde tramado: granos sueltos
-          else if (rel > 0.35 && d < 0.5) c = n < 0.7 ? PALETA.tinta : PALETA.noche;   // sombra ocre abajo
-          else if (rel < -0.25 && d > 0.45) c = n < 0.15 ? PALETA.piedra1 : PALETA.piedra0;   // brillo arriba
-          else c = n < 0.1 ? PALETA.tinta : n < 0.22 ? PALETA.piedra0 : PALETA.noche;   // cuerpo con granos
+          if (d < 0.22) c = n < 0.45 ? (rel > 0.1 ? this.cAgua(PALETA.tinta) : this.cAgua(PALETA.noche)) : null;   // borde tramado: granos sueltos
+          else if (rel > 0.35 && d < 0.5) c = n < 0.7 ? this.cAgua(PALETA.tinta) : this.cAgua(PALETA.noche);   // sombra ocre abajo
+          else if (rel < -0.25 && d > 0.45) c = n < 0.15 ? this.cAgua(PALETA.piedra1) : this.cAgua(PALETA.piedra0);   // brillo arriba
+          else c = n < 0.1 ? this.cAgua(PALETA.tinta) : n < 0.22 ? this.cAgua(PALETA.piedra0) : this.cAgua(PALETA.noche);   // cuerpo con granos
         }
         if (c !== run) { flush(); if (c) { run = c; rx = px; } }
         if (c) rl++;
@@ -21562,12 +21570,12 @@ class Renderer {
       flush();
     }
     }, x0, y0);
-    if (r >= 3) { g.fillStyle = PALETA.piedra0; const vy = y - Math.round(r * 0.2), vx = x - r + Math.round(((t * 9 + seed * 3) % (r * 2)) * 0.5); g.fillRect(vx, vy, Math.max(2, r), 1); }   // veta de viento
+    if (r >= 3) { g.fillStyle = this.cAgua(PALETA.piedra0); const vy = y - Math.round(r * 0.2), vx = x - r + Math.round(((t * 9 + seed * 3) % (r * 2)) * 0.5); g.fillRect(vx, vy, Math.max(2, r), 1); }   // veta de viento
     const ng = 2 + Math.min(4, r >> 1);
     for (let i = 0; i < ng; i++) {   // granos que vuelan con el viento
       const ph = (t * (0.6 + h(i, 7) * 0.6) + h(i, 9)) % 1;
       const gx = Math.round(x - r * 1.4 + ph * r * 3.2), gy = Math.round(y - r * 0.9 + h(i, 5) * r * 1.6 - Math.sin(ph * Math.PI) * 2);
-      g.fillStyle = i % 3 === 0 ? PALETA.tinta : i % 3 === 1 ? PALETA.noche : PALETA.piedra0; g.fillRect(gx, gy, 1, 1);
+      g.fillStyle = i % 3 === 0 ? this.cAgua(PALETA.tinta) : i % 3 === 1 ? this.cAgua(PALETA.noche) : this.cAgua(PALETA.piedra0); g.fillRect(gx, gy, 1, 1);
     }
   }
   // Zeal: murciélago de sombra (f = 0/1, alas arriba/abajo)
@@ -21737,7 +21745,7 @@ class Renderer {
   // -------------------------------------------------------- frame principal
   draw(view, info, dt) {
     const { metaById, myId, pred } = info;
-    this._myId = myId; this.metaVista = metaById;   // Seba (07-12): para saber la skin de cada jugador
+    this._myId = myId; this.metaVista = metaById; this._agua = false;   // Seba (07-12): para saber la skin de cada jugador
     this.time += dt;
     const g = this.g;
     g.imageSmoothingEnabled = false;
@@ -22092,10 +22100,11 @@ class Renderer {
           if (ph < 0.6) { const s = 1 + Math.round(ph * 4); g.fillStyle = PALETA.tinta; g.fillRect(x - (s >> 1) - 1, y - (s >> 1) - 1, s + 2, s + 2); g.fillStyle = PALETA.carmesi1; g.fillRect(x - (s >> 1), y - (s >> 1), s, s); g.fillStyle = PALETA.carmesi2; g.fillRect(x - (s >> 1), y - (s >> 1), 1, 1); }
           else this.gota(x, y - Math.round((ph - 0.6) * 20), 1 - (ph - 0.6) / 0.4); }
       } else if (z.kind === 'nubeSmok') {
-        // Smok: nube de humo negro que crece; jirones que giran y borde que se mueve
-        const g = this.g, T = this.time;
+        // Smok: nube de humo negro que crece; jirones que giran y borde que se mueve (skin Marea: agua con lluvia)
+        const g = this.g, T = this.time; this._agua = this.esAguaSmok(z.owner);
+        if (this._agua && r > 0) for (let i = 0; i < Math.round(r / 3); i++) { const ph = (T * 1.8 + i * 0.37) % 1, b = i * 2.39, d = r * ((i * 53) % 100) / 100; g.globalAlpha = 0.8; g.fillStyle = PALETA.marea2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d - 10 + ph * 10), 1, 3); }   // lluvia
         if (r > 0) {
-          g.globalAlpha = 0.75; this.discDither(cx, cy, r, PALETA.tinta, 1, 0); g.globalAlpha = 0.55; this.discDither(cx, cy, r, PALETA.noche, 2, Math.floor(T * 5)); g.globalAlpha = 1;
+          g.globalAlpha = 0.75; this.discDither(cx, cy, r, this.cAgua(PALETA.tinta), 1, 0); g.globalAlpha = 0.55; this.discDither(cx, cy, r, this.cAgua(PALETA.noche), 2, Math.floor(T * 5)); g.globalAlpha = 1;
           const n = Math.max(8, Math.round(r / 4));
           for (let i = 0; i < n; i++) { const b = i * TAU / n + T * 0.5 * (i % 2 ? 1 : -1), d = r * (0.35 + 0.6 * ((i * 37) % 10) / 10); g.globalAlpha = 0.8; this.humoNegro(cx + Math.cos(b) * d, cy + Math.sin(b) * d * 0.9 - 4, 3 + (i % 3)); }
           for (let i = 0; i < 18; i++) { const b = i * TAU / 18 + T * 0.3; g.globalAlpha = 0.9; this.humoNegro(cx + Math.cos(b) * r, cy + Math.sin(b) * r, 3); }
@@ -22103,9 +22112,10 @@ class Renderer {
         }
       } else if (z.kind === 'canalOcaso') {
         // Smok canaliza el Ocaso: columnas de humo negro que suben a su alrededor
-        const g = this.g, T = this.time;
+        const g = this.g, T = this.time; this._agua = this.esAguaSmok(z.owner);
         for (let i = 0; i < 8; i++) { const ph = (T * 1.4 + i / 8) % 1, b = i * TAU / 8 + T; g.globalAlpha = 1 - ph; this.humoNegro(cx + Math.cos(b) * 14, cy + Math.sin(b) * 6 - ph * 30, 3 - Math.round(ph * 2)); }
         g.globalAlpha = 1;
+        this._agua = false;
       } else if (z.kind === 'munecoVudu') {
         // Bambaa: muñeco vudú — camina (lo ven todos); plantado solo lo ven los aliados (semitransparente, con su radio)
         const g = this.g, T = this.time;
@@ -22989,18 +22999,20 @@ class Renderer {
     if (view.zo) this.drawFlechasObjetivos(view.zo);
     this.drawFx(dt, myId); this.g.globalAlpha = 1;   // Seba (11-11, V6.1): por si el último efecto dejó transparencia
     if (this.mapa === 'cumbre') { this.drawCumbreBandera(view); this.g.globalAlpha = 1; }
+    this._agua = this.hayAguaSmok();
     // Smok: lazo de humo (solo Smok y sus aliados lo ven) hacia cada enemigo cegado que está lo bastante cerca para recibir 50/s
     for (const sp of view.players) {
       if (!(sp.sm & 8) || !this.esAliadoDe(sp.id)) continue;
       for (const e of view.players) {
         if (!(e.sm & 2) || Math.hypot(e.x - sp.x, e.y - sp.y) > HABILIDADES.ocasoSmok.cerca) continue;
         const x0 = this.gx(sp.x), y0 = this.gy(sp.y) - 10, x1 = this.gx(e.x), y1 = this.gy(e.y) - 10, T = this.time, sd = Math.floor(T * 12);
-        this.linea(x0, y0, x1, y1, PALETA.tinta, 3, sd, 4); this.linea(x0, y0, x1, y1, PALETA.noche, 3, sd, 2); this.linea(x0, y0, x1, y1, PALETA.espectro2, 3, sd + 1, 1);
+        this.linea(x0, y0, x1, y1, this.cAgua(PALETA.tinta), 3, sd, 4); this.linea(x0, y0, x1, y1, this.cAgua(PALETA.noche), 3, sd, 2); this.linea(x0, y0, x1, y1, PALETA.espectro2, 3, sd + 1, 1);
         for (let i = 1; i < 4; i++) { const q = ((T * 1.5 + i / 4) % 1); this.g.globalAlpha = 0.8; this.nubeHumo(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, 2, i); }
         this.g.globalAlpha = 1;
         this.ring(x1, y1 + 10, 9 + (Math.floor(T * 8) % 2), PALETA.espectro2, 0.7, 1);
       }
     }
+    this._agua = false;
     if (me && (me.sm & 2) && me.alive !== false) this.dibujaOcaso(this.gx(me.x), this.gy(me.y) - 6, me.sm & 32, me.sm & 64);   // Smok: Ocaso (solo en la pantalla del enemigo)
     if (me && (me.sm & 2) && me.alive !== false) for (const z of view.zones) {   // Seba (03-12): cegado por el Ocaso igual ves salir las botellas de tu ulti (Ton)
       if (z.kind !== 'botellaTon' || z.owner !== myId) continue;
@@ -23565,25 +23577,28 @@ class Renderer {
       for (let i = 0; i < 3; i++) { const b = T * 2.5 + i * TAU / 3; g.fillStyle = PALETA.tinta; g.fillRect(Math.round(cx + Math.cos(b) * 10) - 1, Math.round(y - 6 + Math.sin(b) * 4) - 1, 3, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * 10), Math.round(y - 6 + Math.sin(b) * 4), 1, 1); }
       this.espadaEspiritu(cx, y + Math.round(Math.sin(T * 3) * 1), 11, 1, 0);
     }
+    this._agua = (p.sm & 18) ? this.hayAguaSmok() : false;
     if (p.sm & 2) {   // cegado por el Ocaso (lo ven todos): venda de humo negro sobre los ojos, un ojo tachado arriba y humo alrededor de la cabeza
       const T = this.time, y = cy - 18;
-      g.fillStyle = PALETA.tinta; g.fillRect(cx - 7, y - 1, 15, 4); g.fillStyle = PALETA.noche; g.fillRect(cx - 6, y, 13, 2); g.fillStyle = PALETA.piedra0; g.fillRect(cx - 5, y, 3, 1); g.fillRect(cx + 3, y + 1, 3, 1);
-      g.fillStyle = PALETA.tinta; g.fillRect(cx + 7, y + 1, 3, 2); g.fillRect(cx + 9, y + 2, 2, 3);   // nudo que cuelga
+      g.fillStyle = this.cAgua(PALETA.tinta); g.fillRect(cx - 7, y - 1, 15, 4); g.fillStyle = this.cAgua(PALETA.noche); g.fillRect(cx - 6, y, 13, 2); g.fillStyle = this.cAgua(PALETA.piedra0); g.fillRect(cx - 5, y, 3, 1); g.fillRect(cx + 3, y + 1, 3, 1);
+      g.fillStyle = this.cAgua(PALETA.tinta); g.fillRect(cx + 7, y + 1, 3, 2); g.fillRect(cx + 9, y + 2, 2, 3);   // nudo que cuelga
       for (let i = 0; i < 4; i++) { const b = T * 2 + i * TAU / 4; g.globalAlpha = 0.8; this.nubeHumo(cx + Math.cos(b) * 9, y - 2 + Math.sin(b) * 4, 2, i); }
       g.globalAlpha = 1;
       const ey = cy - 32;   // ojo tachado
-      g.fillStyle = PALETA.tinta; g.fillRect(cx - 5, ey - 2, 11, 5); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 4, ey - 1, 9, 3); g.fillStyle = PALETA.noche; g.fillRect(cx - 1, ey - 1, 3, 3);
+      g.fillStyle = this.cAgua(PALETA.tinta); g.fillRect(cx - 5, ey - 2, 11, 5); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 4, ey - 1, 9, 3); g.fillStyle = this.cAgua(PALETA.noche); g.fillRect(cx - 1, ey - 1, 3, 3);
       for (let i = -4; i <= 4; i++) { g.fillStyle = PALETA.espectro2; g.fillRect(cx + i, ey - Math.round(i * 0.6), 1, 1); }
     }
     if (p.sm & 16) {   // confundido por Smok: estrellas de humo negro con brillo cian que giran sobre la cabeza
       const T = this.time;
       for (let i = 0; i < 4; i++) {
         const b = -T * 6 + i * TAU / 4, x = Math.round(cx + Math.cos(b) * 11), y = Math.round(cy - 25 + Math.sin(b) * 4);
-        g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 1, 5, 3); g.fillRect(x - 1, y - 2, 3, 5);
-        g.fillStyle = i % 2 ? PALETA.piedra0 : PALETA.noche; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); g.fillStyle = PALETA.espectro2; g.fillRect(x, y, 1, 1);
+        g.fillStyle = this.cAgua(PALETA.tinta); g.fillRect(x - 2, y - 1, 5, 3); g.fillRect(x - 1, y - 2, 3, 5);
+        g.fillStyle = i % 2 ? this.cAgua(PALETA.piedra0) : this.cAgua(PALETA.noche); g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); g.fillStyle = PALETA.espectro2; g.fillRect(x, y, 1, 1);
       }
+      this._agua = false;
       const tq = texto('?', PALETA.espectro2); g.drawImage(tq, cx - (tq.width >> 1), cy - 36 + (Math.floor(T * 4) % 2));
     }
+    this._agua = false;
     if (p.xa & 4) {   // enredado por Xerxius: raíces alrededor de los pies
       const T = this.time; for (let i = 0; i < 5; i++) { const b = i * TAU / 5 + Math.sin(T * 3) * 0.2, x = Math.round(cx + Math.cos(b) * 9), y = Math.round(cy + 3 + Math.sin(b) * 4); this.linea(cx + Math.round(Math.cos(b) * 3), cy + 2, x, y - 6, PALETA.tinta, 0, 0, 3); this.linea(cx + Math.round(Math.cos(b) * 3), cy + 2, x, y - 6, i % 2 ? PALETA.madera2 : PALETA.bosque1, 0, 0, 1); g.fillStyle = PALETA.bosque2; g.fillRect(x, y - 7, 2, 1); }
     }
@@ -24176,45 +24191,52 @@ class Renderer {
     if (ch < 2) { const [x, y] = B[4]; const sy = y - 2 - ch * 2; this.g.fillStyle = PALETA.tinta; this.g.fillRect(x - 1, sy - 1, 3, 3); this.g.fillStyle = P[2]; this.g.fillRect(x, sy, 1, 1); }
   }
   // n llamas chicas repartidas en un ancho (compatibilidad con los usos de antes)
+  // Seba (07-12): skin «Marea» de Smok (de agua) — mientras this._agua está activo, el humo se dibuja como agua
+  esAguaSmok(id) { const m = this.metaVista && id !== undefined && id !== null ? this.metaVista.get(id) : null; return !!(m && m.build && m.build.heroe === 'smok' && m.build.skin === 'marea'); }
+  hayAguaSmok() { if (!this.metaVista) return false; for (const m of this.metaVista.values()) if (m.build && m.build.heroe === 'smok' && m.build.skin === 'marea') return true; return false; }
+  cAgua(c) { if (!this._agua) return c; return c === PALETA.tinta ? PALETA.marea0 : c === PALETA.noche ? PALETA.marea1 : c === PALETA.piedra0 ? PALETA.marea2 : c === PALETA.piedra1 ? PALETA.pergamino2 : c; }
   // Smok: jirón de humo negro (capas oscuras, borde gris)
   humoNegro(x, y, r) {   // V9.1: cacheado por radio
     x = Math.round(x); y = Math.round(y); r = Math.max(1, Math.round(r));
-    this.formaEn('hn' + r, 2 * r + 2, 2 * r + 2, (gg) => {
+    this.formaEn((this._agua ? 'hnA' : 'hn') + r, 2 * r + 2, 2 * r + 2, (gg) => {
       const bola = (cx, cy, rr, col) => { gg.fillStyle = col; for (let dy = -rr; dy <= rr; dy++) { const w = Math.round(Math.sqrt(rr * rr - dy * dy)); gg.fillRect(cx - w, cy + dy, w * 2 + 1, 1); } };
-      bola(r, r, r, PALETA.piedra0); bola(r, r, Math.max(1, r - 1), PALETA.noche); if (r >= 3) bola(r + 1, r + 1, r - 2, PALETA.tinta);
+      bola(r, r, r, this.cAgua(PALETA.piedra0)); bola(r, r, Math.max(1, r - 1), this.cAgua(PALETA.noche)); if (r >= 3) bola(r + 1, r + 1, r - 2, this.cAgua(PALETA.tinta));
     }, x - r, y - r);
   }
   // Smok (Seba 16-11): sombra de humo — solo se ven los ojos; el humo sube de la cabeza y los hombros y la parte de abajo se deshace
-  dibujaSmok(p, cx, cy, izq, moviendo, sube, alfa = 1, sm = 0) {
+  dibujaSmok(p, cx, cy, izq, moviendo, sube, alfa = 1, sm = 0, agua) {
     const g = this.g, T = this.time, seed = (p.id && p.id.length) || 3;
+    if (agua === undefined) agua = this.esAguaSmok(p.id); const aguaAntes = this._agua; this._agua = agua;   // skin Marea
     const lx = cx - 13, ly = cy + 8 - 25 - sube, X = (x) => lx + (izq ? 26 - x : x);   // Seba (16-11): lienzo 27×26
     g.globalAlpha = alfa;
-    if (sm & 8) { g.globalAlpha = alfa * 0.4; this.discDither(cx, cy - 10, 18, PALETA.tinta, 2, Math.floor(T * 8)); g.globalAlpha = alfa; }   // Ocaso: aura negra
+    if (sm & 8) { g.globalAlpha = alfa * 0.4; this.discDither(cx, cy - 10, 18, this.cAgua(PALETA.tinta), 2, Math.floor(T * 8)); g.globalAlpha = alfa; }   // Ocaso: aura negra
     // Seba (16-11): más humo — nubes negras con la textura del polvo de Vario / la nube de Rasho detrás del cuerpo
     const nubes = [[3, 12, 3], [23, 12, 3], [6, 18, 3], [20, 18, 3], [13, 22, 4], [9, 23, 3], [17, 23, 3], [13, 2, 2]];
     for (let i = 0; i < nubes.length; i++) { const [sx0, sy0, rr] = nubes[i], w = Math.sin(T * 1.6 + i * 1.3 + seed); g.globalAlpha = alfa * 0.85; this.nubeHumo(X(sx0) + Math.round(w * 1.5), ly + sy0 + Math.round(Math.cos(T * 1.3 + i) * 1), rr + (w > 0.6 ? 1 : 0), i + seed); }
     // la parte de abajo se deshace en humo
     for (let i = 0; i < 6; i++) { const ph = (T * 0.8 + i / 6) % 1, x = cx + Math.round(Math.sin(T * 2 + i * 1.7 + seed) * 7) + (i - 2.5) * 2, y = cy + 2 + Math.round(ph * 7); g.globalAlpha = alfa * 0.85 * (1 - ph); this.nubeHumo(x, y, 3 - Math.round(ph * 2), i + 7); }
     g.globalAlpha = alfa;
-    g.drawImage(smokGrande(moviendo ? Math.floor(T * 5) % 2 : 0)[izq ? 'izq' : 'der'], lx, ly);
+    g.drawImage((agua ? smokAguaGrande : smokGrande)(moviendo ? Math.floor(T * 5) % 2 : 0)[izq ? 'izq' : 'der'], lx, ly);
+    if (agua) { for (let i = 0; i < 6; i++) { const ph = (T * 0.9 + i / 6) % 1, x = X([12, 10, 15, 6, 19, 13][i]) + Math.round(Math.sin(T * 2 + i) * 1), y = ly + 9 + Math.round(ph * 10); g.globalAlpha = alfa * (0.8 - ph * 0.6); g.fillStyle = i % 2 ? PALETA.pergamino2 : PALETA.marea2; g.fillRect(x, y, 1, 2); } g.globalAlpha = alfa; }   // brillos que corren por dentro del agua
     // jirones que suben de la cabeza, los hombros y los brazos
-    for (let i = 0; i < 10; i++) { const ph = (T * 0.7 + i / 10) % 1, sx0 = [13, 4, 22, 8, 18, 12, 2, 24, 10, 16][i], sy0 = [1, 9, 9, 8, 8, 0, 16, 16, 12, 12][i], x = X(sx0) + Math.round(Math.sin(T * 3 + i * 2) * 1.5), y = ly + sy0 - Math.round(ph * 12); g.globalAlpha = alfa * 0.8 * (1 - ph); g.fillStyle = i % 3 === 0 ? PALETA.piedra1 : i % 2 ? PALETA.piedra0 : PALETA.noche; const q = ph < 0.5 ? 2 : 1; g.fillRect(x, y, q, q); }
+    for (let i = 0; i < 10; i++) { const ph = (T * 0.7 + i / 10) % 1, sx0 = [13, 4, 22, 8, 18, 12, 2, 24, 10, 16][i], sy0 = [1, 9, 9, 8, 8, 0, 16, 16, 12, 12][i], x = X(sx0) + Math.round(Math.sin(T * 3 + i * 2) * 1.5), y = ly + sy0 - Math.round(ph * 12); g.globalAlpha = alfa * 0.8 * (1 - ph); g.fillStyle = i % 3 === 0 ? this.cAgua(PALETA.piedra1) : i % 2 ? this.cAgua(PALETA.piedra0) : this.cAgua(PALETA.noche); const q = ph < 0.5 ? 2 : 1; g.fillRect(x, y, q, q); }
     // ojos hundidos que brillan desde adentro (cuencas más negras, brillo cian y un punto blanco)
     const k = (Math.sin(T * 4 + seed) + 1) / 2, e1 = X(14), e2 = X(17), ey = ly + 5;
-    g.globalAlpha = alfa; g.fillStyle = PALETA.tinta; g.fillRect(Math.min(e1, e2) - 1, ey - 1, Math.abs(e2 - e1) + 3, 3);
+    g.globalAlpha = alfa; g.fillStyle = this.cAgua(PALETA.tinta); g.fillRect(Math.min(e1, e2) - 1, ey - 1, Math.abs(e2 - e1) + 3, 3);
     g.globalAlpha = alfa * (0.25 + 0.35 * k); g.fillStyle = PALETA.espectro1; for (const ex of [e1, e2]) { g.fillRect(ex - 1, ey, 3, 1); g.fillRect(ex, ey - 1, 1, 3); }   // brillo chico alrededor de cada ojo
     g.globalAlpha = alfa; g.fillStyle = PALETA.espectro1; g.fillRect(e1, ey, 1, 1); g.fillRect(e2, ey, 1, 1);
     g.fillStyle = k > 0.5 || (sm & 8) ? PALETA.pergamino2 : PALETA.espectro2; g.fillRect(e1, ey, 1, 1); g.fillRect(e2, ey, 1, 1);
     if (sm & 8) for (let i = 0; i < 3; i++) { g.globalAlpha = alfa * (1 - i / 3); g.fillStyle = PALETA.espectro2; g.fillRect(e1 - (izq ? -1 : 1) * (i + 1), ey, 1, 1); g.fillRect(e2 - (izq ? -1 : 1) * (i + 1), ey, 1, 1); }
-    g.globalAlpha = 1;
+    g.globalAlpha = 1; this._agua = aguaAntes;
   }
   // Smok hundido: lo que se ve es un círculo negro que se mueve (los aliados además lo ven tenue)
   dibujaHundido(p, cx, cy, aliado) {
-    const g = this.g, T = this.time;
-    g.globalAlpha = 0.85; this.discDither(cx, cy + 4, 8, PALETA.tinta, 1, 0); g.globalAlpha = 0.6; this.discDither(cx, cy + 4, 10, PALETA.noche, 2, Math.floor(T * 6)); g.globalAlpha = 1;   // Seba (16-11): 20% más chico
-    this.ring(cx, cy + 4, 9, PALETA.tinta, 1, 2);
+    const g = this.g, T = this.time, aguaAntes = this._agua; this._agua = this.esAguaSmok(p.id);   // skin Marea: un charco azul que se desliza
+    g.globalAlpha = 0.85; this.discDither(cx, cy + 4, 8, this.cAgua(PALETA.tinta), 1, 0); g.globalAlpha = 0.6; this.discDither(cx, cy + 4, 10, this.cAgua(PALETA.noche), 2, Math.floor(T * 6)); g.globalAlpha = 1;   // Seba (16-11): 20% más chico
+    this.ring(cx, cy + 4, 9, this.cAgua(PALETA.tinta), 1, 2);
     for (let i = 0; i < 4; i++) { const ph = (T * 1.2 + i / 4) % 1, b = i * TAU / 4 + T; g.globalAlpha = 0.8 * (1 - ph); this.humoNegro(cx + Math.cos(b) * 7, cy + 2 + Math.sin(b) * 3 - ph * 7, 2); }
     g.globalAlpha = 1;
+    this._agua = aguaAntes;
     if (aliado) this.dibujaSmok(p, cx, cy, false, true, 0, 0.3, 0);
   }
   // Smok: Ocaso — en la pantalla de un enemigo, todo oscuro menos un círculo alrededor de su héroe
@@ -26043,9 +26065,10 @@ class Renderer {
   }
   dibujaOcaso(cx, cy, cerca = 0, golpe = 0) {   // V9.1: el agujero con borde tramado se pinta una vez; cada cuadro son 4 rectángulos negros y una imagen
     const W = this.W, H = this.H, R = Math.round(HABILIDADES.ocasoSmok.vision * ESC), S = 2 * R + 9, o = R + 4;
-    if (!this._ocasoHueco || this._ocasoHueco.width !== S) {
-      const c = document.createElement('canvas'); c.width = S; c.height = S; const k = c.getContext('2d');
-      k.fillStyle = PALETA.tinta; k.fillRect(0, 0, S, S); k.globalCompositeOperation = 'destination-out';
+    const agua = this.hayAguaSmok(), fondo = agua ? PALETA.marea0 : PALETA.tinta;   // skin Marea: el fondo del mar — azul muy oscuro (tapa igual)
+    if (!this._ocasoHueco || this._ocasoHueco.width !== S || this._ocasoHuecoC !== fondo) {
+      const c = document.createElement('canvas'); c.width = S; c.height = S; const k = c.getContext('2d'); this._ocasoHuecoC = fondo;
+      k.fillStyle = fondo; k.fillRect(0, 0, S, S); k.globalCompositeOperation = 'destination-out';
       for (let y = -o; y <= o; y++) for (let x = -o; x <= o; x++) {   // borde tramado
         const d = Math.hypot(x, y);
         if (d <= R - 3 || (d <= R + 3 && ((x + y) & 1) === 0 && d <= R + 3 - ((x * 7 + y * 13) & 3))) k.fillRect(x + o, y + o, 1, 1);
@@ -26053,10 +26076,18 @@ class Renderer {
       this._ocasoHueco = c;
     }
     const g = this.g, x0 = Math.round(cx) - o, y0 = Math.round(cy) - o;
-    g.globalAlpha = 0.95; g.fillStyle = PALETA.tinta;
+    g.globalAlpha = agua ? 0.97 : 0.95; g.fillStyle = fondo;
     g.fillRect(0, 0, W, Math.max(0, y0)); g.fillRect(0, y0 + S, W, Math.max(0, H - y0 - S));
     g.fillRect(0, y0, Math.max(0, x0), S); g.fillRect(x0 + S, y0, Math.max(0, W - x0 - S), S);
     g.drawImage(this._ocasoHueco, x0, y0); g.globalAlpha = 1;
+    if (agua) {   // rayos de luz y burbujas que suben (fuera del círculo que se ve)
+      const T0 = this.time, fuera = (x, y) => Math.hypot(x - cx, y - cy) > R + 3;
+      g.globalAlpha = 0.12; g.fillStyle = PALETA.marea2;
+      for (let i = 0; i < 5; i++) { const xb = ((i * 97 + T0 * 6) % (W + 60)) - 30; for (let y = 0; y < H; y += 2) { const x = Math.round(xb - y * 30 / H); if (fuera(x + 7, y)) g.fillRect(x, y, 14, 2); } }
+      g.globalAlpha = 0.7;
+      for (let i = 0; i < 40; i++) { const ph = (T0 * (0.08 + (i % 5) * 0.02) + i * 0.137) % 1, x = Math.round((i * 151) % W), y = Math.round(H - ph * (H + 10)); if (!fuera(x, y)) continue; g.fillStyle = i % 3 ? PALETA.marea2 : PALETA.pergamino2; g.fillRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
+      g.globalAlpha = 1;
+    }
     // Seba (17-11, V9.5): indicador de daño — borde rojo que late en cada golpe; con Smok cerca (daño aumentado) late el doble de rápido, más grueso y con un 2.º anillo
     { const T = this.time, f = cerca ? 4 : 2, lat = (Math.sin(T * Math.PI * f) + 1) / 2, k = golpe ? 1 : lat * (cerca ? 0.6 : 0.3);
       if (k > 0.05) {
@@ -26066,7 +26097,7 @@ class Renderer {
       }
     }
     const T = this.time;   // humo que se mueve en el borde
-    for (let i = 0; i < 14; i++) { const b = i * TAU / 14 + T * 0.4; this.humoNegro(cx + Math.cos(b) * (R + 2), cy + Math.sin(b) * (R + 2), 3); }
+    this._agua = agua; for (let i = 0; i < 14; i++) { const b = i * TAU / 14 + T * 0.4; this.humoNegro(cx + Math.cos(b) * (R + 2), cy + Math.sin(b) * (R + 2), 3); } this._agua = false;
   }
   esAliadoDe(id) { return id === this._myId || !!(this.equipos && this.equipos[id] && this.equipos[id] === this.equipos[this._myId]); }
   // Bambaa: círculo rúnico (anillos, estrella de cinco puntas y runas), como el de la referencia
@@ -26636,7 +26667,7 @@ class Renderer {
     if (u.kind === 'rataIkik') { this.dibujaRataIkik(u); return; }   // Ikik: Mil ratas
     if (u.kind === 'clonSmok') {   // Smok: clon idéntico (los aliados lo ven un poco translúcido), con barra de vida
       const cx = this.gx(u.x), cy = this.gy(u.y), izq = Math.cos(u.f) < -0.05, al = this.esAliadoDe(u.owner);
-      this.dibujaSmok({ id: 'c' + u.id, sm: 0 }, cx, cy, izq, false, 0, al ? 0.7 : 1, 0);
+      this.dibujaSmok({ id: 'c' + u.id, sm: 0 }, cx, cy, izq, false, 0, al ? 0.7 : 1, 0, this.esAguaSmok(u.owner));   // skin Marea: clones de agua
       const g = this.g, bw = 20; g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, cy - 20, bw + 2, 3);
       g.fillStyle = al ? PALETA.bosque2 : PALETA.carmesi2; g.fillRect(cx - bw / 2, cy - 19, Math.round(bw * Math.max(0, u.hp / u.mh)), 1);
       return;
@@ -26874,6 +26905,7 @@ class Renderer {
   }
   drawProj(p) {
     const cx = this.gx(p.x), cy = this.gy(p.y);
+    if (p.spr === 'humoSmok' && this.esAguaSmok(p.owner)) p = Object.assign({}, p, { spr: 'orbeAgua' });   // skin Marea: bola de agua
     if (p.spr === 'perdigon') {   // Jürgen (Seba 05-11: 10% más grande): perdigón al rojo con estela de chispa
       const ca = Math.cos(p.a), sa = Math.sin(p.a), g = this.g, y = cy - 7;
       this.linea(cx - Math.round(ca * 8), y - Math.round(sa * 8), cx, y, PALETA.carmesi1, 0, 0, 1);
@@ -27072,6 +27104,7 @@ class Renderer {
       g.globalAlpha = 1;   // Seba (11-11, V6.1): ningún efecto deja su transparencia puesta para el siguiente
       const cx = this.gx(f.x || 0), cy = this.gy(f.y || 0);
       const colJ = f.c === 'morado' ? PALETA.magia : f.c !== undefined && f.c >= 0 && COLOR_JUGADOR[f.c] ? CHAR[COLOR_JUGADOR[f.c].z] : PALETA.pergamino2;
+      this._agua = !!f.agua;
       switch (f.k) {
         case 'slash': {
           // Golpes característicos por héroe (Seba 28-10)
@@ -28192,7 +28225,7 @@ class Renderer {
         case 'emergeSmok': {   // reaparece: onda de humo negro del radio y los ojos que se encienden
           const R = Math.round(f.r * ESC), e = 1 - Math.pow(1 - Math.min(1, t * 2.2), 3), rr = Math.round(6 + (R - 6) * e);
           g.globalAlpha = 1 - t;
-          this.ring(cx, cy, rr, PALETA.tinta, 1, 4); this.ring(cx, cy, Math.max(2, rr - 3), PALETA.piedra0, 1, 1);
+          this.ring(cx, cy, rr, this.cAgua(PALETA.tinta), 1, 4); this.ring(cx, cy, Math.max(2, rr - 3), this.cAgua(PALETA.piedra0), 1, 1);
           for (let i = 0; i < 10; i++) { const b = i * TAU / 10 + t, d = rr; this.humoNegro(cx + Math.cos(b) * d, cy + Math.sin(b) * d * 0.9, 3); }
           for (let i = 0; i < 6; i++) { const ph = t, b = i * TAU / 6; this.humoNegro(cx + Math.cos(b) * 5, cy - 4 - ph * 18 + Math.sin(b) * 3, 4 - Math.round(t * 3)); }
           g.globalAlpha = 1;
