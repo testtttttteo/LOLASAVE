@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.2</title>
+<title>LOLA V16.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1181,7 +1181,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.2</p>
+        <p class="sub version">LOLA V16.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -22847,6 +22847,7 @@ class Renderer {
     this.drawGuia();
     if (view.zo) this.drawFlechasObjetivos(view.zo);
     this.drawFx(dt, myId); this.g.globalAlpha = 1;   // Seba (11-11, V6.1): por si el último efecto dejó transparencia
+    if (this.mapa === 'cumbre') { this.drawCumbreBandera(view); this.g.globalAlpha = 1; }
     // Smok: lazo de humo (solo Smok y sus aliados lo ven) hacia cada enemigo cegado que está lo bastante cerca para recibir 50/s
     for (const sp of view.players) {
       if (!(sp.sm & 8) || !this.esAliadoDe(sp.id)) continue;
@@ -28949,19 +28950,23 @@ Object.assign(Renderer.prototype, {
       const temb = bd.ps <= CM.paso.aviso ? (Math.floor(T * 20) % 2 ? 1 : -1) : 0;
       for (const [x, y, r] of CM_PASO) { const s = cmSpriteRoca(r); g.drawImage(s.c, this.gx(x) - s.off + temb, this.gy(y) - s.off); }
     }
-    // Zona de la bandera (al centro, o donde quedó en el piso)
+    // Seba (07-12): la zona y la bandera en el piso se dibujan arriba de todo (drawCumbreArriba)
+  },
+  // Por encima de todo: la neblina y la marca del portador (grande, bien arriba); flecha al borde si la bandera no se ve
+  // Seba (07-12): la bandera en el piso y su círculo, encima de todo (héroes, efectos, neblina); el círculo sigue transparente
+  drawCumbreBandera(view) {
+    const g = this.g, T = this.time, bd = view.bd;
     if (!bd) return;
     if (bd.e !== 2) {
       const cx = this.gx(bd.x), cy = this.gy(bd.y), R = Math.round((bd.e === 3 ? CM.bandera.recogerR : CM.bandera.zona) * ESC);
       this.ring(cx, cy, R, PALETA.tinta, 1, 3); this.ring(cx, cy, R, bd.e === 0 ? PALETA.piedra2 : PALETA.oro2, bd.e === 3 ? 0.6 : 1, 1);
       if (bd.pr > 0 && bd.pe) { const cc = CHAR[COLOR_JUGADOR[bd.pe === 'A' ? 1 : 0].z], a0 = -Math.PI / 2; this.arc(cx, cy, R + 2, a0, a0 + TAU * Math.min(1, bd.pr), PALETA.tinta, 3); this.arc(cx, cy, R + 2, a0, a0 + TAU * Math.min(1, bd.pr), cc, 2); }
       const s = cmSpriteBandera(Math.floor(T * 3) % 2 === 1);
-      g.drawImage(s, cx - 1, cy + 4 - s.height);
+      g.drawImage(s, cx - 2, cy + 6 - s.height * 2, s.width * 2, s.height * 2);   // Seba (07-12): en el piso, el doble de grande
       const lbl = bd.e === 0 ? String(bd.ab) : '';
-      if (lbl) { const t = texto(lbl, PALETA.pergamino2); g.drawImage(t, cx - (t.width >> 1), cy + 7); }
+      if (lbl) { const t = texto(lbl, PALETA.pergamino2); g.drawImage(t, cx - (t.width >> 1), cy + 9); }
     }
   },
-  // Por encima de todo: la neblina y la marca del portador (grande, bien arriba); flecha al borde si la bandera no se ve
   drawCumbreArriba(view) {
     const g = this.g, T = this.time, bd = view.bd;
     if (!bd) return;
