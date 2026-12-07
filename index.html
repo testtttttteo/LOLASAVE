@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.4</title>
+<title>LOLA V16.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -798,7 +798,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .col-casa.aliados .col-h { background: var(--acero1); box-shadow: inset 0 -3px 0 var(--acero0); }
 .col-casa.renegados .col-h { background: var(--carm1); box-shadow: inset 0 -3px 0 var(--carm0); }
 .col-casa .col-t { text-shadow: 2px 2px 0 var(--tinta); }
-.col-acc { display: flex; justify-content: center; }
+.col-acc { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .tb-cara { width: 30px; height: 28px; image-rendering: pixelated; vertical-align: middle; margin: -4px 6px -4px 0; }
 /* Seba (30-10): aviso de kill con caras 8 bit */
 #feed .fi.kf { display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: rgba(26, 20, 36, 0.75); }
@@ -888,6 +888,26 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   .sel-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .sel-roster { overflow: visible; }
 }
+
+/* Seba (07-12): skins — botoncito al lado del retrato y ventana para elegir */
+.fi-top { position: relative; }
+.fi-skins { margin-left: auto; align-self: flex-start; font-size: 11px; padding: 4px 8px; }
+.skin-ov { position: fixed; inset: 0; z-index: 60; background: rgba(10, 8, 20, .7); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.skin-caja { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 14px; max-width: 100%; }
+.skin-t { font-weight: bold; font-size: 14px; }
+.skin-lista { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.skin-op { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; background: transparent; border: 3px solid transparent; color: inherit; font: inherit; font-weight: bold; cursor: pointer; }
+.skin-op img { image-rendering: pixelated; width: 88px; height: 88px; object-fit: contain; }
+.skin-op:hover { border-color: rgba(217, 154, 30, .5); }
+.skin-op.sel { border-color: #d99a1e; }
+.skin-ov[hidden] { display: none; }
+.skin-op.bloq { opacity: .55; cursor: default; }
+.skin-op.bloq img { filter: grayscale(1) brightness(.6); }
+.skin-op .sk-bl { font-size: 11px; font-weight: normal; }
+.cod-fila { display: flex; gap: 8px; width: min(320px, 80vw); }
+.cod-fila input { flex: 1; min-width: 0; font-size: 16px; padding: 6px 8px; }
+.cod-msg { font-size: 13px; min-height: 16px; text-align: center; }
+.cod-msg.ok { color: var(--bosq1); } .cod-msg.mal { color: var(--carm1); }
 @media (min-height: 600px) and (min-width: 900px) {
   .ro-fila { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .ro-h img { width: 81px; height: 72px; } .ro-h span { font-size: 11px; } .ro-m { top: 34px; font-size: 10px; }
@@ -1181,7 +1201,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.4</p>
+        <p class="sub version">LOLA V16.5</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1234,7 +1254,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   <section class="screen hidden" id="scr-coleccion">
     <div class="col-wrap">
       <div class="col-head"><button class="btn small" id="b-col-volver">Volver</button><h2>Colección</h2></div>
-      <div class="col-acc"><button class="btn small" id="b-col-matriz">Ver tabla de matchups</button></div>
+      <div class="col-acc"><button class="btn small" id="b-col-matriz">Ver tabla de matchups</button><button class="btn small" id="b-col-codigo">Redimir código</button></div>
       <div id="col-grid"></div>
     </div>
   </section>
@@ -2105,6 +2125,15 @@ const HEROES_GUARDADOS = {
 //  n1 / n2 = números principales en nivel 1 y nivel 2 (nivel 2 = +30%).
 //  Seba (28-10): el nivel 2 NO existe en el juego actual (todos juegan siempre con n1). Los n2 quedan guardados por si vuelve.
 // ---------------------------------------------------------------------
+// Seba (07-12): skins — solo cambian cómo se ve el héroe (mismas habilidades y números). 'base' es el aspecto normal
+const SKINS = {
+  ton: [{ k: 'base', nombre: 'Clásico' }, { k: 'simio', nombre: 'Simio', codigo: true }],   // Seba (07-12): Simio se desbloquea con código
+};
+// Seba (07-12): códigos que desbloquean skins (se escriben exacto). Sin cuentas: lo desbloqueado dura hasta cerrar el juego
+const CODIGOS_SKIN = { M0NKE: [['ton', 'simio']] };
+const skinsLibres = new Set();
+const skinLibre = (k, sk) => !sk || sk === 'base' || !(SKINS[k] || []).some(s => s.k === sk && s.codigo) || skinsLibres.has(k + ':' + sk);
+const skinElegida = (k) => { const sk = (S.skinDraft || {})[k]; return skinLibre(k, sk) ? sk : undefined; };
 const HABILIDADES = {
   // ---- The Beast
   // Seba (28-10): reemplaza al Rugido
@@ -6591,7 +6620,7 @@ function spriteSimple(rows, map = {}, contorno = true) {
 function lookDe(build, colorIdx) {
   const niv = build.niv || [1, 1, 1];
   return {
-    clase: build.heroe || 'aldeano',
+    clase: (build.skin && APARIENCIA[build.heroe + '_' + build.skin]) ? build.heroe + '_' + build.skin : (build.heroe || 'aldeano'),   // Seba (07-12): skins
     ropa: niv.filter(n => n >= 2).length >= 2 ? 1 : 0,
     arbol: null,
     botas: false,
@@ -9726,6 +9755,103 @@ const TON_GRANDE = [   // Seba (02-12 r4): 10% más grande (25×29, columnas y f
 ];
 const TON_MANO = [21, 19], TON_CARA = [11, 8], TON_BOCA = [11, 10];   // mano de la botella y nariz roja
 function tonGrande(frame) { return grandeDe('to' + frame, 25, 29, TON_GRANDE[frame]); }
+// Seba (07-12): skin «Simio» de Ton — simio de pelaje café, cara y pecho claros, cinturón de paja con plátanos. Mismo tamaño que Ton (25×29) y las mismas manos y boca
+const TON_SIMIO_GRANDE = [
+  [
+    '.........kk.kk...........',
+    '.......kkwkWkwkk.........',
+    '......kwwWWWWWwwk........',
+    '.....kwWWmWWWmWWwk.......',
+    '.....kwWWWWWWWWWWwk......',
+    '.....kwkkkkkkkkkkWwk.....',
+    '...kpkkPqkPPPqkPPkWwk....',
+    '...kPpkPkkPPPkkPPkWwk....',
+    '....kkkPPPPkkPPPPkWk.....',
+    '....kWkPPPPPPPPPPPkWk....',
+    '....kWkPkqqqqqqqkPkk.....',
+    '.....kkPPkkkkkkkPPk......',
+    '......kkPPPPPPPPkk.......',
+    '..kkkwwkkkkkkkkkwwkkk....',
+    '.kwWWWwwPPpPPpPwwWWWwk...',
+    'kwWmWWwPPpPPPpPPwWWmWwk..',
+    'kwWmWkwPPPpPPPPPwkWmWWk..',
+    'kwWWk.kwPPPPPPPwk.kWWWk..',
+    'kWWk..kwwPPPPPwwk..kWWWk.',
+    'kmPPk.kOoOyOyoOOk..kPPPPk',
+    'kPPPk.kOyykyykOOk..kPPPPk',
+    '.kkk..kwWWwWWWwwk...kkkk.',
+    '.....kwWWwwkwWWWwk.......',
+    '....kwWWWwk.kwWWWwk......',
+    '....kwWWwk...kwWWWk......',
+    '....kwWWk.....kwWWk......',
+    '...kPPPPk....kPPPPk......',
+    '..kPPPPPk...kPPPPPk......',
+    '..kkkkkkk...kkkkkkk......',
+  ],
+  [
+    '.........kk.kk...........',
+    '.......kkwkWkwkk.........',
+    '......kwwWWWWWwwk........',
+    '.....kwWWmWWWmWWwk.......',
+    '.....kwWWWWWWWWWWwk......',
+    '.....kwkkkkkkkkkkWwk.....',
+    '...kpkkPqkPPPqkPPkWwk....',
+    '...kPpkPkkPPPkkPPkWwk....',
+    '....kkkPPPPkkPPPPkWk.....',
+    '....kWkPPPPPPPPPPPkWk....',
+    '....kWkPkqqqqqqqkPkk.....',
+    '.....kkPPkkkkkkkPPk......',
+    '......kkPPPPPPPPkk.......',
+    '..kkkwwkkkkkkkkkwwkkk....',
+    '.kwWWWwwPPpPPpPwwWWWwk...',
+    'kwWmWWwPPpPPPpPPwWWmWwk..',
+    'kwWmWkwPPPpPPPPPwkWmWWk..',
+    'kwWWk.kwPPPPPPPwk.kWWWk..',
+    'kWWk..kwwPPPPPwwk..kWWWk.',
+    'kmPPk.kOoOyOyoOOk..kPPPPk',
+    'kPPPk.kOyykyykOOk..kPPPPk',
+    '.kkk..kwWWwWWWwwk...kkkk.',
+    '.....kwWWwwkwWWWwk.......',
+    '....kwWWWwk.kwWWWwk......',
+    '....kwWWwk...kwWWWk......',
+    '....kwWWk.....kwWWk......',
+    '...kPPPPk.....kPPPPk.....',
+    '..kPPPPPk.....kPPPPPk....',
+    '..kkkkkkk.....kkkkkkk....',
+  ],
+  [
+    '.........kk.kk...........',
+    '.......kkwkWkwkk.........',
+    '......kwwWWWWWwwk........',
+    '.....kwWWmWWWmWWwk.......',
+    '.....kwWWWWWWWWWWwk......',
+    '.....kwkkkkkkkkkkWwk.....',
+    '...kpkkPqkPPPqkPPkWwk....',
+    '...kPpkPkkPPPkkPPkWwk....',
+    '....kkkPPPPkkPPPPkWk.....',
+    '....kWkPPPPPPPPPPPkWk....',
+    '....kWkPkqqqqqqqkPkk.....',
+    '.....kkPPkkkkkkkPPk......',
+    '......kkPPPPPPPPkk.......',
+    '..kkkwwkkkkkkkkkwwkkk....',
+    '.kwWWWwwPPpPPpPwwWWWwk...',
+    'kwWmWWwPPpPPPpPPwWWmWwk..',
+    'kwWmWkwPPPpPPPPPwkWmWWk..',
+    'kwWWk.kwPPPPPPPwk.kWWWk..',
+    'kWWk..kwwPPPPPwwk..kWWWk.',
+    'kmPPk.kOoOyOyoOOk..kPPPPk',
+    'kPPPk.kOyykyykOOk..kPPPPk',
+    '.kkk..kwWWwWWWwwk...kkkk.',
+    '.....kwWWwwkwWWWwk.......',
+    '....kwWWWwk.kwWWWwk......',
+    '....kwWWwk...kwWWWk......',
+    '...kwWWk......kwWWk......',
+    '..kPPPPk.....kPPPPk......',
+    '.kPPPPPk....kPPPPPk......',
+    '.kkkkkkk....kkkkkkk......',
+  ],
+];
+function tonSimioGrande(frame) { return grandeDe('toS' + frame, 25, 29, TON_SIMIO_GRANDE[frame]); }
 // Seba (05-12): Hamsa, el mago explorador (Errantes) — pelo castaño revuelto, antiparras doradas con lentes celestes, bufanda celeste, chaqueta azul con ribetes dorados, camisa clara, correa y bolso marrón, botas con hebillas. 20×26; el guante, el brazo que dispara y la cola de la bufanda se dibujan aparte
 const HAMSA_GRANDE = [   // Seba (05-12): al caminar solo se levanta un pie 1 px (antes las botas se corrían a los lados)
   [
@@ -10601,6 +10727,8 @@ Object.assign(APARIENCIA, { nymora: { piel: OCULTO, back: [[], []], cuerpo: [['c
 Object.assign(CAPAS, { cuerpoMiller: L(Object.fromEntries(MILLER_GRANDE[0].slice(2, 24).map((r, i) => [i, r.slice(0, 19)]))) });
 Object.assign(APARIENCIA, { miller: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoMiller'], ['cuerpoMiller']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoTon: L(Object.fromEntries(TON_GRANDE[0].slice(4, 26).map((r, i) => [i, r.slice(2, 21)]))) });
+Object.assign(CAPAS, { cuerpoTonSimio: L(Object.fromEntries(TON_SIMIO_GRANDE[0].slice(4, 26).map((r, i) => [i, r.slice(2, 21)]))) });
+Object.assign(APARIENCIA, { ton_simio: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoTonSimio'], ['cuerpoTonSimio']], cabeza: [[], []] } });   // Seba (07-12): skin Simio
 Object.assign(APARIENCIA, { ton: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoTon'], ['cuerpoTon']], cabeza: [[], []] } });
 Object.assign(CAPAS, { cuerpoArkion: L(Object.fromEntries(ARKION_GRANDE[0].map((r, y) => { const b = ARKION_BRAZO[y - 17]; if (!b) return r; const a = r.split(''); for (let x = 0; x < 6; x++) if (b[x] !== '.') { a[x] = b[x]; a[24 - x] = b[x]; } return a.join(''); }).slice(6, 28).map((r, i) => [i, r.slice(3, 22)]))) });
 Object.assign(CAPAS, { cuerpoHamsa: L(Object.fromEntries(HAMSA_GRANDE[0].slice(2, 24).map((r, i) => [i, r.slice(0, 19)]))) });
@@ -11660,7 +11788,7 @@ class Game {
     return null;
   }
 
-  pick(id, heroe) {
+  pick(id, heroe, skin) {
     const p = this.players.get(id);
     if (!p || this.phase !== 'draft') return 'No puedes elegir ahora';
     if (p.build.heroe) return 'Ya elegiste';
@@ -11669,6 +11797,7 @@ class Game {
     if (this.draft && (!tr || tr.acc !== 'pick' || this.teamOf(id) !== tr.eq)) return 'No es tu turno de elegir';
     if (!this.heroesLibres().includes(heroe)) return (this.bans || []).some(b => b.heroe === heroe) ? 'Ese héroe está baneado' : 'Ese héroe ya lo tomó otro jugador';
     p.build.heroe = heroe;
+    if (skin && skin !== 'base' && (SKINS[heroe] || []).some(s => s.k === skin)) p.build.skin = skin; else delete p.build.skin;   // Seba (07-12): skins (solo se ven distinto; juegan igual)
     p.st = statsDe(p.build);
     this.metaDirty = true;
     if (this.draft) this.avanzarDraft();
@@ -13391,7 +13520,7 @@ class Game {
       if (!q.alive || !this.esTon(q) || this.teamOf(q.id) === this.teamOf(e.id)) continue;
       { const r = q.resacaCd; if (r != null && r > this.combatTime && r - this.combatTime <= PASIVAS.resacaTon.cd) continue; }   // Seba (05-12): como máximo una vez cada 2 s (si el reloj se reinició en otra ronda, no bloquea)
       q.resacaCd = this.combatTime + PASIVAS.resacaTon.cd;
-      this.heal(q, PASIVAS.resacaTon.cura, q); this.emit({ k: 'resacaTon', x: q.x | 0, y: q.y | 0 });
+      this.heal(q, PASIVAS.resacaTon.cura, q); this.emit({ k: 'resacaTon', o: q.id, x: q.x | 0, y: q.y | 0 });
     }
   }
   tragoTon(p, h) {   // hab 1: primero bebe (0,25 s); después se cura, corre más pero queda confundido; al final eructa y aturde alrededor
@@ -13416,7 +13545,7 @@ class Game {
       if (!e.alive || e.esUnidad || dist(e, p) > H.radio + CONFIG.RADIO_JUGADOR) continue;
       this.aplicarEfecto(e, 'aturdido', { t: H.aturde * k });
     }
-    this.emit({ k: 'eructoTon', x: p.x | 0, y: p.y | 0, r: H.radio, c: k < 1 ? 1 : 0 });
+    this.emit({ k: 'eructoTon', o: p.id, x: p.x | 0, y: p.y | 0, r: H.radio, c: k < 1 ? 1 : 0 });
   }
   vinoTon(own, x, y, r, dur, cds, efecto, kind, espera = 0) {   // poza de vino: al pisarla, cada 0,5 s por héroe (cds compartidos entre las pozas de un mismo lanzamiento)
     const desde = this.combatTime + espera;   // Seba (05-12): la poza de la ulti espera 0,5 s antes de pegar (antes pegaba junto con la botella)
@@ -13430,7 +13559,7 @@ class Game {
           if (!enemigo && !efecto.cura) continue;
           cds[e.id] = ahora + efecto.cada;
           if (enemigo) efecto.enemigo(e, q, z); else this.heal(e, efecto.cura, q);
-          this.emit({ k: 'pisaVinoTon', x: e.x | 0, y: e.y | 0, cura: !enemigo });
+          this.emit({ k: 'pisaVinoTon', o: own, x: e.x | 0, y: e.y | 0, cura: !enemigo });
         }
       } });
   }
@@ -13443,7 +13572,7 @@ class Game {
         this.damage(e, h.dano, this.players.get(own) || p, { tipo: 'mag', desde: z });
         if (!e.esUnidad) { this.aplicarEfecto(e, 'confusoKiro', { t: h.confunde, ton: true }); this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'barrilTon' }); }
       }
-      this.emit({ k: 'barrilTonBum', x: z.x | 0, y: z.y | 0, r: h.radio });
+      this.emit({ k: 'barrilTonBum', o: own, x: z.x | 0, y: z.y | 0, r: h.radio });
     };
     this.zones.push({ id: this.nextId++, kind: 'barrilTon', x: p.x, y: p.y, r: 12, a, t: 5, total: 5, owner: own, recorre: 0, deja: 0,
       tick: (z, dt) => {
@@ -13487,7 +13616,7 @@ class Game {
             else { this.damage(t, H.dano, q, { tipo: 'mag', desde: z, ulti: true }); this.aplicarEfecto(t, 'confusoKiro', { t: H.confunde, ton: true }); }
           }
           this.vinoTon(own, z.x, z.y, H.radioPoza, H.poza, cds, efPoza, 'pozaTon', H.esperaPoza);
-          this.emit({ k: 'botellaTonRompe', x: z.x | 0, y: z.y | 0, r: H.radioImpacto });
+          this.emit({ k: 'botellaTonRompe', o: own, x: z.x | 0, y: z.y | 0, r: H.radioImpacto });
         } });
     }
     this.emit({ k: 'tandaTon', id: own, x: p.x | 0, y: p.y | 0 });
@@ -20985,6 +21114,7 @@ class Renderer {
     if (ev.k === 'slash' && ev.h === 'arkion') { f.k = 'punoArkion'; f.dur = 0.3; }
     if (ev.k === 'slash' && ev.h === 'ikik') { f.k = 'bastonazoIkik'; f.dur = 0.3; }
     if (ev.k === 'slash' && ev.h === 'reuk') { f.k = 'espadazoReuk'; f.dur = 0.36; }   // Reuk: corte propio   // Ikik: golpe de bastón propio   // Arkion (Seba 03-12): puñetazo propio
+    if (/Ton/.test(ev.k) || (ev.k === 'slash' && ev.h === 'ton')) f.simio = this.esSimioTon(ev.id !== undefined ? ev.id : ev.o);   // skin Simio: plátano en vez de vino
     if (ev.k === 'slash' && ev.h === 'ton') { f.k = 'golpeTon'; f.dur = 0.5; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.4, T: 0.4, a: ev.a, tipo: 'botellaTon' }); }   // Ton (Seba 02-12 r2): botellazo propio
     if (ev.k === 'slash' && ev.h === 'hazak') { this.hazakCombo = (this.hazakCombo || 0) + 1; f.lado = this.hazakCombo % 2; f.dur = 0.26; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.26, T: 0.26, a: ev.a, tipo: 'tajoHazak', lado: f.lado }); }   // Hazak (Seba 27-11 r2): tajo cuerpo a cuerpo, alterna cimitarra
     if (ev.k === 'slash' && ev.h === 'kazaro') { this.kazaroCombo = (this.kazaroCombo || 0) + 1; f.lado = this.kazaroCombo % 2; f.dur = 0.26; }   // Kazaro (Seba 28-11): tajo de lanza que alterna de lado, como su hermano Hazak
@@ -21605,7 +21735,7 @@ class Renderer {
   // -------------------------------------------------------- frame principal
   draw(view, info, dt) {
     const { metaById, myId, pred } = info;
-    this._myId = myId;
+    this._myId = myId; this.metaVista = metaById;   // Seba (07-12): para saber la skin de cada jugador
     this.time += dt;
     const g = this.g;
     g.imageSmoothingEnabled = false;
@@ -22414,22 +22544,22 @@ class Renderer {
         continue;
       }
       if (z.kind === 'barrilTon') {   // Ton (Seba r2): barril grande que rueda, con duelas, aros de hierro y vino que salpica
-        const T2 = this.time, y = cy - 9, gi = Math.floor(T2 * 10) % 4, ca = Math.cos(z.a);
+        const T2 = this.time, sim = this.esSimioTon(z.owner), C1 = sim ? PALETA.oro1 : PALETA.magenta1, C2 = sim ? PALETA.oro2 : PALETA.magenta2, y = cy - 9, gi = Math.floor(T2 * 10) % 4, ca = Math.cos(z.a);
         g.globalAlpha = 0.4; this.bolaPixel(cx, cy + 3, 9, PALETA.tinta); g.globalAlpha = 1;
         g.fillStyle = PALETA.tinta; g.fillRect(cx - 9, y - 8, 19, 17); g.fillRect(cx - 8, y - 9, 17, 19);
         g.fillStyle = PALETA.madera1; g.fillRect(cx - 8, y - 7, 17, 15); g.fillRect(cx - 7, y - 8, 15, 17);
         g.fillStyle = PALETA.madera2; for (let i = 0; i < 4; i++) g.fillRect(cx - 7, y - 7 + ((i * 4 + gi) % 16), 15, 1);   // duelas que giran
         g.fillStyle = PALETA.madera0; for (let i = 0; i < 4; i++) g.fillRect(cx - 7, y - 5 + ((i * 4 + gi) % 16), 15, 1);
         g.fillStyle = PALETA.piedra2; g.fillRect(cx - 8, y - 4, 17, 1); g.fillRect(cx - 8, y + 4, 17, 1); g.fillStyle = PALETA.piedra3; g.fillRect(cx - 6, y - 4, 2, 1); g.fillRect(cx - 6, y + 4, 2, 1);   // aros
-        g.fillStyle = PALETA.tinta; g.fillRect(cx - 2, y - 2, 5, 5); g.fillStyle = PALETA.magenta1; g.fillRect(cx - 1, y - 1, 3, 3); g.fillStyle = PALETA.magenta2; g.fillRect(cx - 1, y - 1, 1, 1);   // tapón con vino
-        for (let i = 0; i < 3; i++) { const ph = (T2 * 4 + i / 3) % 1; g.globalAlpha = 1 - ph; g.fillStyle = PALETA.magenta2; g.fillRect(Math.round(cx - ca * (8 + ph * 8) + (i - 1) * 3), Math.round(cy - 2 - Math.sin(Math.PI * ph) * 6), 2, 2); } g.globalAlpha = 1;   // salpica hacia atrás
+        g.fillStyle = PALETA.tinta; g.fillRect(cx - 2, y - 2, 5, 5); g.fillStyle = C1; g.fillRect(cx - 1, y - 1, 3, 3); g.fillStyle = C2; g.fillRect(cx - 1, y - 1, 1, 1);   // tapón con vino
+        for (let i = 0; i < 3; i++) { const ph = (T2 * 4 + i / 3) % 1; g.globalAlpha = 1 - ph; g.fillStyle = C2; g.fillRect(Math.round(cx - ca * (8 + ph * 8) + (i - 1) * 3), Math.round(cy - 2 - Math.sin(Math.PI * ph) * 6), 2, 2); } g.globalAlpha = 1;   // salpica hacia atrás
         continue;
       }
       if (z.kind === 'vinoBarrilTon' || z.kind === 'pozaTon') continue;   // Ton: el vino se dibuja antes, debajo de todo (dibujaVinoTon)
       if (z.kind === 'botellaTon') {   // Ton: botella que vuela girando hacia el héroe, con aviso donde cae
         const k = z.prog, ox = this.gx(z.ox), oy = this.gy(z.oy), x = Math.round(ox + (cx - ox) * k), y = Math.round(oy + (cy - oy) * k - Math.sin(Math.PI * k) * 48) - 8, R = Math.round(z.r * ESC);
-        g.globalAlpha = 0.25 + 0.5 * k; this.ring(cx, cy, R, PALETA.magenta2, 0.7, 2); g.globalAlpha = 0.3 * k; this.discDither(cx, cy, R, PALETA.magenta1, 2, 1); g.globalAlpha = 0.35; this.bolaPixel(Math.round(ox + (cx - ox) * k), Math.round(oy + (cy - oy) * k) + 6, 3, PALETA.tinta); g.globalAlpha = 1;
-        this.botellaTon(x, y, this.time * 12 + z.id, 2);
+        g.globalAlpha = 0.25 + 0.5 * k; this.ring(cx, cy, R, (this.esSimioTon(z.owner) ? PALETA.oro2 : PALETA.magenta2), 0.7, 2); g.globalAlpha = 0.3 * k; this.discDither(cx, cy, R, (this.esSimioTon(z.owner) ? PALETA.oro1 : PALETA.magenta1), 2, 1); g.globalAlpha = 0.35; this.bolaPixel(Math.round(ox + (cx - ox) * k), Math.round(oy + (cy - oy) * k) + 6, 3, PALETA.tinta); g.globalAlpha = 1;
+        if (this.esSimioTon(z.owner)) { const b = this.time * 12 + z.id; this.platanoArmaTon(x - Math.round(Math.cos(b) * 6), y - Math.round(Math.sin(b) * 6), b, 12); } else this.botellaTon(x, y, this.time * 12 + z.id, 2);   // skin Simio: plátano
         continue;
       }
       if (z.kind === 'truequeNymora') {   // Nymora: hechizo del trueque — esfera verde y morada que gira con mariposas
@@ -23479,8 +23609,8 @@ class Renderer {
     if ((p.ik >> 4) & 3) this.statusMarcaIkik(cx, cy, (p.ik >> 4) & 3);   // Ikik: marcas del rey (1 a 3)
     if (p.rk & 512) this.statusVulneraReuk(cx, cy);   // Reuk: vulnerable (+5% de su daño)
     if (p.mi & 4) this.statusMarcaMiller(cx, cy);   // Miller: marcado por la granada
-    if (p.to & 8) this.statusBorrachoTon(cx, cy);
-    if (p.to & 3) this.statusTragoTon(cx, cy);   // Ton: jarro sobre la cabeza mientras dura el trago
+    if (p.to & 8) this.statusBorrachoTon(cx, cy, this.hayTonSimio());
+    if (p.to & 3) this.statusTragoTon(cx, cy, this.esSimioTon(p.id));   // Ton: jarro sobre la cabeza mientras dura el trago
     if (p.ny & 6) this.statusUnionNymora(cx, cy, (p.ny & 4) !== 0);   // Nymora: héroe con Nymora unida (status grande)
     if (p.ny & 8) this.statusConfusoNymora(cx, cy);   // Nymora: confundido
     if (p.zk & 3) this.statusPetroleoZeek(cx, cy, p.zk & 3);
@@ -24980,43 +25110,82 @@ class Renderer {
     for (let u = -3; u <= 3; u++) for (let v = -2; v <= 2; v++) P(u * s, v * s, Math.abs(u) === 2 ? PALETA.piedra2 : (v + 8) % 2 ? PALETA.madera1 : PALETA.madera2);
     P(4 * s, 0, PALETA.magenta1); P(-3 * s, -2 * s, PALETA.madera2);
   }
+  esSimioTon(id) { const m = this.metaVista && id !== undefined && id !== null ? this.metaVista.get(id) : null; return !!(m && m.build && m.build.heroe === 'ton' && m.build.skin === 'simio'); }   // Seba (07-12): skin Simio de Ton
+  hayTonSimio() { if (!this.metaVista) return false; for (const m of this.metaVista.values()) if (m.build && m.build.heroe === 'ton' && m.build.skin === 'simio') return true; return false; }
+  platanoTon(x, y, giro, s) {   // skin Simio: plátano (s = 1 chico, 2 grande) que gira
+    const g = this.g, a0 = giro * 1.2, pts = [];
+    for (let i = 0; i <= 6; i++) { const b = a0 - 1.1 + 2.2 * i / 6; pts.push([Math.round(x + Math.cos(b) * 3 * s), Math.round(y + Math.sin(b) * 3 * s)]); }
+    for (const [px, py] of pts) { g.fillStyle = PALETA.tinta; g.fillRect(px - s, py - s, 2 * s + 1, 2 * s + 1); }
+    pts.forEach(([px, py], i) => { g.fillStyle = i === 0 || i === 6 ? PALETA.madera0 : i % 2 ? PALETA.oro2 : PALETA.oro1; g.fillRect(px - (s > 1 ? 1 : 0), py - (s > 1 ? 1 : 0), s > 1 ? 2 : 1, s > 1 ? 2 : 1); });
+    g.fillStyle = PALETA.pergamino2; g.fillRect(pts[3][0], pts[3][1], 1, 1);   // brillo
+  }
+  platanoArmaTon(x, y, ang, L = 8) {   // Seba r2: el arma del simio — un plátano grande y curvo; (x, y) = el tallo en la mano, ang = hacia dónde apunta la punta
+    const g = this.g, ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa, ny = ca, pts = [];
+    for (let i = 0; i <= L * 2; i++) { const u = i / 2, q = u / L, curva = Math.sin(q * Math.PI) * L * 0.38, w = q < 0.12 || q > 0.88 ? 0 : 1; pts.push([x + ca * u + nx * curva, y + sa * u + ny * curva, w, q]); }
+    for (const [px, py, w] of pts) { g.fillStyle = PALETA.tinta; g.fillRect(Math.round(px) - w - 1, Math.round(py) - w - 1, w * 2 + 3, w * 2 + 3); }
+    for (const [px, py, w, q] of pts) {
+      const X = Math.round(px), Y = Math.round(py);
+      if (q < 0.12) { g.fillStyle = PALETA.madera1; g.fillRect(X, Y, 1, 1); continue; }   // tallo
+      if (q > 0.93) { g.fillStyle = PALETA.madera0; g.fillRect(X, Y, 1, 1); continue; }   // puntita
+      g.fillStyle = PALETA.oro2; g.fillRect(X - w, Y - w, w * 2 + 1, w * 2 + 1);
+      g.fillStyle = PALETA.oro1; g.fillRect(Math.round(px + nx * w), Math.round(py + ny * w), 1, 1);   // sombra en la curva de adentro
+      if (q > 0.35 && q < 0.6) { g.fillStyle = PALETA.pergamino2; g.fillRect(Math.round(px - nx * w), Math.round(py - ny * w), 1, 1); }   // brillo
+    }
+  }
+  racimoTonSimio(x, y, ang, s) {   // skin Simio: racimo de 3 plátanos con el tallo en la mano
+    const g = this.g, ca = Math.cos(ang), sa = Math.sin(ang);
+    for (const d of [-0.5, 0, 0.5]) { const b = ang + d, bx = Math.round(x + Math.cos(b) * 5 * s), by = Math.round(y + Math.sin(b) * 5 * s); this.platanoTon(bx, by, (b + Math.PI) / 1.2, s); }
+    g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = PALETA.madera1; g.fillRect(x, y, 1, 1);   // tallo
+  }
   dibujaTon(p, cx, cy, izq, moviendo, sw, sube) {
-    const g = this.g, T = this.time, to = p.to || 0;
+    const g = this.g, T = this.time, to = p.to || 0, simio = this.esSimioTon(p.id), C1 = simio ? PALETA.oro1 : PALETA.magenta1, C2 = simio ? PALETA.oro2 : PALETA.magenta2;
     let fr = 0; if (moviendo) fr = [1, 0, 2, 0][Math.floor(T * 6) % 4];
     const lx = cx - 13, ly = cy + 8 - 29 - sube, X = (x) => lx + 1 + (izq ? 24 - x : x);
     if (to & 1) {   // Seba r2: el jugador y sus aliados ven el radio del eructo
-      if (this.esAliadoDe(p.id)) { const R = Math.round(HABILIDADES.tragoTon.radio * ESC), lat = Math.floor(T * 6) % 2; g.globalAlpha = 0.16; this.discDither(cx, cy, R, PALETA.magenta2, 2, 1); g.globalAlpha = 0.75; this.ring(cx, cy, R, lat ? PALETA.magenta2 : PALETA.pergamino2, 1, 2); g.globalAlpha = 1; }
+      if (this.esAliadoDe(p.id)) { const R = Math.round(HABILIDADES.tragoTon.radio * ESC), lat = Math.floor(T * 6) % 2; g.globalAlpha = 0.16; this.discDither(cx, cy, R, C2, 2, 1); g.globalAlpha = 0.75; this.ring(cx, cy, R, lat ? C2 : PALETA.pergamino2, 1, 2); g.globalAlpha = 1; }
     }
     if (to & 4) {   // lanzando botellas: aura de vino que gira y burbujas
-      const R = 20 + Math.round(Math.sin(T * 6) * 2); g.globalAlpha = 0.25; this.discDither(cx, cy, R, PALETA.magenta1, 2, Math.floor(T * 8)); g.globalAlpha = 0.85; this.ring(cx, cy, R, PALETA.magenta2, 0.9, 2); g.globalAlpha = 1;
-      for (let i = 0; i < 6; i++) { const b = T * 3 + i * TAU / 6, x = Math.round(cx + Math.cos(b) * R), y = Math.round(cy + Math.sin(b) * R * 0.6); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = i % 2 ? PALETA.magenta2 : PALETA.pergamino2; g.fillRect(x, y, 1, 1); }
-      for (let i = 0; i < 4; i++) { const ph = (T * 1.6 + i / 4) % 1; g.globalAlpha = 1 - ph; this.ring(Math.round(cx + Math.sin(i * 2.3 + T) * 12), Math.round(cy - 10 - ph * 26), 1 + Math.round(ph * 2), PALETA.magenta2, 1, 1); } g.globalAlpha = 1;
+      const R = 20 + Math.round(Math.sin(T * 6) * 2); g.globalAlpha = 0.25; this.discDither(cx, cy, R, C1, 2, Math.floor(T * 8)); g.globalAlpha = 0.85; this.ring(cx, cy, R, C2, 0.9, 2); g.globalAlpha = 1;
+      for (let i = 0; i < 6; i++) { const b = T * 3 + i * TAU / 6, x = Math.round(cx + Math.cos(b) * R), y = Math.round(cy + Math.sin(b) * R * 0.6); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = i % 2 ? C2 : PALETA.pergamino2; g.fillRect(x, y, 1, 1); }
+      for (let i = 0; i < 4; i++) { const ph = (T * 1.6 + i / 4) % 1; g.globalAlpha = 1 - ph; this.ring(Math.round(cx + Math.sin(i * 2.3 + T) * 12), Math.round(cy - 10 - ph * 26), 1 + Math.round(ph * 2), C2, 1, 1); } g.globalAlpha = 1;
     }
-    if (to & 2) for (let i = 1; i <= 3; i++) { const ph = (T * 4 + i / 3) % 1; g.globalAlpha = 0.5 * (1 - ph); this.bolaPixel(cx + (izq ? 1 : -1) * (6 + i * 4), cy + 6 - Math.round(ph * 3), 2, PALETA.magenta1); } g.globalAlpha = 1;   // trago: corre dejando gotas de vino
-    g.drawImage(tonGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
-    { const nx = X(TON_CARA[0]), ny = ly + 1 + TON_CARA[1]; g.fillStyle = Math.floor(T * 3) % 2 ? PALETA.carmesi2 : PALETA.carmesi1; g.fillRect(nx, ny, 1, 1); }   // nariz colorada que late
+    if (to & 2) for (let i = 1; i <= 3; i++) { const ph = (T * 4 + i / 3) % 1; g.globalAlpha = 0.5 * (1 - ph); this.bolaPixel(cx + (izq ? 1 : -1) * (6 + i * 4), cy + 6 - Math.round(ph * 3), 2, C1); } g.globalAlpha = 1;   // trago: corre dejando gotas de vino
+    g.drawImage((simio ? tonSimioGrande(fr) : tonGrande(fr))[izq ? 'izq' : 'der'], lx, ly);
+    if (!simio) { const nx = X(TON_CARA[0]), ny = ly + 1 + TON_CARA[1]; g.fillStyle = Math.floor(T * 3) % 2 ? PALETA.carmesi2 : PALETA.carmesi1; g.fillRect(nx, ny, 1, 1); }   // nariz colorada que late
     const hx = X(TON_MANO[0]), hy = ly + 1 + TON_MANO[1];
-    if (to & 16) {   // Seba r4: bebe — se lleva la botella a la boca, inclinada, y gotea vino
+    if (simio && (to & 16)) {   // skin Simio (Seba r2): igual que el modelo base — levanta el plátano a la boca, inclinado, y se lo come
+      const bx = X(TON_BOCA[0] + 7), by = ly + 1 + TON_BOCA[1] - 2, ph = (T * 3) % 1;
+      this.platanoArmaTon(bx, by, izq ? -0.35 : Math.PI + 0.35, 12);
+      g.fillStyle = PALETA.oro1; g.fillRect(bx + (izq ? -2 : 1), by + 2, 2, 3 + Math.round(ph * 2)); g.fillStyle = PALETA.oro2; g.fillRect(bx + (izq ? -3 : 3), by + 1, 1, 3);   // cáscara que cuelga
+      g.fillStyle = PALETA.pergamino2; g.fillRect(X(TON_BOCA[0]), ly + 1 + TON_BOCA[1] + 1 + Math.round(ph * 6), 1, 1); g.fillRect(X(TON_BOCA[0] - 1), ly + 1 + TON_BOCA[1] + 3 + Math.round(((ph + 0.5) % 1) * 5), 1, 1);   // pedacitos
+    } else if (to & 16) {   // Seba r4: bebe — se lleva la botella a la boca, inclinada, y gotea vino
       const bx = X(TON_BOCA[0] + 2), by = ly + 1 + TON_BOCA[1] - 3, ph = (T * 3) % 1;
       g.fillStyle = PALETA.tinta; g.fillRect(bx - 1, by - 1, 9, 5); g.fillStyle = PALETA.bosque1; g.fillRect(bx, by, 7, 3); g.fillStyle = PALETA.bosque2; g.fillRect(bx + 1, by, 3, 1); g.fillStyle = PALETA.pergamino1; g.fillRect(bx + 3, by + 1, 2, 1);
-      g.fillStyle = PALETA.magenta2; g.fillRect(X(TON_BOCA[0]), ly + 1 + TON_BOCA[1] + 1 + Math.round(ph * 6), 1, 2); g.fillRect(X(TON_BOCA[0] - 1), ly + 1 + TON_BOCA[1] + 3 + Math.round(((ph + 0.5) % 1) * 5), 1, 1);   // gotas de vino
-      for (let i = 0; i < 2; i++) { const q = (T * 1.8 + i / 2) % 1; g.globalAlpha = 1 - q; this.ring(X(TON_BOCA[0] + 1) + i * 3, Math.round(ly - q * 10), 1 + Math.round(q * 2), PALETA.magenta2, 1, 1); } g.globalAlpha = 1;
+      g.fillStyle = C2; g.fillRect(X(TON_BOCA[0]), ly + 1 + TON_BOCA[1] + 1 + Math.round(ph * 6), 1, 2); g.fillRect(X(TON_BOCA[0] - 1), ly + 1 + TON_BOCA[1] + 3 + Math.round(((ph + 0.5) % 1) * 5), 1, 1);   // gotas de vino
+      for (let i = 0; i < 2; i++) { const q = (T * 1.8 + i / 2) % 1; g.globalAlpha = 1 - q; this.ring(X(TON_BOCA[0] + 1) + i * 3, Math.round(ly - q * 10), 1 + Math.round(q * 2), C2, 1, 1); } g.globalAlpha = 1;
     } else if (sw && sw.t > 0 && sw.tipo === 'botellaTon') {   // Seba r3: tonelazo — sube el tonel por encima de la cabeza y lo baja de golpe hacia adelante, salpicando vino
       const k = 1 - sw.t / (sw.T || 0.3), dir = izq ? -1 : 1, fase = Math.min(1, k * 1.6);
       const b = (izq ? Math.PI : 0) + dir * (-2.1 + 2.6 * fase * fase), d = 12;
       const bx = Math.round(hx - dir * 3 + Math.cos(b) * d), by = Math.round(hy - 4 + Math.sin(b) * d);
-      if (fase > 0.4) { g.globalAlpha = 0.7; for (let i = 1; i <= 5; i++) { const bb = b - dir * i * 0.22; g.fillStyle = i % 2 ? PALETA.magenta2 : PALETA.magenta1; g.fillRect(Math.round(hx - dir * 3 + Math.cos(bb) * (d + 2)), Math.round(hy - 4 + Math.sin(bb) * (d + 2)), 2, 2); } g.globalAlpha = 1; }   // estela de vino
-      this.tonelTon(bx, by, b + Math.PI / 2, 1);
-      if (fase >= 1) for (let i = 0; i < 6; i++) { const q = (k - 0.62) / 0.38, ang = (izq ? Math.PI : 0) - dir * (0.3 + i * 0.35), dd = 3 + q * 14; g.fillStyle = i % 2 ? PALETA.magenta2 : PALETA.pergamino2; g.fillRect(Math.round(bx + Math.cos(ang) * dd), Math.round(by + Math.sin(ang) * dd + q * q * 10), 2, 2); }   // chorros de vino al pegar
-    } else if (to & 4) this.botellaTon(hx, hy - 12, 0, 1);   // botella en alto
+      if (fase > 0.4) { g.globalAlpha = 0.7; for (let i = 1; i <= 5; i++) { const bb = b - dir * i * 0.22; g.fillStyle = i % 2 ? C2 : C1; g.fillRect(Math.round(hx - dir * 3 + Math.cos(bb) * (d + 2)), Math.round(hy - 4 + Math.sin(bb) * (d + 2)), 2, 2); } g.globalAlpha = 1; }   // estela de vino
+      if (simio) this.platanoArmaTon(bx - Math.round(Math.cos(b) * 5), by - Math.round(Math.sin(b) * 5), b, 12); else this.tonelTon(bx, by, b + Math.PI / 2, 1);   // skin Simio: el plátano gira con el golpe
+      if (fase >= 1) for (let i = 0; i < 6; i++) { const q = (k - 0.62) / 0.38, ang = (izq ? Math.PI : 0) - dir * (0.3 + i * 0.35), dd = 3 + q * 14; g.fillStyle = i % 2 ? C2 : PALETA.pergamino2; g.fillRect(Math.round(bx + Math.cos(ang) * dd), Math.round(by + Math.sin(ang) * dd + q * q * 10), 2, 2); }   // chorros de vino al pegar
+    } else if (to & 4) { if (simio) this.platanoArmaTon(hx, hy - 2, -Math.PI / 2, 12); else this.botellaTon(hx, hy - 12, 0, 1); }   // botella (o plátano) en alto
+    else if (simio) this.platanoArmaTon(hx, hy + 2, -Math.PI / 2 + (izq ? -0.35 : 0.35), 12);   // skin Simio: plátano grande en la mano, hacia arriba
     else this.tonelTon(hx, hy - 3, Math.PI / 2, 1);   // Seba r3: el tonel en la mano
-    if (to & 1) for (let i = 0; i < 3; i++) { const ph = (T * 1.5 + i / 3) % 1; g.globalAlpha = 0.8 * (1 - ph); this.ring(Math.round(cx + Math.sin(T * 3 + i * 2) * 6), Math.round(ly - 2 - ph * 12), 1 + Math.round(ph * 2), PALETA.magenta2, 1, 1); } g.globalAlpha = 1;   // burbujas: va a eructar
+    if (to & 1) for (let i = 0; i < 3; i++) { const ph = (T * 1.5 + i / 3) % 1; g.globalAlpha = 0.8 * (1 - ph); this.ring(Math.round(cx + Math.sin(T * 3 + i * 2) * 6), Math.round(ly - 2 - ph * 12), 1 + Math.round(ph * 2), C2, 1, 1); } g.globalAlpha = 1;   // burbujas: va a eructar
   }
   dibujaVinoTon(zonas) {   // Seba r2: vino caricaturesco morado-rosado, dibujado primero para que no tape el barril ni las botellas
     const g = this.g, T = this.time;
     for (const z of zonas) {
       if (z.kind !== 'vinoBarrilTon' && z.kind !== 'pozaTon') continue;
       const cx = this.gx(z.x), cy = this.gy(z.y), grande = z.kind === 'pozaTon', R = Math.round(z.r * ESC * (grande ? 1 : 0.75)), k = z.prog, al = k > 0.8 ? (1 - k) / 0.2 : 1;
+      if (this.esSimioTon(z.owner)) {   // skin Simio: puré de plátano amarillo con cáscaras
+        const R2 = R + 2;   // Seba r2: un poco más grande (el amarillo sobre el pasto se ve más chico que el vino)
+        g.globalAlpha = 0.6 * al; this.bolaPixel(cx, cy, R2 + 1, PALETA.tinta); g.globalAlpha = 0.8 * al; this.bolaPixel(cx, cy, R2, PALETA.oro1); g.globalAlpha = 0.7 * al; this.bolaPixel(cx - 1, cy - 1, Math.max(1, R2 - 3), PALETA.oro2);
+        g.globalAlpha = al; this.platanoTon(cx + Math.round(R2 * 0.2), cy - 1, (z.id % 4) + 0.5, 1); if (grande) this.platanoTon(cx - Math.round(R2 * 0.45), cy + 2, (z.id % 3) + 2.5, 1);
+        g.globalAlpha = 0.9 * al; g.fillStyle = PALETA.pergamino2; g.fillRect(cx - Math.round(R / 2), cy - Math.round(R / 2), 2, 1); g.globalAlpha = 1; continue;
+      }
       g.globalAlpha = 0.5 * al; this.bolaPixel(cx, cy, R + 1, PALETA.tinta);
       g.globalAlpha = 0.65 * al; this.bolaPixel(cx, cy, R, PALETA.magenta1); g.globalAlpha = 0.5 * al; this.bolaPixel(cx - 1, cy - 1, Math.max(1, R - 3), PALETA.magenta2);
       g.globalAlpha = 0.9 * al; g.fillStyle = PALETA.pergamino2; g.fillRect(cx - Math.round(R / 2), cy - Math.round(R / 2), 2, 1); g.fillRect(cx - Math.round(R / 2) + 3, cy - Math.round(R / 2) + 1, 1, 1);   // brillo caricaturesco
@@ -25024,7 +25193,8 @@ class Renderer {
     }
     g.globalAlpha = 1;
   }
-  statusTragoTon(cx, cy) {   // Seba r5: jarro de madera con vino que rebalsa, sobre la cabeza de Ton (lo ven todos)
+  statusTragoTon(cx, cy, simio) {
+    if (simio) { const g = this.g, T = this.time, y = cy - 56 + Math.round(Math.sin(T * 4)); g.globalAlpha = 0.35 + 0.15 * Math.sin(T * 6); this.bolaPixel(cx, y, 9, PALETA.oro2); g.globalAlpha = 1; this.platanoArmaTon(cx - 6, y + 4, -0.5, 13); return; }   // skin Simio (Seba r2): un plátano sobre la cabeza   // Seba r5: jarro de madera con vino que rebalsa, sobre la cabeza de Ton (lo ven todos)
     const g = this.g, T = this.time, x = cx - 5, y = cy - 60 + Math.round(Math.sin(T * 4) * 1);
     g.globalAlpha = 0.35 + 0.15 * Math.sin(T * 6); this.bolaPixel(cx, y + 5, 9, PALETA.magenta2); g.globalAlpha = 1;   // brillo para que se note
     g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 11, 13); g.fillRect(x + 9, y + 2, 4, 7);
@@ -25034,8 +25204,9 @@ class Renderer {
     g.fillStyle = PALETA.magenta1; g.fillRect(x, y, 9, 2); g.fillStyle = PALETA.magenta2; g.fillRect(x + 1, y, 3, 1); g.fillStyle = PALETA.pergamino2; g.fillRect(x + 2, y, 1, 1);   // vino arriba
     const ph = (T * 2) % 1; g.fillStyle = PALETA.magenta2; g.fillRect(x - 1, y + 2 + Math.round(ph * 8), 1, 2);   // gota que rebalsa
   }
-  statusBorrachoTon(cx, cy) {   // confundido por Ton: burbujas de vino y una botellita que gira sobre la cabeza
+  statusBorrachoTon(cx, cy, simio) {   // confundido por Ton: burbujas de vino y una botellita que gira sobre la cabeza (skin Simio: plátano)
     const g = this.g, T = this.time;
+    if (simio) { for (let i = 0; i < 3; i++) { const b = T * 3 + i * TAU / 3; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.oro1; g.fillRect(Math.round(cx + Math.cos(b) * 9), Math.round(cy - 26 + Math.sin(b) * 3), 2, 2); } this.platanoTon(cx, cy - 33, T * 6, 1); return; }
     for (let i = 0; i < 3; i++) { const b = T * 3 + i * TAU / 3; g.fillStyle = i % 2 ? PALETA.magenta2 : PALETA.magenta1; g.fillRect(Math.round(cx + Math.cos(b) * 9), Math.round(cy - 26 + Math.sin(b) * 3), 2, 2); }
     this.botellaTon(cx, cy - 33, T * 6, 1);
   }
@@ -27755,15 +27926,15 @@ class Renderer {
           g.globalAlpha = 0.5 * (1 - t); this.bolaPixel(Math.round(x - ca * 3), Math.round(y - 4 - t * 8), 3 + Math.round(t * 3), PALETA.piedra2); g.globalAlpha = 1; break; }
         case 'golpeTon': {   // Ton (Seba r3): salpicón de vino del tonelazo — gotas que saltan y caen, charquito y burbujas
           const R = Math.round((f.r || 60) * ESC), a = f.a || 0, x0 = Math.round(cx + Math.cos(a) * R * 0.7), y0 = Math.round(cy - 4 + Math.sin(a) * R * 0.7);
-          g.globalAlpha = (1 - t) * 0.7; this.bolaPixel(x0, y0 + 6, Math.round(4 + t * 6), PALETA.magenta1); g.globalAlpha = (1 - t) * 0.6; this.bolaPixel(x0 - 1, y0 + 5, Math.round(2 + t * 4), PALETA.magenta2);
-          for (let i = 0; i < 12; i++) { const b = a - 1.4 + 2.8 * i / 11, v = 8 + (i % 3) * 5, x = Math.round(x0 + Math.cos(b) * v * t), y = Math.round(y0 + Math.sin(b) * v * t * 0.6 - Math.sin(Math.PI * t) * (8 + (i % 4) * 3) + t * t * 6); g.globalAlpha = 1 - t * 0.8; g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = i % 3 === 0 ? PALETA.pergamino2 : i % 2 ? PALETA.magenta2 : PALETA.magenta1; g.fillRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
-          g.globalAlpha = 1 - t; this.ring(x0, y0, Math.round(3 + t * 9), PALETA.magenta2, 1, 1); g.globalAlpha = 1; break; }
+          g.globalAlpha = (1 - t) * 0.7; this.bolaPixel(x0, y0 + 6, Math.round(4 + t * 6), (f.simio ? PALETA.oro1 : PALETA.magenta1)); g.globalAlpha = (1 - t) * 0.6; this.bolaPixel(x0 - 1, y0 + 5, Math.round(2 + t * 4), (f.simio ? PALETA.oro2 : PALETA.magenta2));
+          for (let i = 0; i < 12; i++) { const b = a - 1.4 + 2.8 * i / 11, v = 8 + (i % 3) * 5, x = Math.round(x0 + Math.cos(b) * v * t), y = Math.round(y0 + Math.sin(b) * v * t * 0.6 - Math.sin(Math.PI * t) * (8 + (i % 4) * 3) + t * t * 6); g.globalAlpha = 1 - t * 0.8; g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = i % 3 === 0 ? PALETA.pergamino2 : i % 2 ? (f.simio ? PALETA.oro2 : PALETA.magenta2) : (f.simio ? PALETA.oro1 : PALETA.magenta1); g.fillRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
+          g.globalAlpha = 1 - t; this.ring(x0, y0, Math.round(3 + t * 9), (f.simio ? PALETA.oro2 : PALETA.magenta2), 1, 1); g.globalAlpha = 1; break; }
         case 'recargaMiller': { g.globalAlpha = 1 - t; const y = cy - 30 - Math.round(t * 8); g.fillStyle = PALETA.tinta; g.fillRect(cx - 2, y - 1, 5, 8); g.fillStyle = PALETA.oro2; g.fillRect(cx - 1, y, 3, 6); g.globalAlpha = 1; break; }   // Miller: recarga una bala
         case 'granadaMillerBum': { const R = Math.round((f.r || 70) * ESC); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.4 + t * 0.6)), PALETA.pergamino2, 1, 3); this.discDither(cx, cy - Math.round(t * 6), Math.round(R * (0.3 + t * 0.6)), PALETA.piedra2, 2, 1); for (let i = 0; i < 8; i++) { const b = i * TAU / 8; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.antorcha; g.fillRect(Math.round(cx + Math.cos(b) * R * t), Math.round(cy + Math.sin(b) * R * t * 0.7), 2, 2); } g.globalAlpha = 1; break; }
-        case 'eructoTon': { const R = Math.round((f.r || 95) * ESC); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.3 + t * 0.7)), PALETA.magenta2, 1, 3); this.ring(cx, cy, Math.round(R * (0.2 + t * 0.6)), PALETA.pergamino2, 0.8, 1); g.globalAlpha = 1; break; }   // Ton: eructo que aturde
-        case 'barrilTonBum': case 'botellaTonRompe': { const R = Math.round((f.r || 40) * ESC); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.4 + t * 0.6)), PALETA.magenta2, 1, 2); for (let i = 0; i < 8; i++) { const b = i * TAU / 8; g.fillStyle = i % 2 ? PALETA.magenta2 : PALETA.bosque2; g.fillRect(Math.round(cx + Math.cos(b) * R * t), Math.round(cy - 4 + Math.sin(b) * R * t * 0.7 - Math.sin(Math.PI * t) * 6), 2, 2); } g.globalAlpha = 1; break; }   // Ton: estalla el barril o la botella
+        case 'eructoTon': { const R = Math.round((f.r || 95) * ESC); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.3 + t * 0.7)), (f.simio ? PALETA.oro2 : PALETA.magenta2), 1, 3); this.ring(cx, cy, Math.round(R * (0.2 + t * 0.6)), PALETA.pergamino2, 0.8, 1); g.globalAlpha = 1; break; }   // Ton: eructo que aturde
+        case 'barrilTonBum': case 'botellaTonRompe': { const R = Math.round((f.r || 40) * ESC); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.4 + t * 0.6)), (f.simio ? PALETA.oro2 : PALETA.magenta2), 1, 2); for (let i = 0; i < 8; i++) { const b = i * TAU / 8; g.fillStyle = i % 2 ? (f.simio ? PALETA.oro2 : PALETA.magenta2) : PALETA.bosque2; g.fillRect(Math.round(cx + Math.cos(b) * R * t), Math.round(cy - 4 + Math.sin(b) * R * t * 0.7 - Math.sin(Math.PI * t) * 6), 2, 2); } g.globalAlpha = 1; break; }   // Ton: estalla el barril o la botella
         case 'resacaTon': case 'tragoTon': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.bosque2; const y = cy - 22 - Math.round(t * 10); g.fillRect(cx - 1, y - 3, 3, 7); g.fillRect(cx - 3, y - 1, 7, 3); g.globalAlpha = 1; break; }   // Ton: se cura
-        case 'pisaVinoTon': { g.globalAlpha = 1 - t; g.fillStyle = f.cura ? PALETA.bosque2 : PALETA.magenta2; for (let i = 0; i < 4; i++) g.fillRect(cx - 5 + i * 3, cy + 2 - Math.round(t * 6) - (i % 2) * 2, 2, 2); g.globalAlpha = 1; break; }
+        case 'pisaVinoTon': { g.globalAlpha = 1 - t; g.fillStyle = f.cura ? PALETA.bosque2 : (f.simio ? PALETA.oro2 : PALETA.magenta2); for (let i = 0; i < 4; i++) g.fillRect(cx - 5 + i * 3, cy + 2 - Math.round(t * 6) - (i % 2) * 2, 2, 2); g.globalAlpha = 1; break; }
         case 'rodadaMillerSale': case 'rodadaMillerFin': case 'granadaMillerLanza': case 'apuntaMillerIni': case 'barrilTonLanza': case 'canalTonIni': case 'tandaTon': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(3 + t * 10), PALETA.pergamino2, 0.8, 1); g.globalAlpha = 1; break; }
         case 'frenaMuroNymora': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(3 + t * 10), PALETA.vacio2, 0.9, 2); for (let i = 0; i < 5; i++) { const b = i * TAU / 5 + t * 3; g.fillStyle = i % 2 ? PALETA.bosque2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * (3 + t * 10)), Math.round(cy - 8 + Math.sin(b) * (3 + t * 8)), 2, 2); } g.globalAlpha = 1; break; }   // Nymora: algo se frenó en su muro
         case 'curaNymora': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.bosque2; const y = cy - 18 - Math.round(t * 10); g.fillRect(cx - 1, y - 3, 3, 7); g.fillRect(cx - 3, y - 1, 7, 3); g.globalAlpha = 1; break; }   // Nymora: cura de la mariposa
@@ -29096,7 +29267,7 @@ const imgArma = (key, escala = 2) => url(`a:${key}:${escala}`, () => iconoArma(k
 const imgCara = (heroe, color = 0, escala = 2) => url(`c:${heroe}:${color}:${escala}`, () => caraHeroe(heroe, color), escala);
 const imgRetrato = (look, arma, escala = 3) => url(`r:${JSON.stringify(look)}:${arma}:${escala}`, () => retrato(look, arma), escala);
 const retratoDe = (p, escala = 3) => imgRetrato(lookDe(p.build, p.colorIdx), armaSprite(p.build), escala);
-const retratoHeroe = (k, color, escala = 3) => imgRetrato(lookDe({ heroe: k, niv: [1, 1, 1] }, color), HEROES[k].arma, escala);
+const retratoHeroe = (k, color, escala = 3, skin) => imgRetrato(lookDe({ heroe: k, niv: [1, 1, 1], skin }, color), HEROES[k].arma, escala);
 const nombreHeroe = (b) => b.heroe ? HEROES[b.heroe].nombre : 'Sin héroe';
 
 // ------------------------------------------------------------ utilidades UI
@@ -29217,7 +29388,7 @@ function handleRemote(peerId, msg) {
   let err = null;
   switch (msg.t) {
     case 'in': if (g.phase === 'combat' || g.phase === 'countdown') g.setInput(peerId, msg); break;
-    case 'pick': err = g.pick(peerId, msg.key); break;
+    case 'pick': err = g.pick(peerId, msg.key, msg.skin); break;
     case 'ban': err = g.ban(peerId, msg.key); break;
     case 'subir': err = g.subir(peerId, msg.slot); break;
     case 'ready': g.setReady(peerId, msg.v); break;
@@ -29229,7 +29400,7 @@ function act(msg) {
   if (!isAuth()) { if (S.client) S.client.send(msg); return; }
   const g = S.game;
   let err = null;
-  if (msg.t === 'pick') err = g.pick(S.myId, msg.key);
+  if (msg.t === 'pick') err = g.pick(S.myId, msg.key, msg.skin);
   if (msg.t === 'ban') err = g.ban(S.myId, msg.key);
   if (msg.t === 'subir') err = g.subir(S.myId, msg.slot);
   if (msg.t === 'ready') g.setReady(S.myId, msg.v);
@@ -29798,9 +29969,16 @@ function renderDraft() {
   }).join('');
   // Ficha (solo se reconstruye si cambia el héroe que miras: así no se pierde lo que estabas leyendo)
   const kv = S.verDraft;
-  if ($('dr-card').dataset.h !== kv || $('dr-card').dataset.c !== String(me.colorIdx)) {
-    $('dr-card').innerHTML = fichaHtml(kv, me.colorIdx, false);
-    $('dr-card').dataset.h = kv; $('dr-card').dataset.c = String(me.colorIdx); $('dr-card').scrollTop = 0;
+  const dkv = duenos.get(kv), skinVer = (dkv ? dkv.build.skin : skinElegida(kv)) || 'base';   // Seba (07-12): skin que se está mirando
+  if ($('dr-card').dataset.h !== kv || $('dr-card').dataset.c !== String(me.colorIdx) || $('dr-card').dataset.s !== skinVer) {
+    const mismo = $('dr-card').dataset.h === kv, sc = $('dr-card').scrollTop;
+    $('dr-card').innerHTML = fichaHtml(kv, me.colorIdx, false, skinVer);
+    $('dr-card').dataset.h = kv; $('dr-card').dataset.c = String(me.colorIdx); $('dr-card').dataset.s = skinVer; $('dr-card').scrollTop = mismo ? sc : 0;
+    if (SKINS[kv] && !dkv) {   // botoncito «Skins» al lado del retrato
+      const top = $('dr-card').querySelector('.fi-top'), bt = document.createElement('button');
+      bt.className = 'btn small fi-skins'; bt.textContent = 'Skins'; bt.onclick = () => abrirSkins(kv, me.colorIdx);
+      top.appendChild(bt);
+    }
   }
   const dk = duenos.get(kv), bk = baneados.get(kv), ak = ac0(kv);
   for (const lock of [$('dr-lock'), $('drm-lock')]) {
@@ -29817,6 +29995,20 @@ function renderDraft() {
 }
 const selVentana = () => matchMedia('(max-width: 899px), (hover: none) and (pointer: coarse)').matches;   // V9.8: en celular la ficha va en una ventana
 function cerrarDrModal() { $('dr-modal').classList.add('hidden'); $('drm-cuerpo').dataset.h = ''; }
+
+// Seba (07-12): ventana de skins — muestra las disponibles; al tocar una se elige y se cierra
+function abrirSkins(k, colorIdx) {
+  let ov = $('skin-ov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'skin-ov'; ov.className = 'skin-ov'; document.body.appendChild(ov); ov.onclick = (e) => { if (e.target === ov) ov.hidden = true; }; }
+  const sel = skinElegida(k) || 'base';
+  ov.innerHTML = `<div class="skin-caja panel"><div class="skin-t">Skins · ${esc(HEROES[k].nombre)}</div><div class="skin-lista">` +
+    SKINS[k].map(s => skinLibre(k, s.k) ? `<button class="skin-op${s.k === sel ? ' sel' : ''}" data-sk="${s.k}"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span></button>`
+      : `<div class="skin-op bloq"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span><span class="sk-bl">Bloqueada · se desbloquea con un código en Héroes</span></div>`).join('') +
+    `</div><button class="btn small skin-x">Cerrar</button></div>`;
+  ov.querySelectorAll('.skin-op').forEach(b => { b.onclick = () => { S.skinDraft = Object.assign({}, S.skinDraft, { [k]: b.dataset.sk }); ov.hidden = true; renderDraft(); }; });
+  ov.querySelector('.skin-x').onclick = () => { ov.hidden = true; };
+  ov.hidden = false;
+}
 
 // ------------------------------------------------------------ ficha detallada y matchups
 const UMBRAL_FUERTE = 60, UMBRAL_DEBIL = 40;
@@ -29901,7 +30093,7 @@ for (const id of ['dr-picks', 'dr-bans']) {
   el.addEventListener('keydown', (e) => { const s = e.target.closest('[data-h]'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrirFicha(s.dataset.h); } });
 }
 // Contenido de la ficha de un héroe (ventana de la ficha y panel derecho de la selección)
-function fichaHtml(k, colorIdx = 0, conId = true) {
+function fichaHtml(k, colorIdx = 0, conId = true, skin) {
   const h = HEROES[k];
   const P = PASIVAS[h.pasiva];
   const habs = h.habs.map((hk, i) => {
@@ -29917,7 +30109,7 @@ function fichaHtml(k, colorIdx = 0, conId = true) {
       <div class="mu-fila"><span class="mu-t">Parejo con</span>${mu.parejo.map(x => chip(x, 'p')).join('') || '<span class="mu-nada">—</span>'}</div>
       <p class="fi-nota">% de duelos que gana, medido con bots (${MATCHUPS_INFO.duelos} por pareja). Es una guía: un jugador que apunta bien cambia los números.</p>` : '';
   // Seba (05-11): dos columnas (en el celular apaisado se ven lado a lado: datos a la izquierda, habilidades a la derecha)
-  return `<div class="fi-cols"><div class="fi-izq"><div class="fi-top"><img alt="" src="${retratoHeroe(k, colorIdx, 4)}">
+  return `<div class="fi-cols"><div class="fi-izq"><div class="fi-top"><img alt="" src="${retratoHeroe(k, colorIdx, 4, skin)}">
       <div><h3 ${conId ? 'id="fi-nombre"' : ''}>${esc(h.nombre)}</h3><div class="hr">${esc(h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<p class="fi-desc">${esc(h.desc)}</p>` : ''}</div></div>
     <div class="heroe fi-stats">${statsHtml(h)}</div>
     <div class="fi-sec">Ataque básico</div><p class="fi-at">${esc(textoAtaque(h))}</p>
@@ -30374,7 +30566,7 @@ $('b-practice').onclick = startPractice;
 $('fi-cerrar').onclick = cerrarFicha;
 $('ficha').addEventListener('click', (e) => { if (e.target.id === 'ficha') cerrarFicha(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fichaAbierta) cerrarFicha(); });
-$('fi-elegir').onclick = () => { if (fichaAbierta && HEROES[fichaAbierta]) { act({ t: $('fi-elegir').dataset.ban ? 'ban' : 'pick', key: fichaAbierta }); cerrarFicha(); } };
+$('fi-elegir').onclick = () => { if (fichaAbierta && HEROES[fichaAbierta]) { act({ t: $('fi-elegir').dataset.ban ? 'ban' : 'pick', key: fichaAbierta, skin: skinElegida(fichaAbierta) }); cerrarFicha(); } };
 // Seba (29-10): draft libre o con baneos (contra bots se recuerda; en la sala lo elige el anfitrión)
 S.draftModo = lsGet('lola-draft') === 'ban' ? 'ban' : 'libre';
 const pintarDraftModo = () => { const b = $('b-draftmodo'); b.textContent = S.draftModo === 'ban' ? 'Draft: con baneos' : 'Draft: libre'; b.classList.toggle('gold', S.draftModo === 'ban'); b.setAttribute('aria-pressed', S.draftModo === 'ban'); };
@@ -30414,7 +30606,7 @@ $('dr-roster').addEventListener('click', (e) => { const b = e.target.closest('[d
 $('drm-x').onclick = cerrarDrModal;
 $('dr-modal').addEventListener('click', (e) => { if (e.target === $('dr-modal')) cerrarDrModal(); });
 $('drm-lock').onclick = () => { const k = S.verDraft; if (k && HEROES[k]) { act({ t: $('drm-lock').dataset.ban ? 'ban' : 'pick', key: k }); cerrarDrModal(); } };
-$('dr-lock').onclick = () => { const k = S.verDraft; if (k && HEROES[k]) act({ t: $('dr-lock').dataset.ban ? 'ban' : 'pick', key: k }); };
+$('dr-lock').onclick = () => { const k = S.verDraft; if (k && HEROES[k]) act({ t: $('dr-lock').dataset.ban ? 'ban' : 'pick', key: k, skin: skinElegida(k) }); };
 $('b-1v1').onclick = () => startEquipos(1);
 $('b-2v2').onclick = () => startEquipos(2);
 $('b-3v3').onclick = () => startEquipos(3);
@@ -30999,6 +31191,21 @@ function abrirPatch() {
 $('b-patch').onclick = abrirPatch;
 $('b-patch-volver').onclick = () => showScreen('scr-home');
 $('b-col-matriz').onclick = abrirMatriz;
+// Seba (07-12): Redimir código (en Héroes) — desbloquea skins hasta cerrar el juego
+$('b-col-codigo').onclick = () => {
+  let ov = $('cod-ov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'cod-ov'; ov.className = 'skin-ov'; document.body.appendChild(ov); ov.onclick = (e) => { if (e.target === ov) ov.hidden = true; }; }
+  ov.innerHTML = `<div class="skin-caja panel"><div class="skin-t">Redimir código</div><div class="cod-fila"><input id="cod-in" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="Código"><button class="btn small gold" id="cod-ok">Redimir</button></div><div class="cod-msg" id="cod-msg"></div><button class="btn small skin-x">Cerrar</button></div>`;
+  const ir = () => {
+    const c = $('cod-in').value.trim(), m = $('cod-msg'), lista = Object.prototype.hasOwnProperty.call(CODIGOS_SKIN, c) ? CODIGOS_SKIN[c] : null;
+    if (!lista) { m.className = 'cod-msg mal'; m.textContent = 'Código inválido'; return; }
+    for (const [h, sk] of lista) skinsLibres.add(h + ':' + sk);
+    m.className = 'cod-msg ok'; m.textContent = 'Desbloqueaste: ' + lista.map(([h, sk]) => `${HEROES[h].nombre} ${SKINS[h].find(x => x.k === sk).nombre}`).join(', ');
+  };
+  $('cod-ok').onclick = ir; $('cod-in').onkeydown = (e) => { if (e.key === 'Enter') ir(); };
+  ov.querySelector('.skin-x').onclick = () => { ov.hidden = true; };
+  ov.hidden = false; setTimeout(() => $('cod-in').focus(), 30);
+};
 $('b-col-volver').onclick = () => showScreen('scr-home');
 $('col-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) abrirFicha(b.dataset.h); });
 window.addEventListener('keydown', (e) => {
