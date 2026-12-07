@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.7</title>
+<title>LOLA V16.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1202,7 +1202,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.7</p>
+        <p class="sub version">LOLA V16.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -30610,7 +30610,7 @@ $('b-matriz').onclick = abrirMatriz;
 $('dr-roster').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) { S.verDraft = b.dataset.h; if (selVentana()) $('dr-modal').classList.remove('hidden'); renderDraft(); } });
 $('drm-x').onclick = cerrarDrModal;
 $('dr-modal').addEventListener('click', (e) => { if (e.target === $('dr-modal')) cerrarDrModal(); });
-$('drm-lock').onclick = () => { const k = S.verDraft; if (k && HEROES[k]) { act({ t: $('drm-lock').dataset.ban ? 'ban' : 'pick', key: k }); cerrarDrModal(); } };
+$('drm-lock').onclick = () => { const k = S.verDraft; if (k && HEROES[k]) { act({ t: $('drm-lock').dataset.ban ? 'ban' : 'pick', key: k, skin: skinElegida(k) }); cerrarDrModal(); } };
 $('dr-lock').onclick = () => { const k = S.verDraft; if (k && HEROES[k]) act({ t: $('dr-lock').dataset.ban ? 'ban' : 'pick', key: k, skin: skinElegida(k) }); };
 $('b-1v1').onclick = () => startEquipos(1);
 $('b-2v2').onclick = () => startEquipos(2);
