@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.1</title>
+<title>LOLA V16.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -799,6 +799,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .col-casa.renegados .col-h { background: var(--carm1); box-shadow: inset 0 -3px 0 var(--carm0); }
 .col-casa .col-t { text-shadow: 2px 2px 0 var(--tinta); }
 .col-acc { display: flex; justify-content: center; }
+.tb-cara { width: 30px; height: 28px; image-rendering: pixelated; vertical-align: middle; margin: -4px 6px -4px 0; }
 /* Seba (30-10): aviso de kill con caras 8 bit */
 #feed .fi.kf { display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: rgba(26, 20, 36, 0.75); }
 #feed .fi.kf.yo { box-shadow: inset 0 -2px 0 var(--oro2); }
@@ -1180,7 +1181,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.1</p>
+        <p class="sub version">LOLA V16.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1449,6 +1450,7 @@ const CONFIG = {
   // ---- Tiempos (segundos) ----
   TIEMPO_MEJORAS: 25,
   TIEMPO_CUENTA_REGRESIVA: 3,
+  TIEMPO_PICKS_LISTOS: 4,   // Seba (07-12): pausa con los picks a la vista antes de la partida
   TIEMPO_COMBATE: 90,
   TORMENTA_EMPIEZA: 50,
   TIEMPO_RESULTADOS: 6,
@@ -1479,7 +1481,7 @@ const CONFIG = {
     reaparecer: { base: 3, porMinuto: 1, max: 10 },
     // Muros de roca (círculos [x, y, r]; se reflejan en x y en y). Frenan cuerpos y proyectiles como las rocas del Volcán.
     anillo: { r: 158, roca: 24, angulos: [30, 45, 60, 120, 135, 150] },   // la cumbre: abierta al este y al oeste
-    paso: { abre: 170, aviso: 5,   /* Seba (07-12): 40 s antes (3:30 → 2:50) */   // Seba (05-12): las rocas tiemblan 5 s y explotan
+    paso: { abre: 170, aviso: 3.75,   /* Seba (07-12): 40 s antes (3:30 → 2:50); tiemblan 25% menos (5 → 3,75 s) */   // Seba (05-12): las rocas tiemblan 5 s y explotan
       angulos: [75, 90, 105],   // Seba (05-12): 30 s antes (3:30) se derrumban las rocas norte y sur de la cumbre…
       crestas: [[-306, 186, 22], [-306, 223, 22], [-459, 274, 24], [-480, 310, 20]] },   // …y parte de las rocas junto a las bases: más entradas
     // Seba (05-12): todo 5% más amplio y los grupos de rocas un 4% más separados entre sí (mismo tamaño de roca)
@@ -11702,7 +11704,7 @@ class Game {
       for (const p of this.players.values()) if (!p.build.heroe) { const l = this.heroesLibres(); if (l.length) { p.build.heroe = l[0]; p.st = statsDe(p.build); } }
       this.draft = null;
     }
-    if (!this.draftPausa) this.timer -= dt;   // la ficha detallada pausa el reloj (solo contra bots)
+    if (!this.draftPausa || this.draftListo) this.timer -= dt;   // la ficha detallada pausa el reloj (solo contra bots)
     const humanos = [...this.players.values()].filter(p => !p.bot && p.connected);
     const humanosListos = humanos.every(p => p.build.heroe);
     // Los bots eligen después de los humanos (o al acabarse el tiempo)
@@ -11715,6 +11717,10 @@ class Game {
       }
     }
     if ([...this.players.values()].every(p => p.build.heroe || !p.connected)) {
+      // Seba (07-12): todos eligieron — 4 s mostrando los picks antes de la partida (y se cargan los sprites)
+      if (this.draftListo === undefined) { this.draftListo = true; this.timer = CONFIG.TIEMPO_PICKS_LISTOS; this.metaDirty = true; return; }
+      if (this.timer > 0) return;
+      delete this.draftListo;
       if (this.modo === 'pve') { for (const p of this.players.values()) p.st = statsDe(p.build); this.iniciarNivel(0); return; }
       this.round = 1;
       this.startCountdown();
@@ -19114,7 +19120,7 @@ class Game {
     this.metaDirty = false;
     return {
       t: 'm', phase: this.phase, round: this.round, hostId: this.hostId, timer: this.timer, modo: this.modo, mapa: this.mapa || null, pausa: !!this.pausa,
-      draft: this.draft ? { turnos: this.draft.turnos, paso: this.draft.paso } : null, bans: this.bans || [],
+      draft: this.draft ? { turnos: this.draft.turnos, paso: this.draft.paso } : null, bans: this.bans || [], listo: !!this.draftListo,
       equipos: this.modo === 'equipos' ? this.equipos : null, marcador: this.marcador || null, killsMeta: this.killsMeta(), equipoGanador: this.equipoGanador || null,
       pve: this.modo === 'pve' && this.pve ? this.pveMeta() : null,
       players: [...this.players.values()].map(p => ({
@@ -19774,7 +19780,7 @@ Object.assign(Game.prototype, {
     return { e, fu: C.estado === 'llevada' ? Math.round(C.fuera || 0) : 0, x: Math.round(C.x), y: Math.round(C.y), p: C.portador ? C.portador.id : null, eq: C.portador ? this.teamOf(C.portador.id) : null,
       pr: C.progEq ? +(C.prog / (C.primera ? CM.bandera.primera : CM.bandera.recoger)).toFixed(2) : 0, pe: C.progEq,
       m: [+C.medidor.A.toFixed(3), +C.medidor.B.toFixed(3)], ab: Math.max(0, Math.ceil(CM.bandera.abre - T)), su: Math.max(0, Math.ceil(C.sueloT)),
-      hl: C.heleo.i, pa: C.paso ? 1 : 0, ps: C.paso ? 0 : Math.max(0, Math.ceil(CM.paso.abre - T)),
+      hl: C.heleo.i, pa: C.paso ? 1 : 0, ps: C.paso ? 0 : Math.max(0, Math.ceil((CM.paso.abre - T) * 4) / 4),
       nb: N.activa || 0, nk: N.activa ? +Math.min(1, (T - (N.fin - NB.dura)) / 2, (N.fin - T) / 2).toFixed(2) : 0, cg: C.cg };
   },
 });
@@ -29306,13 +29312,18 @@ function banner(text, chico = false) {
   bannerT = setTimeout(() => b.classList.add('hidden'), 1800);
 }
 
+// Seba (07-12): retrato del héroe en las tablas finales
+function caraTabla(p, color) {
+  if (!p.build || !p.build.heroe || !HEROES[p.build.heroe]) return '';
+  try { return `<img class="tb-cara" alt="" src="${imgCara(p.build.heroe, color || 0, 2)}">`; } catch (e) { return ''; }
+}
 // Tabla final 1v1 / 2v2 (Seba 28-10): daño, kills, muertes y curación por jugador
 function tablaPvp(list) {
   if (!list || !list.length) return '';
   const filas = list.map(x => {
     const p = S.metaById.get(x.id);
     if (!p) return '';
-    return `<tr class="${x.id === S.myId ? 'me' : ''}"><td class="nm"><span class="eqm ${x.equipo === 'A' ? 'az' : 'ro'}"></span>${esc(p.name)} <small>${esc(nombreHeroe(p.build))}</small></td>
+    return `<tr class="${x.id === S.myId ? 'me' : ''}"><td class="nm"><span class="eqm ${x.equipo === 'A' ? 'az' : 'ro'}"></span>${caraTabla(p, x.equipo ? (x.equipo === 'A' ? 1 : 0) : p.colorIdx)}${esc(p.name)} <small>${esc(nombreHeroe(p.build))}</small></td>
       <td>${x.dmg || 0}</td><td>${x.kills || 0}</td><td>${x.muertes || 0}</td><td>${x.cura || 0}</td></tr>`;
   }).join('');
   return `<div class="tabla-wrap"><table class="desglose"><tr><th>Jugador</th><th>Daño</th><th>Kills</th><th>Muertes</th><th>Curación</th></tr>${filas}</table></div>`;
@@ -29322,7 +29333,7 @@ function tablaPvp(list) {
 function tablaResumen(clave) {
   const filas = S.meta.players.map(p => {
     const st = p[clave] || { kills: 0, dano: 0, curaPropia: 0, curaAliados: 0 };
-    return `<tr class="${p.id === S.myId ? 'me' : ''}"><td class="nm">${esc(p.name)}</td><td>${esc(nombreHeroe(p.build))}</td><td>${p.build.nivelH || 1}</td>
+    return `<tr class="${p.id === S.myId ? 'me' : ''}"><td class="nm">${caraTabla(p, p.colorIdx)}${esc(p.name)}</td><td>${esc(nombreHeroe(p.build))}</td><td>${p.build.nivelH || 1}</td>
       <td>${st.kills}</td><td>${Math.round(st.dano)}</td><td>${Math.round(st.curaPropia)}</td><td>${Math.round(st.curaAliados)}</td></tr>`;
   }).join('');
   return `<div class="tabla-wrap"><table class="desglose"><thead><tr><th>Jugador</th><th>Héroe</th><th>Nv</th><th>Kills</th><th>Daño</th><th>Cura propia</th><th>Cura a aliados</th></tr></thead><tbody>${filas}</tbody></table></div>`;
@@ -29708,6 +29719,21 @@ function renderDraft() {
       return `<span class="dt ${eq === 'A' ? 'az' : 'ro'} ${acc}${ahora ? ' ahora' : hecho ? ' hecho' : ''}" title="${NOM_EQ[eq]} ${acc === 'ban' ? 'banea' : 'elige'}">${dentro}<small>${acc === 'ban' ? 'BAN' : 'PICK'}</small></span>`;
     }).join('');
   }
+  // Seba (07-12): todos eligieron — se muestran los picks unos segundos y se preparan los sprites
+  $('scr-draft').classList.toggle('listo', !!S.meta.listo);
+  if (S.meta.listo) {
+    document.querySelector('#scr-draft .draft-head h2').textContent = '¡Todos eligieron! La partida empieza…';
+    cerrarDrModal();
+    if (!S.precargado) {
+      S.precargado = true;
+      for (const p of S.meta.players) {
+        if (!p.build.heroe || !HEROES[p.build.heroe]) continue;
+        try { const lk = lookDe(p.build, p.colorIdx); personaje(lk, 0); personaje(lk, 1); } catch (e) {}
+        const eq = S.meta.equipos ? (S.meta.equipos[p.id] === 'A' ? 1 : 0) : p.colorIdx;
+        try { imgCara(p.build.heroe, eq, 2); imgCara(p.build.heroe, p.colorIdx, 2); } catch (e) {}
+      }
+    }
+  } else S.precargado = false;
   // Seba (29-10): lo elegido, bien visible — dos columnas (Azul / Rojo) con un casillero por jugador
   const eqs = S.meta.equipos;
   $('dr-picks').classList.remove('hidden');
@@ -29764,7 +29790,7 @@ function renderDraft() {
   }
   const dk = duenos.get(kv), bk = baneados.get(kv), ak = ac0(kv);
   for (const lock of [$('dr-lock'), $('drm-lock')]) {
-    lock.disabled = !!dk || !!bk || ak.off;
+    lock.disabled = !!dk || !!bk || ak.off || !!S.meta.listo;
     lock.classList.toggle('ban', !dk && !bk && ak.ban);
     lock.classList.toggle('gold', !(!dk && !bk && ak.ban));
     lock.dataset.ban = ak.ban ? '1' : '';
@@ -30412,6 +30438,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V16.2', f: '07-12-2026', n: [
+    'Cumbre: las rocas del paso tiemblan 3,75 s antes de explotar (antes 5 s).',
+  ] },
   { v: 'V16.1', f: '07-12-2026', n: [
     'Cumbre: las rocas del paso se derrumban a los 2:50 (antes 3:30).',
     'Cumbre: los dos puntos de Heleo se ven siempre; el apagado queda café hasta que se enciende.',
