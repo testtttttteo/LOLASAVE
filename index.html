@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.0</title>
+<title>LOLA V17.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1203,7 +1203,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.0</p>
+        <p class="sub version">LOLA V17.1</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -24140,7 +24140,9 @@ class Renderer {
   }
   // Seba (29-10): columnas antiguas rotas — base ancha, fuste con estrías y luz lateral, grietas, musgo, cima quebrada y escombros; llama verde encima
   drawColumna(c) {
-    const g = this.g, x = this.gx(c.x), y = this.gy(c.y), h = c.alto + 6, s = c.i;
+    const X0 = Math.round(this.gx(c.x)), Y0 = Math.round(this.gy(c.y)), h = c.alto + 6, s = c.i, top0 = Y0 - 3 - h;
+    // Seba (07-12, rendimiento): la columna (piedra, grietas, musgo) se guarda como imagen; solo la llama se anima
+    this.formaEn(`colArena|${s}|${h}`, 22, h + 10, (g) => { const x = 10, y = h + 5;
     const caja = (x0, y0, w, hh, col) => { g.fillStyle = col; g.fillRect(x0, y0, w, hh); };
     // escombros a los pies
     for (let i = 0; i < 3; i++) { const ex = x - 8 + Math.round(hash(i, s, 4) * 16), ey = y + 1 + (i % 2); caja(ex - 1, ey - 1, 4, 3, PALETA.tinta); caja(ex, ey, 2, 1, i % 2 ? PALETA.piedra2 : PALETA.piedra1); }
@@ -24160,8 +24162,8 @@ class Renderer {
     for (let i = 0; i < 9; i++) { const d = Math.round(hash(i, s, 2) * 3); if (d) caja(x - 4 + i, top, 1, d, PALETA.tinta); }
     // musgo en la base del fuste
     for (let i = 0; i < 4; i++) caja(x - 4 + Math.round(hash(i, s, 6) * 8), y - 4 - (i % 2), 2, 1, i % 2 ? PALETA.bosque1 : PALETA.bosque0);
-    // llama verde sobre la cima
-    this.llama(x, top + 1, 1.35 + 0.15 * Math.sin(this.time * 2 + s), 'verde', s * 3.1);
+    }, X0 - 10, Y0 - h - 5);
+    this.llama(X0, top0 + 1, 1.35 + 0.15 * Math.sin(this.time * 2 + s), 'verde', s * 3.1);
   }
 
   // Seba (29-10): status negativos como íconos chicos sobre la cabeza (máx. 4, sin recuadro, para no ensuciar la pantalla)
@@ -24178,18 +24180,35 @@ class Renderer {
   // Seba (29-10): llamas hechas de bolas que laten (misma técnica que la nube de Rasho), con contorno, capas de color y chispa en la punta.
   // (cx, cy) = base de la llama; k = tamaño (1 ≈ 10 px de alto); color 'azul' o 'verde'
   llama(cx, cy, k, color = 'azul', seed = 0) {
-    const P = color === 'espectro' ? [PALETA.espectro0, PALETA.espectro1, PALETA.espectro2, PALETA.pergamino2] : color === 'rojo' ? [PALETA.carmesi0, PALETA.carmesi1, PALETA.carmesi2, PALETA.oro2] : color === 'verde' ? [PALETA.bosque0, PALETA.bosque1, PALETA.bosque2, PALETA.pergamino2] : color === 'magma' ? [PALETA.carmesi0, PALETA.carmesi1, PALETA.antorcha, PALETA.oro2] : color === 'magia' ? [PALETA.noche, PALETA.magia, PALETA.carmesi2, PALETA.pergamino2] : [PALETA.acero0, PALETA.acero1, PALETA.acero2, PALETA.pergamino2];
-    const T = this.time * 9 + seed;
+    // Seba (07-12, rendimiento): cada llama era ~20 bolas por cuadro; ahora se guarda como imagen por color, tamaño y fase
+    // (todas las ondas son múltiplos de 0,1, así que se repiten cada 20π: 64 fases cubren el ciclo). La chispa se dibuja aparte.
+    const u = this.time * 9 + seed, PER = 20 * Math.PI, NF = 64;
+    const kq = Math.max(0.05, Math.round(k * 20) / 20), fi = Math.floor((((u % PER) + PER) % PER) / PER * NF) % NF, T = fi * PER / NF;
     const B = [[0, 0, 3], [0, -2.6, 2.7], [0, -5, 2.1], [0, -7.2, 1.5], [0, -9, 0.9]].map(([x, y, r], i) => [
-      Math.round(cx + (x + Math.sin(T * 0.8 + i * 1.3) * i * 0.45) * k), Math.round(cy + y * k * (1 + Math.sin(T * 1.1) * 0.08)), Math.max(1, Math.round((r + Math.sin(T * 1.7 + i) * 0.35) * k))]);
-    for (const [x, y, r] of B) this.bolaPixel(x, y, r + 1, PALETA.tinta);
-    for (const [x, y, r] of B) this.bolaPixel(x, y, r, P[0]);
-    for (const [x, y, r] of B) this.bolaPixel(x, y + 1, Math.max(1, r - 1), P[1]);
-    for (const [x, y, r] of B.slice(0, 3)) this.bolaPixel(x, y + 1, Math.max(1, Math.round(r * 0.55)), P[2]);
-    this.bolaPixel(B[0][0], B[0][1], Math.max(1, Math.round(k)), P[3]);   // corazón blanco
-    const ch = Math.floor(T * 0.9) % 4;   // chispa que se suelta de la punta
-    if (ch < 2) { const [x, y] = B[4]; const sy = y - 2 - ch * 2; this.g.fillStyle = PALETA.tinta; this.g.fillRect(x - 1, sy - 1, 3, 3); this.g.fillStyle = P[2]; this.g.fillRect(x, sy, 1, 1); }
+      Math.round((x + Math.sin(T * 0.8 + i * 1.3) * i * 0.45) * kq), Math.round(y * kq * (1 + Math.sin(T * 1.1) * 0.08)), Math.max(1, Math.round((r + Math.sin(T * 1.7 + i) * 0.35) * kq))]);
+    let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    for (const [x, y, r] of B) { x0 = Math.min(x0, x - r - 1); x1 = Math.max(x1, x + r + 1); y0 = Math.min(y0, y - r - 1); y1 = Math.max(y1, y + r + 2); }
+    const C = this._llamas || (this._llamas = new Map()), key = color + kq + '|' + fi;
+    let cv = C.get(key);
+    if (!cv) {
+      if (C.size > 2500) C.clear();
+      const w = x1 - x0 + 1, h = y1 - y0 + 1;
+      cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+      const P = color === 'espectro' ? [PALETA.espectro0, PALETA.espectro1, PALETA.espectro2, PALETA.pergamino2] : color === 'rojo' ? [PALETA.carmesi0, PALETA.carmesi1, PALETA.carmesi2, PALETA.oro2] : color === 'verde' ? [PALETA.bosque0, PALETA.bosque1, PALETA.bosque2, PALETA.pergamino2] : color === 'magma' ? [PALETA.carmesi0, PALETA.carmesi1, PALETA.antorcha, PALETA.oro2] : color === 'magia' ? [PALETA.noche, PALETA.magia, PALETA.carmesi2, PALETA.pergamino2] : [PALETA.acero0, PALETA.acero1, PALETA.acero2, PALETA.pergamino2];
+      const cg = cv.getContext('2d'), bola = (x, y, r, col) => { cg.fillStyle = col; for (let dy = -r; dy <= r; dy++) { const ww = Math.round(Math.sqrt(r * r - dy * dy)); cg.fillRect(x - x0 - ww, y - y0 + dy, ww * 2 + 1, 1); } };
+      for (const [x, y, r] of B) bola(x, y, r + 1, PALETA.tinta);
+      for (const [x, y, r] of B) bola(x, y, r, P[0]);
+      for (const [x, y, r] of B) bola(x, y + 1, Math.max(1, r - 1), P[1]);
+      for (const [x, y, r] of B.slice(0, 3)) bola(x, y + 1, Math.max(1, Math.round(r * 0.55)), P[2]);
+      bola(B[0][0], B[0][1], Math.max(1, Math.round(kq)), P[3]);   // corazón blanco
+      cv._ox = x0; cv._oy = y0; cv._P2 = P[2]; C.set(key, cv);
+    }
+    cx = Math.round(cx); cy = Math.round(cy);
+    this.g.drawImage(cv, cx + cv._ox, cy + cv._oy);
+    const ch = Math.floor(u * 0.9) % 4;   // chispa que se suelta de la punta
+    if (ch < 2) { const x = cx + B[4][0], sy = cy + B[4][1] - 2 - ch * 2; this.g.fillStyle = PALETA.tinta; this.g.fillRect(x - 1, sy - 1, 3, 3); this.g.fillStyle = cv._P2; this.g.fillRect(x, sy, 1, 1); }
   }
+
   // n llamas chicas repartidas en un ancho (compatibilidad con los usos de antes)
   // Seba (07-12): skin «Marea» de Smok (de agua) — mientras this._agua está activo, el humo se dibuja como agua
   esAguaSmok(id) { const m = this.metaVista && id !== undefined && id !== null ? this.metaVista.get(id) : null; return !!(m && m.build && m.build.heroe === 'smok' && m.build.skin === 'marea'); }
@@ -24430,13 +24449,14 @@ class Renderer {
   // Om (Seba 26-11 r3): «más roca y musgo, como el muro de Aldor» — sillares apilados con mortero, luz y sombra, grietas,
   // musgo en la cima que chorrea por los lados y una greca de turquesa cada tres bloques; suben del suelo
   drawMuroOm(u) {
+    const vid = u.id % 8;   // Seba (07-12, rendimiento): 8 variantes de textura; las piedras ya dibujadas se reusan entre muros
     const g = this.g, T = this.time, L = (+u.tipo - 5000) / 2, ca = Math.cos(u.f), sa = Math.sin(u.f), n = Math.max(2, Math.round(L * 2 / 15));
     const dur = HABILIDADES.murallaOm.dur, sube = Math.min(1, Math.max(0, (dur - (u.resta || 0)) / 0.3)), acaba = u.resta > 0 && u.resta < 1 && Math.floor(T * 8) % 2;
     const piedras = [];
     for (let i = 0; i <= n; i++) { const k = -L + (L * 2) * i / n; piedras.push([u.x + ca * k, u.y + sa * k, i]); }
     piedras.sort((a, b) => a[1] - b[1]);
     for (const [x, y, i] of piedras) {
-      const cx = this.gx(x), cy = this.gy(y) + 3, H2 = 17 + Math.round(hash(i, 3, u.id) * 4), W2 = 8, top = cy - H2 + Math.round(H2 * (1 - sube));
+      const cx = this.gx(x), cy = this.gy(y) + 3, H2 = 17 + Math.round(hash(i, 3, vid) * 4), W2 = 8, top = cy - H2 + Math.round(H2 * (1 - sube));
       if (sube <= 0) continue;
       if (acaba) g.globalAlpha = 0.6;
       // Seba (05-12, rendimiento): cada piedra del muro, ya levantada, se guarda como imagen (antes ~130 rectángulos por piedra y por cuadro)
@@ -24447,7 +24467,7 @@ class Renderer {
         const alto = Math.min(4, cy + 1 - yy), corte = (fila + i) % 2 ? 3 : -3;
         for (const [x0, x1] of [[cx - W2, cx + corte - 1], [cx + corte + 1, cx + W2]]) {
           if (x1 < x0) continue;
-          const sh = hash(i * 7 + fila, x0 & 7, u.id), osc = fila > 1 && sh < 0.3;
+          const sh = hash(i * 7 + fila, x0 & 7, vid), osc = fila > 1 && sh < 0.3;
           g.fillStyle = osc ? PALETA.piedra1 : sh > 0.6 ? PALETA.piedra2 : PALETA.piedra1; g.fillRect(x0, yy, x1 - x0 + 1, alto);
           g.fillStyle = osc ? PALETA.piedra2 : PALETA.piedra3; g.fillRect(x0, yy, x1 - x0, 1); g.fillRect(x0, yy, 1, alto - 1);   // luz
           g.fillStyle = PALETA.piedra0; g.fillRect(x0 + 1, yy + alto - 1, x1 - x0, 1); g.fillRect(x1, yy + 1, 1, alto - 1);   // sombra
@@ -24467,7 +24487,7 @@ class Renderer {
       }
       };
       if (sube >= 1) {
-        this.formaEn(`muroOm|${u.id}|${i}`, W2 * 2 + 7, 42, (cg) => pinta(cg, W2 + 3, 40, 40 - H2), Math.round(cx) - W2 - 3, Math.round(cy) - 40);
+        this.formaEn(`muroOm|${vid}|${i}`, W2 * 2 + 7, 42, (cg) => pinta(cg, W2 + 3, 40, 40 - H2), Math.round(cx) - W2 - 3, Math.round(cy) - 40);
         if (i % 3 === 1 && (Math.floor(T * 3) + i) % 4 === 0) { g.fillStyle = PALETA.marea2; g.fillRect(cx - 1, top + 9, 3, 1); }   // destello de la turquesa
       } else { g.save(); g.beginPath(); g.rect(cx - W2 - 3, cy - 40, W2 * 2 + 7, 42); g.clip(); pinta(g, cx, cy, top); g.restore(); }
       g.globalAlpha = 1;
@@ -25288,11 +25308,16 @@ class Renderer {
     for (let i = 0; i < 3; i++) { const b = T * 4 + i * TAU / 3; this.mariposaNymora(Math.round(cx + Math.cos(b) * 9), Math.round(cy - 26 + Math.sin(b) * 3), 1, T + i, PALETA.vacio2); }
   }
   llamaZeek(x, y, r, k) {   // bolita de fuego de Zeek: borde oscuro, rojo, naranja y centro amarillo (k = 0 nueva … 1 se apaga)
-    const g = this.g;
-    if (k < 0.75) this.bolaPixel(x, y, r + 1, PALETA.carmesi0);
-    this.bolaPixel(x, y, r, k > 0.6 ? PALETA.carmesi1 : PALETA.antorcha);
-    if (r > 1 && k < 0.6) this.bolaPixel(x, y - (r > 2 ? 1 : 0), r - 1, k < 0.3 ? PALETA.oro2 : PALETA.antorcha);
-    if (r > 2 && k < 0.25) { g.fillStyle = PALETA.pergamino2; g.fillRect(x, y - 1, 1, 1); }
+    // Seba (07-12, rendimiento): las 3 capas se guardan juntas como una imagen por tamaño y etapa (antes 3 bolas por bolita; Zeek dibuja ~130 por cuadro)
+    r = Math.max(1, Math.round(r)); x = Math.round(x); y = Math.round(y);
+    const et = k < 0.25 ? 0 : k < 0.3 ? 1 : k < 0.6 ? 2 : k < 0.75 ? 3 : 4, m = r + 1, lado = 2 * m + 1;
+    this.formaEn(`lzk${r}|${et}`, lado, lado, (cg) => {
+      const bola = (cx, cy, rr, col) => { cg.fillStyle = col; for (let dy = -rr; dy <= rr; dy++) { const w = Math.round(Math.sqrt(rr * rr - dy * dy)); cg.fillRect(cx - w, cy + dy, w * 2 + 1, 1); } };
+      if (et < 4) bola(m, m, r + 1, PALETA.carmesi0);
+      bola(m, m, r, et >= 3 ? PALETA.carmesi1 : PALETA.antorcha);
+      if (r > 1 && et < 3) bola(m, m - (r > 2 ? 1 : 0), r - 1, et < 2 ? PALETA.oro2 : PALETA.antorcha);
+      if (r > 2 && et === 0) { cg.fillStyle = PALETA.pergamino2; cg.fillRect(m, m - 1, 1, 1); }
+    }, x - m, y - m);
   }
   dibujaZeek(p, cx, cy, izq, moviendo, sw, sube) {
     const g = this.g, T = this.time, zk = p.zk || 0, H = HABILIDADES.alientoZeek;
@@ -26809,14 +26834,17 @@ class Renderer {
       if (aldor) {
         // Aldor (Seba 09-11: «más textura de piedra»): sillares apilados — hiladas de piedras con juntas de mortero desfasadas,
         // luz arriba a la izquierda y sombra abajo en cada piedra, grietas, musgo en la cima y una runa de bronce cada dos bloques
-        const H2 = 14 + Math.round(hash(i, 3, u.id) * 3), W2 = 7, top = cy - H2;
+        const H2 = 14 + Math.round(hash(i, 3, u.id % 8) * 3), W2 = 7, top = cy - H2;
+        // Seba (07-12, rendimiento): cada sillar se guarda como imagen (antes ~60 rectángulos por piedra y por cuadro); 8 variantes de textura
+        const vid = u.id % 8;
+        this.formaEn(`muroAld|${vid}|${i}|${acaba ? 1 : 0}`, W2 * 2 + 5, H2 + 6, (g) => { const cx = W2 + 2, cy = H2 + 2, top = 2;
         g.fillStyle = PALETA.tinta; g.fillRect(cx - W2 - 1, top - 1, W2 * 2 + 3, H2 + 4);
         g.fillStyle = acaba ? PALETA.piedra2 : PALETA.piedra0; g.fillRect(cx - W2, top, W2 * 2 + 1, H2 + 2);   // mortero
         for (let fila = 0, yy = top; yy < cy; fila++, yy += 5) {
           const alto = Math.min(4, cy + 1 - yy), corte = (fila + i) % 2 ? 3 : -2;
           for (const [x0, x1] of [[cx - W2, cx + corte - 1], [cx + corte + 1, cx + W2]]) {
             if (x1 < x0) continue;
-            const sh = hash(i * 7 + fila, x0 & 7, u.id);
+            const sh = hash(i * 7 + fila, x0 & 7, vid);
             g.fillStyle = sh > 0.66 ? PALETA.piedra2 : sh > 0.3 ? PALETA.piedra1 : PALETA.piedra1; g.fillRect(x0, yy, x1 - x0 + 1, alto);
             g.fillStyle = PALETA.piedra3; g.fillRect(x0, yy, x1 - x0, 1); g.fillRect(x0, yy, 1, alto - 1);   // luz
             g.fillStyle = PALETA.piedra0; g.fillRect(x0 + 1, yy + alto - 1, x1 - x0, 1);   // sombra
@@ -26825,6 +26853,7 @@ class Renderer {
         }
         g.fillStyle = PALETA.bosque1; g.fillRect(cx - W2, top, W2 * 2 + 1, 1); g.fillRect(cx - W2 + 1 + (i % 3) * 3, top + 1, 3, 1);
         g.fillStyle = PALETA.bosque0; g.fillRect(cx - W2 + 3 + (i % 2) * 6, top + 1, 2, 1); g.fillRect(cx - W2 + (i % 4) * 3, top + 2, 1, 1);
+        }, cx - W2 - 2, cy - H2 - 2);
         if (i % 2 === 0) { g.fillStyle = (Math.floor(this.time * 3) + i) % 4 ? PALETA.oro1 : PALETA.oro2; g.fillRect(cx - 1, top + 7, 3, 1); g.fillRect(cx, top + 6, 1, 3); }
         continue;
       }
@@ -26939,7 +26968,9 @@ class Renderer {
       const g = this.g, T = this.time, y = cy - 8, ca = Math.cos(p.a), sa = Math.sin(p.a), big = p.spr === 'fuegoMurallaOm', R = big ? 7 : 4;   // Seba (26-11 tarde): 40% más grandes
       for (let i = 1; i <= 5; i++) { g.globalAlpha = 0.6 - i * 0.1; this.bolaPixel(Math.round(cx - ca * i * 5 + Math.sin(T * 14 + i) * 1.2), Math.round(y - sa * i * 5), Math.max(1, R - (i >> 1)), i % 2 ? PALETA.carmesi2 : PALETA.antorcha); } g.globalAlpha = 1;
       g.globalAlpha = 0.4; this.discDither(cx, y, R + 4, PALETA.antorcha, 2, Math.floor(T * 16)); g.globalAlpha = 1;
-      this.bolaPixel(cx, y, R + 1, PALETA.tinta); this.bolaPixel(cx, y, R, PALETA.carmesi1); this.bolaPixel(cx, y, Math.max(1, R - 1), PALETA.antorcha); this.bolaPixel(cx, y, Math.max(1, R - 2), PALETA.oro2);
+      { const m = R + 1; this.formaEn(`omBola${R}`, 2 * m + 1, 2 * m + 1, (cg) => {   // Seba (07-12, rendimiento): las 4 capas del núcleo en una sola imagen
+        const bola = (rr, col) => { cg.fillStyle = col; for (let dy = -rr; dy <= rr; dy++) { const w = Math.round(Math.sqrt(rr * rr - dy * dy)); cg.fillRect(m - w, m + dy, w * 2 + 1, 1); } };
+        bola(R + 1, PALETA.tinta); bola(R, PALETA.carmesi1); bola(Math.max(1, R - 1), PALETA.antorcha); bola(Math.max(1, R - 2), PALETA.oro2); }, Math.round(cx) - m, Math.round(y) - m); }
       if (big && Math.floor(T * 12) % 2) { g.fillStyle = PALETA.marea2; g.fillRect(cx + 3, y - 3, 1, 1); g.fillRect(cx - 3, y + 2, 1, 1); }
       return;
     }
