@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.6</title>
+<title>LOLA V16.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -903,7 +903,8 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .skin-ov[hidden] { display: none; }
 .skin-op.bloq { opacity: .55; cursor: default; }
 .skin-op.bloq img { filter: grayscale(1) brightness(.6); }
-.skin-op .sk-bl { font-size: 11px; font-weight: normal; }
+.skin-op.bloq { position: relative; }
+.skin-op .sk-bl { position: absolute; left: 50%; top: 44px; transform: translate(-50%, -50%) rotate(-12deg); background: var(--tinta); color: var(--perg2); border: 2px solid var(--carm1); padding: 2px 6px; font-size: 13px; letter-spacing: 1px; white-space: nowrap; }
 .cod-fila { display: flex; gap: 8px; width: min(320px, 80vw); }
 .cod-fila input { flex: 1; min-width: 0; font-size: 16px; padding: 6px 8px; }
 .cod-msg { font-size: 13px; min-height: 16px; text-align: center; }
@@ -1201,7 +1202,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.6</p>
+        <p class="sub version">LOLA V16.7</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -30007,7 +30008,7 @@ function abrirSkins(k, colorIdx) {
   const sel = skinElegida(k) || 'base';
   ov.innerHTML = `<div class="skin-caja panel"><div class="skin-t">Skins · ${esc(HEROES[k].nombre)}</div><div class="skin-lista">` +
     SKINS[k].map(s => skinLibre(k, s.k) ? `<button class="skin-op${s.k === sel ? ' sel' : ''}" data-sk="${s.k}"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span></button>`
-      : `<div class="skin-op bloq"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span><span class="sk-bl">Bloqueada · se desbloquea con un código en Héroes</span></div>`).join('') +
+      : `<div class="skin-op bloq"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span><span class="sk-bl">Bloqueada</span></div>`).join('') +
     `</div><button class="btn small skin-x">Cerrar</button></div>`;
   ov.querySelectorAll('.skin-op').forEach(b => { b.onclick = () => { S.skinDraft = Object.assign({}, S.skinDraft, { [k]: b.dataset.sk }); ov.hidden = true; renderDraft(); }; });
   ov.querySelector('.skin-x').onclick = () => { ov.hidden = true; };
