@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.3</title>
+<title>LOLA V17.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1056,7 +1056,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .sala-opc { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 420px) { .sala-opc { grid-template-columns: 1fr 1fr; } }
 .menu-pie { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; border-top: 3px dashed var(--perg0); padding-top: 10px; }
-.menu-pie .btn.small { padding: 6px 8px; white-space: nowrap; }   /* Seba (07-12): con «Redimir código» caben los 4 en una fila */
+.menu-pie { gap: 4px; } .menu-pie .btn.small { padding: 6px 6px; font-size: 13px; white-space: nowrap; }   /* Seba (07-12): con «Redimir código» caben los 4 en una fila */
 
 /* ===== Seba (18-11, V9.8): aviso de kill chico arriba a la izquierda ===== */
 #tl { position: absolute; top: calc(8px + var(--sat)); left: max(10px, var(--sal)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 5; pointer-events: none; }
@@ -1204,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.3</p>
+        <p class="sub version">LOLA V17.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -31379,4 +31379,68 @@ window.__lola = S;
 
 </script>
 
+<script>
+// Seba (07-12): idioma español / inglés — traduce la interfaz (menús, botones, draft, pausa, resultados).
+// Los textos de héroes (habilidades, pasivas) y las notas del parche quedan en español por ahora.
+const IDIOMA = (() => { try { return localStorage.getItem('lola-idioma') || 'es'; } catch (e) { return 'es'; } })();
+const TXT_EN = {
+  'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
+  'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',
+  'Modo de juego': 'Game mode', 'Mapa': 'Map', 'Equipos': 'Teams', 'Draft': 'Draft', 'Duelo': 'Duel', 'Captura la bandera': 'Capture the flag',
+  'Claro': 'Glade', 'Volcán': 'Volcano', 'Cumbre': 'Summit', 'Libre': 'Free', 'Con baneos': 'With bans', 'Draft: libre': 'Draft: free', 'Mapa: Claro': 'Map: Glade',
+  'Crear sala': 'Create room', 'Unirse': 'Join', 'Código de sala': 'Room code', 'Tu nombre': 'Your name', 'Compartir enlace': 'Share link', 'Conectando…': 'Connecting…',
+  'Esperando al anfitrión': 'Waiting for the host', 'Empezar partida': 'Start match', '+ Agregar bot': '+ Add bot', 'CÓDIGO': 'CODE', 'Anfitrión': 'Host', 'Bot': 'Bot',
+  'Elige tu héroe': 'Choose your hero', 'Elegir': 'Pick', 'Matchups': 'Matchups', 'Sin elegir': 'Not picked', 'Skins': 'Skins', 'Cerrar': 'Close', 'Bloqueada': 'Locked',
+  'Clásico': 'Classic', 'Simio': 'Ape', 'Marea': 'Tide', 'Redimir': 'Redeem', 'Código': 'Code', 'Código inválido': 'Invalid code',
+  '¡Todos eligieron! La partida empieza…': 'Everyone picked! The match is starting…', '¡A pelear!': 'Fight!', 'Salir de la partida': 'Leave match',
+  'Ataque básico': 'Basic attack', 'Pasiva': 'Passive', 'Habilidades': 'Abilities', 'Vida': 'Health', 'Alcance': 'Range', 'Veloc.': 'Speed', 'Recarga': 'Cooldown',
+  'Daño/disp.': 'Dmg/shot', 'Daño ulti': 'Ult dmg', 'Le gana a': 'Beats', 'Pierde con': 'Loses to', 'Parejo con': 'Even with', 'Cerca': 'Melee',
+  'Tanque / iniciador': 'Tank / initiator', 'Colección': 'Collection', 'Ver tabla de matchups': 'View matchup table', 'Errantes': 'Wanderers', 'Renegados': 'Renegades',
+  'Pausa': 'Pause', 'La partida está detenida.': 'The match is paused.', 'Reiniciar y volver a elegir héroe': 'Restart and pick a hero again', 'Salir al menú inicial': 'Exit to main menu',
+  'Salir al inicio': 'Exit to menu', 'Revancha': 'Rematch', 'Jugar otra vez': 'Play again', '¡Ganador!': 'Winner!', '¡Ganaste!': 'You won!', '¡Listo!': 'Ready!', 'Empate': 'Draw',
+  'Jugador': 'Player', 'Héroe': 'Hero', 'Daño': 'Damage', 'Kills': 'Kills', 'Muertes': 'Deaths', 'Curación': 'Healing', 'Cura propia': 'Self heal', 'Cura a aliados': 'Ally heal', 'Nv': 'Lv',
+  'REAPARECES EN': 'RESPAWN IN', 'Eliminado · mirando la pelea': 'Eliminated · spectating', 'Te quedaste sin vidas. Mirando cómo termina la partida…': 'You are out of lives. Watching the end of the match…',
+  'Siguiente fase en…': 'Next phase in…', 'Cámara libre': 'Free camera', 'Arrastra para mirar el mapa': 'Drag to look around the map', 'Aliados': 'Allies', 'Todos': 'All',
+  'Contra quién (duelos 1 contra 1)': 'Against whom (1v1 duels)', 'Jugador (tú)': 'Player (you)', 'Bot Rival': 'Rival Bot', 'Bot Aliado': 'Ally Bot', 'AZUL · tu equipo': 'BLUE · your team', 'ROJO': 'RED', 'AZUL': 'BLUE',
+  'Actualizar a la última versión': 'Update to the latest version', 'Actualizar a la versión más reciente': 'Update to the latest version', 'Actualizando…': 'Updating…',
+  'Patch Notes': 'Patch Notes', 'Mouse': 'Mouse', 'WASD': 'WASD', 'moverse ·': 'move ·', 'apuntar ·': 'aim ·', 'atacar ·': 'attack ·', 'habilidades ·': 'abilities ·', 'ulti': 'ult',
+  'Clic / Espacio': 'Click / Space', 'Tormenta': 'Storm', 'Enlace copiado': 'Link copied', 'El código tiene 4 letras': 'The code has 4 letters', 'Escribe tu nombre y toca "Unirse"': 'Type your name and tap "Join"',
+  'Escudo': 'Shield', 'Ronda': 'Round', 'VUELVE EN': 'RETURNS IN',
+};
+const PATRONES_EN = [
+  [/^Fijar (.+)$/, 'Lock $1'], [/^Banear (.+)$/, 'Ban $1'], [/^(.+) · Tu héroe$/, '$1 · Your hero'], [/^Tomado por (.+)$/, 'Taken by $1'], [/^Baneado por (.+)$/, 'Banned by $1'],
+  [/^Ronda (\d+)$/, 'Round $1'], [/^Mapa: (.+)$/, (m, a) => 'Map: ' + (TXT_EN[a] || a)], [/^Desbloqueaste: (.+)$/, 'Unlocked: $1'], [/^(.+) salió de la sala$/, '$1 left the room'],
+  [/^¡Ganó (.+)!$/, '$1 wins!'], [/^Kills: Azul (\d+) – (\d+) Rojo$/, 'Kills: Blue $1 – $2 Red'], [/^Nivel (\d+)(.*)$/, 'Level $1$2'], [/^Código: (.+)$/, 'Code: $1'],
+  [/^Habilidad (\d) · recarga (.+) s$/, 'Ability $1 · cooldown $2 s'], [/^Ulti · recarga (.+) s y se llena con (.+) de daño · la primera, a los (.+) s$/, 'Ult · cooldown $1 s, charges with $2 damage · first one at $3 s'],
+  [/^(.+) · Mejorado en (V[\d.]+)$/, '$1 · Buffed in $2'], [/^(.+) · Cambios en (V[\d.]+) \(sin subir ni bajar\)$/, '$1 · Changes in $2 (no buff or nerf)'],
+  [/^(.+) · Empeorado en (V[\d.]+)$/, '$1 · Nerfed in $2'], [/^Ulti (\d+)% · (.+)$/, 'Ult $1% · $2'], [/^(\d+) bot(s?)$/, '$1 bot$2'], [/^VUELVE EN (\d+)$/, 'RETURNS IN $1'], [/^REAPARECES EN (\d+)$/, 'RESPAWN IN $1'],
+];
+function trEN(t) {
+  if (Object.prototype.hasOwnProperty.call(TXT_EN, t)) return TXT_EN[t];
+  for (const [re, r] of PATRONES_EN) if (re.test(t)) return t.replace(re, r);
+  return null;
+}
+function traducirNodo(n) {
+  if (n.nodeType === 3) {
+    const v = n.nodeValue, t = v.trim(); if (!t || n.parentElement?.closest('script,style')) return;
+    const e = trEN(t); if (e !== null && e !== t) n.nodeValue = v.replace(t, e);
+  } else if (n.nodeType === 1) {
+    for (const a of ['placeholder', 'title', 'aria-label']) { const v = n.getAttribute && n.getAttribute(a); if (v) { const e = trEN(v.trim()); if (e) n.setAttribute(a, e); } }
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let x;
+    while ((x = w.nextNode())) { if (x.nodeType === 3) traducirNodo(x); else for (const a of ['placeholder', 'title', 'aria-label']) { const v = x.getAttribute(a); if (v) { const e = trEN(v.trim()); if (e) x.setAttribute(a, e); } } }
+  }
+}
+function iniciarIdioma() {
+  const pie = document.querySelector('.menu-pie');
+  if (pie) { const b = document.createElement('button'); b.className = 'btn small'; b.id = 'b-idioma'; b.textContent = IDIOMA === 'en' ? 'ES' : 'EN'; b.title = IDIOMA === 'en' ? 'Español' : 'English';
+    b.onclick = () => { try { localStorage.setItem('lola-idioma', IDIOMA === 'en' ? 'es' : 'en'); } catch (e) {} location.reload(); }; pie.appendChild(b); }
+  if (IDIOMA !== 'en') return;
+  document.documentElement.lang = 'en';
+  try { const t0 = texto; texto = (str, ...r) => t0(typeof str === 'string' ? (trEN(str) ?? str) : str, ...r); } catch (e) {}   // textos dibujados en el mapa
+  traducirNodo(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') traducirNodo(m.target); else for (const n of m.addedNodes) traducirNodo(n); } })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+iniciarIdioma();
+</script>
 </html>
