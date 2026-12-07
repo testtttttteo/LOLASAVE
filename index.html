@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.1</title>
+<title>LOLA V17.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1203,7 +1203,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.1</p>
+        <p class="sub version">LOLA V17.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -26934,7 +26934,29 @@ class Renderer {
   }
   drawProj(p) {
     const cx = this.gx(p.x), cy = this.gy(p.y);
-    if (p.spr === 'humoSmok' && this.esAguaSmok(p.owner)) p = Object.assign({}, p, { spr: 'orbeAgua' });   // skin Marea: bola de agua
+    if (p.spr === 'humoSmok' && this.esAguaSmok(p.owner)) {   // skin Marea (Seba 07-12: distinto al de Ora): bola de agua con estela de bruma marina, espuma y los ojos de Smok adentro
+      const g = this.g, T = this.time, ca = Math.cos(p.a), sa = Math.sin(p.a), y = cy - 4;
+      this._agua = true;
+      for (let i = 7; i >= 1; i--) {   // bruma marina espesa que queda atrás, se abre y sube
+        const d = 2 + i * 4, w = Math.sin(T * 9 + i * 1.7 + p.id) * (1 + i * 0.5);
+        g.globalAlpha = 1 - i * 0.1; this.nubeHumo(cx - ca * d - sa * w, y - sa * d + ca * w - i * 0.8, Math.max(2, 5 - (i >> 1)), i + (p.id % 5));
+      }
+      g.globalAlpha = 0.5; this.discDither(cx, y, 9, PALETA.marea1, 2, Math.floor(T * 10)); g.globalAlpha = 1;   // halo de bruma
+      this._agua = false;
+      for (let i = 0; i < 4; i++) {   // gotas de espuma que salpican
+        const ph = (T * 3 + i / 4 + p.id * 0.13) % 1, b = p.a + Math.PI + (i - 1.5) * 0.5, d = 5 + ph * 12;
+        g.globalAlpha = 1 - ph; g.fillStyle = i % 2 ? PALETA.pergamino2 : PALETA.marea2; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(y + Math.sin(b) * d - ph * 3), 1, 1);
+      }
+      g.globalAlpha = 1;
+      this.bolaPixel(cx, y, 6, PALETA.tinta); this.bolaPixel(cx, y, 5, PALETA.marea0); this.bolaPixel(cx, y, 4, PALETA.marea1);
+      this.bolaPixel(cx - 1, y - 1, 2, PALETA.marea2);
+      g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 3, y - 3, 2, 1); g.fillRect(cx - 4, y - 2, 1, 1);   // brillo
+      const k = Math.floor(T * 6 + p.id) % 5 ? 1 : 0;   // ojos de Smok que parpadean adentro
+      const ex = cx + Math.round(ca * 1), ey = y + Math.round(sa * 1);
+      g.fillStyle = PALETA.marea0; g.fillRect(ex - 2, ey - 1, 6, 3);
+      g.fillStyle = k ? PALETA.pergamino2 : PALETA.espectro2; g.fillRect(ex - 1, ey, 1, 1); g.fillRect(ex + 2, ey, 1, 1);
+      return;
+    }
     if (p.spr === 'perdigon') {   // Jürgen (Seba 05-11: 10% más grande): perdigón al rojo con estela de chispa
       const ca = Math.cos(p.a), sa = Math.sin(p.a), g = this.g, y = cy - 7;
       this.linea(cx - Math.round(ca * 8), y - Math.round(sa * 8), cx, y, PALETA.carmesi1, 0, 0, 1);
