@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.8</title>
+<title>LOLA V16.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -406,6 +406,7 @@ input:focus { border-color: var(--oro0); }
 /* ---------------- LOLA: draft ---------------- */
 .draft-wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 .draft-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.dr-salir { background: var(--carm1); color: var(--perg2); box-shadow: inset 3px 3px 0 var(--carm2), inset -3px -3px 0 var(--carm0); text-shadow: 2px 2px 0 var(--carm0); padding: 4px 10px; font-size: 16px; line-height: 1; flex: none; }
 .draft-head h2 { font-size: 34px; color: var(--oro2); text-shadow: 3px 3px 0 var(--oro0), 6px 6px 0 var(--tinta); }
 .draft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .heroe { background: var(--perg1); color: var(--madera0); border: 3px solid var(--tinta); box-shadow: inset 3px 3px 0 var(--perg2), inset -3px -3px 0 var(--perg0); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -1202,7 +1203,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.8</p>
+        <p class="sub version">LOLA V16.9</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1292,7 +1293,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   <section class="screen hidden" id="scr-draft">
     <!-- Seba (30-10): selección en una sola pantalla — roster por casa a la izquierda, ficha a la derecha, jugadores abajo -->
     <div class="draft-wrap sel v2">
-      <div class="draft-head"><h2>Elige tu héroe</h2><div class="dr-turnos hidden" id="dr-turnos"></div><button class="btn small" id="b-matriz">Matchups</button><div class="sb-item timer" id="dr-timer">180</div></div>
+      <div class="draft-head"><button class="btn small dr-salir" id="b-dr-salir" title="Salir de la partida" aria-label="Salir de la partida">✕</button><h2>Elige tu héroe</h2><div class="dr-turnos hidden" id="dr-turnos"></div><button class="btn small" id="b-matriz">Matchups</button><div class="sb-item timer" id="dr-timer">180</div></div>
       <div class="sel-main">
         <div class="sel-roster" id="dr-roster"></div>
         <div class="sel-card panel"><div class="sel-card-cuerpo" id="dr-card"></div><div class="sel-lock"><button class="btn gold" id="dr-lock">Elegir</button></div></div>
@@ -11712,7 +11713,7 @@ class Game {
     const p = this.players.get(id);
     if (!p) return;
     if (this.phase === 'lobby') this.players.delete(id);
-    else { p.connected = false; p.lives = 0; if (p.alive) this.kill(p); this.checkGameOver(); }
+    else { p.bot = true; p.botT = 0; p.input = { mx: 0, my: 0, atk: false, s: [0, 0, 0, 0] }; if (!/ \(bot\)$/.test(p.name)) p.name = p.name.slice(0, 14) + ' (bot)'; if (this.phase === 'mejoras' && !p.ready && p.lives > 0) { botMejoras(this, p); p.ready = true; } }   // Seba (07-12): quien sale (draft o partida) lo reemplaza un bot con su héroe
     this.metaDirty = true;
   }
 
@@ -29995,14 +29996,14 @@ function renderDraft() {
 const selVentana = () => matchMedia('(max-width: 899px), (hover: none) and (pointer: coarse)').matches;   // V9.8: en celular la ficha va en una ventana
 function cerrarDrModal() { $('dr-modal').classList.add('hidden'); $('drm-cuerpo').dataset.h = ''; }
 
-function botonSkins(cont, k, colorIdx) {
+function botonSkins(cont, k, colorIdx, alElegir) {
   const top = cont.querySelector('.fi-top'); if (!top) return;
   const bt = document.createElement('button');
-  bt.className = 'btn small fi-skins'; bt.textContent = 'Skins'; bt.onclick = () => abrirSkins(k, colorIdx);
+  bt.className = 'btn small fi-skins'; bt.textContent = 'Skins'; bt.onclick = () => abrirSkins(k, colorIdx, alElegir);
   top.appendChild(bt);
 }
 // Seba (07-12): ventana de skins — muestra las disponibles; al tocar una se elige y se cierra
-function abrirSkins(k, colorIdx) {
+function abrirSkins(k, colorIdx, alElegir) {
   let ov = $('skin-ov');
   if (!ov) { ov = document.createElement('div'); ov.id = 'skin-ov'; ov.className = 'skin-ov'; document.body.appendChild(ov); ov.onclick = (e) => { if (e.target === ov) ov.hidden = true; }; }
   const sel = skinElegida(k) || 'base';
@@ -30010,7 +30011,7 @@ function abrirSkins(k, colorIdx) {
     SKINS[k].map(s => skinLibre(k, s.k) ? `<button class="skin-op${s.k === sel ? ' sel' : ''}" data-sk="${s.k}"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span></button>`
       : `<div class="skin-op bloq"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span><span class="sk-bl">Bloqueada</span></div>`).join('') +
     `</div><button class="btn small skin-x">Cerrar</button></div>`;
-  ov.querySelectorAll('.skin-op').forEach(b => { b.onclick = () => { S.skinDraft = Object.assign({}, S.skinDraft, { [k]: b.dataset.sk }); ov.hidden = true; renderDraft(); }; });
+  ov.querySelectorAll('.skin-op[data-sk]').forEach(b => { b.onclick = () => { S.skinDraft = Object.assign({}, S.skinDraft, { [k]: b.dataset.sk }); ov.hidden = true; if (alElegir) alElegir(b.dataset.sk); else renderDraft(); }; });
   ov.querySelector('.skin-x').onclick = () => { ov.hidden = true; };
   ov.hidden = false;
 }
@@ -30130,6 +30131,11 @@ function abrirFicha(k) {
   fichaAbierta = k;
   if (S.mode === 'local' && S.game) S.game.draftPausa = true;   // contra bots, el reloj del draft se detiene mientras lees
   $('fi-cuerpo').innerHTML = fichaHtml(k, me.colorIdx);
+  // Seba (07-12): en la Colección también se ven las skins
+  if (S.phase !== 'draft' && SKINS[k]) {
+    const verSkin = (sk) => { $('fi-cuerpo').innerHTML = fichaHtml(k, me.colorIdx, true, sk); botonSkins($('fi-cuerpo'), k, me.colorIdx, verSkin); };
+    verSkin(skinElegida(k));
+  }
   const tomado = S.meta ? S.meta.players.find(p => p.build.heroe === k) : null;
   const baneo = S.meta ? (S.meta.bans || []).find(b => b.heroe === k) : null;
   const be = $('fi-elegir'), ac = accionDraft(h);
@@ -30649,6 +30655,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V16.9', f: '07-12-2026', n: [
+    'Si un jugador sale de una partida online (en el draft o jugando), un bot toma su lugar con su héroe.',
+  ] },
   { v: 'V16.2', f: '07-12-2026', n: [
     'Cumbre: las rocas del paso tiemblan 3,75 s antes de explotar (antes 5 s).',
   ] },
@@ -31226,6 +31235,7 @@ $('b-start').onclick = empezarSala;
 
 $('b-exit').onclick = leave;
 $('b-leave').onclick = leave;
+$('b-dr-salir').onclick = leave;   // Seba (07-12): salir desde el draft (online, tu lugar lo toma un bot)
 
 $('in-name').value = lsGet('lola-nombre') || '';
 const salaURL = new URLSearchParams(location.search).get('sala');
