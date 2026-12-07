@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.5</title>
+<title>LOLA V16.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1201,7 +1201,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.5</p>
+        <p class="sub version">LOLA V16.6</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -29974,11 +29974,7 @@ function renderDraft() {
     const mismo = $('dr-card').dataset.h === kv, sc = $('dr-card').scrollTop;
     $('dr-card').innerHTML = fichaHtml(kv, me.colorIdx, false, skinVer);
     $('dr-card').dataset.h = kv; $('dr-card').dataset.c = String(me.colorIdx); $('dr-card').dataset.s = skinVer; $('dr-card').scrollTop = mismo ? sc : 0;
-    if (SKINS[kv] && !dkv) {   // botoncito «Skins» al lado del retrato
-      const top = $('dr-card').querySelector('.fi-top'), bt = document.createElement('button');
-      bt.className = 'btn small fi-skins'; bt.textContent = 'Skins'; bt.onclick = () => abrirSkins(kv, me.colorIdx);
-      top.appendChild(bt);
-    }
+    if (SKINS[kv] && !dkv) botonSkins($('dr-card'), kv, me.colorIdx);   // botoncito «Skins» al lado del retrato
   }
   const dk = duenos.get(kv), bk = baneados.get(kv), ak = ac0(kv);
   for (const lock of [$('dr-lock'), $('drm-lock')]) {
@@ -29989,13 +29985,21 @@ function renderDraft() {
     lock.textContent = dk ? (dk.id === S.myId ? `${HEROES[kv].nombre} · Tu héroe` : `Tomado por ${dk.name}`) : bk ? `Baneado por ${NOM_EQ[bk]}` : ak.ban ? `Banear ${HEROES[kv].nombre}` : ak.off ? ak.texto : `Fijar ${HEROES[kv].nombre}`;
   }
   // V9.8: ventana del celular — misma ficha y mismo botón
-  if (!$('dr-modal').classList.contains('hidden') && ($('drm-cuerpo').dataset.h !== kv || $('drm-cuerpo').dataset.c !== String(me.colorIdx))) {
-    $('drm-cuerpo').innerHTML = fichaHtml(kv, me.colorIdx, false); $('drm-cuerpo').dataset.h = kv; $('drm-cuerpo').dataset.c = String(me.colorIdx); $('drm-cuerpo').scrollTop = 0;
+  if (!$('dr-modal').classList.contains('hidden') && ($('drm-cuerpo').dataset.h !== kv || $('drm-cuerpo').dataset.c !== String(me.colorIdx) || $('drm-cuerpo').dataset.s !== skinVer)) {
+    const mismo = $('drm-cuerpo').dataset.h === kv, sc = $('drm-cuerpo').scrollTop;
+    $('drm-cuerpo').innerHTML = fichaHtml(kv, me.colorIdx, false, skinVer); $('drm-cuerpo').dataset.h = kv; $('drm-cuerpo').dataset.c = String(me.colorIdx); $('drm-cuerpo').dataset.s = skinVer; $('drm-cuerpo').scrollTop = mismo ? sc : 0;
+    if (SKINS[kv] && !dkv) botonSkins($('drm-cuerpo'), kv, me.colorIdx);   // Seba (07-12): también en la ventana del celular
   }
 }
 const selVentana = () => matchMedia('(max-width: 899px), (hover: none) and (pointer: coarse)').matches;   // V9.8: en celular la ficha va en una ventana
 function cerrarDrModal() { $('dr-modal').classList.add('hidden'); $('drm-cuerpo').dataset.h = ''; }
 
+function botonSkins(cont, k, colorIdx) {
+  const top = cont.querySelector('.fi-top'); if (!top) return;
+  const bt = document.createElement('button');
+  bt.className = 'btn small fi-skins'; bt.textContent = 'Skins'; bt.onclick = () => abrirSkins(k, colorIdx);
+  top.appendChild(bt);
+}
 // Seba (07-12): ventana de skins — muestra las disponibles; al tocar una se elige y se cierra
 function abrirSkins(k, colorIdx) {
   let ov = $('skin-ov');
