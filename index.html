@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.2</title>
+<title>LOLA V17.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1056,6 +1056,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .sala-opc { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 420px) { .sala-opc { grid-template-columns: 1fr 1fr; } }
 .menu-pie { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; border-top: 3px dashed var(--perg0); padding-top: 10px; }
+.menu-pie .btn.small { padding: 6px 8px; white-space: nowrap; }   /* Seba (07-12): con «Redimir código» caben los 4 en una fila */
 
 /* ===== Seba (18-11, V9.8): aviso de kill chico arriba a la izquierda ===== */
 #tl { position: absolute; top: calc(8px + var(--sat)); left: max(10px, var(--sal)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 5; pointer-events: none; }
@@ -1203,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.2</p>
+        <p class="sub version">LOLA V17.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1237,6 +1238,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 
         <div class="menu-pie">
           <button class="btn small" id="b-coleccion">Héroes</button>
+          <button class="btn small" id="b-col-codigo">Redimir código</button>
           <button class="btn small" id="b-patch">Parche</button>
           <button class="btn small" id="b-sonido">Sonido: sí</button>
         </div>
@@ -1256,7 +1258,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   <section class="screen hidden" id="scr-coleccion">
     <div class="col-wrap">
       <div class="col-head"><button class="btn small" id="b-col-volver">Volver</button><h2>Colección</h2></div>
-      <div class="col-acc"><button class="btn small" id="b-col-matriz">Ver tabla de matchups</button><button class="btn small" id="b-col-codigo">Redimir código</button></div>
+      <div class="col-acc"><button class="btn small" id="b-col-matriz">Ver tabla de matchups</button></div>
       <div id="col-grid"></div>
     </div>
   </section>
