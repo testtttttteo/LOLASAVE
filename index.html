@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V15.9</title>
+<title>LOLA V16.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1180,7 +1180,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V15.9</p>
+        <p class="sub version">LOLA V16.0</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -9815,7 +9815,7 @@ const HAMSA_GRANDE = [   // Seba (05-12): al caminar solo se levanta un pie 1 px
 const HAMSA_MANO = [16, 15], HAMSA_HOMBRO = [13, 12], HAMSA_CUELLO = [3, 10], HAMSA_OJO = [10, 7];
 function hamsaGrande(frame) { return grandeDe('hm' + frame, 20, 26, HAMSA_GRANDE[frame]); }
 // Seba (04-12): Reuk, el espadachín errante (Errantes) — pelo negro revuelto, bufanda roja, kimono gris oscuro con mangas blancas rotas, vendas, sandalias. 20×26; la espada enorme y la cola de la bufanda se dibujan aparte
-const REUK_GRANDE = [   // Seba r2: cara con ceja, ojo y boca; botas con vendas; caminata con las piernas fijas (solo se mueven los pies)
+const REUK_GRANDE = [   // Seba (06-12): al caminar solo se levanta un pie 1 px (antes los pies se corrían a los lados y el sprite parpadeaba)
   [
     '.......kk..k........',
     '.....kk1kkk1k.k.....',
@@ -9867,10 +9867,10 @@ const REUK_GRANDE = [   // Seba r2: cara con ceja, ojo y boca; botas con vendas;
     '.....kn1n21n1nk.....',
     '.....k1n1n1n1nk.....',
     '.....kn1nkn1n1k.....',
-    '.....k1nk.kn1nk.....',
-    '....kqnk...kqnk.....',
-    '....knnnk...knnnk...',
-    '....kkkkk...kkkkk...',
+    '.....kqnk.kn1nk.....',
+    '.....knnnkkqnk......',
+    '.....kkkkk.knnnk....',
+    '...........kkkkk....',
   ],
   [
     '.......kk..k........',
@@ -9895,12 +9895,13 @@ const REUK_GRANDE = [   // Seba r2: cara con ceja, ojo y boca; botas con vendas;
     '.....kn1n21n1nk.....',
     '.....k1n1n1n1nk.....',
     '.....kn1nkn1n1k.....',
-    '.....k1nk.kn1nk.....',
-    '......kqnkkqnk......',
-    '......knnnknnnk.....',
-    '......kkkkkkkkk.....',
+    '.....k1nk.kqnk......',
+    '.....kqnk..knnnk....',
+    '.....knnnk.kkkkk....',
+    '.....kkkkk..........',
   ],
 ];
+
 const REUK_MANO = [16, 16], REUK_OJO = [10, 7], REUK_CUELLO = [3, 10];
 function reukGrande(frame) { return grandeDe('rk' + frame, 20, 26, REUK_GRANDE[frame]); }
 function reukSilueta(frame) { return grandeDe('rkS' + frame, 20, 26, REUK_GRANDE[frame].map(r => r.replace(/[^.]/g, 'e'))); }   // Reuk (Seba r4): silueta roja para el aura de energía de la ulti
@@ -24453,9 +24454,12 @@ class Renderer {
     for (const s2 of [-5, -1, 3]) px(2, s2, PALETA.piedra3);   // remaches
     if (brillo) { g.globalAlpha = 0.45; for (let d = B0; d < L; d += 2) { const [x, y] = P(d, -5); g.fillStyle = PALETA.carmesi2; g.fillRect(x, y, 1, 1); } g.globalAlpha = 1; }
   }
-  bufandaReuk(x, y, izq, T, fuerte) {   // Reuk (Seba r3): cola de la bufanda continua (segmentos unidos) que ondea suave hacia atrás
-    const s = izq ? 1 : -1, amp = fuerte ? 1.6 : 1, pts = [];
-    for (let i = 0; i <= 10; i++) pts.push([Math.round(x + s * i * 1.3), Math.round(y + i * (fuerte ? 0.3 : 0.6) + Math.sin(T * 5 - i * 0.55) * amp * i / 10)]);
+  bufandaReuk(x, y, izq, T, fuerte, id) {   // Reuk (Seba r3): cola de la bufanda continua (segmentos unidos) que ondea suave hacia atrás
+    // Seba (06-12): fluida — al caminar o frenar la caída y el vuelo cambian de a poco (sin saltos) y ondea más suave
+    const M = this._bufR || (this._bufR = new Map()); let st = M.get(id); if (!st) { st = { m: 0, t: T }; M.set(id, st); if (M.size > 20) M.clear(); }
+    const dtb = Math.min(0.1, Math.max(0, T - st.t)); st.t = T; st.m += ((fuerte ? 1 : 0) - st.m) * (1 - Math.exp(-dtb * 4));
+    const s = izq ? 1 : -1, amp = 0.9 + 0.5 * st.m, caida = 0.6 - 0.3 * st.m, pts = [];
+    for (let i = 0; i <= 10; i++) pts.push([Math.round(x + s * i * 1.3), Math.round(y + i * caida + Math.sin(T * 3.5 - i * 0.45) * amp * i / 10)]);
     for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], PALETA.tinta, 0, 0, i < 5 ? 5 : i < 8 ? 4 : 3);
     for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], i % 4 === 3 ? PALETA.carmesi0 : PALETA.carmesi1, 0, 0, i < 5 ? 3 : i < 8 ? 2 : 1);
   }
@@ -24479,7 +24483,7 @@ class Renderer {
     const lx = cx - 10, ly = cy + 8 - 26 - sube, X = (x) => lx + 1 + (izq2 ? 19 - x : x), Y = (y) => ly + 1 + y;
     const hx = X(REUK_MANO[0]), hy = Y(REUK_MANO[1]), L = 34, a0 = Math.atan2(0.55, dirX * 0.84);
     if (rk & 256) for (let i = 0; i < 3; i++) { const ph = (T * 4 + i / 3) % 1; g.globalAlpha = 0.5 * (1 - ph); g.fillStyle = PALETA.pergamino1; g.fillRect(Math.round(cx - dirReal * (8 + ph * 10)), cy + 2 + i * 2, 4, 1); } g.globalAlpha = 1;   // impulso: líneas de viento
-    this.bufandaReuk(X(REUK_CUELLO[0]), Y(REUK_CUELLO[1]), izq2, T, moviendo || (rk & 3) !== 0);
+    this.bufandaReuk(X(REUK_CUELLO[0]), Y(REUK_CUELLO[1]), izq2, T, moviendo || (rk & 3) !== 0, p.id);
     // ¿cómo va la espada?
     let ang = a0, delante = true, brillo = (rk & 128) !== 0, estela = null, reposo = false;
     const pu = sw && sw.tipo === 'espadaReuk' && sw.t > 0 ? sw : null;
