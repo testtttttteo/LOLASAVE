@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V16.3</title>
+<title>LOLA V16.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1181,7 +1181,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V16.3</p>
+        <p class="sub version">LOLA V16.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -14364,6 +14364,15 @@ class Game {
       else if (k === 'robotBipper') si = !!(p.bp && p.bp.mago && p.bp.n >= HABILIDADES.robotBipper.golpesVolver);   // Bipper: a pie con 9 golpes
       else if (k === 'almaErrante') si = !!(p.almaTp && this.combatTime <= p.almaTp.hasta);   // Tenebris: ir a la espalda del maldito
       else if (k === 'lanzaErrante') si = this.units.some(u => u.alive && u.kind === 'lanza' && u.owner === p.id && u.estado === 'clavada');
+      // Seba (07-12): todo lo que se puede volver a apretar muestra el brillo ↻
+      else if (k === 'fortalezaGolagore') si = !!f.canalGolagore;   // Golagore: soltar el núcleo
+      else if (k === 'estocada') si = !!(p.vueltaVat && this.combatTime < p.vueltaVat.hasta && !f.estocadaV && !f.canalEstocada);   // Vatrius: estocada de vuelta
+      else if (k === 'tajoKiro') si = !!(p.kiroVence && this.combatTime <= p.kiroVence && p.cd[i + 1] <= 0);   // Kiro: 2.º y 3.er tajo
+      else if (k === 'embate') si = !!(p.embateVence && this.combatTime <= p.embateVence && p.cd[i + 1] <= 0 && !f.nephilim);   // Driiar: 2.º y 3.er embate
+      else if (k === 'olaOra') si = !!f.olaMarca;   // Ora: 2.º arrastre
+      else if (k === 'tejer') { const N = HABILIDADES.tejer.cargasTela || 2; si = Number.isFinite(p.telaN) && p.telaN > 0 && p.telaN < N && p.cd[i + 1] <= 0; }   // Arácnida: 2.ª tela
+      else if (k === 'bolsaPippin') si = Number.isFinite(p.bolsaN) && p.bolsaN > 0 && p.bolsaN < HABILIDADES.bolsaPippin.cargas && p.cd[i + 1] <= 0;   // Pippin: 2.ª bolsa
+      else if (HABILIDADES[k] && HABILIDADES[k].cargas > 1) { const c = p.habCargas && p.habCargas[k]; si = c > 0 && c < HABILIDADES[k].cargas && p.cd[i + 1] <= 0; }   // cargas (Torreta, Muñeco vudú…)
       if (si) m |= 1 << i;
     }
     return m;
