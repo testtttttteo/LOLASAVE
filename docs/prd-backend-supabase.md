@@ -377,7 +377,7 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 
 ### 12.2 Cloudflare (Workers con recursos estáticos)
 
-- **Cambio (D23, 2026-12-08):** Cloudflare ofrece ahora el flujo "Workers" en vez de Pages. Se usa un Worker sin código que sirve `dist/` (`wrangler.jsonc`, nombre `lola`, `assets.directory = ./dist`). `_headers` funciona igual (verificado con `wrangler dev`: CSP, HSTS y caché de `/assets/*`; `/_headers` da 404). Wrangler fijado como devDependency 4.172.0. Comandos: build `npm run build`, deploy `npx wrangler deploy`. Las variables `VITE_*` van en **Build variables** (se usan al compilar), no en variables del Worker. Lo dicho abajo de "Pages" aplica igual salvo eso.
+- **Cambio (D23, 2026-12-08):** Cloudflare ofrece ahora el flujo "Workers" en vez de Pages. Se usa un Worker sin código que sirve `dist/` (`wrangler.jsonc`, nombre `lola`, `assets.directory = ./dist`). `_headers` funciona igual (verificado con `wrangler dev`: CSP, HSTS y caché de `/assets/*`; `/_headers` da 404). Wrangler fijado como devDependency 4.172.0. Comandos: build `npm run build`, deploy `npx wrangler deploy`. Las variables `VITE_*` se leen al compilar desde `.env.production` (versionado; solo valores públicos). Un Worker de solo recursos estáticos no acepta variables de ejecución, y no hacen falta. Lo dicho abajo de "Pages" aplica igual salvo eso.
 
 - Conectado al repo de GitHub. Build: `npm run build` (Vite). Salida: `dist`.
 - Despliegue por integración con GitHub (decisiones D22 y D24): repo `testtttttteo/lola_123`, rama de producción `main`. Cada push a `main` despliega producción; las demás ramas generan versiones de prueba. Por eso solo se empuja a `main` lo que pasó las pruebas locales.
