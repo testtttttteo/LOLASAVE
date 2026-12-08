@@ -175,7 +175,7 @@ El dueño del producto confirmó estos supuestos. Están aquí para revisión.
 **Cuenta y sesión**
 
 1. La pantalla de login aparece **antes del menú principal**. El registro pide email, contraseña y nombre.
-2. La contraseña tiene **mínimo 8 caracteres**.
+2. La contraseña tiene **mínimo 6 caracteres** (decisión D21; antes 8).
 3. La sesión **queda iniciada** en el dispositivo hasta que el jugador cierre sesión.
 4. El nombre tiene **de 3 a 14 caracteres**, solo letras A-Z (sin tildes ni ñ) y números. Es **único sin distinguir mayúsculas** y **se puede cambiar** desde el perfil.
 
@@ -362,13 +362,14 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 
 - Proyecto plan **Free** en **São Paulo**, en la organización existente del dueño.
 - Migraciones aplicadas desde el repo, nunca a mano.
-- **Configuración de Auth igual a `supabase/config.toml`:** contraseña mínima de 8 caracteres, confirmación de correo desactivada, registro por email activado, y la URL del sitio y las URLs de redirección con el dominio real. Esto **no** viaja con las migraciones: se ajusta en el panel (Authentication) o con `supabase config push`, y hay que revisarlo después de cada cambio en `config.toml`.
+- **Configuración de Auth igual a `supabase/config.toml`:** contraseña mínima de 6 caracteres, confirmación de correo desactivada, registro por email activado, y la URL del sitio y las URLs de redirección con el dominio real. Esto **no** viaja con las migraciones: se ajusta en el panel (Authentication) o con `supabase config push`, y hay que revisarlo después de cada cambio en `config.toml`.
 - **Estado al 2026-12-08 (creado con el conector de Supabase):**
   - Proyecto `lola`, ref `xolzoylnfnwqhorwmgnt`, región `sa-east-1`, URL `https://xolzoylnfnwqhorwmgnt.supabase.co`. La clave pública (`sb_publishable_...`) se obtiene en el panel (Project Settings, API Keys); va en variables de entorno de Cloudflare y en `.env.local`, nunca en el repo.
   - Migraciones aplicadas: `perfiles_y_heroes` y `catalogo_heroes`, con el mismo SQL que los archivos del repo. **Las versiones remotas no coinciden con los nombres de archivo** (remoto `20261208204321` y `20261208204337`; repo `20261208200000` y `20261208202033`), porque el conector asigna la versión al aplicar. Antes del primer `supabase db push` con la CLI, alinear el historial: `supabase migration repair --status reverted 20261208204321 20261208204337` y `supabase migration repair --status applied 20261208200000 20261208202033`.
   - Verificado por HTTP con la clave pública: `nombre_disponible` responde `true`; `heroes` devuelve los 7 iniciales; `perfiles` sin sesión da `42501`; `cambiar_nombre` sin sesión da `42501`.
   - Asesor de seguridad: 3 avisos WARN de funciones `SECURITY DEFINER` ejecutables por `anon` o `authenticated` (`nombre_disponible`, `cambiar_nombre`). Son **intencionales**: son las RPC del contrato (11.5). Asesor de rendimiento: índice `jugador_heroes_heroe_idx` sin uso (normal sin datos; sirve a la FK con `on delete restrict`).
-  - **Falta (solo desde el panel, el conector no lo permite):** Authentication → Sign In / Providers → Email: desactivar "Confirm email" (hoy `mailer_autoconfirm = false`, o sea que pide confirmar y el correo de fábrica no llega a los jugadores) y poner contraseña mínima 8. Authentication → URL Configuration: URL del sitio y redirecciones con el dominio de Cloudflare cuando exista.
+  - Hecho por el dueño en el panel: "Confirm email" desactivado (verificado: `mailer_autoconfirm = true`) y contraseña mínima 6.
+  - **Falta:** Authentication → URL Configuration: URL del sitio y redirecciones con el dominio de Cloudflare cuando exista.
 - Ojo: `double_confirm_changes = true` (valor de fábrica) sin SMTP deja a los jugadores **sin poder cambiar su email**, porque la confirmación nunca llega. Cambiar el email no está en el alcance de la v1; revisarlo al conectar SMTP.
 
 ### 12.2 Cloudflare Pages (se ejecuta en otra sesión)
@@ -501,6 +502,7 @@ Fecha de todas: 2026-12-08.
 | D18 | Supabase local en Docker + un proyecto en la nube | Dos proyectos en la nube; uno solo | Desarrollo gratis y reseteable, con tests de seguridad. |
 | D19 | Criterios de jugabilidad J1 a J5 | (propuesta aceptada) | Que "no empeorar" sea verificable. |
 | D20 | Un documento en la rama `claude/backend-supabase` | Dos documentos; rama actual | Una sola fuente de verdad y ramas con propósito claro. |
+| D21 | Contraseña mínima de 6 caracteres (antes 8), en producción, local y cliente | 8 caracteres (recomendado por NIST SP 800-63B) | Elección del dueño por ahora. Riesgo: más fácil adivinar contraseñas, con recuperación manual. Revisar antes del lanzamiento público. |
 
 ## 18. Mapa del código actual (para quien implemente)
 
