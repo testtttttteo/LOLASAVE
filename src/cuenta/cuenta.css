@@ -1,0 +1,125 @@
+/* Pantallas de cuenta (login, registro, servidor no disponible y perfil).
+   Reutilizan las clases y variables del juego (index.html): .screen, .panel, .btn,
+   .btn.gold, .btn.small, .field, .sel-fila, .sel-op, .spin, .logo y la paleta
+   "Oro y Acero". Aquí solo va lo propio: distribución, mensajes y estados. */
+
+/* ---------- capa que cubre el juego hasta que hay sesión ---------- */
+#scr-cuenta { z-index: 40; display: flex; flex-direction: column; }
+#scr-cuenta.hidden { display: none !important; }
+#scr-cuenta [hidden], #cu-perfil [hidden] { display: none !important; }
+:is(#scr-cuenta, #cu-perfil) .cu-wrap { margin: auto; width: min(400px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 6px 0; }
+:is(#scr-cuenta, #cu-perfil) .cu-logo h1 { font-size: 52px; }
+:is(#scr-cuenta, #cu-perfil) .cu-panel { display: flex; flex-direction: column; gap: 12px; margin: 6px; }
+:is(#scr-cuenta, #cu-perfil) .cu-vista { display: flex; flex-direction: column; gap: 12px; }
+:is(#scr-cuenta, #cu-perfil) .cu-cargando { align-items: center; padding: 18px 0; }
+:is(#scr-cuenta, #cu-perfil) .cu-cargando p { margin: 0; font-size: 17px; color: var(--madera1); }
+
+/* ---------- pestañas Entrar / Crear cuenta (mismo control que el selector de bots) ---------- */
+:is(#scr-cuenta, #cu-perfil) .cu-tabs { flex-wrap: nowrap; }
+:is(#scr-cuenta, #cu-perfil) .cu-tabs .sel-op { min-height: 44px; font-size: 17px; }
+
+/* ---------- formularios ---------- */
+:is(#scr-cuenta, #cu-perfil) .cu-form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+:is(#scr-cuenta, #cu-perfil) .cu-form[aria-busy="true"] { cursor: progress; }
+:is(#scr-cuenta, #cu-perfil) .cu-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+:is(#scr-cuenta, #cu-perfil) .cu-campo > label { font: 12px var(--f-num); color: var(--madera1); text-transform: uppercase; letter-spacing: 1px; }
+:is(#scr-cuenta, #cu-perfil) .cu-campo input { min-height: 48px; }
+:is(#scr-cuenta, #cu-perfil) .cu-campo input[aria-invalid="true"] { border-color: var(--carm1); box-shadow: inset 3px 3px 0 var(--perg0), 0 0 0 2px var(--carm2); }
+:is(#scr-cuenta, #cu-perfil) .cu-campo input:focus-visible, #cu-perfil input:focus-visible { outline: 3px solid var(--oro2); outline-offset: 2px; border-color: var(--oro0); }
+:is(#scr-cuenta, #cu-perfil) .cu-ayuda { margin: 0; font-size: 14px; line-height: 1.25; color: var(--madera1); }
+:is(#scr-cuenta, #cu-perfil) .cu-campo:has(input[aria-invalid="true"]) .cu-ayuda { display: none; }   /* el error ya explica la regla */
+:is(#scr-cuenta, #cu-perfil) .cu-fila { display: flex; gap: 8px; align-items: stretch; }
+:is(#scr-cuenta, #cu-perfil) .cu-fila input { flex: 1; min-width: 0; }
+:is(#scr-cuenta, #cu-perfil) .cu-fila .btn { flex: none; min-height: 48px; min-width: 64px; }
+
+/* Mensaje de error de un campo: texto + marca "!" (no depende solo del color). */
+:is(#scr-cuenta, #cu-perfil) .cu-err { margin: 0; font-size: 15px; line-height: 1.25; color: var(--carm1); font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
+:is(#scr-cuenta, #cu-perfil) .cu-err:empty { display: none; }
+:is(#scr-cuenta, #cu-perfil) .cu-err::before, :is(#scr-cuenta, #cu-perfil) .cu-alerta::before { content: "!"; flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-top: 1px;
+  background: var(--carm1); color: var(--perg2); border: 2px solid var(--tinta); font: 11px var(--f-num); }
+
+/* Error general del formulario o de una acción. */
+:is(#scr-cuenta, #cu-perfil) .cu-alerta { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; font-size: 15px; line-height: 1.3; font-weight: 600;
+  background: var(--perg2); color: var(--carm0); border: 3px solid var(--tinta); box-shadow: inset 4px 0 0 var(--carm1); }
+:is(#scr-cuenta, #cu-perfil) .cu-alerta:empty { display: none; }
+:is(#scr-cuenta, #cu-perfil) .cu-alerta.ok { color: var(--bosq0); box-shadow: inset 4px 0 0 var(--bosq1); }
+:is(#scr-cuenta, #cu-perfil) .cu-alerta.ok::before { content: "OK"; width: auto; padding: 0 3px; background: var(--bosq1); }
+
+/* Disponibilidad del nombre: texto + etiqueta con forma distinta por estado. */
+:is(#scr-cuenta, #cu-perfil) .cu-disp { margin: 0; min-height: 20px; font-size: 15px; line-height: 1.25; font-weight: 600; color: var(--madera1); display: flex; gap: 6px; align-items: center; }
+:is(#scr-cuenta, #cu-perfil) .cu-disp:empty { display: none; }
+:is(#scr-cuenta, #cu-perfil) .cu-disp::before { flex: none; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 2px; border: 2px solid var(--tinta); font: 10px var(--f-num); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp:empty::before { content: none; }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="comprobando"]::before { content: "..."; background: var(--perg2); color: var(--madera1); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="si"], :is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="propio"] { color: var(--bosq0); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="si"]::before, :is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="propio"]::before { content: "OK"; background: var(--bosq1); color: var(--perg2); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="no"], :is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="formato"] { color: var(--carm1); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="no"]::before { content: "X"; background: var(--carm1); color: var(--perg2); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="formato"]::before { content: "!"; background: var(--carm1); color: var(--perg2); }
+:is(#scr-cuenta, #cu-perfil) .cu-disp[data-estado="error"]::before { content: "?"; background: var(--piedra2); color: var(--tinta); }
+
+/* Botón principal con estado de carga. */
+:is(#scr-cuenta, #cu-perfil) .cu-panel .btn.gold.wide, #cu-perfil .btn { min-height: 46px; }
+:is(#scr-cuenta, #cu-perfil) .btn[aria-busy="true"]::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 8px; vertical-align: 1px;
+  background: currentColor; animation: spin 0.8s steps(4) infinite; }
+@media (prefers-reduced-motion: reduce) { :is(#scr-cuenta, #cu-perfil) .btn[aria-busy="true"]::after { animation: none; } }
+
+/* Enlaces de texto ("Olvidé mi contraseña"): área táctil de 44 px. */
+:is(#scr-cuenta, #cu-perfil) .cu-pie { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; }
+:is(#scr-cuenta, #cu-perfil) .cu-link { appearance: none; background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 6px;
+  font: 600 16px var(--f-titulo); color: var(--madera1); text-decoration: underline; text-underline-offset: 3px; }
+:is(#scr-cuenta, #cu-perfil) .cu-link:hover { color: var(--carm1); }
+:is(#scr-cuenta, #cu-perfil) .cu-link:focus-visible { outline: 3px solid var(--oro2); outline-offset: 0; }
+:is(#scr-cuenta, #cu-perfil) .cu-nota { margin: 0; padding: 8px 10px; font-size: 15px; line-height: 1.3; color: var(--madera0); background: var(--perg2); border: 3px dashed var(--perg0); }
+:is(#scr-cuenta, #cu-perfil) .cu-t { font-size: 26px; color: var(--carm1); text-shadow: 2px 2px 0 var(--perg0); text-align: center; }
+:is(#scr-cuenta, #cu-perfil) .cu-txt { margin: 0; font-size: 17px; line-height: 1.3; color: var(--madera0); text-align: center; }
+
+/* Botón "Ver" de la contraseña. */
+:is(#scr-cuenta, #cu-perfil) .cu-ver { font-size: 14px; }
+:is(#scr-cuenta, #cu-perfil) .cu-ver[aria-pressed="true"] { transform: translate(0, 2px); background: var(--madera1); box-shadow: inset 3px 3px 0 var(--madera0), inset -3px -3px 0 var(--madera2); }
+
+/* Texto solo para lectores de pantalla. */
+:is(#scr-cuenta, #cu-perfil) .cu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- celular horizontal (poca altura): logo a la izquierda y campos en dos columnas ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  :is(#scr-cuenta, #cu-perfil) .cu-wrap { width: min(880px, 100%); flex-direction: row; align-items: center; gap: 18px; padding: 0; }
+  :is(#scr-cuenta, #cu-perfil) .cu-logo { flex: 0 0 170px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-logo h1 { font-size: 46px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-logo .sub { margin-top: 6px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-panel { flex: 1; min-width: 0; padding: 12px 14px; gap: 10px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-vista { gap: 10px; }
+  #scr-cuenta .cu-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; align-items: start; }
+  #scr-cuenta .cu-form > .cu-ancho { grid-column: 1 / -1; }
+  :is(#scr-cuenta, #cu-perfil) .cu-campo { gap: 4px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-campo input { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-ayuda { font-size: 13px; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 700px) {
+  :is(#scr-cuenta, #cu-perfil) .cu-logo { display: none; }
+}
+@media (max-width: 360px) { #scr-cuenta .cu-logo h1 { font-size: 40px; } }
+
+/* ---------- nombre del menú bloqueado (lo da la cuenta) ---------- */
+#in-name.cu-fijo { background: var(--perg1); box-shadow: inset 3px 3px 0 var(--perg0); cursor: pointer; }
+#in-name.cu-fijo:focus-visible { outline: 3px solid var(--oro2); outline-offset: 2px; }
+
+/* Botón Perfil del pie del menú: mismo aspecto que sus vecinos, área táctil de 44 px. */
+#b-perfil { position: relative; }
+#b-perfil::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* ---------- ventana de Perfil ---------- */
+#cu-perfil { position: fixed; inset: 0; z-index: 61; display: flex; overflow-y: auto; padding: calc(12px + var(--sat)) max(12px, var(--sar)) calc(12px + var(--sab)) max(12px, var(--sal));
+  background: rgba(10, 8, 20, .7); }
+#cu-perfil.hidden { display: none; }
+:is(#scr-cuenta, #cu-perfil) .cu-dialogo { margin: auto; width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; }
+:is(#scr-cuenta, #cu-perfil) .cu-dialogo h2 { margin-bottom: 2px; }
+:is(#scr-cuenta, #cu-perfil) .cu-dato { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 3px dashed var(--perg0); }
+:is(#scr-cuenta, #cu-perfil) .cu-dato .cu-lbl { font: 12px var(--f-num); color: var(--madera1); text-transform: uppercase; letter-spacing: 1px; }
+:is(#scr-cuenta, #cu-perfil) .cu-dato b { font-size: 18px; color: var(--madera0); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+:is(#scr-cuenta, #cu-perfil) .cu-acciones { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 3px dashed var(--perg0); }
+:is(#scr-cuenta, #cu-perfil) .cu-acciones .btn { flex: 1 1 auto; }
+@media (max-height: 500px) and (orientation: landscape) {
+  :is(#scr-cuenta, #cu-perfil) .cu-dialogo { width: min(560px, 100%); padding: 12px 14px; gap: 10px; }
+  :is(#scr-cuenta, #cu-perfil) .cu-dialogo h2 { font-size: 22px; }
+}

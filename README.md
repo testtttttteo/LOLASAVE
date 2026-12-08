@@ -17,6 +17,8 @@ El celular del anfitrión calcula la partida, así que conviene que sea el que t
 
 - `index.html`: el juego completo, en un solo archivo. Es la entrada de Vite.
 - `src/peer.js`: carga PeerJS desde npm (versión fijada) y lo deja en `window.Peer` para el juego.
+- `src/backend/`: acceso a Supabase. `cliente.js` crea el cliente con las variables de entorno, `cuenta.js` es la API de cuenta (registro, login, sesión, perfil) y `errores.js` traduce los errores a códigos estables.
+- `src/cuenta/`: pantallas de cuenta (login, registro, servidor no disponible y Perfil), sus textos en español e inglés y su CSS.
 - `public/`: archivos que se copian tal cual a la raíz del sitio: `manifest.webmanifest` e `icon.svg` (para instalarlo como app, "Agregar a pantalla de inicio") y `.nojekyll`.
 - `vite.config.js`, `package.json` y `package-lock.json`: configuración del build y dependencias.
 - `.env.example`: plantilla de variables de entorno (valores públicos de Supabase).
@@ -36,3 +38,13 @@ npm run preview            # sirve dist/ para probar el build
 ```
 
 El juego ahora se debe servir por http(s). Si abres `index.html` directo desde el disco (`file://`), el navegador bloquea los scripts de tipo módulo y se pierde el modo online.
+
+### Cuenta (login obligatorio)
+
+`src/cuenta/index.js` cubre el juego con `#scr-cuenta` hasta que hay una sesión con perfil. Para el juego deja un puente en `window.LolaCuenta`:
+
+- `LolaCuenta.estado`: `'cargando'`, `'sin_sesion'`, `'lista'`, `'sin_servidor'` o `'sin_config'`.
+- `LolaCuenta.cuenta`: `{ id, nombre, heroes }` (congelado) o `null`. El nombre sale siempre de `perfiles.nombre`. Nunca incluye el email.
+- `LolaCuenta.alCambiar(fn)`: llama a `fn({ estado, cuenta })` en cada cambio y devuelve la función para dejar de escuchar. También se emite el evento `lola:cuenta` en `window`.
+
+Fuera del menú (sala, selección, combate) el módulo no hace ninguna petición a Supabase: la renovación del token se pausa y se reanuda al volver al menú.
