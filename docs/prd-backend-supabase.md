@@ -300,7 +300,8 @@ Los nombres son orientativos y se confirman al implementar. Todas las tablas tie
 - El registro usa Supabase Auth (email y contraseña). El nombre viaja en los metadatos del registro.
 - Un **trigger** sobre la creación del usuario crea el perfil y entrega los **héroes iniciales** (los marcados `inicial = true` en ese momento) en la misma transacción. Si el nombre no es válido o está tomado, el registro completo falla y no queda una cuenta a medias.
 - Una función `nombre_disponible(nombre)` permite avisar **antes** de enviar el formulario.
-- Configuración de Auth: confirmación de correo **desactivada**, contraseña mínima de **8** caracteres.
+- Configuración de Auth: confirmación de correo **desactivada**, contraseña mínima de **6** caracteres (D21).
+- **El error del trigger no llega al cliente con supabase-js** (verificado en T6): supabase-js envía `X-Supabase-Api-Version: 2024-01-01` y con esa cabecera Auth responde HTTP 500 `unexpected_failure` / "Database error saving new user", no `nombre_tomado`. Con curl sin esa cabecera sí llega `nombre_tomado`. Por eso el cliente valida el formato y llama a `nombre_disponible` antes de registrar, y si el registro da 500 vuelve a consultar `nombre_disponible` para distinguir la carrera (`nombre_tomado`) de un error real (`desconocido`). El comentario de la migración `20261208200000` describe el comportamiento sin cabecera; no se edita porque la migración ya está aplicada.
 - Cambiar los héroes iniciales afecta solo a las cuentas **nuevas**.
 - **`perfiles.nombre` es la única fuente de verdad del nombre.** El nombre de los metadatos del registro (`user_metadata.nombre`) solo se lee una vez, en el alta. Después el propio jugador puede cambiar sus metadatos y quedan desincronizados, así que **nunca** se lee el nombre de `user_metadata` ni del JWT (ni en el cliente ni en el servidor).
 
