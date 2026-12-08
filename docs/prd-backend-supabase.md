@@ -375,7 +375,8 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 ### 12.2 Cloudflare Pages (se ejecuta en otra sesión)
 
 - Conectado al repo de GitHub. Build: `npm run build` (Vite). Salida: `dist`.
-- `main` despliega producción. Cada rama tiene una URL de prueba.
+- Despliegue por integración con GitHub (decisión D22, 2026-12-08). Rama de producción **temporal: `claude/backend-supabase`**, porque `main` todavía no tiene el build de Vite y sigue publicada por GitHub Pages. Al fusionar a `main`, cambiar la rama de producción a `main` en Cloudflare (Settings, Builds). Cada otra rama tiene una URL de prueba.
+- Configuración: preset ninguno, build `npm run build`, salida `dist`, raíz del repo. Variables (Production y Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `NODE_VERSION=22`. Las `VITE_*` se incrustan al compilar: cambiarlas exige un nuevo despliegue.
 - Variables de entorno: URL y clave pública de Supabase.
 - Cabeceras de seguridad con `_headers`: CSP (permitir Supabase y el servidor de señalización de PeerJS por `https` y `wss`), HSTS, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`. **Ojo:** el `index.html` actual usa scripts y estilos en línea y fuentes `data:`, así que la CSP inicial necesitará excepciones (ver pendientes).
 - En Supabase Auth hay que configurar la URL del sitio y las URLs permitidas con el dominio de Cloudflare.
@@ -503,6 +504,7 @@ Fecha de todas: 2026-12-08.
 | D19 | Criterios de jugabilidad J1 a J5 | (propuesta aceptada) | Que "no empeorar" sea verificable. |
 | D20 | Un documento en la rama `claude/backend-supabase` | Dos documentos; rama actual | Una sola fuente de verdad y ramas con propósito claro. |
 | D21 | Contraseña mínima de 6 caracteres (antes 8), en producción, local y cliente | 8 caracteres (recomendado por NIST SP 800-63B) | Elección del dueño por ahora. Riesgo: más fácil adivinar contraseñas, con recuperación manual. Revisar antes del lanzamiento público. |
+| D22 | Cloudflare Pages conectado a GitHub (despliegue automático por push) | Subida directa con wrangler y token de API | Sin claves en la sesión, URL de prueba por rama, despliegues reproducibles desde el repo. |
 
 ## 18. Mapa del código actual (para quien implemente)
 
