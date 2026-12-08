@@ -1239,7 +1239,6 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
         <div class="menu-pie">
           <button class="btn small" id="b-coleccion">Héroes</button>
           <button class="btn small" id="b-col-codigo">Redimir código</button>
-          <button class="btn small" id="b-perfil">Perfil</button>   <!-- Cuenta (T6): abre la ventana de Perfil; la maneja src/cuenta/index.js -->
           <button class="btn small" id="b-patch">Parche</button>
           <button class="btn small" id="b-sonido">Sonido: sí</button>
         </div>
@@ -1363,10 +1362,6 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     </div>
   </section>
 
-  <!-- Cuenta (T6): login obligatorio. Cubre el juego desde el primer cuadro hasta que src/cuenta/index.js
-       confirma una sesión con perfil; ese módulo reemplaza este contenido y lo oculta al entrar. -->
-  <section class="screen center" id="scr-cuenta" aria-busy="true"><p class="hint" role="status">Cargando…</p></section>
-
   <div id="loading" class="hidden"><div class="spin"></div><p id="loading-txt">Conectando…</p></div>
   <div id="toast"></div>
 </div>
@@ -1376,9 +1371,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 
 
 
-<script type="module" src="/src/peer.js"></script>
-<!-- Cuenta (T5 y T6): login, registro y perfil con Supabase. Corre después del script del juego (los módulos se difieren). -->
-<script type="module" src="/src/cuenta/index.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 "use strict";
 

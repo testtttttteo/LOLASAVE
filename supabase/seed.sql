@@ -1,7 +1,0 @@
--- seed.sql: solo para datos de PRUEBA en local (`supabase db reset` lo aplica; producción no).
---
--- El catálogo de héroes NO va aquí: está en supabase/migrations/*_catalogo_heroes.sql,
--- generado por scripts/extraer-catalogo.mjs, porque `supabase db push` no aplica seed.sql
--- y el catálogo tiene que existir también en producción.
---
--- Por ahora no hay datos de prueba.
