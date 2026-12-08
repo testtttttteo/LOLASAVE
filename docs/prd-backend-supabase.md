@@ -12,6 +12,8 @@
 
 ## 0. Cómo retomar esta rama
 
+**Repositorio oficial desde 2026-12-08: `testtttttteo/lola_123` (privado), rama `main`** (decisión D24). Se copió de `testtttttteo/LOLASAVE` con toda la historia; el `main` viejo quedó como `main-anterior`. LOLASAVE ya no se usa.
+
 Si vas a continuar este trabajo, lee en este orden:
 
 1. **Sección 1 (Resumen)** para entender el objetivo en 2 minutos.
@@ -375,16 +377,15 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 
 ### 12.2 Cloudflare (Workers con recursos estáticos)
 
-- **Cambio (D23, 2026-12-08):** Cloudflare ofrece ahora el flujo "Workers" en vez de Pages. Se usa un Worker sin código que sirve `dist/` (`wrangler.jsonc`, nombre `lolasave`, `assets.directory = ./dist`). `_headers` funciona igual (verificado con `wrangler dev`: CSP, HSTS y caché de `/assets/*`; `/_headers` da 404). Wrangler fijado como devDependency 4.172.0. Comandos: build `npm run build`, deploy `npx wrangler deploy`. Las variables `VITE_*` van en **Build variables** (se usan al compilar), no en variables del Worker. Lo dicho abajo de "Pages" aplica igual salvo eso.
+- **Cambio (D23, 2026-12-08):** Cloudflare ofrece ahora el flujo "Workers" en vez de Pages. Se usa un Worker sin código que sirve `dist/` (`wrangler.jsonc`, nombre `lola`, `assets.directory = ./dist`). `_headers` funciona igual (verificado con `wrangler dev`: CSP, HSTS y caché de `/assets/*`; `/_headers` da 404). Wrangler fijado como devDependency 4.172.0. Comandos: build `npm run build`, deploy `npx wrangler deploy`. Las variables `VITE_*` van en **Build variables** (se usan al compilar), no en variables del Worker. Lo dicho abajo de "Pages" aplica igual salvo eso.
 
 - Conectado al repo de GitHub. Build: `npm run build` (Vite). Salida: `dist`.
-- Despliegue por integración con GitHub (decisión D22, 2026-12-08). Rama de producción **temporal: `claude/backend-supabase`**, porque `main` todavía no tiene el build de Vite y sigue publicada por GitHub Pages. Al fusionar a `main`, cambiar la rama de producción a `main` en Cloudflare (Settings, Builds). Cada otra rama tiene una URL de prueba.
+- Despliegue por integración con GitHub (decisiones D22 y D24): repo `testtttttteo/lola_123`, rama de producción `main`. Cada push a `main` despliega producción; las demás ramas generan versiones de prueba. Por eso solo se empuja a `main` lo que pasó las pruebas locales.
 - Configuración: preset ninguno, build `npm run build`, salida `dist`, raíz del repo. Variables (Production y Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `NODE_VERSION=22`. Las `VITE_*` se incrustan al compilar: cambiarlas exige un nuevo despliegue.
 - Variables de entorno: URL y clave pública de Supabase.
 - Cabeceras de seguridad con `_headers`: CSP (permitir Supabase y el servidor de señalización de PeerJS por `https` y `wss`), HSTS, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`. **Ojo:** el `index.html` actual usa scripts y estilos en línea y fuentes `data:`, así que la CSP inicial necesitará excepciones (ver pendientes).
 - En Supabase Auth hay que configurar la URL del sitio y las URLs permitidas con el dominio de Cloudflare.
-- Al terminar, apagar GitHub Pages si está en uso (el archivo `.nojekyll` lo sugiere; no está confirmado).
-- **Aviso:** no fusionar `claude/backend-supabase` a `main` mientras GitHub Pages publique la raíz del repo (el repo tiene Pages activado). Desde T1 el `index.html` de la raíz necesita el build de Vite; el sitio se debe publicar desde `dist/` (esta tarea, T13).
+- Apagar GitHub Pages en `LOLASAVE` (Settings, Pages) para que deje de publicar la versión vieja. `lola_123` es privado y no tiene Pages.
 - Límites verificados del plan gratis: 500 builds al mes, archivos de hasta 25 MiB (el `index.html` pesa 2,3 MB), 20.000 archivos por sitio.
 
 ### 12.3 Recuperación manual de contraseña
@@ -464,7 +465,7 @@ Decisiones **no cerradas**. Resolverlas con el dueño antes de la tarea indicada
 | P11 | **Nombre de las claves de Supabase:** Supabase está migrando de "anon key" a "publishable key". Verificar en la documentación al implementar. | T5 |
 | P12 | **Protección de contraseñas filtradas** de Supabase: verificar si está disponible en el plan gratis. | T2 |
 | P13 | **Reset de estadísticas** de un tramposo: ¿una función de administrador o SQL a mano? | T9 |
-| P14 | **Si se apaga GitHub Pages** y cuándo (no confirmado que esté en uso). | T13 |
+| P14 | ~~Si se apaga GitHub Pages.~~ Resuelto por D24: el repo oficial es `lola_123`; apagar Pages en `LOLASAVE`. | T13 |
 | P15 | **Login con proveedores externos (OAuth):** el trigger de alta rechaza cuentas sin `nombre` en los metadatos, y Google o Discord no lo envían. Antes de activar OAuth hay que definir un nombre provisorio (por ejemplo generado) y cómo el jugador elige el suyo después. | Antes de activar OAuth |
 
 ## 16. Fuera de alcance
@@ -507,6 +508,7 @@ Fecha de todas: 2026-12-08.
 | D19 | Criterios de jugabilidad J1 a J5 | (propuesta aceptada) | Que "no empeorar" sea verificable. |
 | D20 | Un documento en la rama `claude/backend-supabase` | Dos documentos; rama actual | Una sola fuente de verdad y ramas con propósito claro. |
 | D21 | Contraseña mínima de 6 caracteres (antes 8), en producción, local y cliente | 8 caracteres (recomendado por NIST SP 800-63B) | Elección del dueño por ahora. Riesgo: más fácil adivinar contraseñas, con recuperación manual. Revisar antes del lanzamiento público. |
+| D24 | Repo oficial `testtttttteo/lola_123` (privado) con `main` = trabajo de backend | Seguir en `LOLASAVE` | Repo privado, `main` ya tiene el build y Cloudflare publica `main` sin ramas temporales. |
 | D23 | Workers con recursos estáticos en lugar de Pages | Pages | Es el flujo que ofrece hoy el panel de Cloudflare; mismas cabeceras y build. |
 | D22 | Cloudflare Pages conectado a GitHub (despliegue automático por push) | Subida directa con wrangler y token de API | Sin claves en la sesión, URL de prueba por rama, despliegues reproducibles desde el repo. |
 

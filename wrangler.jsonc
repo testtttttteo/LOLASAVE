@@ -3,7 +3,7 @@
 // salen de public/_headers, que Vite copia a dist/.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "lolasave",
+  "name": "lola",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist"

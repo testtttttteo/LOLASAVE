@@ -2,7 +2,7 @@
 
 Arena de héroes en pixel art medieval para jugar desde el celular o el PC, contra bots o con amigos online.
 
-> **Aviso:** no fusionar esta rama a `main` mientras GitHub Pages publique la raíz del repo (el repo tiene Pages activado). Desde ahora el `index.html` de la raíz necesita el build de Vite: el sitio se debe publicar desde `dist/` (plan: Cloudflare Pages, tarea T13 de `docs/prd-backend-supabase.md`).
+> **Repositorio oficial:** `testtttttteo/lola_123` (privado). `main` se publica en Cloudflare (Worker de recursos estáticos, ver `docs/prd-backend-supabase.md` sección 12.2): cada push a `main` es un despliegue a producción, así que solo se empuja a `main` lo que pasó las pruebas locales. `testtttttteo/LOLASAVE` queda como copia histórica.
 
 ## Cómo jugar con amigos
 
