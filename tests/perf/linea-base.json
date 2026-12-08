@@ -1,0 +1,2319 @@
+{
+  "descripcion": "Línea base de rendimiento de LOLA (tarea T0, criterios J2 y J3 de docs/prd-backend-supabase.md). Medida sobre una copia congelada de index.html del commit 5431c68 (V17.5), servida por HTTP local (servidor estático de Node en 127.0.0.1, sin caché).",
+  "fecha": "2026-12-08",
+  "commit": "5431c68",
+  "version_juego": "V17.5 (index.html único, PeerJS 1.5.4 desde unpkg.com)",
+  "archivos_medidos": [
+    "index.html",
+    "manifest.webmanifest",
+    "icon.svg"
+  ],
+  "herramienta": "tests/perf/medir.mjs",
+  "entorno": {
+    "navegador": "Chromium 158.0.8127.88 (Playwright, sin interfaz)",
+    "renderizador_webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "node": "v22.23.5",
+    "so": "Linux 6.18.44-fc-v1362 x64",
+    "cpu": "4 x Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "memoria_gb": 15.71
+  },
+  "condiciones": {
+    "telefono": {
+      "perfil": "Pixel 7 en horizontal",
+      "viewport": {
+        "width": 915,
+        "height": 412
+      },
+      "deviceScaleFactor": 2.625,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "escritorio": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "isMobile": false,
+      "cpu": "sin limitar"
+    },
+    "red_4g_cdp": {
+      "latencia_ms": 40,
+      "bajada_mbps": 9,
+      "subida_mbps": 3,
+      "metodo": "Network.emulateNetworkConditions",
+      "cache": "deshabilitada, contexto nuevo en cada repetición"
+    },
+    "cpu_telefono": "4x (Emulation.setCPUThrottlingRate)",
+    "carga": "J3: interactivo_ms = ms desde el inicio de la navegación hasta que el botón \"Jugar con bots\" está visible y habilitado y ya pasó DOMContentLoaded (manejadores conectados). boton_visible_ms = solo visible y habilitado (el HTML se pinta antes de terminar de ejecutar los scripts). Teléfono + 4G + CPU 4x.",
+    "fluidez": "J2: partida 2v2 contra bots, mapa claro, draft libre, héroe beast, jugador quieto. Se espera la fase 'combat', 1 s de calentamiento y luego 20 s de intervalos entre requestAnimationFrame. Teléfono: CPU 4x sin limitar red.",
+    "repeticiones": {
+      "carga": 5,
+      "fluidez": 3
+    }
+  },
+  "advertencias": [
+    "Chromium sin interfaz usa renderizado por software (SwiftShader, sin GPU). Los costos de pintura y composición no representan un celular real; los números sirven para comparar antes y después en esta misma máquina, no como valores absolutos.",
+    "Los FPS topan en 60 (vsync simulado del modo sin interfaz) en ambos perfiles, así que una caída menor puede no verse en los FPS. Por eso se agrega la ocupación del hilo principal (hilo_tareas_ms_por_s, de CDP Performance.getMetrics) como señal más sensible.",
+    "La limitación de CPU 4x es relativa a esta máquina (4 vCPU Xeon 2.1 GHz en un contenedor compartido); no equivale a un modelo concreto de celular.",
+    "La partida contra bots usa azar (Math.random): cada repetición es una partida distinta. El jugador queda quieto; los bots pelean.",
+    "Las peticiones externas (unpkg.com para PeerJS, fonts.googleapis.com y fonts.gstatic.com para la fuente Silkscreen) pasan por el proxy de salida del entorno, que agrega su propia latencia además de la red 4G emulada.",
+    "PeerJS bloqueado = la petición se aborta al instante (ERR_BLOCKED_BY_CLIENT). No simula un servidor que cuelga; ese caso sería peor porque el script es síncrono en el head.",
+    "boton_visible_ms es muy bajo (~240 ms) porque el HTML se pinta mientras aún se descarga; el botón no funciona hasta que corre el script principal. La métrica J3 es interactivo_ms (botón visible y habilitado y DOMContentLoaded ya ocurrido).",
+    "Medición en navegador automatizado: orientativa. La prueba manual en celulares reales sigue siendo obligatoria (PRD, sección 6)."
+  ],
+  "peerjs_unpkg": "La petición a https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js responde 200 en este entorno (10 de 10 cargas con PeerJS permitido). Con PeerJS bloqueado el menú carga igual y window.Peer queda sin definir (el modo online no funcionaría).",
+  "resumen_combinado": {
+    "carga_telefono_4g_cpu4x_peerjs_permitido": {
+      "interactivo_ms": {
+        "media": 3444.01,
+        "min": 3255.3,
+        "max": 3835.5,
+        "desviacion": 208.54,
+        "cv_pct": 6.06,
+        "n": 10
+      },
+      "boton_visible_ms": {
+        "media": 236.72,
+        "min": 214.7,
+        "max": 266.2,
+        "desviacion": 17.78,
+        "cv_pct": 7.51,
+        "n": 10
+      },
+      "fcp_ms": {
+        "media": 272.8,
+        "min": 228,
+        "max": 408,
+        "desviacion": 51.08,
+        "cv_pct": 18.72,
+        "n": 10
+      },
+      "dcl_ms": {
+        "media": 3444.38,
+        "min": 3255.4,
+        "max": 3835.6,
+        "desviacion": 208.65,
+        "cv_pct": 6.06,
+        "n": 10
+      },
+      "load_ms": {
+        "media": 3449.25,
+        "min": 3260.8,
+        "max": 3841.4,
+        "desviacion": 208.65,
+        "cv_pct": 6.05,
+        "n": 10
+      }
+    },
+    "carga_telefono_4g_cpu4x_peerjs_bloqueado": {
+      "interactivo_ms": {
+        "media": 3375.44,
+        "min": 3203.3,
+        "max": 3894.6,
+        "desviacion": 202.37,
+        "cv_pct": 6,
+        "n": 10
+      },
+      "boton_visible_ms": {
+        "media": 242.08,
+        "min": 221.1,
+        "max": 277.5,
+        "desviacion": 17.15,
+        "cv_pct": 7.08,
+        "n": 10
+      },
+      "fcp_ms": {
+        "media": 292.8,
+        "min": 236,
+        "max": 508,
+        "desviacion": 84.53,
+        "cv_pct": 28.87,
+        "n": 10
+      },
+      "dcl_ms": {
+        "media": 3375.94,
+        "min": 3203.5,
+        "max": 3894.7,
+        "desviacion": 202.25,
+        "cv_pct": 5.99,
+        "n": 10
+      },
+      "load_ms": {
+        "media": 3380.33,
+        "min": 3204.7,
+        "max": 3900.1,
+        "desviacion": 202.63,
+        "cv_pct": 5.99,
+        "n": 10
+      }
+    },
+    "fluidez_escritorio_1280x720": {
+      "fps_media": {
+        "media": 59.99,
+        "min": 59.95,
+        "max": 60,
+        "desviacion": 0.02,
+        "cv_pct": 0.03,
+        "n": 6
+      },
+      "frame_media_ms": {
+        "media": 16.67,
+        "min": 16.67,
+        "max": 16.68,
+        "desviacion": 0,
+        "cv_pct": 0.02,
+        "n": 6
+      },
+      "p50_ms": {
+        "media": 16.7,
+        "min": 16.7,
+        "max": 16.7,
+        "desviacion": 0,
+        "cv_pct": 0,
+        "n": 6
+      },
+      "p95_ms": {
+        "media": 16.73,
+        "min": 16.7,
+        "max": 16.8,
+        "desviacion": 0.05,
+        "cv_pct": 0.31,
+        "n": 6
+      },
+      "p99_ms": {
+        "media": 16.8,
+        "min": 16.8,
+        "max": 16.8,
+        "desviacion": 0,
+        "cv_pct": 0,
+        "n": 6
+      },
+      "max_ms": {
+        "media": 19.55,
+        "min": 16.8,
+        "max": 33.3,
+        "desviacion": 6.74,
+        "cv_pct": 34.46,
+        "n": 6
+      },
+      "cuadros_mayor_50ms": {
+        "media": 0,
+        "min": 0,
+        "max": 0,
+        "desviacion": 0,
+        "cv_pct": null,
+        "n": 6
+      },
+      "tareas_largas": {
+        "media": 0,
+        "min": 0,
+        "max": 0,
+        "desviacion": 0,
+        "cv_pct": null,
+        "n": 6
+      },
+      "hilo_tareas_ms_por_s": {
+        "media": 138.16,
+        "min": 119.76,
+        "max": 155.12,
+        "desviacion": 15.5,
+        "cv_pct": 11.22,
+        "n": 6
+      },
+      "hilo_script_ms_por_s": {
+        "media": 73.68,
+        "min": 63.56,
+        "max": 82.84,
+        "desviacion": 8.04,
+        "cv_pct": 10.91,
+        "n": 6
+      },
+      "hilo_layout_estilo_ms_por_s": {
+        "media": 5.84,
+        "min": 5.06,
+        "max": 7.08,
+        "desviacion": 0.73,
+        "cv_pct": 12.47,
+        "n": 6
+      },
+      "heap_js_mb": {
+        "media": 12.02,
+        "min": 9.82,
+        "max": 16.36,
+        "desviacion": 2.51,
+        "cv_pct": 20.92,
+        "n": 6
+      }
+    },
+    "fluidez_telefono_cpu4x": {
+      "fps_media": {
+        "media": 59.72,
+        "min": 59.45,
+        "max": 59.95,
+        "desviacion": 0.21,
+        "cv_pct": 0.35,
+        "n": 6
+      },
+      "frame_media_ms": {
+        "media": 16.75,
+        "min": 16.68,
+        "max": 16.82,
+        "desviacion": 0.06,
+        "cv_pct": 0.36,
+        "n": 6
+      },
+      "p50_ms": {
+        "media": 16.7,
+        "min": 16.7,
+        "max": 16.7,
+        "desviacion": 0,
+        "cv_pct": 0,
+        "n": 6
+      },
+      "p95_ms": {
+        "media": 16.77,
+        "min": 16.7,
+        "max": 16.8,
+        "desviacion": 0.05,
+        "cv_pct": 0.31,
+        "n": 6
+      },
+      "p99_ms": {
+        "media": 16.8,
+        "min": 16.8,
+        "max": 16.8,
+        "desviacion": 0,
+        "cv_pct": 0,
+        "n": 6
+      },
+      "max_ms": {
+        "media": 38.9,
+        "min": 33.3,
+        "max": 66.6,
+        "desviacion": 13.57,
+        "cv_pct": 34.88,
+        "n": 6
+      },
+      "cuadros_mayor_50ms": {
+        "media": 0.17,
+        "min": 0,
+        "max": 1,
+        "desviacion": 0.41,
+        "cv_pct": 244.95,
+        "n": 6
+      },
+      "tareas_largas": {
+        "media": 0.33,
+        "min": 0,
+        "max": 2,
+        "desviacion": 0.82,
+        "cv_pct": 244.95,
+        "n": 6
+      },
+      "hilo_tareas_ms_por_s": {
+        "media": 575.67,
+        "min": 478.42,
+        "max": 667.47,
+        "desviacion": 67.42,
+        "cv_pct": 11.71,
+        "n": 6
+      },
+      "hilo_script_ms_por_s": {
+        "media": 310.82,
+        "min": 247.6,
+        "max": 359.5,
+        "desviacion": 38.42,
+        "cv_pct": 12.36,
+        "n": 6
+      },
+      "hilo_layout_estilo_ms_por_s": {
+        "media": 16.75,
+        "min": 15.79,
+        "max": 18,
+        "desviacion": 0.8,
+        "cv_pct": 4.8,
+        "n": 6
+      },
+      "heap_js_mb": {
+        "media": 12.46,
+        "min": 11.13,
+        "max": 14.8,
+        "desviacion": 1.31,
+        "cv_pct": 10.47,
+        "n": 6
+      }
+    }
+  },
+  "umbrales_para_T11": {
+    "J2": "FPS media de cada escenario >= 95% de la línea base (escritorio >= 57.0, teléfono >= 56.7). Mirar además hilo_tareas_ms_por_s: una subida mayor que la dispersión observada (teléfono ~500 a 670 ms/s) merece revisión.",
+    "J3": "interactivo_ms medio del teléfono con PeerJS permitido <= 4444.01 ms (línea base + 1 s)."
+  },
+  "corridas": [
+    {
+      "fecha": "2026-12-08T20:21:24.750Z",
+      "resultados": {
+        "carga_telefono_4g_cpu4x_peerjs_permitido": {
+          "resumen": {
+            "interactivo_ms": {
+              "media": 3551.5,
+              "min": 3295.1,
+              "max": 3835.5,
+              "desviacion": 234.37,
+              "cv_pct": 6.6,
+              "n": 5,
+              "valores": [
+                3295.1,
+                3343.1,
+                3835.5,
+                3724.2,
+                3559.6
+              ]
+            },
+            "boton_visible_ms": {
+              "media": 237.54,
+              "min": 214.7,
+              "max": 266.2,
+              "desviacion": 21.7,
+              "cv_pct": 9.14,
+              "n": 5,
+              "valores": [
+                248.1,
+                214.7,
+                266.2,
+                217.2,
+                241.5
+              ]
+            },
+            "fcp_ms": {
+              "media": 256,
+              "min": 228,
+              "max": 288,
+              "desviacion": 25.77,
+              "cv_pct": 10.07,
+              "n": 5,
+              "valores": [
+                272,
+                228,
+                288,
+                232,
+                260
+              ]
+            },
+            "dcl_ms": {
+              "media": 3551.84,
+              "min": 3295.2,
+              "max": 3835.6,
+              "desviacion": 234.52,
+              "cv_pct": 6.6,
+              "n": 5,
+              "valores": [
+                3295.2,
+                3343.3,
+                3835.6,
+                3725.2,
+                3559.9
+              ]
+            },
+            "load_ms": {
+              "media": 3556.58,
+              "min": 3299.7,
+              "max": 3841.4,
+              "desviacion": 234.85,
+              "cv_pct": 6.6,
+              "n": 5,
+              "valores": [
+                3299.7,
+                3348.2,
+                3841.4,
+                3729.9,
+                3563.7
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "interactivo_ms": 3295.1,
+              "boton_visible_ms": 248.1,
+              "dcl_ms": 3295.2,
+              "load_ms": 3299.7,
+              "fcp_ms": 272,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3437,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3343.1,
+              "boton_visible_ms": 214.7,
+              "dcl_ms": 3343.3,
+              "load_ms": 3348.2,
+              "fcp_ms": 228,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3485,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3835.5,
+              "boton_visible_ms": 266.2,
+              "dcl_ms": 3835.6,
+              "load_ms": 3841.4,
+              "fcp_ms": 288,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 4012,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3724.2,
+              "boton_visible_ms": 217.2,
+              "dcl_ms": 3725.2,
+              "load_ms": 3729.9,
+              "fcp_ms": 232,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3872,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3559.6,
+              "boton_visible_ms": 241.5,
+              "dcl_ms": 3559.9,
+              "load_ms": 3563.7,
+              "fcp_ms": 260,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3720,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            }
+          ]
+        },
+        "carga_telefono_4g_cpu4x_peerjs_bloqueado": {
+          "resumen": {
+            "interactivo_ms": {
+              "media": 3312.8,
+              "min": 3203.3,
+              "max": 3497.8,
+              "desviacion": 118.03,
+              "cv_pct": 3.56,
+              "n": 5,
+              "valores": [
+                3497.8,
+                3250.1,
+                3358.8,
+                3254,
+                3203.3
+              ]
+            },
+            "boton_visible_ms": {
+              "media": 242.82,
+              "min": 221.1,
+              "max": 277.5,
+              "desviacion": 24.29,
+              "cv_pct": 10,
+              "n": 5,
+              "valores": [
+                277.5,
+                225.9,
+                258.8,
+                230.8,
+                221.1
+              ]
+            },
+            "fcp_ms": {
+              "media": 307.2,
+              "min": 236,
+              "max": 508,
+              "desviacion": 115.04,
+              "cv_pct": 37.45,
+              "n": 5,
+              "valores": [
+                300,
+                244,
+                508,
+                248,
+                236
+              ]
+            },
+            "dcl_ms": {
+              "media": 3313.28,
+              "min": 3203.5,
+              "max": 3497.9,
+              "desviacion": 117.93,
+              "cv_pct": 3.56,
+              "n": 5,
+              "valores": [
+                3497.9,
+                3251.3,
+                3359.6,
+                3254.1,
+                3203.5
+              ]
+            },
+            "load_ms": {
+              "media": 3317.68,
+              "min": 3204.7,
+              "max": 3502.1,
+              "desviacion": 118.33,
+              "cv_pct": 3.57,
+              "n": 5,
+              "valores": [
+                3502.1,
+                3256.2,
+                3364.7,
+                3260.7,
+                3204.7
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "interactivo_ms": 3497.8,
+              "boton_visible_ms": 277.5,
+              "dcl_ms": 3497.9,
+              "load_ms": 3502.1,
+              "fcp_ms": 300,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3635,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3250.1,
+              "boton_visible_ms": 225.9,
+              "dcl_ms": 3251.3,
+              "load_ms": 3256.2,
+              "fcp_ms": 244,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3379,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3358.8,
+              "boton_visible_ms": 258.8,
+              "dcl_ms": 3359.6,
+              "load_ms": 3364.7,
+              "fcp_ms": 508,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3508,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3254,
+              "boton_visible_ms": 230.8,
+              "dcl_ms": 3254.1,
+              "load_ms": 3260.7,
+              "fcp_ms": 248,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3383,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3203.3,
+              "boton_visible_ms": 221.1,
+              "dcl_ms": 3203.5,
+              "load_ms": 3204.7,
+              "fcp_ms": 236,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3346,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            }
+          ]
+        },
+        "fluidez_escritorio_1280x720": {
+          "resumen": {
+            "fps_media": {
+              "media": 60,
+              "min": 60,
+              "max": 60,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                60,
+                60,
+                60
+              ]
+            },
+            "frame_media_ms": {
+              "media": 16.67,
+              "min": 16.67,
+              "max": 16.67,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.67,
+                16.67,
+                16.67
+              ]
+            },
+            "p50_ms": {
+              "media": 16.7,
+              "min": 16.7,
+              "max": 16.7,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.7,
+                16.7,
+                16.7
+              ]
+            },
+            "p95_ms": {
+              "media": 16.73,
+              "min": 16.7,
+              "max": 16.8,
+              "desviacion": 0.06,
+              "cv_pct": 0.35,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.7,
+                16.7
+              ]
+            },
+            "p99_ms": {
+              "media": 16.8,
+              "min": 16.8,
+              "max": 16.8,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                16.8
+              ]
+            },
+            "max_ms": {
+              "media": 16.8,
+              "min": 16.8,
+              "max": 16.8,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                16.8
+              ]
+            },
+            "cuadros_mayor_50ms": {
+              "media": 0,
+              "min": 0,
+              "max": 0,
+              "desviacion": 0,
+              "cv_pct": null,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                0
+              ]
+            },
+            "tareas_largas": {
+              "media": 0,
+              "min": 0,
+              "max": 0,
+              "desviacion": 0,
+              "cv_pct": null,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                0
+              ]
+            },
+            "hilo_tareas_ms_por_s": {
+              "media": 139.44,
+              "min": 119.76,
+              "max": 153.5,
+              "desviacion": 17.56,
+              "cv_pct": 12.59,
+              "n": 3,
+              "valores": [
+                153.5,
+                145.07,
+                119.76
+              ]
+            },
+            "hilo_script_ms_por_s": {
+              "media": 73.67,
+              "min": 63.56,
+              "max": 79.51,
+              "desviacion": 8.79,
+              "cv_pct": 11.94,
+              "n": 3,
+              "valores": [
+                79.51,
+                77.95,
+                63.56
+              ]
+            },
+            "hilo_layout_estilo_ms_por_s": {
+              "media": 6.01,
+              "min": 5.06,
+              "max": 7.08,
+              "desviacion": 1.02,
+              "cv_pct": 16.91,
+              "n": 3,
+              "valores": [
+                7.08,
+                5.88,
+                5.06
+              ]
+            },
+            "heap_js_mb": {
+              "media": 13.25,
+              "min": 9.82,
+              "max": 16.36,
+              "desviacion": 3.28,
+              "cv_pct": 24.77,
+              "n": 3,
+              "valores": [
+                13.56,
+                16.36,
+                9.82
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7099,
+              "cuadros": 1201,
+              "duracion_ms": 20015.8,
+              "fps_media": 60,
+              "frame_media_ms": 16.67,
+              "p50_ms": 16.7,
+              "p95_ms": 16.8,
+              "p99_ms": 16.8,
+              "max_ms": 16.8,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 153.5,
+              "hilo_script_ms_por_s": 79.51,
+              "hilo_layout_estilo_ms_por_s": 7.08,
+              "heap_js_mb": 13.56,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7132,
+              "cuadros": 1200,
+              "duracion_ms": 19999.1,
+              "fps_media": 60,
+              "frame_media_ms": 16.67,
+              "p50_ms": 16.7,
+              "p95_ms": 16.7,
+              "p99_ms": 16.8,
+              "max_ms": 16.8,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 145.07,
+              "hilo_script_ms_por_s": 77.95,
+              "hilo_layout_estilo_ms_por_s": 5.88,
+              "heap_js_mb": 16.36,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7110,
+              "cuadros": 1201,
+              "duracion_ms": 20015.8,
+              "fps_media": 60,
+              "frame_media_ms": 16.67,
+              "p50_ms": 16.7,
+              "p95_ms": 16.7,
+              "p99_ms": 16.8,
+              "max_ms": 16.8,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 119.76,
+              "hilo_script_ms_por_s": 63.56,
+              "hilo_layout_estilo_ms_por_s": 5.06,
+              "heap_js_mb": 9.82,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            }
+          ]
+        },
+        "fluidez_telefono_cpu4x": {
+          "resumen": {
+            "fps_media": {
+              "media": 59.63,
+              "min": 59.45,
+              "max": 59.95,
+              "desviacion": 0.28,
+              "cv_pct": 0.46,
+              "n": 3,
+              "valores": [
+                59.45,
+                59.95,
+                59.5
+              ]
+            },
+            "frame_media_ms": {
+              "media": 16.77,
+              "min": 16.68,
+              "max": 16.82,
+              "desviacion": 0.08,
+              "cv_pct": 0.47,
+              "n": 3,
+              "valores": [
+                16.82,
+                16.68,
+                16.81
+              ]
+            },
+            "p50_ms": {
+              "media": 16.7,
+              "min": 16.7,
+              "max": 16.7,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.7,
+                16.7,
+                16.7
+              ]
+            },
+            "p95_ms": {
+              "media": 16.73,
+              "min": 16.7,
+              "max": 16.8,
+              "desviacion": 0.06,
+              "cv_pct": 0.35,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.7,
+                16.7
+              ]
+            },
+            "p99_ms": {
+              "media": 16.8,
+              "min": 16.8,
+              "max": 16.8,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                16.8
+              ]
+            },
+            "max_ms": {
+              "media": 44.43,
+              "min": 33.3,
+              "max": 66.6,
+              "desviacion": 19.2,
+              "cv_pct": 43.2,
+              "n": 3,
+              "valores": [
+                33.4,
+                33.3,
+                66.6
+              ]
+            },
+            "cuadros_mayor_50ms": {
+              "media": 0.33,
+              "min": 0,
+              "max": 1,
+              "desviacion": 0.58,
+              "cv_pct": 173.21,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                1
+              ]
+            },
+            "tareas_largas": {
+              "media": 0.67,
+              "min": 0,
+              "max": 2,
+              "desviacion": 1.15,
+              "cv_pct": 173.21,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                2
+              ]
+            },
+            "hilo_tareas_ms_por_s": {
+              "media": 571.25,
+              "min": 478.42,
+              "max": 667.47,
+              "desviacion": 94.57,
+              "cv_pct": 16.55,
+              "n": 3,
+              "valores": [
+                667.47,
+                478.42,
+                567.87
+              ]
+            },
+            "hilo_script_ms_por_s": {
+              "media": 306.74,
+              "min": 247.6,
+              "max": 359.5,
+              "desviacion": 56.22,
+              "cv_pct": 18.33,
+              "n": 3,
+              "valores": [
+                359.5,
+                247.6,
+                313.11
+              ]
+            },
+            "hilo_layout_estilo_ms_por_s": {
+              "media": 16.19,
+              "min": 15.79,
+              "max": 16.65,
+              "desviacion": 0.43,
+              "cv_pct": 2.68,
+              "n": 3,
+              "valores": [
+                16.65,
+                16.12,
+                15.79
+              ]
+            },
+            "heap_js_mb": {
+              "media": 12.05,
+              "min": 11.13,
+              "max": 13.09,
+              "desviacion": 0.98,
+              "cv_pct": 8.17,
+              "n": 3,
+              "valores": [
+                11.94,
+                11.13,
+                13.09
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7467,
+              "cuadros": 1189,
+              "duracion_ms": 19999.2,
+              "fps_media": 59.45,
+              "frame_media_ms": 16.82,
+              "p50_ms": 16.7,
+              "p95_ms": 16.8,
+              "p99_ms": 16.8,
+              "max_ms": 33.4,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 667.47,
+              "hilo_script_ms_por_s": 359.5,
+              "hilo_layout_estilo_ms_por_s": 16.65,
+              "heap_js_mb": 11.94,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7350,
+              "cuadros": 1200,
+              "duracion_ms": 20015.8,
+              "fps_media": 59.95,
+              "frame_media_ms": 16.68,
+              "p50_ms": 16.7,
+              "p95_ms": 16.7,
+              "p99_ms": 16.8,
+              "max_ms": 33.3,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 478.42,
+              "hilo_script_ms_por_s": 247.6,
+              "hilo_layout_estilo_ms_por_s": 16.12,
+              "heap_js_mb": 11.13,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7382,
+              "cuadros": 1190,
+              "duracion_ms": 19999.2,
+              "fps_media": 59.5,
+              "frame_media_ms": 16.81,
+              "p50_ms": 16.7,
+              "p95_ms": 16.7,
+              "p99_ms": 16.8,
+              "max_ms": 66.6,
+              "cuadros_mayor_50ms": 1,
+              "tareas_largas": 2,
+              "hilo_tareas_ms_por_s": 567.87,
+              "hilo_script_ms_por_s": 313.11,
+              "hilo_layout_estilo_ms_por_s": 15.79,
+              "heap_js_mb": 13.09,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fecha": "2026-12-08T20:25:14.795Z",
+      "resultados": {
+        "carga_telefono_4g_cpu4x_peerjs_permitido": {
+          "resumen": {
+            "interactivo_ms": {
+              "media": 3336.52,
+              "min": 3255.3,
+              "max": 3545.6,
+              "desviacion": 118.45,
+              "cv_pct": 3.55,
+              "n": 5,
+              "valores": [
+                3255.3,
+                3305.9,
+                3279.3,
+                3545.6,
+                3296.5
+              ]
+            },
+            "boton_visible_ms": {
+              "media": 235.9,
+              "min": 216.1,
+              "max": 254.2,
+              "desviacion": 15.44,
+              "cv_pct": 6.54,
+              "n": 5,
+              "valores": [
+                216.1,
+                232.1,
+                248.5,
+                254.2,
+                228.6
+              ]
+            },
+            "fcp_ms": {
+              "media": 289.6,
+              "min": 248,
+              "max": 408,
+              "desviacion": 67.09,
+              "cv_pct": 23.17,
+              "n": 5,
+              "valores": [
+                408,
+                252,
+                264,
+                276,
+                248
+              ]
+            },
+            "dcl_ms": {
+              "media": 3336.92,
+              "min": 3255.4,
+              "max": 3546.4,
+              "desviacion": 118.68,
+              "cv_pct": 3.56,
+              "n": 5,
+              "valores": [
+                3255.4,
+                3305.9,
+                3279.8,
+                3546.4,
+                3297.1
+              ]
+            },
+            "load_ms": {
+              "media": 3341.92,
+              "min": 3260.8,
+              "max": 3550.7,
+              "desviacion": 118.33,
+              "cv_pct": 3.54,
+              "n": 5,
+              "valores": [
+                3260.8,
+                3313.2,
+                3284.7,
+                3550.7,
+                3300.2
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "interactivo_ms": 3255.3,
+              "boton_visible_ms": 216.1,
+              "dcl_ms": 3255.4,
+              "load_ms": 3260.8,
+              "fcp_ms": 408,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3438,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3305.9,
+              "boton_visible_ms": 232.1,
+              "dcl_ms": 3305.9,
+              "load_ms": 3313.2,
+              "fcp_ms": 252,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3413,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3279.3,
+              "boton_visible_ms": 248.5,
+              "dcl_ms": 3279.8,
+              "load_ms": 3284.7,
+              "fcp_ms": 264,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3402,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3545.6,
+              "boton_visible_ms": 254.2,
+              "dcl_ms": 3546.4,
+              "load_ms": 3550.7,
+              "fcp_ms": 276,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3768,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3296.5,
+              "boton_visible_ms": 228.6,
+              "dcl_ms": 3297.1,
+              "load_ms": 3300.2,
+              "fcp_ms": 248,
+              "html_bytes": 2312506,
+              "peerjs_cargado": true,
+              "reloj_externo_ms": 3431,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            }
+          ]
+        },
+        "carga_telefono_4g_cpu4x_peerjs_bloqueado": {
+          "resumen": {
+            "interactivo_ms": {
+              "media": 3438.08,
+              "min": 3252.1,
+              "max": 3894.6,
+              "desviacion": 261.55,
+              "cv_pct": 7.61,
+              "n": 5,
+              "valores": [
+                3350.2,
+                3402.6,
+                3252.1,
+                3894.6,
+                3290.9
+              ]
+            },
+            "boton_visible_ms": {
+              "media": 241.34,
+              "min": 231.1,
+              "max": 254.2,
+              "desviacion": 8.38,
+              "cv_pct": 3.47,
+              "n": 5,
+              "valores": [
+                231.1,
+                239.2,
+                239.4,
+                242.8,
+                254.2
+              ]
+            },
+            "fcp_ms": {
+              "media": 278.4,
+              "min": 248,
+              "max": 364,
+              "desviacion": 48.22,
+              "cv_pct": 17.32,
+              "n": 5,
+              "valores": [
+                248,
+                256,
+                260,
+                264,
+                364
+              ]
+            },
+            "dcl_ms": {
+              "media": 3438.6,
+              "min": 3252.2,
+              "max": 3894.7,
+              "desviacion": 261.38,
+              "cv_pct": 7.6,
+              "n": 5,
+              "valores": [
+                3351.4,
+                3403.2,
+                3252.2,
+                3894.7,
+                3291.5
+              ]
+            },
+            "load_ms": {
+              "media": 3442.98,
+              "min": 3257,
+              "max": 3900.1,
+              "desviacion": 261.85,
+              "cv_pct": 7.61,
+              "n": 5,
+              "valores": [
+                3355.5,
+                3406.8,
+                3257,
+                3900.1,
+                3295.5
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "interactivo_ms": 3350.2,
+              "boton_visible_ms": 231.1,
+              "dcl_ms": 3351.4,
+              "load_ms": 3355.5,
+              "fcp_ms": 248,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3470,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3402.6,
+              "boton_visible_ms": 239.2,
+              "dcl_ms": 3403.2,
+              "load_ms": 3406.8,
+              "fcp_ms": 256,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3513,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3252.1,
+              "boton_visible_ms": 239.4,
+              "dcl_ms": 3252.2,
+              "load_ms": 3257,
+              "fcp_ms": 260,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3357,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3894.6,
+              "boton_visible_ms": 242.8,
+              "dcl_ms": 3894.7,
+              "load_ms": 3900.1,
+              "fcp_ms": 264,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 4066,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            },
+            {
+              "interactivo_ms": 3290.9,
+              "boton_visible_ms": 254.2,
+              "dcl_ms": 3291.5,
+              "load_ms": 3295.5,
+              "fcp_ms": 364,
+              "html_bytes": 2312506,
+              "peerjs_cargado": false,
+              "reloj_externo_ms": 3397,
+              "peerjs_peticion": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                }
+              ],
+              "externas": [
+                {
+                  "url": "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+                  "ok": false,
+                  "error": "net::ERR_BLOCKED_BY_CLIENT.Inspector"
+                },
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Silkscreen&display=swap",
+                  "ok": true,
+                  "status": 200
+                },
+                {
+                  "url": "https://fonts.gstatic.com/s/silkscreen/v6/m8JXjfVPf62XiF7kO-i9YLNla0GA1dM.woff2",
+                  "ok": true,
+                  "status": 200
+                }
+              ],
+              "errores_pagina": [],
+              "error": null
+            }
+          ]
+        },
+        "fluidez_escritorio_1280x720": {
+          "resumen": {
+            "fps_media": {
+              "media": 59.98,
+              "min": 59.95,
+              "max": 60,
+              "desviacion": 0.03,
+              "cv_pct": 0.05,
+              "n": 3,
+              "valores": [
+                60,
+                60,
+                59.95
+              ]
+            },
+            "frame_media_ms": {
+              "media": 16.67,
+              "min": 16.67,
+              "max": 16.68,
+              "desviacion": 0.01,
+              "cv_pct": 0.03,
+              "n": 3,
+              "valores": [
+                16.67,
+                16.67,
+                16.68
+              ]
+            },
+            "p50_ms": {
+              "media": 16.7,
+              "min": 16.7,
+              "max": 16.7,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.7,
+                16.7,
+                16.7
+              ]
+            },
+            "p95_ms": {
+              "media": 16.73,
+              "min": 16.7,
+              "max": 16.8,
+              "desviacion": 0.06,
+              "cv_pct": 0.35,
+              "n": 3,
+              "valores": [
+                16.7,
+                16.7,
+                16.8
+              ]
+            },
+            "p99_ms": {
+              "media": 16.8,
+              "min": 16.8,
+              "max": 16.8,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                16.8
+              ]
+            },
+            "max_ms": {
+              "media": 22.3,
+              "min": 16.8,
+              "max": 33.3,
+              "desviacion": 9.53,
+              "cv_pct": 42.72,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                33.3
+              ]
+            },
+            "cuadros_mayor_50ms": {
+              "media": 0,
+              "min": 0,
+              "max": 0,
+              "desviacion": 0,
+              "cv_pct": null,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                0
+              ]
+            },
+            "tareas_largas": {
+              "media": 0,
+              "min": 0,
+              "max": 0,
+              "desviacion": 0,
+              "cv_pct": null,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                0
+              ]
+            },
+            "hilo_tareas_ms_por_s": {
+              "media": 136.87,
+              "min": 121.6,
+              "max": 155.12,
+              "desviacion": 16.96,
+              "cv_pct": 12.39,
+              "n": 3,
+              "valores": [
+                133.88,
+                121.6,
+                155.12
+              ]
+            },
+            "hilo_script_ms_por_s": {
+              "media": 73.69,
+              "min": 64.47,
+              "max": 82.84,
+              "desviacion": 9.19,
+              "cv_pct": 12.46,
+              "n": 3,
+              "valores": [
+                73.76,
+                64.47,
+                82.84
+              ]
+            },
+            "hilo_layout_estilo_ms_por_s": {
+              "media": 5.67,
+              "min": 5.17,
+              "max": 6.06,
+              "desviacion": 0.46,
+              "cv_pct": 8.03,
+              "n": 3,
+              "valores": [
+                6.06,
+                5.17,
+                5.78
+              ]
+            },
+            "heap_js_mb": {
+              "media": 10.79,
+              "min": 9.99,
+              "max": 11.31,
+              "desviacion": 0.7,
+              "cv_pct": 6.5,
+              "n": 3,
+              "valores": [
+                11.31,
+                11.06,
+                9.99
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7129,
+              "cuadros": 1200,
+              "duracion_ms": 19999.1,
+              "fps_media": 60,
+              "frame_media_ms": 16.67,
+              "p50_ms": 16.7,
+              "p95_ms": 16.7,
+              "p99_ms": 16.8,
+              "max_ms": 16.8,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 133.88,
+              "hilo_script_ms_por_s": 73.76,
+              "hilo_layout_estilo_ms_por_s": 6.06,
+              "heap_js_mb": 11.31,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7138,
+              "cuadros": 1200,
+              "duracion_ms": 19999.2,
+              "fps_media": 60,
+              "frame_media_ms": 16.67,
+              "p50_ms": 16.7,
+              "p95_ms": 16.7,
+              "p99_ms": 16.8,
+              "max_ms": 16.8,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 121.6,
+              "hilo_script_ms_por_s": 64.47,
+              "hilo_layout_estilo_ms_por_s": 5.17,
+              "heap_js_mb": 11.06,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7100,
+              "cuadros": 1200,
+              "duracion_ms": 20015.8,
+              "fps_media": 59.95,
+              "frame_media_ms": 16.68,
+              "p50_ms": 16.7,
+              "p95_ms": 16.8,
+              "p99_ms": 16.8,
+              "max_ms": 33.3,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 155.12,
+              "hilo_script_ms_por_s": 82.84,
+              "hilo_layout_estilo_ms_por_s": 5.78,
+              "heap_js_mb": 9.99,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            }
+          ]
+        },
+        "fluidez_telefono_cpu4x": {
+          "resumen": {
+            "fps_media": {
+              "media": 59.8,
+              "min": 59.7,
+              "max": 59.9,
+              "desviacion": 0.1,
+              "cv_pct": 0.17,
+              "n": 3,
+              "valores": [
+                59.7,
+                59.8,
+                59.9
+              ]
+            },
+            "frame_media_ms": {
+              "media": 16.72,
+              "min": 16.69,
+              "max": 16.75,
+              "desviacion": 0.03,
+              "cv_pct": 0.18,
+              "n": 3,
+              "valores": [
+                16.75,
+                16.72,
+                16.69
+              ]
+            },
+            "p50_ms": {
+              "media": 16.7,
+              "min": 16.7,
+              "max": 16.7,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.7,
+                16.7,
+                16.7
+              ]
+            },
+            "p95_ms": {
+              "media": 16.8,
+              "min": 16.8,
+              "max": 16.8,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                16.8
+              ]
+            },
+            "p99_ms": {
+              "media": 16.8,
+              "min": 16.8,
+              "max": 16.8,
+              "desviacion": 0,
+              "cv_pct": 0,
+              "n": 3,
+              "valores": [
+                16.8,
+                16.8,
+                16.8
+              ]
+            },
+            "max_ms": {
+              "media": 33.37,
+              "min": 33.3,
+              "max": 33.4,
+              "desviacion": 0.06,
+              "cv_pct": 0.17,
+              "n": 3,
+              "valores": [
+                33.4,
+                33.4,
+                33.3
+              ]
+            },
+            "cuadros_mayor_50ms": {
+              "media": 0,
+              "min": 0,
+              "max": 0,
+              "desviacion": 0,
+              "cv_pct": null,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                0
+              ]
+            },
+            "tareas_largas": {
+              "media": 0,
+              "min": 0,
+              "max": 0,
+              "desviacion": 0,
+              "cv_pct": null,
+              "n": 3,
+              "valores": [
+                0,
+                0,
+                0
+              ]
+            },
+            "hilo_tareas_ms_por_s": {
+              "media": 580.09,
+              "min": 527.05,
+              "max": 622.44,
+              "desviacion": 48.58,
+              "cv_pct": 8.38,
+              "n": 3,
+              "valores": [
+                622.44,
+                527.05,
+                590.77
+              ]
+            },
+            "hilo_script_ms_por_s": {
+              "media": 314.9,
+              "min": 289.79,
+              "max": 329.84,
+              "desviacion": 21.88,
+              "cv_pct": 6.95,
+              "n": 3,
+              "valores": [
+                329.84,
+                289.79,
+                325.07
+              ]
+            },
+            "hilo_layout_estilo_ms_por_s": {
+              "media": 17.31,
+              "min": 16.61,
+              "max": 18,
+              "desviacion": 0.7,
+              "cv_pct": 4.02,
+              "n": 3,
+              "valores": [
+                16.61,
+                18,
+                17.31
+              ]
+            },
+            "heap_js_mb": {
+              "media": 12.87,
+              "min": 11.9,
+              "max": 14.8,
+              "desviacion": 1.67,
+              "cv_pct": 12.96,
+              "n": 3,
+              "valores": [
+                11.9,
+                11.92,
+                14.8
+              ]
+            }
+          },
+          "repeticiones": [
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7346,
+              "cuadros": 1195,
+              "duracion_ms": 20015.8,
+              "fps_media": 59.7,
+              "frame_media_ms": 16.75,
+              "p50_ms": 16.7,
+              "p95_ms": 16.8,
+              "p99_ms": 16.8,
+              "max_ms": 33.4,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 622.44,
+              "hilo_script_ms_por_s": 329.84,
+              "hilo_layout_estilo_ms_por_s": 16.61,
+              "heap_js_mb": 11.9,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7289,
+              "cuadros": 1196,
+              "duracion_ms": 19999.2,
+              "fps_media": 59.8,
+              "frame_media_ms": 16.72,
+              "p50_ms": 16.7,
+              "p95_ms": 16.8,
+              "p99_ms": 16.8,
+              "max_ms": 33.4,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 527.05,
+              "hilo_script_ms_por_s": 289.79,
+              "hilo_layout_estilo_ms_por_s": 18,
+              "heap_js_mb": 11.92,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            },
+            {
+              "deteccion": "fase",
+              "espera_combate_ms": 7413,
+              "cuadros": 1198,
+              "duracion_ms": 19999.3,
+              "fps_media": 59.9,
+              "frame_media_ms": 16.69,
+              "p50_ms": 16.7,
+              "p95_ms": 16.8,
+              "p99_ms": 16.8,
+              "max_ms": 33.3,
+              "cuadros_mayor_50ms": 0,
+              "tareas_largas": 0,
+              "hilo_tareas_ms_por_s": 590.77,
+              "hilo_script_ms_por_s": 325.07,
+              "hilo_layout_estilo_ms_por_s": 17.31,
+              "heap_js_mb": 14.8,
+              "fases_vistas": [
+                "combat"
+              ],
+              "errores_pagina": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
