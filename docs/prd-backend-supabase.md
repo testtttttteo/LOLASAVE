@@ -12,7 +12,7 @@
 
 ## 0. Cómo retomar esta rama
 
-**Tareas abiertas:** los issues de GitHub de `lola_123` (etiqueta `tu-tarea` para el dueño, `desarrollo` para código).
+**Tareas abiertas:** los issues de GitHub de `lola_123`, empezando por la hoja de ruta (issue #37) (etiqueta `tu-tarea` para el dueño, `desarrollo` para código).
 
 **Repositorio oficial desde 2026-12-08: `testtttttteo/lola_123` (privado), rama `main`** (decisión D24). Se copió de `testtttttteo/LOLASAVE` con toda la historia; el `main` viejo quedó como `main-anterior`. LOLASAVE ya no se usa.
 
