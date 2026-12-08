@@ -12,6 +12,8 @@
 
 ## 0. Cómo retomar esta rama
 
+**Tareas abiertas:** los issues de GitHub de `lola_123` (etiqueta `tu-tarea` para el dueño, `desarrollo` para código).
+
 **Repositorio oficial desde 2026-12-08: `testtttttteo/lola_123` (privado), rama `main`** (decisión D24). Se copió de `testtttttteo/LOLASAVE` con toda la historia; el `main` viejo quedó como `main-anterior`. LOLASAVE ya no se usa.
 
 Si vas a continuar este trabajo, lee en este orden:
@@ -429,20 +431,20 @@ Orden sugerido. Cada tarea debe dejar el juego funcionando. Estado al 2026-12-08
 
 | # | Tarea | Depende de | Estado |
 |---|---|---|---|
-| T0 | Armar Playwright y medir la **línea base** de J2 y J3 en la versión actual | (nada) | Pendiente |
-| T1 | Introducir **Vite**: `package.json`, PeerJS y supabase-js por npm con versión fijada, build que produce un juego idéntico. Pruebas de humo J5 en verde. | T0 | Pendiente |
-| T2 | **Supabase local:** inicializar la CLI, configurar Auth (sin confirmación de correo, contraseña de 8 o más) y comprobar que levanta en Docker | (nada) | Pendiente |
-| T3 | Migraciones: **catálogo, perfiles, trigger de alta con héroes iniciales, RLS** + tests SQL | T2 | Pendiente |
-| T4 | **Seed del catálogo:** 51 héroes, skins y códigos `M0NKE` y `MAREA`, con un script que extraiga el catálogo del código para evitar errores de tipeo | T3 | Pendiente |
-| T5 | **Módulo backend:** cliente de Supabase, registro, login, sesión, cerrar sesión, cargar progreso y cambiar nombre | T1, T3 | Pendiente |
-| T6 | **Pantallas:** login, registro, perfil y "servidor no disponible". Traducciones. | T5 | Pendiente |
-| T7 | **Héroes bloqueados:** `hello` ampliado, selector con bloqueados, héroe prestado, validación en el anfitrión, regla de baneos y elección automática | T5 | Pendiente |
-| T8 | **Skins y códigos:** equipar por héroe, `canjear_codigo` con límite de intentos, quitar `CODIGOS_SKIN` del cliente | T5 | Pendiente |
-| T9 | **Partidas y estadísticas:** `abrir_partida`, `confirmar_participacion`, `registrar_partida`, acumulación del daño por partida, envío en segundo plano y vista de estadísticas | T7 | Pendiente |
-| T10 | **Generador de códigos** de administrador | T8 | Pendiente |
-| T11 | **Verificación:** J1 a J5 contra la línea base y prueba manual con amigos | T6 a T9 | Pendiente |
-| T12 | **Producción:** crear el proyecto en São Paulo, aplicar migraciones y el seed, y montar el backup cifrado | T11 | Pendiente |
-| T13 | **Despliegue en Cloudflare Pages** con cabeceras de seguridad (otra sesión). Requiere autorizar el conector de Cloudflare. | T12 | Pendiente |
+| T0 | Armar Playwright y medir la **línea base** de J2 y J3 en la versión actual | (nada) | Hecho (3a9f841) |
+| T1 | Introducir **Vite**: `package.json`, PeerJS y supabase-js por npm con versión fijada, build que produce un juego idéntico. Pruebas de humo J5 en verde. | T0 | Hecho (36a8005) |
+| T2 | **Supabase local:** inicializar la CLI, configurar Auth (sin confirmación de correo, contraseña de 8 o más) y comprobar que levanta en Docker | (nada) | Hecho (db220aa) |
+| T3 | Migraciones: **catálogo, perfiles, trigger de alta con héroes iniciales, RLS** + tests SQL | T2 | Hecho; faltan tests SQL (issue #16) |
+| T4 | **Seed del catálogo:** 51 héroes, skins y códigos `M0NKE` y `MAREA`, con un script que extraiga el catálogo del código para evitar errores de tipeo | T3 | Parcial: héroes hechos; skins y códigos en issue #12 |
+| T5 | **Módulo backend:** cliente de Supabase, registro, login, sesión, cerrar sesión, cargar progreso y cambiar nombre | T1, T3 | Hecho (login en producción) |
+| T6 | **Pantallas:** login, registro, perfil y "servidor no disponible". Traducciones. | T5 | Hecho; botón de salir poco visible (issue #11) |
+| T7 | **Héroes bloqueados:** `hello` ampliado, selector con bloqueados, héroe prestado, validación en el anfitrión, regla de baneos y elección automática | T5 | Pendiente (issue #13) |
+| T8 | **Skins y códigos:** equipar por héroe, `canjear_codigo` con límite de intentos, quitar `CODIGOS_SKIN` del cliente | T5 | Pendiente (issue #12) |
+| T9 | **Partidas y estadísticas:** `abrir_partida`, `confirmar_participacion`, `registrar_partida`, acumulación del daño por partida, envío en segundo plano y vista de estadísticas | T7 | Pendiente (issue #14) |
+| T10 | **Generador de códigos** de administrador | T8 | Pendiente (issue #15) |
+| T11 | **Verificación:** J1 a J5 contra la línea base y prueba manual con amigos | T6 a T9 | Pendiente (issue #16) |
+| T12 | **Producción:** crear el proyecto en São Paulo, aplicar migraciones y el seed, y montar el backup cifrado | T11 | Parcial: proyecto y migraciones hechos; backup en issues #7 y #19 |
+| T13 | **Despliegue en Cloudflare Pages** con cabeceras de seguridad (otra sesión). Requiere autorizar el conector de Cloudflare. | T12 | Hecho: Worker de recursos estáticos en https://lola.sebavadell.workers.dev |
 
 Sugerencia de flujo: usar las skills de Matt Pocock disponibles en la rama (`tdd` para T3, T8 y T9; `code-review` antes de fusionar).
 
