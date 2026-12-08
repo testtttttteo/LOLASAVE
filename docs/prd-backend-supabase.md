@@ -373,7 +373,9 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
   - **Falta:** Authentication → URL Configuration: URL del sitio y redirecciones con el dominio de Cloudflare cuando exista.
 - Ojo: `double_confirm_changes = true` (valor de fábrica) sin SMTP deja a los jugadores **sin poder cambiar su email**, porque la confirmación nunca llega. Cambiar el email no está en el alcance de la v1; revisarlo al conectar SMTP.
 
-### 12.2 Cloudflare Pages (se ejecuta en otra sesión)
+### 12.2 Cloudflare (Workers con recursos estáticos)
+
+- **Cambio (D23, 2026-12-08):** Cloudflare ofrece ahora el flujo "Workers" en vez de Pages. Se usa un Worker sin código que sirve `dist/` (`wrangler.jsonc`, nombre `lolasave`, `assets.directory = ./dist`). `_headers` funciona igual (verificado con `wrangler dev`: CSP, HSTS y caché de `/assets/*`; `/_headers` da 404). Wrangler fijado como devDependency 4.172.0. Comandos: build `npm run build`, deploy `npx wrangler deploy`. Las variables `VITE_*` van en **Build variables** (se usan al compilar), no en variables del Worker. Lo dicho abajo de "Pages" aplica igual salvo eso.
 
 - Conectado al repo de GitHub. Build: `npm run build` (Vite). Salida: `dist`.
 - Despliegue por integración con GitHub (decisión D22, 2026-12-08). Rama de producción **temporal: `claude/backend-supabase`**, porque `main` todavía no tiene el build de Vite y sigue publicada por GitHub Pages. Al fusionar a `main`, cambiar la rama de producción a `main` en Cloudflare (Settings, Builds). Cada otra rama tiene una URL de prueba.
@@ -505,6 +507,7 @@ Fecha de todas: 2026-12-08.
 | D19 | Criterios de jugabilidad J1 a J5 | (propuesta aceptada) | Que "no empeorar" sea verificable. |
 | D20 | Un documento en la rama `claude/backend-supabase` | Dos documentos; rama actual | Una sola fuente de verdad y ramas con propósito claro. |
 | D21 | Contraseña mínima de 6 caracteres (antes 8), en producción, local y cliente | 8 caracteres (recomendado por NIST SP 800-63B) | Elección del dueño por ahora. Riesgo: más fácil adivinar contraseñas, con recuperación manual. Revisar antes del lanzamiento público. |
+| D23 | Workers con recursos estáticos en lugar de Pages | Pages | Es el flujo que ofrece hoy el panel de Cloudflare; mismas cabeceras y build. |
 | D22 | Cloudflare Pages conectado a GitHub (despliegue automático por push) | Subida directa con wrangler y token de API | Sin claves en la sesión, URL de prueba por rama, despliegues reproducibles desde el repo. |
 
 ## 18. Mapa del código actual (para quien implemente)

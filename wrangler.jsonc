@@ -1,0 +1,11 @@
+// Cloudflare Workers con recursos estáticos (PRD 12.2). No hay código de servidor:
+// el Worker solo sirve dist/ (salida de `npm run build`). Las cabeceras de seguridad
+// salen de public/_headers, que Vite copia a dist/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lolasave",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
