@@ -370,6 +370,7 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 - Cabeceras de seguridad con `_headers`: CSP (permitir Supabase y el servidor de señalización de PeerJS por `https` y `wss`), HSTS, `X-Content-Type-Options`, `Referrer-Policy` y `Permissions-Policy`. **Ojo:** el `index.html` actual usa scripts y estilos en línea y fuentes `data:`, así que la CSP inicial necesitará excepciones (ver pendientes).
 - En Supabase Auth hay que configurar la URL del sitio y las URLs permitidas con el dominio de Cloudflare.
 - Al terminar, apagar GitHub Pages si está en uso (el archivo `.nojekyll` lo sugiere; no está confirmado).
+- **Aviso:** no fusionar `claude/backend-supabase` a `main` mientras GitHub Pages publique la raíz del repo (el repo tiene Pages activado). Desde T1 el `index.html` de la raíz necesita el build de Vite; el sitio se debe publicar desde `dist/` (esta tarea, T13).
 - Límites verificados del plan gratis: 500 builds al mes, archivos de hasta 25 MiB (el `index.html` pesa 2,3 MB), 20.000 archivos por sitio.
 
 ### 12.3 Recuperación manual de contraseña
