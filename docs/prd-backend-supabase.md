@@ -302,6 +302,7 @@ Los nombres son orientativos y se confirman al implementar. Todas las tablas tie
 - Una función `nombre_disponible(nombre)` permite avisar **antes** de enviar el formulario.
 - Configuración de Auth: confirmación de correo **desactivada**, contraseña mínima de **8** caracteres.
 - Cambiar los héroes iniciales afecta solo a las cuentas **nuevas**.
+- **`perfiles.nombre` es la única fuente de verdad del nombre.** El nombre de los metadatos del registro (`user_metadata.nombre`) solo se lee una vez, en el alta. Después el propio jugador puede cambiar sus metadatos y quedan desincronizados, así que **nunca** se lee el nombre de `user_metadata` ni del JWT (ni en el cliente ni en el servidor).
 
 ### 11.5 Funciones del servidor (contratos)
 
@@ -361,6 +362,8 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 
 - Proyecto plan **Free** en **São Paulo**, en la organización existente del dueño.
 - Migraciones aplicadas desde el repo, nunca a mano.
+- **Configuración de Auth igual a `supabase/config.toml`:** contraseña mínima de 8 caracteres, confirmación de correo desactivada, registro por email activado, y la URL del sitio y las URLs de redirección con el dominio real. Esto **no** viaja con las migraciones: se ajusta en el panel (Authentication) o con `supabase config push`, y hay que revisarlo después de cada cambio en `config.toml`.
+- Ojo: `double_confirm_changes = true` (valor de fábrica) sin SMTP deja a los jugadores **sin poder cambiar su email**, porque la confirmación nunca llega. Cambiar el email no está en el alcance de la v1; revisarlo al conectar SMTP.
 
 ### 12.2 Cloudflare Pages (se ejecuta en otra sesión)
 
@@ -375,7 +378,9 @@ Las lecturas (perfil, héroes, skins, equipadas y estadísticas) se hacen con `s
 
 ### 12.3 Recuperación manual de contraseña
 
-Mientras no haya SMTP: el administrador verifica la identidad del jugador por otro canal, y desde el panel de Supabase (Authentication, Users) le asigna una contraseña temporal que el jugador cambia después. **Pendiente:** el cambio de contraseña desde el perfil no está en el alcance actual (ver pendientes).
+Mientras no haya SMTP: el administrador verifica la identidad del jugador por otro canal, y desde el panel de Supabase (Authentication, Users) le asigna una contraseña temporal que el jugador cambia después.
+
+**Crear cuentas a mano:** el trigger de alta exige un nombre válido en los metadatos, así que "Add user" o "Invite" del panel (que no permiten cargar metadatos) **fallan**. Si el administrador necesita crear una cuenta, usa la API de administración (por ejemplo `supabase.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { nombre } })` con la clave `service_role`, fuera del cliente) incluyendo `user_metadata.nombre`. **Pendiente:** el cambio de contraseña desde el perfil no está en el alcance actual (ver pendientes).
 
 ### 12.4 Reactivar Supabase pausado
 
@@ -449,6 +454,7 @@ Decisiones **no cerradas**. Resolverlas con el dueño antes de la tarea indicada
 | P12 | **Protección de contraseñas filtradas** de Supabase: verificar si está disponible en el plan gratis. | T2 |
 | P13 | **Reset de estadísticas** de un tramposo: ¿una función de administrador o SQL a mano? | T9 |
 | P14 | **Si se apaga GitHub Pages** y cuándo (no confirmado que esté en uso). | T13 |
+| P15 | **Login con proveedores externos (OAuth):** el trigger de alta rechaza cuentas sin `nombre` en los metadatos, y Google o Discord no lo envían. Antes de activar OAuth hay que definir un nombre provisorio (por ejemplo generado) y cómo el jugador elige el suyo después. | Antes de activar OAuth |
 
 ## 16. Fuera de alcance
 
