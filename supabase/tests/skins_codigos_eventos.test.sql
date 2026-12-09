@@ -5,7 +5,10 @@
 -- =====================================================================
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(109);
+select plan(124);
+
+-- Valor previo de usos de MAREA: la suite no depende de lo que ya haya en la base.
+create temp table t_previo as select usos from public.codigos where codigo = 'MAREA';
 
 -- Dos jugadores de prueba. El trigger de alta crea perfil, héroes iniciales y evento.
 insert into auth.users (id, raw_user_meta_data) values
@@ -16,6 +19,10 @@ insert into auth.users (id, raw_user_meta_data) values
 --  Alta de cuenta
 -- ---------------------------------------------------------------------
 select is((select rol from public.perfiles where nombre = 'Alice'), 'player', 'el rol por defecto es player');
+-- El rol nunca sale de los metadatos: un alta con rol=admin sigue siendo player.
+insert into auth.users (id, raw_user_meta_data) values
+  ('dddddddd-0000-0000-0000-00000000000d', '{"nombre":"Meta","rol":"admin"}');
+select is((select rol from public.perfiles where nombre = 'Meta'), 'player', 'un alta con rol=admin en los metadatos sigue siendo player');
 select is((select count(*)::int from public.eventos
             where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'cuenta_creada'
               and datos ->> 'nombre' = 'Alice' and datos -> 'retroactivo' is null),
@@ -40,6 +47,7 @@ select is((select heroe_id || '/' || skin_id from public.codigo_premios where co
 
 select ok(not has_function_privilege('anon', 'public.cambiar_rol(uuid,text)', 'execute'), 'anon no ejecuta cambiar_rol');
 select ok(not has_function_privilege('authenticated', 'public.cambiar_rol(uuid,text)', 'execute'), 'authenticated no ejecuta cambiar_rol');
+select ok(has_function_privilege('service_role', 'public.cambiar_rol(uuid,text)', 'execute'), 'service_role si ejecuta cambiar_rol');
 select ok(has_function_privilege('authenticated', 'public.mi_cuenta()', 'execute'), 'authenticated ejecuta mi_cuenta');
 select ok(has_function_privilege('authenticated', 'public.canjear_codigo(text)', 'execute'), 'authenticated ejecuta canjear_codigo');
 select ok(has_function_privilege('authenticated', 'public.equipar_skin(text,text)', 'execute'), 'authenticated ejecuta equipar_skin');
@@ -73,6 +81,14 @@ select is((select count(*)::int from public.eventos where usuario_id = 'aaaaaaaa
 update auth.users set raw_user_meta_data = '{"nombre":"Alice","x":1}' where id = 'aaaaaaaa-0000-0000-0000-00000000000a';
 select is((select count(*)::int from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'inicio_sesion'),
           2, 'otras actualizaciones de auth.users no registran inicio_sesion');
+
+-- Cuenta sin perfil (borrado a mano): el login nunca debe romperse.
+insert into auth.users (id, raw_user_meta_data) values ('cccccccc-0000-0000-0000-00000000000c', '{"nombre":"Ghost"}');
+delete from public.perfiles where id = 'cccccccc-0000-0000-0000-00000000000c';
+select lives_ok($$ update auth.users set last_sign_in_at = now() where id = 'cccccccc-0000-0000-0000-00000000000c' $$,
+                'actualizar last_sign_in_at no falla si falta el perfil');
+select is((select count(*)::int from public.eventos where usuario_id = 'cccccccc-0000-0000-0000-00000000000c' and tipo = 'inicio_sesion'),
+          1, 'y el inicio_sesion se registra igual');
 
 -- ---------------------------------------------------------------------
 --  Sin sesión (anon): nada de las RPC y nada de las tablas privadas
@@ -145,6 +161,8 @@ select is((select public.canjear_codigo('  marea ')),
           '{"ok": true, "premios": [{"tipo": "skin", "heroe": "smok", "skin": "marea"}]}'::jsonb,
           'canje: MAREA entrega smok/marea (upper + trim)');
 select is((select public.canjear_codigo('MAREA')), '{"ok": false, "error": "codigo_ya_canjeado"}'::jsonb, 'canje doble: codigo_ya_canjeado');
+select is((select public.canjear_codigo('persona@example.com')), '{"ok": false, "error": "codigo_invalido"}'::jsonb, 'canje: texto con forma de email');
+select is((select public.canjear_codigo(repeat('A', 40))), '{"ok": false, "error": "codigo_invalido"}'::jsonb, 'canje: codigo de mas de 32 caracteres');
 select is((select public.mi_cuenta() -> 'skins'), '[{"heroe": "smok", "skin": "marea"}]'::jsonb, 'mi_cuenta: lista la skin ganada');
 
 -- equipar con skin ganada
@@ -160,7 +178,6 @@ select throws_ok($$ select public.cambiar_nombre('Bobby') $$, 'P0001', 'nombre_t
 select throws_ok($$ select public.cambiar_nombre('a') $$, 'P0001', 'nombre_invalido', 'cambiar_nombre sigue con nombre_invalido');
 
 -- RLS: Alice solo ve lo suyo
-select is((select count(*)::int from public.jugador_skins where usuario_id <> 'aaaaaaaa-0000-0000-0000-00000000000a'), 0, 'RLS: Alice no ve jugador_skins ajenas');
 select is((select count(*)::int from public.perfiles), 1, 'RLS: Alice solo ve su perfil');
 reset role;
 
@@ -168,17 +185,23 @@ reset role;
 --  Eventos registrados (como postgres) y códigos
 -- ---------------------------------------------------------------------
 select is((select count(*)::int from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'codigo_fallido'),
-          4, 'los 4 canjes fallidos quedaron registrados (sin rollback)');
-select is((select datos from public.eventos where tipo = 'codigo_fallido' and datos ->> 'codigo' = 'NOEXISTE'),
-          '{"codigo": "NOEXISTE", "motivo": "codigo_invalido"}'::jsonb, 'codigo_fallido guarda codigo y motivo');
+          6, 'los 6 canjes fallidos quedaron registrados (sin rollback)');
+select is((select datos from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'codigo_fallido' and datos ->> 'codigo' = 'NOEXISTE'),
+          '{"codigo": "NOEXISTE", "motivo": "codigo_invalido"}'::jsonb, 'codigo_fallido guarda codigo y motivo si tiene formato valido');
 select is((select datos from public.eventos where tipo = 'codigo_canjeado' and usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a'),
           '{"codigo": "MAREA", "premios": [{"tipo": "skin", "heroe": "smok", "skin": "marea"}]}'::jsonb, 'codigo_canjeado guarda codigo y premios');
 select is((select datos from public.eventos where tipo = 'nombre_cambiado' and usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a'),
           '{"antes": "Alice", "despues": "AliceX"}'::jsonb, 'nombre_cambiado guarda antes y despues');
-select is((select count(*)::int from public.eventos where tipo = 'nombre_cambiado'), 1, 'cambiar al mismo nombre no registro evento');
-select is((select length(datos ->> 'codigo') from public.eventos where tipo = 'codigo_fallido' and datos ->> 'motivo' = 'codigo_invalido' and datos ->> 'codigo' like 'MAL%'),
-          12, 'el codigo fallido se guarda normalizado (MAL FORMATO!)');
-select is((select usos from public.codigos where codigo = 'MAREA'), 1, 'el canje sumo un uso');
+select is((select count(*)::int from public.eventos where tipo = 'nombre_cambiado' and usuario_id in ('aaaaaaaa-0000-0000-0000-00000000000a', 'bbbbbbbb-0000-0000-0000-00000000000b')), 1, 'cambiar al mismo nombre no registro evento');
+select is((select datos from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'codigo_fallido' and (datos ->> 'largo')::int = 12),
+          '{"codigo": null, "largo": 12, "motivo": "codigo_invalido"}'::jsonb, 'formato malo: codigo null y solo el largo');
+select is((select datos from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'codigo_fallido' and (datos ->> 'largo')::int = 40),
+          '{"codigo": null, "largo": 40, "motivo": "codigo_invalido"}'::jsonb, 'mas de 32 caracteres: codigo null y largo 40');
+select is((select datos from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and tipo = 'codigo_fallido' and (datos ->> 'largo')::int = 0),
+          '{"codigo": null, "largo": 0, "motivo": "codigo_invalido"}'::jsonb, 'entrada null: largo 0');
+select is((select count(*)::int from public.eventos where usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a' and datos::text ~* '(example|persona@|mal formato)'),
+          0, 'ningun evento guarda texto escrito con formato malo (email, etc.)');
+select is((select usos - (select usos from t_previo) from public.codigos where codigo = 'MAREA'), 1, 'el canje sumo un uso (relativo al valor previo)');
 
 -- ---------------------------------------------------------------------
 --  Bobby: códigos vencido, agotado, inactivo, héroe como premio, premio repetido
@@ -220,6 +243,19 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}', true);
 select is((select public.canjear_codigo('UNICO')), '{"ok": false, "error": "codigo_agotado"}'::jsonb, 'canje: usos_max se respeta entre jugadores');
 select is((select count(*)::int from public.skins_equipadas), 0, 'RLS: Alice no ve skins_equipadas de Bobby');
+-- Bobby ya tiene skins (no es vacuo): Alice no las ve.
+select is((select count(*)::int from public.jugador_skins where usuario_id <> 'aaaaaaaa-0000-0000-0000-00000000000a'), 0, 'RLS: Alice no ve jugador_skins ajenas');
+reset role;
+select ok((select count(*) from public.jugador_skins where usuario_id = 'bbbbbbbb-0000-0000-0000-00000000000b') > 0, 'Bobby si tiene jugador_skins (la prueba anterior no es vacua)');
+
+-- Cuenta sin perfil: error limpio, sin filtrar nombres de constraints.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"cccccccc-0000-0000-0000-00000000000c","role":"authenticated"}', true);
+select throws_ok($$ select public.mi_cuenta() $$, 'P0001', 'perfil_inexistente', 'mi_cuenta sin perfil: perfil_inexistente');
+select throws_ok($$ select public.canjear_codigo('MAREA') $$, 'P0001', 'perfil_inexistente', 'canjear_codigo sin perfil: perfil_inexistente');
+select throws_ok($$ select public.equipar_skin('ton', 'base') $$, 'P0001', 'perfil_inexistente', 'equipar_skin sin perfil: perfil_inexistente');
+select throws_ok($$ select public.guardar_preferencias('es', true) $$, 'P0001', 'perfil_inexistente', 'guardar_preferencias sin perfil: perfil_inexistente');
+select throws_ok($$ select public.cambiar_nombre('Ghost2') $$, 'P0001', 'perfil_inexistente', 'cambiar_nombre sin perfil: perfil_inexistente');
 reset role;
 
 select is((select usos from public.codigos where codigo = 'UNICO'), 1, 'usos no sobrepasa usos_max');
@@ -241,7 +277,7 @@ select throws_ok($$ select public.cambiar_rol('aaaaaaaa-0000-0000-0000-000000000
 select throws_ok($$ select public.cambiar_rol('cccccccc-0000-0000-0000-00000000000c', 'admin') $$, 'P0001', 'perfil_inexistente', 'cambiar_rol: perfil_inexistente');
 select lives_ok($$ select public.cambiar_rol('aaaaaaaa-0000-0000-0000-00000000000a', 'admin') $$, 'cambiar_rol: ascender');
 select is((select rol from public.perfiles where nombre = 'AliceX'), 'admin', 'el rol cambio');
-select is((select datos from public.eventos where tipo = 'rol_cambiado'), '{"antes": "player", "despues": "admin"}'::jsonb, 'rol_cambiado guarda antes y despues');
+select is((select datos from public.eventos where tipo = 'rol_cambiado' and usuario_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), '{"antes": "player", "despues": "admin"}'::jsonb, 'rol_cambiado guarda antes y despues');
 
 -- Los eventos sobreviven al borrado de la cuenta (sin FK).
 delete from auth.users where id = 'bbbbbbbb-0000-0000-0000-00000000000b';

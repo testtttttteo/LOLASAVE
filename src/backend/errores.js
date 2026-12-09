@@ -38,6 +38,10 @@ const CODIGOS_AUTH = {
   no_authorization: 'sin_sesion',
 };
 
+// Códigos de PostgREST sin sesión: 42501 (anon no tiene EXECUTE en las RPC de cuenta)
+// y PGRST301/PGRST303 (JWT vencido o inválido).
+const CODIGOS_POSTGREST = { '42501': 'sin_sesion', PGRST301: 'sin_sesion', PGRST303: 'sin_sesion' };
+
 // Estados HTTP que indican un servidor caído, pausado o detrás de un proxy que falla.
 // 540 es el que usa Supabase para un proyecto pausado; 520 a 530 son de Cloudflare.
 function esCaida(estado) {
@@ -67,6 +71,7 @@ export function codigoDeError(error, estado) {
   if (MENSAJES_BASE.has(mensaje)) return mensaje;
 
   if (codigo && CODIGOS_AUTH[codigo]) return CODIGOS_AUTH[codigo];
+  if (codigo && CODIGOS_POSTGREST[codigo]) return CODIGOS_POSTGREST[codigo];
   if (codigo === 'validation_failed' && /email/i.test(mensaje)) return 'email_invalido';
   if (nombre === 'AuthWeakPasswordError') return 'clave_debil';
   if (nombre === 'AuthSessionMissingError') return 'sin_sesion';

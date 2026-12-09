@@ -24,6 +24,16 @@
 --  canjear_codigo NO lanza excepción en los fallos esperados: en PL/pgSQL un
 --  `raise exception` deshace todo lo escrito en la función, incluido el evento
 --  codigo_fallido. Devuelve {ok:false, error} y solo `sin_sesion` es excepción.
+--
+--  Hechos a tener en cuenta sobre eventos:
+--    * Cada alta registra además un inicio_sesion unos 20 ms después de
+--      cuenta_creada (Auth fija last_sign_in_at al crear la cuenta).
+--    * eventos conserva el nombre (cuenta_creada, nombre_cambiado) aunque se borre
+--      la cuenta: es a propósito (trazabilidad, sin FK). Tenerlo presente ante
+--      una solicitud de borrado de datos personales.
+--    * En codigo_fallido solo se guarda el texto escrito si tiene formato de
+--      código; si no, codigo es null y se guarda su largo, para no almacenar
+--      datos personales escritos por error (un email, una contraseña).
 -- =====================================================================
 
 
@@ -460,13 +470,24 @@ declare
   v_premio  record;
   v_premios jsonb := '[]'::jsonb;
   v_motivo  text;
+  v_valido  boolean;
 begin
   if v_uid is null then
     raise exception using errcode = 'P0001', message = 'sin_sesion',
       detail = 'Hay que iniciar sesión para canjear un código.';
   end if;
 
-  if v_codigo is null or v_codigo operator(pg_catalog.!~) '^[A-Z0-9]{3,32}$' then
+  -- Sin perfil, los inserts de abajo fallarían con un error de FK que filtra nombres internos.
+  if not exists (select 1 from public.perfiles p where p.id = v_uid) then
+    raise exception using errcode = 'P0001', message = 'perfil_inexistente',
+      detail = 'La cuenta no tiene perfil.';
+  end if;
+
+  -- Con search_path = '' pg_catalog se busca primero, así que los operadores
+  -- planos (~, =, <=) son seguros; se usan en todo el archivo por consistencia.
+  v_valido := v_codigo is not null and v_codigo ~ '^[A-Z0-9]{3,32}$';
+
+  if not v_valido then
     v_motivo := 'codigo_invalido';
   else
     -- Bloquea la fila: dos canjes simultáneos del mismo código se serializan,
@@ -488,9 +509,12 @@ begin
   if v_motivo is not null then
     insert into public.eventos (usuario_id, tipo, datos)
     values (v_uid, 'codigo_fallido',
-            pg_catalog.jsonb_build_object(
-              'codigo', pg_catalog.left(coalesce(v_codigo, ''), 32),
-              'motivo', v_motivo));
+            case when v_valido
+                 then pg_catalog.jsonb_build_object('codigo', v_codigo, 'motivo', v_motivo)
+                 -- Texto con formato malo: puede ser un dato personal; solo se guarda el largo.
+                 else pg_catalog.jsonb_build_object('codigo', null, 'largo',
+                        coalesce(pg_catalog.length(canjear_codigo.codigo), 0), 'motivo', v_motivo)
+            end);
     return pg_catalog.jsonb_build_object('ok', false, 'error', v_motivo);
   end if;
 
@@ -554,6 +578,11 @@ begin
       detail = 'Hay que iniciar sesión para equipar una skin.';
   end if;
 
+  if not exists (select 1 from public.perfiles p where p.id = v_uid) then
+    raise exception using errcode = 'P0001', message = 'perfil_inexistente',
+      detail = 'La cuenta no tiene perfil.';
+  end if;
+
   if equipar_skin.skin is not distinct from 'base' then
     delete from public.skins_equipadas se
      where se.usuario_id = v_uid
@@ -604,7 +633,8 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_uid uuid := auth.uid();
+  v_uid   uuid := auth.uid();
+  v_filas integer;
 begin
   if v_uid is null then
     raise exception using errcode = 'P0001', message = 'sin_sesion',
@@ -622,6 +652,12 @@ begin
          sonido = coalesce(guardar_preferencias.sonido, p.sonido),
          actualizado_en = pg_catalog.now()
    where p.id = v_uid;
+  get diagnostics v_filas = row_count;
+
+  if v_filas = 0 then
+    raise exception using errcode = 'P0001', message = 'perfil_inexistente',
+      detail = 'La cuenta no tiene perfil.';
+  end if;
 end;
 $$;
 
