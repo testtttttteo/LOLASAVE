@@ -44,7 +44,9 @@ El juego ahora se debe servir por http(s). Si abres `index.html` directo desde e
 `src/cuenta/index.js` cubre el juego con `#scr-cuenta` hasta que hay una sesión con perfil. Para el juego deja un puente en `window.LolaCuenta`:
 
 - `LolaCuenta.estado`: `'cargando'`, `'sin_sesion'`, `'lista'`, `'sin_servidor'` o `'sin_config'`.
-- `LolaCuenta.cuenta`: `{ id, nombre, heroes }` (congelado) o `null`. El nombre sale siempre de `perfiles.nombre`. Nunca incluye el email.
+- `LolaCuenta.cuenta`: `{ id, nombre, rol, creadoEn, heroes, skins, equipadas, preferencias }` (congelado) o `null`. `rol` es `'player'` o `'admin'`; `skins` es `[{ heroe, skin }]`, `equipadas` es `{ heroe: skin }` y `preferencias` es `{ idioma, sonido }` (`null` = el jugador nunca las guardó). El nombre y el rol salen siempre de `perfiles`. Nunca incluye el email.
 - `LolaCuenta.alCambiar(fn)`: llama a `fn({ estado, cuenta })` en cada cambio y devuelve la función para dejar de escuchar. También se emite el evento `lola:cuenta` en `window`.
+
+Preferencias: `index.html` emite el evento `lola:preferencias` (`{ idioma }` o `{ sonido }`) al cambiar el idioma o el sonido y `src/cuenta/index.js` las guarda con `guardar_preferencias`. Al cargar la cuenta, si el servidor no tiene valor se sube el local; si lo tiene, gana el servidor (el sonido se aplica con el evento `lola:aplicar-preferencias` y el idioma recarga la página una sola vez).
 
 Fuera del menú (sala, selección, combate) el módulo no hace ninguna petición a Supabase: la renovación del token se pausa y se reanuda al volver al menú.
