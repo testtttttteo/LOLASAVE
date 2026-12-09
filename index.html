@@ -1379,6 +1379,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 <script type="module" src="/src/peer.js"></script>
 <!-- Cuenta (T5 y T6): login, registro y perfil con Supabase. Corre después del script del juego (los módulos se difieren). -->
 <script type="module" src="/src/cuenta/index.js"></script>
+<script type="module" src="/src/cuenta/skins.js"></script>   <!-- Issue #12: window.LolaSkins (skins y códigos en la cuenta) -->
 <script>
 "use strict";
 
@@ -2141,10 +2142,8 @@ const SKINS = {
   ton: [{ k: 'base', nombre: 'Clásico' }, { k: 'simio', nombre: 'Simio', codigo: true }],   // Seba (07-12): Simio se desbloquea con código
   smok: [{ k: 'base', nombre: 'Clásico' }, { k: 'marea', nombre: 'Marea', codigo: true }],   // Seba (07-12): Smok de agua, se desbloquea con código
 };
-// Seba (07-12): códigos que desbloquean skins (se escriben exacto). Sin cuentas: lo desbloqueado dura hasta cerrar el juego
-const CODIGOS_SKIN = { M0NKE: [['ton', 'simio']], MAREA: [['smok', 'marea']] };
-const skinsLibres = new Set();
-const skinLibre = (k, sk) => !sk || sk === 'base' || !(SKINS[k] || []).some(s => s.k === sk && s.codigo) || skinsLibres.has(k + ':' + sk);
+// Issue #12: las skins con código viven en la cuenta (window.LolaSkins, src/cuenta/skins.js). Sin cuenta lista, solo las gratis/base
+const skinLibre = (k, sk) => !sk || sk === 'base' || !(SKINS[k] || []).some(s => s.k === sk && s.codigo) || !!(window.LolaSkins && window.LolaSkins.tiene(k, sk));
 const skinElegida = (k) => { const sk = (S.skinDraft || {})[k]; return skinLibre(k, sk) ? sk : undefined; };
 const HABILIDADES = {
   // ---- The Beast
@@ -30106,7 +30105,7 @@ function abrirSkins(k, colorIdx, alElegir) {
     SKINS[k].map(s => skinLibre(k, s.k) ? `<button class="skin-op${s.k === sel ? ' sel' : ''}" data-sk="${s.k}"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span></button>`
       : `<div class="skin-op bloq"><img alt="" src="${retratoHeroe(k, colorIdx, 4, s.k)}"><span>${esc(s.nombre)}</span><span class="sk-bl">Bloqueada</span></div>`).join('') +
     `</div><button class="btn small skin-x">Cerrar</button></div>`;
-  ov.querySelectorAll('.skin-op[data-sk]').forEach(b => { b.onclick = () => { S.skinDraft = Object.assign({}, S.skinDraft, { [k]: b.dataset.sk }); ov.hidden = true; if (alElegir) alElegir(b.dataset.sk); else renderDraft(); }; });
+  ov.querySelectorAll('.skin-op[data-sk]').forEach(b => { b.onclick = () => { S.skinDraft = Object.assign({}, S.skinDraft, { [k]: b.dataset.sk }); if (window.LolaSkins) window.LolaSkins.equipar(k, b.dataset.sk); /* Issue #12: se guarda en la cuenta en segundo plano */ ov.hidden = true; if (alElegir) alElegir(b.dataset.sk); else renderDraft(); }; });
   ov.querySelector('.skin-x').onclick = () => { ov.hidden = true; };
   ov.hidden = false;
 }
@@ -31300,21 +31299,38 @@ function abrirPatch() {
 $('b-patch').onclick = abrirPatch;
 $('b-patch-volver').onclick = () => showScreen('scr-home');
 $('b-col-matriz').onclick = abrirMatriz;
-// Seba (07-12): Redimir código (en Héroes) — desbloquea skins hasta cerrar el juego
+// Seba (07-12): Redimir código (en Héroes) — Issue #12: el código se canjea en la cuenta (LolaSkins.canjear) y queda guardado
+const txtSkins = (c) => (window.LolaSkins ? window.LolaSkins.texto(c) : c === 'codigo_invalido' ? 'Código inválido' : c);
+const nomIdioma = (n) => (typeof trEN === 'function' && IDIOMA === 'en' ? (trEN(n) ?? n) : n);
 $('b-col-codigo').onclick = () => {
   let ov = $('cod-ov');
   if (!ov) { ov = document.createElement('div'); ov.id = 'cod-ov'; ov.className = 'skin-ov'; document.body.appendChild(ov); ov.onclick = (e) => { if (e.target === ov) ov.hidden = true; }; }
   ov.innerHTML = `<div class="skin-caja panel"><div class="skin-t">Redimir código</div><div class="cod-fila"><input id="cod-in" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="Código"><button class="btn small gold" id="cod-ok">Redimir</button></div><div class="cod-msg" id="cod-msg"></div><button class="btn small skin-x">Cerrar</button></div>`;
-  const ir = () => {
-    const c = $('cod-in').value.trim(), m = $('cod-msg'), lista = Object.prototype.hasOwnProperty.call(CODIGOS_SKIN, c) ? CODIGOS_SKIN[c] : null;
-    if (!lista) { m.className = 'cod-msg mal'; m.textContent = 'Código inválido'; return; }
-    for (const [h, sk] of lista) skinsLibres.add(h + ':' + sk);
-    m.className = 'cod-msg ok'; m.textContent = 'Desbloqueaste: ' + lista.map(([h, sk]) => `${HEROES[h].nombre} ${SKINS[h].find(x => x.k === sk).nombre}`).join(', ');
+  let pendiente = false;
+  const ir = async () => {
+    if (pendiente) return;
+    const c = $('cod-in').value.trim(), m = $('cod-msg');
+    if (!c) { m.className = 'cod-msg mal'; m.textContent = txtSkins('codigo_invalido'); return; }
+    if (!window.LolaSkins) { m.className = 'cod-msg mal'; m.textContent = txtSkins('sin_sesion'); return; }
+    pendiente = true; $('cod-ok').disabled = true; m.className = 'cod-msg'; m.textContent = txtSkins('canjeando');
+    const r = await window.LolaSkins.canjear(c);
+    pendiente = false; const ok = $('cod-ok'); if (ok) ok.disabled = false;
+    if (!r.ok) { m.className = 'cod-msg mal'; m.textContent = txtSkins(r.error); return; }
+    const nombres = r.premios.map(p => p.tipo === 'skin' && SKINS[p.heroe] ? `${nomIdioma(HEROES[p.heroe].nombre)} ${nomIdioma((SKINS[p.heroe].find(x => x.k === p.skin) || { nombre: p.skin }).nombre)}` : p.heroe && HEROES[p.heroe] ? nomIdioma(HEROES[p.heroe].nombre) : null).filter(Boolean);
+    m.className = 'cod-msg ok'; m.textContent = nombres.length ? txtSkins('desbloqueaste') + nombres.join(', ') : txtSkins('sin_premios');
   };
   $('cod-ok').onclick = ir; $('cod-in').onkeydown = (e) => { if (e.key === 'Enter') ir(); };
   ov.querySelector('.skin-x').onclick = () => { ov.hidden = true; };
   ov.hidden = false; setTimeout(() => $('cod-in').focus(), 30);
 };
+// Issue #12: al cargar la cuenta, la skin equipada de cada héroe pasa al borrador de skins; si guardar falla, se avisa sin romper la elección
+window.addEventListener('lola:skins', (e) => {
+  if (!window.LolaSkins || !e.detail || e.detail.motivo === 'canje') return;
+  const eq = window.LolaSkins.equipadas(), d = {};
+  for (const k of Object.keys(SKINS)) if (eq[k] && skinLibre(k, eq[k])) d[k] = eq[k];
+  S.skinDraft = d;
+});
+window.addEventListener('lola:skins-error', (e) => { try { toast(e.detail.mensaje); } catch (x) { /* sin aviso */ } });
 $('b-col-volver').onclick = () => showScreen('scr-home');
 $('col-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) abrirFicha(b.dataset.h); });
 window.addEventListener('keydown', (e) => {
