@@ -39,19 +39,3 @@ export async function equiparSkin(heroe, skin) {
   const { error, status } = await supabase.rpc('equipar_skin', { heroe: String(heroe), skin: String(skin) });
   if (error) throw aError(error, status);
 }
-
-// RESPALDO (se puede quitar cuando mi_cuenta() ya entregue skins/equipadas en LolaCuenta.cuenta):
-// lee las skins y las equipadas del jugador directo de las tablas (RLS: cada jugador lee las suyas).
-// Devuelve { skins:[{heroe, skin}], equipadas:{heroe: skin} }.
-export async function cargarSkinsDirecto() {
-  exigirConfig();
-  const [s, e] = await Promise.all([
-    supabase.from('jugador_skins').select('heroe_id, skin_id'),
-    supabase.from('skins_equipadas').select('heroe_id, skin_id'),
-  ]);
-  if (s.error) throw aError(s.error, s.status);
-  if (e.error) throw aError(e.error, e.status);
-  const equipadas = {};
-  for (const f of e.data || []) equipadas[f.heroe_id] = f.skin_id;
-  return { skins: (s.data || []).map((f) => ({ heroe: f.heroe_id, skin: f.skin_id })), equipadas };
-}

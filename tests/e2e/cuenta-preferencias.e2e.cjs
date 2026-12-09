@@ -68,6 +68,30 @@ async function entrar(page, email) {
   await page.fill('#cu-e-clave', CLAVE);
   await page.press('#cu-e-clave', 'Enter');
 }
+// Cuenta el tráfico a Supabase con la fase de la partida en cada petición (envuelve fetch antes de que cargue el juego).
+const INIT_PETICIONES = `(() => { const f = window.fetch; window.__peticiones = [];
+  window.fetch = function (...a) { try { const u = String((a[0] && a[0].url) || a[0]); if (u.includes('54321')) window.__peticiones.push({ u: u.replace(/^https?:\\/\\/[^/]+/, ''), fase: (window.__lola && window.__lola.phase) || null }); } catch (e) {} return f.apply(this, a); }; })();`;
+async function iniciarBots(page) {
+  await page.click('#puertas [data-p="bots"]');
+  await page.click('#b-bots-ir');
+  await page.waitForSelector('#dr-roster [data-h]', { timeout: 60000 });
+}
+async function fijarHeroe(page, h) {
+  await page.click(h ? `#dr-roster [data-h="${h}"]` : '#dr-roster [data-h]');
+  await page.waitForTimeout(300);
+  const modal = await page.evaluate(() => { const m = document.getElementById('dr-modal'); return !!m && !m.classList.contains('hidden'); });
+  await page.click(modal ? '#drm-lock' : '#dr-lock');
+}
+// Espera el combate, lo deja correr `ms` y lo termina de forma determinista (endRound). Devuelve las peticiones hechas en cuenta atrás o combate.
+async function correrCombate(page, ms) {
+  await page.waitForFunction(() => window.__lola && window.__lola.game && window.__lola.game.phase === 'combat', null, { timeout: 120000, polling: 100 });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(ms);
+  await page.evaluate(() => window.__lola.game.endRound());
+  await page.waitForFunction(() => window.__lola.phase === 'results' || window.__lola.phase === 'gameover', null, { timeout: 20000 });
+  await page.waitForTimeout(500);
+  return page.evaluate(() => window.__peticiones.filter((p) => p.fase === 'countdown' || p.fase === 'combat'));
+}
 async function shot(page, nombre) { if (SHOTS) { await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, nombre + '.png') }); } }
 const textoBoton = (page, sel) => page.locator(sel).textContent().then((s) => s.trim());
 // Espera a que la base tenga el valor (el guardado va en segundo plano).
@@ -147,7 +171,7 @@ async function esperarDb(nombre, cond, ms = 6000) {
       await shot(p, `salida-${n}-login`);
       await p.reload();
       await esperarLogin(p);
-      ok(true, 'tras recargar sigue sin sesión');
+      ok(await p.evaluate(() => window.LolaCuenta.estado === 'sin_sesion' && window.LolaCuenta.cuenta === null), 'tras recargar sigue sin sesión (LolaCuenta.estado = sin_sesion)');
       await ctx.close();
     }
 
@@ -227,38 +251,86 @@ async function esperarDb(nombre, cond, ms = 6000) {
     ok(db.idioma === 'en' && db.sonido === 'false', 'null en el servidor al volver a cargar: se vuelve a subir lo local');
     await c4.ctx.close();
 
+    // ------------------------------------------------------------ 4b. B1: otras publicaciones de la cuenta no borran las skins
+    console.log('\n== B1: canje + equipar, luego sonido y renombrar: la skin sigue');
+    const c6 = await nuevoContexto(browser, TAMANOS.desktop, 'b1', INIT_PETICIONES);
+    const p6 = c6.page;
+    await p6.goto(BASE);
+    await esperarLogin(p6);
+    await entrar(p6, email);
+    await esperarMenu(p6);
+    await p6.waitForFunction(() => window.LolaSkins && window.LolaSkins.lista, null, { timeout: 15000 });
+    const estadoSkin = () => p6.evaluate(() => ({ tiene: window.LolaSkins.tiene('smok', 'marea'), elegida: skinElegida('smok'), draft: (S.skinDraft || {}).smok,
+      enCuenta: window.LolaCuenta.cuenta.skins.some((x) => x.heroe === 'smok' && x.skin === 'marea'), eqCuenta: window.LolaCuenta.cuenta.equipadas.smok }));
+    const canje = await p6.evaluate(() => window.LolaSkins.canjear('MAREA'));
+    ok(canje.ok || canje.error === 'codigo_ya_canjeado', 'MAREA canjeada (o ya la tenía)');
+    await p6.evaluate(() => { S.skinDraft = Object.assign({}, S.skinDraft, { smok: 'marea' }); window.LolaSkins.equipar('smok', 'marea'); });
+    await p6.waitForResponse((r) => r.url().includes('/rpc/equipar_skin'), { timeout: 8000 }).catch(() => {});
+    let e = await estadoSkin();
+    ok(e.tiene && e.elegida === 'marea' && e.enCuenta && e.eqCuenta === 'marea', 'tras canjear y equipar: LolaSkins y LolaCuenta.cuenta al día');
+    await p6.click('#b-sonido');
+    await esperarDb(nombre, (x) => x.sonido !== db.sonido);
+    await p6.waitForTimeout(600);
+    e = await estadoSkin();
+    ok(e.tiene && e.elegida === 'marea' && e.draft === 'marea' && e.enCuenta && e.eqCuenta === 'marea', 'tras guardar el sonido: la skin sigue desbloqueada y elegida');
+    const nuevoNombre = 'PR' + sufijo();
+    await p6.click('#b-perfil');
+    await p6.fill('#cu-p-nombre', nuevoNombre);
+    await p6.click('#cu-p-guardar');
+    await p6.locator('#cu-p-ok').filter({ hasText: /./ }).waitFor({ timeout: 8000 });
+    await p6.click('#cu-p-cerrar');
+    e = await estadoSkin();
+    ok(e.tiene && e.elegida === 'marea' && e.enCuenta && e.eqCuenta === 'marea', 'tras renombrar en Perfil: la skin sigue desbloqueada y elegida');
+    // Varias pulsaciones seguidas: pocas peticiones y gana el último valor.
+    const reqs = [];
+    p6.on('request', (r) => { if (r.url().includes('/rpc/guardar_preferencias')) reqs.push(r.postData()); });
+    for (let i = 0; i < 6; i++) await p6.click('#b-sonido', { delay: 0 });
+    await p6.waitForTimeout(1500);
+    const localSon = await p6.evaluate(() => localStorage.getItem('lola-sonido') !== '0');
+    ok(reqs.length <= 2, `6 pulsaciones de sonido: ${reqs.length} petición(es) a guardar_preferencias`);
+    ok(perfilDb(nuevoNombre).sonido === String(localSon), `el último valor gana (local=${localSon}, base=${perfilDb(nuevoNombre).sonido})`);
+    ok(await p6.evaluate(() => (localStorage.getItem('lola-pref-pendiente') || '').includes('sonido')) === false, 'el marcador pendiente de sonido se limpió');
+    // Mismo caso en pleno draft: la respuesta de guardar_preferencias llega con el draft abierto.
+    await p6.route('**/rpc/guardar_preferencias', async (route) => { await new Promise((f) => setTimeout(f, 3000)); route.continue(); });
+    const pet = p6.waitForRequest((r) => r.url().includes('/rpc/guardar_preferencias'), { timeout: 8000 });
+    await p6.click('#b-sonido');
+    await pet;
+    await iniciarBots(p6);
+    ok(await p6.evaluate(() => S.phase) === 'draft', 'en el draft de bots con el guardado de preferencias aún en vuelo');
+    ok(await p6.evaluate(() => skinElegida('smok')) === 'marea', 'draft: skinElegida(smok) = marea antes de que llegue la respuesta');
+    await p6.waitForResponse((r) => r.url().includes('/rpc/guardar_preferencias'), { timeout: 10000 });
+    await p6.waitForTimeout(500);
+    e = await estadoSkin();
+    ok(await p6.evaluate(() => S.phase) === 'draft' && e.tiene && e.elegida === 'marea' && e.draft === 'marea', 'draft: al llegar la respuesta la skin sigue elegida (se enviaría marea, no base)');
+    await p6.unroute('**/rpc/guardar_preferencias');
+    await c6.ctx.close();
+
     // ------------------------------------------------------------ 5. J1: nada hacia Supabase en combate
     console.log('\n== J1: el sonido (tecla M) en combate no llama a Supabase; se guarda al volver al menú');
-    const c5 = await nuevoContexto(browser, TAMANOS.desktop, 'j1', `try { localStorage.setItem('lola-modo','2v2'); localStorage.setItem('lola-draft','libre'); } catch (e) {}`);
+    const c5 = await nuevoContexto(browser, TAMANOS.desktop, 'j1', INIT_PETICIONES + `try { localStorage.setItem('lola-modo','2v2'); localStorage.setItem('lola-draft','libre'); } catch (e) {}`);
     await c5.page.goto(BASE);
     await esperarLogin(c5.page);
     await entrar(c5.page, email);
     await esperarMenu(c5.page);
-    await esperarDb(nombre, (x) => x.sonido === 'true');
+    await esperarDb(nuevoNombre, (x) => x.sonido !== undefined);
+    const antesM = perfilDb(nuevoNombre).sonido;
     const peticiones = [];
-    let fase = 'menu';
-    c5.page.on('request', (r) => { if (r.url().includes(SUPA)) peticiones.push({ fase, url: r.url().replace(/^https?:\/\/[^/]+/, '') }); });
-    await c5.page.click('#puertas [data-p="bots"]');
-    await c5.page.click('#b-bots-ir');
-    await c5.page.waitForSelector('#dr-roster [data-h]', { timeout: 60000 });
-    await c5.page.click('#dr-roster [data-h]');
-    await c5.page.waitForTimeout(300);
-    const modal = await c5.page.evaluate(() => { const m = document.getElementById('dr-modal'); return !!m && !m.classList.contains('hidden'); });
-    await c5.page.click(modal ? '#drm-lock' : '#dr-lock');
-    await c5.page.waitForFunction(() => typeof S !== 'undefined' && S.game && S.game.phase === 'combat', null, { timeout: 120000, polling: 100 });
-    fase = 'combate';
+    let vigilando = false;
+    c5.page.on('request', (r) => { if (vigilando && r.url().includes(SUPA)) peticiones.push(r.url().replace(/^https?:\/\/[^/]+/, '')); });
+    await iniciarBots(c5.page);
+    await fijarHeroe(c5.page);
+    await c5.page.waitForFunction(() => window.__lola.game && window.__lola.game.phase === 'countdown', null, { timeout: 120000, polling: 50 });
+    vigilando = true;   // desde la cuenta atrás hasta el final de la partida
     await c5.page.keyboard.press('m');
-    await c5.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await c5.page.waitForTimeout(6000);
-    const enCombate = peticiones.filter((p) => p.fase === 'combate');
-    ok(enCombate.length === 0, `cero peticiones a Supabase durante el combate con la tecla M (${enCombate.length}; total ${peticiones.length})`);
-    ok(perfilDb(nombre).sonido === 'true', 'en combate el cambio de sonido aún no está en la base (queda en cola)');
-    await c5.page.click('#b-pausa');
-    fase = 'volver';
-    await c5.page.click('#b-inicio');
+    const enCombate = await correrCombate(c5.page, 12000);
+    vigilando = false;
+    ok(enCombate.length === 0 && peticiones.length === 0, `cero peticiones a Supabase en cuenta atrás y combate con la tecla M, hasta el fin de la partida (fetch: ${enCombate.length}, red: ${peticiones.length})`);
+    ok(perfilDb(nuevoNombre).sonido === antesM, 'en combate el cambio de sonido aún no está en la base (queda en cola)');
+    await c5.page.evaluate(() => { document.getElementById('b-pausa').classList.remove('hidden'); });
+    await c5.page.evaluate(() => { const b = document.getElementById('b-inicio'); b && b.click(); });
     await c5.page.waitForFunction(() => !document.getElementById('scr-home').classList.contains('hidden'), null, { timeout: 15000 });
-    db = await esperarDb(nombre, (x) => x.sonido === 'false', 8000);
-    ok(db.sonido === 'false', 'al volver al menú, el sonido cambiado en combate se guarda');
+    db = await esperarDb(nuevoNombre, (x) => x.sonido !== antesM, 8000);
+    ok(db.sonido !== antesM, 'al volver al menú, el sonido cambiado en combate se guarda');
     await c5.ctx.close();
   } catch (e) {
     fallos++;

@@ -42,6 +42,11 @@ window.LolaCuenta = {
   get estado() { return puente.estado; },
   get cuenta() { return puente.cuenta; },
   alCambiar(fn) { oyentes.add(fn); return () => oyentes.delete(fn); },
+  // Interno (lo usa src/cuenta/skins.js): refleja un canje, un premio de héroe o un cambio de
+  // skin equipada en la cuenta en memoria y la vuelve a publicar, para que cualquier
+  // republicación posterior (renombrar, preferencias) lleve los datos vigentes.
+  // parche: { skins?: [{heroe, skin}] (se añaden), heroes?: [ids] (se añaden), equipadas?: {heroe: skin} (reemplaza) }
+  actualizarLocal(parche) { actualizarCuentaLocal(parche || {}); },
 };
 // Copia congelada (profunda) de la cuenta para el juego: sin email ni datos de otro tipo.
 function congelar(c) {
@@ -63,6 +68,15 @@ function publicar(estado, cuenta = puente.cuenta) {
   const detalle = { estado: puente.estado, cuenta: puente.cuenta };
   for (const fn of oyentes) { try { fn(detalle); } catch (e) { console.warn('LolaCuenta: oyente con error', e); } }
   window.dispatchEvent(new CustomEvent('lola:cuenta', { detail: detalle }));
+}
+
+function actualizarCuentaLocal(p) {
+  if (!cuenta) return;
+  const skins = [...cuenta.skins];
+  for (const s of p.skins || []) if (s && s.heroe && s.skin && !skins.some((x) => x.heroe === s.heroe && x.skin === s.skin)) skins.push({ heroe: s.heroe, skin: s.skin });
+  const heroes = [...new Set([...cuenta.heroes, ...(p.heroes || [])])].sort();
+  cuenta = { ...cuenta, skins, heroes, equipadas: p.equipadas ? { ...p.equipadas } : cuenta.equipadas };
+  if (puente.estado === 'lista') publicar('lista', cuenta);
 }
 
 // ------------------------------------------------------------ marcado
@@ -325,6 +339,7 @@ function aLogin(codigoAviso) {
   cuenta = null;
   emailCuenta = '';
   porGuardar = {};
+  clearTimeout(reloj);
   sincPendiente = false;
   aplicarNombreMenu();
   actualizarSalidaMenu();
@@ -412,9 +427,11 @@ function anotarPendiente(prefs) {
   try { localStorage.setItem(CLAVE_PENDIENTE, JSON.stringify({ ...leerPendiente(), ...prefs, uid: cuenta.id })); } catch (e) { /* sin almacenamiento */ }
 }
 function borrarPendiente() { try { localStorage.removeItem(CLAVE_PENDIENTE); } catch (e) { /* nada */ } }
-function quitarPendiente(claves) {
+// Quita del marcador solo las claves cuyo valor es el que se envió: si el jugador cambió de
+// opinión mientras la petición iba, el marcador conserva el valor más nuevo.
+function quitarPendiente(enviado) {
   const p = leerPendiente();
-  for (const k of claves) delete p[k];
+  for (const k of Object.keys(enviado)) if (p[k] === enviado[k]) delete p[k];
   if (p.idioma === undefined && p.sonido === undefined) borrarPendiente();
   else try { localStorage.setItem(CLAVE_PENDIENTE, JSON.stringify(p)); } catch (e) { /* nada */ }
 }
@@ -429,24 +446,31 @@ function recordarPreferencias(prefs) {
 // Envía lo que haya en `porGuardar`. Solo con el menú a la vista (J1). Devuelve una promesa que
 // nunca rechaza: true si quedó guardado, false si no (el valor local sigue siendo el correcto y
 // se anota para reintentar en la próxima carga).
+// Un solo envío a la vez (en orden) y lo que se acumule mientras tanto se junta en el siguiente:
+// gana siempre el último valor.
+let enVuelo = null;
+let reloj = 0;
 function vaciarPorGuardar() {
-  if (!cuenta || !homeVisible() || !Object.keys(porGuardar).length) return Promise.resolve(false);
+  clearTimeout(reloj);
+  if (!cuenta || !homeVisible() || !Object.keys(porGuardar).length) return enVuelo || Promise.resolve(false);
+  if (enVuelo) return enVuelo.then(() => vaciarPorGuardar());
   const envio = porGuardar;
   const uid = cuenta.id;
   porGuardar = {};
   // Se anota antes de enviar: si la página se recarga con la petición en vuelo (cambio de idioma),
   // al volver el valor local gana sobre el del servidor en vez de deshacerse.
   anotarPendiente(envio);
-  return guardarPreferencias(envio).then(
+  enVuelo = guardarPreferencias(envio).then(
     () => {
-      if (cuenta && cuenta.id === uid) { recordarPreferencias(envio); quitarPendiente(Object.keys(envio)); }
+      if (cuenta && cuenta.id === uid) { recordarPreferencias(envio); quitarPendiente(envio); }
       return true;
     },
     (e) => {
       console.warn('LolaCuenta: no se pudieron guardar las preferencias', codigoDeError(e));
       return false;
     },
-  );
+  ).finally(() => { enVuelo = null; });
+  return enVuelo;
 }
 
 // El juego avisa de un cambio de idioma o de sonido (ver cabecera del archivo).
@@ -458,9 +482,11 @@ function alCambiarPreferencia(ev) {
   if (typeof d.sonido === 'boolean') prefs.sonido = d.sonido;
   if (!Object.keys(prefs).length) return;
   Object.assign(porGuardar, prefs);
-  if (!homeVisible()) anotarPendiente(prefs);   // si se cierra la página antes de volver al menú, no se pierde
-  const promesa = vaciarPorGuardar();   // fuera del menú (tecla M en combate) queda en cola
-  if (Array.isArray(d.promesas)) d.promesas.push(promesa);
+  anotarPendiente(prefs);   // si se cierra la página antes de guardar, el valor local no se pierde
+  if (Array.isArray(d.promesas)) { d.promesas.push(vaciarPorGuardar()); return; }   // idioma: se espera antes de recargar
+  // Sonido: una pausa corta junta pulsaciones seguidas en un solo envío; fuera del menú queda en cola.
+  clearTimeout(reloj);
+  reloj = setTimeout(vaciarPorGuardar, 250);
 }
 
 // Al cargar la cuenta: null en el servidor -> se sube lo local; con valor, gana el servidor.
@@ -728,6 +754,7 @@ async function salir(boton) {
   if (saliendo || !cuenta) return;
   saliendo = true;
   ocupado(boton, true, t('cerrando'));
+  clearTimeout(reloj); porGuardar = {}; borrarPendiente();   // lo no guardado no se arrastra a la próxima cuenta
   cuenta = null;   // antes de cerrar: el aviso SIGNED_OUT de esta acción no es una sesión vencida
   try { await cerrarSesion(); } finally { ocupado(boton, false); saliendo = false; }
   alMenu(() => aLogin());
