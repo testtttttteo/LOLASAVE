@@ -4,6 +4,8 @@
 // funciones canjear_codigo y equipar_skin. Usa el paquete `playwright` ya instalado.
 // Cada corrida crea cuentas nuevas con emails al azar.
 const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const DB_URL = process.env.DB_URL || 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const BASE = process.argv[2] || 'http://localhost:5181/';
 const SUPA = '127.0.0.1:54321';
 const CLAVE = 'clave123';
@@ -25,7 +27,7 @@ const esperarMenu = (page) => page.waitForFunction(() => {
   return o && o.classList.contains('hidden') && window.LolaCuenta && window.LolaCuenta.estado === 'lista';
 }, null, { timeout: 20000 });
 const esperarLogin = (page) => page.locator('#cu-f-entrar').waitFor({ state: 'visible', timeout: 20000 });
-// Espera a que LolaSkins conozca las skins de la cuenta (viene de LolaCuenta o del respaldo).
+// Espera a que LolaSkins conozca las skins de la cuenta (vienen de LolaCuenta.cuenta, es decir de mi_cuenta).
 const esperarSkins = (page) => page.waitForFunction(() => window.LolaSkins && window.LolaSkins.lista, null, { timeout: 15000 });
 
 async function registrar(page, email, nombre) {
@@ -197,30 +199,82 @@ async function flujoSinRed(browser, email) {
   await c.ctx.close();
 }
 
-// J1: ninguna petición a Supabase durante el combate contra bots.
+// Códigos vencido y agotado: se crean por SQL con nombres al azar.
+function sql(q) { return execFileSync('psql', [DB_URL, '-At', '-c', q], { encoding: 'utf8' }).trim(); }
+async function flujoLimites(browser) {
+  console.log('\n== códigos vencido y agotado');
+  const mayus = () => Math.random().toString(36).slice(2, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X');
+  const venc = 'VENC' + mayus(), agot = 'AGOT' + mayus();
+  sql(`insert into public.codigos (codigo, vence_en, nota) values ('${venc}', now() - interval '1 day', 'prueba e2e vencido')`);
+  sql(`insert into public.codigo_premios (codigo, tipo, heroe_id, skin_id) values ('${venc}', 'skin', 'smok', 'marea')`);
+  sql(`insert into public.codigos (codigo, usos_max, nota) values ('${agot}', 1, 'prueba e2e agotado')`);
+  sql(`insert into public.codigo_premios (codigo, tipo, heroe_id, skin_id) values ('${agot}', 'skin', 'ton', 'simio')`);
+  try {
+    const a = await nuevaPagina(browser, 'lim-a');
+    await registrar(a.page, `pruebaB${sufijo()}@example.com`, 'PB' + sufijo());
+    let r = await canjear(a.page, venc);
+    ok(r.texto === 'Este código ya venció' && /mal/.test(r.clase), `código vencido: "${r.texto}"`);
+    r = await canjear(a.page, agot);
+    ok(/^Desbloqueaste/.test(r.texto), `el primer jugador canjea el código de un solo uso: "${r.texto}"`);
+    await a.ctx.close();
+    const b = await nuevaPagina(browser, 'lim-b');
+    await registrar(b.page, `pruebaB${sufijo()}@example.com`, 'PB' + sufijo());
+    r = await canjear(b.page, agot);
+    ok(r.texto === 'Este código ya se agotó' && /mal/.test(r.clase), `código agotado para el segundo jugador: "${r.texto}"`);
+    ok(!(await b.page.evaluate(() => window.LolaSkins.tiene('ton', 'simio'))), 'el código agotado no entrega la skin');
+    await b.ctx.close();
+    const en = await nuevaPagina(browser, 'lim-en', { idioma: 'en' });
+    await registrar(en.page, `pruebaB${sufijo()}@example.com`, 'PB' + sufijo());
+    r = await canjear(en.page, venc);
+    ok(r.texto === 'This code has expired', `inglés vencido: "${r.texto}"`);
+    r = await canjear(en.page, agot);
+    ok(r.texto === 'This code has run out', `inglés agotado: "${r.texto}"`);
+    await en.ctx.close();
+  } finally {
+    sql(`delete from public.canjes where codigo in ('${venc}', '${agot}')`);
+    sql(`delete from public.codigo_premios where codigo in ('${venc}', '${agot}')`);
+    sql(`delete from public.codigos where codigo in ('${venc}', '${agot}')`);
+  }
+}
+
+// J1: ninguna petición a Supabase durante la cuenta atrás ni el combate contra bots, hasta que la partida termina.
+// Antes de bloquear el héroe se equipa una skin en el draft (esa petición va en el draft y debe haber terminado al empezar la cuenta atrás).
 async function flujoJ1(browser, email) {
-  console.log('\n== J1: sin peticiones a Supabase en combate');
+  console.log('\n== J1: sin peticiones a Supabase en combate (con skin equipada en el draft)');
   const c = await nuevaPagina(browser, 'j1');
   await c.ctx.addInitScript(() => { try { localStorage.setItem('lola-modo', '2v2'); localStorage.setItem('lola-draft', 'libre'); } catch (e) {} });
+  await c.ctx.addInitScript(`(() => { const f = window.fetch; window.__peticiones = [];
+    window.fetch = function (...a) { try { const u = String((a[0] && a[0].url) || a[0]); if (u.includes('54321')) window.__peticiones.push({ u, fase: (window.__lola && window.__lola.phase) || null }); } catch (e) {} return f.apply(this, a); }; })();`);
   const p = c.page;
   await entrar(p, email);
-  const peticiones = [];
-  let enCombate = false;
-  p.on('request', (r) => { if (r.url().includes(SUPA)) peticiones.push({ url: r.url(), enCombate }); });
+  const red = [];
+  let vigilando = false;
+  p.on('request', (r) => { if (vigilando && r.url().includes(SUPA)) red.push(r.url()); });
   await p.click('#puertas [data-p="bots"]');
   await p.click('#b-bots-ir');
-  await p.waitForSelector('#dr-roster [data-h]', { timeout: 60000 });
-  await p.click('#dr-roster [data-h="beast"]').catch(() => p.click('#dr-roster [data-h]'));
+  await p.waitForSelector('#dr-roster [data-h="smok"]', { timeout: 60000 });
+  await p.click('#dr-roster [data-h="smok"]');
   await p.waitForTimeout(300);
+  // Skins del héroe en el draft: Marea (ya canjeada) se equipa justo antes de fijar.
+  const botonSkins = p.locator('.fi-skins:visible').first();
+  const eq = p.waitForResponse((r) => r.url().includes('/rpc/equipar_skin'), { timeout: 10000 });
+  if (await botonSkins.count()) { await botonSkins.click(); await p.click('#skin-ov .skin-op[data-sk="marea"]'); }
+  else await p.evaluate(() => { S.skinDraft = Object.assign({}, S.skinDraft, { smok: 'marea' }); window.LolaSkins.equipar('smok', 'marea'); });
+  await eq;
+  ok(await p.evaluate(() => skinElegida('smok')) === 'marea', 'Marea elegida y equipada en el draft');
   const modal = await p.evaluate(() => { const m = document.getElementById('dr-modal'); return !!m && !m.classList.contains('hidden'); });
   await p.click(modal ? '#drm-lock' : '#dr-lock');
-  await p.waitForFunction(() => typeof S !== 'undefined' && S.game && S.game.phase === 'combat', null, { timeout: 120000, polling: 100 });
-  enCombate = true;
+  await p.waitForFunction(() => window.__lola.game && window.__lola.game.phase === 'countdown', null, { timeout: 120000, polling: 50 });
+  vigilando = true;
+  await p.waitForFunction(() => window.__lola.game.phase === 'combat', null, { timeout: 60000, polling: 100 });
   await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
-  await p.waitForTimeout(6000);
-  enCombate = false;
-  const durante = peticiones.filter((x) => x.enCombate);
-  ok(durante.length === 0, `cero peticiones a Supabase durante el combate (${durante.length}; total en la prueba ${peticiones.length})`);
+  await p.waitForTimeout(15000);
+  await p.evaluate(() => window.__lola.game.endRound());   // termina la partida de forma determinista
+  await p.waitForFunction(() => window.__lola.phase === 'results' || window.__lola.phase === 'gameover', null, { timeout: 20000 });
+  await p.waitForTimeout(500);
+  vigilando = false;
+  const dentro = await p.evaluate(() => window.__peticiones.filter((x) => x.fase === 'countdown' || x.fase === 'combat'));
+  ok(dentro.length === 0 && red.length === 0, `cero peticiones a Supabase en cuenta atrás y combate hasta el final (fetch ${dentro.length}, red ${red.length})`);
   await c.ctx.close();
 }
 
@@ -231,6 +285,7 @@ async function flujoJ1(browser, email) {
     await c1.ctx.close();
     await flujoIngles(browser, email);
     await flujoSinRed(browser, email);
+    await flujoLimites(browser);
     await flujoJ1(browser, email);
   } catch (e) {
     fallos++;

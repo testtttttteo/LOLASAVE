@@ -12,18 +12,17 @@
 //   LolaSkins.texto(clave)         textos es/en del diálogo de canje (idioma de localStorage 'lola-idioma')
 //   Evento 'lola:skins' en window (detail: { motivo }) en cada cambio.
 //
-// RESPALDO: si LolaCuenta.cuenta no trae `skins` (cuenta.js sin mi_cuenta), este módulo
-// las lee de las tablas jugador_skins y skins_equipadas con cargarSkinsDirecto(). Cuando
-// cuenta.js entregue skins/equipadas, el respaldo no se usa solo; se puede borrar junto
-// con cargarSkinsDirecto().
+// La fuente única es LolaCuenta.cuenta (mi_cuenta). Las skins se siembran UNA vez por jugador:
+// las republicaciones de la misma cuenta (renombrar, guardar preferencias) se ignoran, porque
+// la memoria de este módulo (canjes y equipadas) es la más reciente. Cada cambio se devuelve
+// a LolaCuenta.actualizarLocal() para que cualquier republicación lleve datos al día.
 //
-// J1: ninguna llamada ocurre en combate. El respaldo solo corre con el menú a la vista.
-import { canjearCodigo, equiparSkin, cargarSkinsDirecto } from '../backend/skins.js';
+// J1: ninguna llamada ocurre en combate.
+import { canjearCodigo, equiparSkin } from '../backend/skins.js';
 import { codigoDeError } from '../backend/errores.js';
 
 let cuentaId = null;         // jugador cuyas skins están en memoria
 let lista = false;
-let cargando = null;         // jugador cuyo respaldo está en curso
 const propias = new Set();   // 'heroe:skin'
 let equipadas = {};
 
@@ -56,7 +55,8 @@ const EN = {
   sin_premios: 'Code redeemed',
   skin_error: 'Could not save your skin to your account',
 };
-const texto = (clave) => (idioma() === 'en' ? EN : ES)[clave] || ES[clave] || clave;
+// Una clave desconocida (por ejemplo un error de otro módulo) muestra el mensaje genérico, nunca la clave cruda.
+const texto = (clave) => { const T = idioma() === 'en' ? EN : ES; return T[clave] || T.desconocido; };
 
 const avisar = (motivo) => window.dispatchEvent(new CustomEvent('lola:skins', { detail: { motivo } }));
 
@@ -69,7 +69,7 @@ function sembrar(skins, eq, id) {
   lista = true;
 }
 function vaciar() {
-  propias.clear(); equipadas = {}; cuentaId = null; lista = false; cargando = null;
+  propias.clear(); equipadas = {}; cuentaId = null; lista = false;
 }
 
 function alCuenta(detalle) {
@@ -78,36 +78,15 @@ function alCuenta(detalle) {
     if (estado !== 'cargando') { const habia = lista; vaciar(); if (habia) avisar('cuenta'); }
     return;
   }
-  if (Array.isArray(cuenta.skins)) {   // camino normal: cuenta.js ya trae skins y equipadas
-    sembrar(cuenta.skins, cuenta.equipadas, cuenta.id);
-    avisar('cuenta');
-    return;
-  }
-  if (cuentaId !== cuenta.id) vaciar();
-  if (!lista) respaldo(cuenta.id);
+  if (!Array.isArray(cuenta.skins)) return;
+  if (lista && cuentaId === cuenta.id) return;   // misma cuenta ya sembrada: lo que hay en memoria manda
+  sembrar(cuenta.skins, cuenta.equipadas, cuenta.id);
+  avisar('cuenta');
 }
 
-async function respaldo(id) {
-  if (cargando === id) return;
-  const home = document.getElementById('scr-home');
-  if (home && home.classList.contains('hidden')) return;   // J1: nunca encima de una partida
-  cargando = id;
-  try {
-    const r = await cargarSkinsDirecto();
-    const actual = window.LolaCuenta && window.LolaCuenta.cuenta;
-    if (!actual || actual.id !== id) return;
-    // No pisar lo que el jugador ya canjeó o equipó mientras se cargaba.
-    const previas = [...propias], eqPrev = { ...equipadas };
-    sembrar(r.skins, r.equipadas, id);
-    for (const k of previas) propias.add(k);
-    equipadas = { ...equipadas, ...eqPrev };
-    avisar('respaldo');
-  } catch (e) {
-    console.warn('LolaSkins: no se pudieron leer las skins', codigoDeError(e));
-  } finally {
-    if (cargando === id) cargando = null;
-  }
-}
+// Informa a la cuenta publicada de un cambio local (canje, premio de héroe, equipar).
+const aCuenta = (parche) => { const lc = window.LolaCuenta; if (lc && typeof lc.actualizarLocal === 'function') lc.actualizarLocal(parche); };
+const idActual = () => (window.LolaCuenta && window.LolaCuenta.cuenta && window.LolaCuenta.cuenta.id) || null;
 
 window.LolaSkins = {
   get lista() { return lista; },
@@ -116,10 +95,18 @@ window.LolaSkins = {
   equipadas() { return { ...equipadas }; },
   texto,
   async canjear(codigo) {
+    const id = cuentaId;
     try {
       const r = await canjearCodigo(codigo);
+      // La cuenta cambió mientras se esperaba: el resultado no es de este jugador, se descarta.
+      if (cuentaId !== id || idActual() !== id) return { ok: false, error: 'sin_sesion' };
       if (r.ok) {
-        for (const p of r.premios) if (p.tipo === 'skin') propias.add(p.heroe + ':' + p.skin);
+        const skins = [], heroes = [];
+        for (const p of r.premios) {
+          if (p.tipo === 'skin') { propias.add(p.heroe + ':' + p.skin); skins.push({ heroe: p.heroe, skin: p.skin }); }
+          else if (p.tipo === 'heroe' && p.heroe) heroes.push(p.heroe);
+        }
+        aCuenta({ skins, heroes });
         avisar('canje');
       }
       return r;
@@ -128,12 +115,15 @@ window.LolaSkins = {
     }
   },
   equipar(heroe, skin) {
+    const id = cuentaId;
     const antes = equipadas[heroe];
-    if (skin && skin !== 'base') equipadas[heroe] = skin; else delete equipadas[heroe];
+    const poner = (v) => { if (v && v !== 'base') equipadas[heroe] = v; else delete equipadas[heroe]; aCuenta({ equipadas: { ...equipadas } }); };
+    poner(skin);
     const lc = window.LolaCuenta;
     if (!lc || lc.estado !== 'lista') return;   // sin sesión: solo en memoria
     equiparSkin(heroe, skin).catch((e) => {
-      if (antes) equipadas[heroe] = antes; else delete equipadas[heroe];
+      if (cuentaId !== id) return;   // otro jugador: este resultado ya no importa
+      poner(antes);
       const codigo = codigoDeError(e);
       console.warn('LolaSkins: no se pudo equipar', codigo);
       window.dispatchEvent(new CustomEvent('lola:skins-error', { detail: { heroe, skin, error: codigo, mensaje: texto('skin_error') } }));

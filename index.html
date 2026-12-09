@@ -31300,21 +31300,27 @@ $('b-patch').onclick = abrirPatch;
 $('b-patch-volver').onclick = () => showScreen('scr-home');
 $('b-col-matriz').onclick = abrirMatriz;
 // Seba (07-12): Redimir código (en Héroes) — Issue #12: el código se canjea en la cuenta (LolaSkins.canjear) y queda guardado
-const txtSkins = (c) => (window.LolaSkins ? window.LolaSkins.texto(c) : c === 'codigo_invalido' ? 'Código inválido' : c);
+const txtSkins = (c) => window.LolaSkins.texto(c);
+let codPendiente = false, codGen = 0;   // un canje a la vez; codGen identifica el diálogo abierto (un resultado viejo no escribe en uno nuevo)
 const nomIdioma = (n) => (typeof trEN === 'function' && IDIOMA === 'en' ? (trEN(n) ?? n) : n);
 $('b-col-codigo').onclick = () => {
   let ov = $('cod-ov');
   if (!ov) { ov = document.createElement('div'); ov.id = 'cod-ov'; ov.className = 'skin-ov'; document.body.appendChild(ov); ov.onclick = (e) => { if (e.target === ov) ov.hidden = true; }; }
   ov.innerHTML = `<div class="skin-caja panel"><div class="skin-t">Redimir código</div><div class="cod-fila"><input id="cod-in" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="Código"><button class="btn small gold" id="cod-ok">Redimir</button></div><div class="cod-msg" id="cod-msg"></div><button class="btn small skin-x">Cerrar</button></div>`;
-  let pendiente = false;
+  const gen = ++codGen;
+  if (codPendiente) { $('cod-ok').disabled = true; $('cod-msg').textContent = txtSkins('canjeando'); }   // el canje de antes sigue en curso
   const ir = async () => {
-    if (pendiente) return;
+    if (codPendiente) return;
     const c = $('cod-in').value.trim(), m = $('cod-msg');
     if (!c) { m.className = 'cod-msg mal'; m.textContent = txtSkins('codigo_invalido'); return; }
-    if (!window.LolaSkins) { m.className = 'cod-msg mal'; m.textContent = txtSkins('sin_sesion'); return; }
-    pendiente = true; $('cod-ok').disabled = true; m.className = 'cod-msg'; m.textContent = txtSkins('canjeando');
+    codPendiente = true; $('cod-ok').disabled = true; m.className = 'cod-msg'; m.textContent = txtSkins('canjeando');
     const r = await window.LolaSkins.canjear(c);
-    pendiente = false; const ok = $('cod-ok'); if (ok) ok.disabled = false;
+    codPendiente = false;
+    if (gen !== codGen) {   // se abrió otro diálogo mientras tanto: solo se libera su botón
+      const ok2 = $('cod-ok'), m2 = $('cod-msg'); if (ok2) ok2.disabled = false; if (m2 && m2.textContent === txtSkins('canjeando')) m2.textContent = '';
+      return;
+    }
+    const ok = $('cod-ok'); if (ok) ok.disabled = false;
     if (!r.ok) { m.className = 'cod-msg mal'; m.textContent = txtSkins(r.error); return; }
     const nombres = r.premios.map(p => p.tipo === 'skin' && SKINS[p.heroe] ? `${nomIdioma(HEROES[p.heroe].nombre)} ${nomIdioma((SKINS[p.heroe].find(x => x.k === p.skin) || { nombre: p.skin }).nombre)}` : p.heroe && HEROES[p.heroe] ? nomIdioma(HEROES[p.heroe].nombre) : null).filter(Boolean);
     m.className = 'cod-msg ok'; m.textContent = nombres.length ? txtSkins('desbloqueaste') + nombres.join(', ') : txtSkins('sin_premios');
@@ -31325,12 +31331,13 @@ $('b-col-codigo').onclick = () => {
 };
 // Issue #12: al cargar la cuenta, la skin equipada de cada héroe pasa al borrador de skins; si guardar falla, se avisa sin romper la elección
 window.addEventListener('lola:skins', (e) => {
-  if (!window.LolaSkins || !e.detail || e.detail.motivo === 'canje') return;
+  // Solo al sembrar la cuenta (motivo 'cuenta': primera carga o cambio de jugador) y nunca con una partida o un draft en curso.
+  if (!e.detail || e.detail.motivo !== 'cuenta' || S.phase) return;
   const eq = window.LolaSkins.equipadas(), d = {};
   for (const k of Object.keys(SKINS)) if (eq[k] && skinLibre(k, eq[k])) d[k] = eq[k];
   S.skinDraft = d;
 });
-window.addEventListener('lola:skins-error', (e) => { try { toast(e.detail.mensaje); } catch (x) { /* sin aviso */ } });
+window.addEventListener('lola:skins-error', (e) => { if (S.phase) return; /* sin avisos en cuenta atrás ni en combate */ try { toast(e.detail.mensaje); } catch (x) { /* sin aviso */ } });
 $('b-col-volver').onclick = () => showScreen('scr-home');
 $('col-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) abrirFicha(b.dataset.h); });
 window.addEventListener('keydown', (e) => {
@@ -31464,6 +31471,8 @@ function iniciarIdioma() {
   const pie = document.querySelector('.menu-pie');
   if (pie) { const b = document.createElement('button'); b.className = 'btn small'; b.id = 'b-idioma'; b.textContent = IDIOMA === 'en' ? 'ES' : 'EN'; b.title = IDIOMA === 'en' ? 'Español' : 'English';
     b.onclick = () => {
+      if (b.disabled) return;
+      b.disabled = true;   // durante la espera (máx. 1,5 s) no se admiten más clics
       const nuevo = IDIOMA === 'en' ? 'es' : 'en';
       try { localStorage.setItem('lola-idioma', nuevo); } catch (e) {}
       // Cuenta (#34): se guarda en el servidor antes de recargar, con tope de 1,5 s (sin sesión no hay nada que esperar).
