@@ -31374,10 +31374,17 @@ window.__lola = S;
   }, { capture: true });
   const btn = $('b-sonido');
   const pintar = () => { if (btn) btn.textContent = sonido.on ? 'Sonido: sí' : 'Sonido: no'; };
-  if (btn) btn.onclick = () => { sonido.setOn(!sonido.on); pintar(); };
+  // Cuenta (#34): avisa a src/cuenta/index.js para guardar la preferencia en el servidor (no hace nada sin sesión).
+  const cambiar = () => { sonido.setOn(!sonido.on); pintar(); window.dispatchEvent(new CustomEvent('lola:preferencias', { detail: { sonido: sonido.on } })); };
+  if (btn) btn.onclick = cambiar;
   pintar();
   window.addEventListener('keydown', (e) => {
-    if ((e.key === 'm' || e.key === 'M') && !e.shiftKey && e.target.tagName !== 'INPUT') { sonido.setOn(!sonido.on); pintar(); }
+    if ((e.key === 'm' || e.key === 'M') && !e.shiftKey && e.target.tagName !== 'INPUT') cambiar();
+  });
+  // Cuenta (#34): el servidor manda al cargar la cuenta; aplica el sonido sin volver a avisar (no emite lola:preferencias).
+  window.addEventListener('lola:aplicar-preferencias', (e) => {
+    const v = e.detail && e.detail.sonido;
+    if (typeof v === 'boolean' && v !== sonido.on) { sonido.setOn(v); pintar(); }
   });
 })();
 
@@ -31456,7 +31463,14 @@ function traducirNodo(n) {
 function iniciarIdioma() {
   const pie = document.querySelector('.menu-pie');
   if (pie) { const b = document.createElement('button'); b.className = 'btn small'; b.id = 'b-idioma'; b.textContent = IDIOMA === 'en' ? 'ES' : 'EN'; b.title = IDIOMA === 'en' ? 'Español' : 'English';
-    b.onclick = () => { try { localStorage.setItem('lola-idioma', IDIOMA === 'en' ? 'es' : 'en'); } catch (e) {} location.reload(); }; pie.appendChild(b); }
+    b.onclick = () => {
+      const nuevo = IDIOMA === 'en' ? 'es' : 'en';
+      try { localStorage.setItem('lola-idioma', nuevo); } catch (e) {}
+      // Cuenta (#34): se guarda en el servidor antes de recargar, con tope de 1,5 s (sin sesión no hay nada que esperar).
+      const d = { idioma: nuevo, promesas: [] };
+      try { window.dispatchEvent(new CustomEvent('lola:preferencias', { detail: d })); } catch (e) {}
+      Promise.race([Promise.all(d.promesas), new Promise(r => setTimeout(r, 1500))]).then(() => location.reload(), () => location.reload());
+    }; pie.appendChild(b); }
   if (IDIOMA !== 'en') return;
   document.documentElement.lang = 'en';
   try { const t0 = texto; texto = (str, ...r) => t0(typeof str === 'string' ? (trEN(str) ?? str) : str, ...r); } catch (e) {}   // textos dibujados en el mapa

@@ -9,14 +9,27 @@
 //
 // Puente para el juego (window.LolaCuenta), documentado en el README:
 //   LolaCuenta.estado     'cargando' | 'sin_sesion' | 'lista' | 'sin_servidor' | 'sin_config'
-//   LolaCuenta.cuenta     { id, nombre, heroes: [ids] } congelado, o null. Nunca incluye el email.
+//   LolaCuenta.cuenta     congelado (profundo), o null. Nunca incluye el email:
+//                         { id, nombre, rol: 'player'|'admin', creadoEn (ISO), heroes: [ids],
+//                           skins: [{heroe, skin}], equipadas: {heroe: skin},
+//                           preferencias: {idioma: 'es'|'en'|null, sonido: true|false|null} }
+//                         (preferencias null = el jugador nunca las guardó).
 //   LolaCuenta.alCambiar(fn)  fn({ estado, cuenta }) en cada cambio; devuelve la función para dejar de escuchar.
 //   Evento 'lola:cuenta' en window con detail { estado, cuenta }.
+//
+// Preferencias (issue #34): el juego (index.html) emite en window 'lola:preferencias' con
+// detail { idioma } o { sonido } cuando el jugador las cambia; este módulo las guarda con
+// guardar_preferencias SOLO con el menú a la vista (J1: en combate no sale nada; el cambio
+// queda en cola hasta volver al menú). Si el detail trae `promesas` (array), se añade la del
+// guardado para que quien emite pueda esperarla (el cambio de idioma recarga la página).
+// Al cargar la cuenta, si el servidor tiene null se sube lo local; si tiene valor, gana el
+// servidor: el sonido se aplica con el evento 'lola:aplicar-preferencias' { sonido } y el idioma
+// se escribe en localStorage y se recarga UNA vez (guarda en sessionStorage contra bucles).
 import './cuenta.css';
 import {
   configurado, servidorDisponible, registrar, iniciarSesion, cerrarSesion, sesionActual, alCambiarSesion,
   nombreDisponible, cambiarNombre, cargarCuenta, pausarRenovacion, reanudarRenovacion,
-  codigoDeError, NOMBRE_RE, CLAVE_MIN, EMAIL_RE,
+  guardarPreferencias, codigoDeError, NOMBRE_RE, CLAVE_MIN, EMAIL_RE,
 } from '../backend/cuenta.js';
 import { t, tError } from './textos.js';
 
@@ -30,9 +43,23 @@ window.LolaCuenta = {
   get cuenta() { return puente.cuenta; },
   alCambiar(fn) { oyentes.add(fn); return () => oyentes.delete(fn); },
 };
+// Copia congelada (profunda) de la cuenta para el juego: sin email ni datos de otro tipo.
+function congelar(c) {
+  const pref = c.preferencias || {};
+  return Object.freeze({
+    id: c.id,
+    nombre: c.nombre,
+    rol: c.rol === 'admin' ? 'admin' : 'player',
+    creadoEn: c.creadoEn || null,
+    heroes: Object.freeze([...(c.heroes || [])]),
+    skins: Object.freeze((c.skins || []).map((x) => Object.freeze({ heroe: x.heroe, skin: x.skin }))),
+    equipadas: Object.freeze({ ...(c.equipadas || {}) }),
+    preferencias: Object.freeze({ idioma: pref.idioma ?? null, sonido: pref.sonido ?? null }),
+  });
+}
 function publicar(estado, cuenta = puente.cuenta) {
   puente.estado = estado;
-  puente.cuenta = cuenta ? Object.freeze({ id: cuenta.id, nombre: cuenta.nombre, heroes: Object.freeze([...cuenta.heroes]) }) : null;
+  puente.cuenta = cuenta ? congelar(cuenta) : null;
   const detalle = { estado: puente.estado, cuenta: puente.cuenta };
   for (const fn of oyentes) { try { fn(detalle); } catch (e) { console.warn('LolaCuenta: oyente con error', e); } }
   window.dispatchEvent(new CustomEvent('lola:cuenta', { detail: detalle }));
@@ -121,7 +148,10 @@ function marcadoCuenta() {
 function marcadoPerfil() {
   return `
   <div class="panel cu-dialogo" role="dialog" aria-modal="true" aria-labelledby="cu-p-t">
-    <h2 class="cu-t" id="cu-p-t">${esc(t('perfil_t'))}</h2>
+    <div class="cu-cab">
+      <h2 class="cu-t" id="cu-p-t">${esc(t('perfil_t'))}</h2>
+      <span class="cu-rol" id="cu-p-rol" hidden>${esc(t('rol_admin'))}</span>
+    </div>
     <form class="cu-form" id="cu-f-nombre" novalidate>
       <div class="cu-campo">
         <label for="cu-p-nombre">${esc(t('nombre'))}</label>
@@ -139,6 +169,10 @@ function marcadoPerfil() {
       <span class="cu-lbl" id="cu-p-email-l">${esc(t('email'))}</span>
       <b id="cu-p-email" aria-labelledby="cu-p-email-l"></b>
       <p class="cu-ayuda">${esc(t('email_privado'))}</p>
+    </div>
+    <div class="cu-dato">
+      <span class="cu-lbl" id="cu-p-desde-l">${esc(t('jugando_desde'))}</span>
+      <b id="cu-p-desde" aria-labelledby="cu-p-desde-l"></b>
     </div>
     <p class="cu-alerta" id="cu-p-alerta" role="alert"></p>
     <div class="cu-acciones">
@@ -185,6 +219,8 @@ let emailCuenta = '';    // email de la sesión, capturado al entrar: Perfil lo 
 let pendiente = null;    // acción que espera a que el menú vuelva a estar a la vista
 let intento = 0;         // cada arranque invalida el resultado de los anteriores
 let renovando = null;    // último estado aplicado a la renovación del token
+let sincPendiente = false;   // la comparación de preferencias con el servidor espera al menú
+let porGuardar = {};     // preferencias cambiadas que aún no se enviaron al servidor ({idioma?, sonido?})
 
 // Arranque con un límite: un token vencido con el servidor colgado puede tardar ~40 s
 // en fallar dentro de supabase-js (reintentos de la renovación). Pasado este plazo
@@ -268,20 +304,30 @@ function reiniciarForms() {
 // `foco`: tras enviar un formulario el foco quedaría en la capa oculta; se lleva al menú.
 // Al arrancar con sesión no se mueve (sería un resaltado sin motivo).
 function entrar(c, foco = false) {
-  cuenta = { id: c.id, nombre: c.nombre, heroes: c.heroes };
+  cuenta = {
+    id: c.id, nombre: c.nombre, rol: c.rol, creadoEn: c.creadoEn, heroes: c.heroes,
+    skins: c.skins, equipadas: c.equipadas, preferencias: c.preferencias,
+  };
   emailCuenta = c.email || '';
+  porGuardar = {};
   aplicarNombreMenu();
+  actualizarSalidaMenu();
   publicar('lista', cuenta);
   reiniciarForms();
   ocultarCapa();
   actualizarRenovacion();
+  sincPendiente = true;
+  alVolverAlMenu();
   if (foco) enfocar(document.querySelector('#puertas .puerta'));
 }
 
 function aLogin(codigoAviso) {
   cuenta = null;
   emailCuenta = '';
+  porGuardar = {};
+  sincPendiente = false;
   aplicarNombreMenu();
+  actualizarSalidaMenu();
   actualizarRenovacion();
   publicar('sin_sesion', null);
   mostrarCapa();
@@ -344,6 +390,117 @@ async function arrancar() {
 // true si quedó una sesión guardada (por ejemplo, el alta funcionó pero cargar la cuenta falló).
 async function haySesion() {
   try { return !!(await sesionActual()); } catch (e) { return false; }
+}
+
+// ------------------------------------------------------------ preferencias (issue #34)
+const CLAVE_IDIOMA = 'lola-idioma', CLAVE_SONIDO = 'lola-sonido';
+const CLAVE_PENDIENTE = 'lola-pref-pendiente';   // cambios que no llegaron al servidor: {uid, idioma?, sonido?}
+const CLAVE_RECARGA = 'lola-idioma-sync';        // guarda contra bucles (sessionStorage)
+
+const leerLocal = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const idiomaLocal = () => (leerLocal(CLAVE_IDIOMA) === 'en' ? 'en' : 'es');
+const sonidoLocal = () => leerLocal(CLAVE_SONIDO) !== '0';
+
+function leerPendiente() {
+  try {
+    const o = JSON.parse(leerLocal(CLAVE_PENDIENTE) || 'null');
+    return o && cuenta && o.uid === cuenta.id ? o : {};
+  } catch (e) { return {}; }
+}
+function anotarPendiente(prefs) {
+  if (!cuenta) return;
+  try { localStorage.setItem(CLAVE_PENDIENTE, JSON.stringify({ ...leerPendiente(), ...prefs, uid: cuenta.id })); } catch (e) { /* sin almacenamiento */ }
+}
+function borrarPendiente() { try { localStorage.removeItem(CLAVE_PENDIENTE); } catch (e) { /* nada */ } }
+function quitarPendiente(claves) {
+  const p = leerPendiente();
+  for (const k of claves) delete p[k];
+  if (p.idioma === undefined && p.sonido === undefined) borrarPendiente();
+  else try { localStorage.setItem(CLAVE_PENDIENTE, JSON.stringify(p)); } catch (e) { /* nada */ }
+}
+
+// Memoria de lo que el servidor ya tiene, para que el menú y el juego vean lo vigente.
+function recordarPreferencias(prefs) {
+  if (!cuenta) return;
+  cuenta = { ...cuenta, preferencias: { ...cuenta.preferencias, ...prefs } };
+  if (puente.estado === 'lista') publicar('lista', cuenta);
+}
+
+// Envía lo que haya en `porGuardar`. Solo con el menú a la vista (J1). Devuelve una promesa que
+// nunca rechaza: true si quedó guardado, false si no (el valor local sigue siendo el correcto y
+// se anota para reintentar en la próxima carga).
+function vaciarPorGuardar() {
+  if (!cuenta || !homeVisible() || !Object.keys(porGuardar).length) return Promise.resolve(false);
+  const envio = porGuardar;
+  const uid = cuenta.id;
+  porGuardar = {};
+  // Se anota antes de enviar: si la página se recarga con la petición en vuelo (cambio de idioma),
+  // al volver el valor local gana sobre el del servidor en vez de deshacerse.
+  anotarPendiente(envio);
+  return guardarPreferencias(envio).then(
+    () => {
+      if (cuenta && cuenta.id === uid) { recordarPreferencias(envio); quitarPendiente(Object.keys(envio)); }
+      return true;
+    },
+    (e) => {
+      console.warn('LolaCuenta: no se pudieron guardar las preferencias', codigoDeError(e));
+      return false;
+    },
+  );
+}
+
+// El juego avisa de un cambio de idioma o de sonido (ver cabecera del archivo).
+function alCambiarPreferencia(ev) {
+  const d = (ev && ev.detail) || {};
+  if (!cuenta) return;
+  const prefs = {};
+  if (d.idioma === 'es' || d.idioma === 'en') prefs.idioma = d.idioma;
+  if (typeof d.sonido === 'boolean') prefs.sonido = d.sonido;
+  if (!Object.keys(prefs).length) return;
+  Object.assign(porGuardar, prefs);
+  if (!homeVisible()) anotarPendiente(prefs);   // si se cierra la página antes de volver al menú, no se pierde
+  const promesa = vaciarPorGuardar();   // fuera del menú (tecla M en combate) queda en cola
+  if (Array.isArray(d.promesas)) d.promesas.push(promesa);
+}
+
+// Al cargar la cuenta: null en el servidor -> se sube lo local; con valor, gana el servidor.
+// Solo con el menú a la vista. Excepción: un cambio local que no llegó a guardarse antes
+// (pendiente) gana sobre el servidor, para no deshacerle al jugador lo que acaba de elegir.
+function sincronizarPreferencias() {
+  const pref = cuenta.preferencias || {};
+  const pend = leerPendiente();
+  const subir = {};
+  let recargar = false;
+
+  const li = idiomaLocal();
+  if (pref.idioma === null || pend.idioma) { if (pref.idioma !== li) subir.idioma = li; }
+  else if (pref.idioma !== li) {
+    // Una sola recarga por valor: si tras recargar sigue sin coincidir (almacenamiento bloqueado), no se insiste.
+    let visto = null;
+    try { visto = sessionStorage.getItem(CLAVE_RECARGA); } catch (e) { visto = pref.idioma; }
+    if (visto !== pref.idioma) {
+      try { localStorage.setItem(CLAVE_IDIOMA, pref.idioma); sessionStorage.setItem(CLAVE_RECARGA, pref.idioma); recargar = idiomaLocal() === pref.idioma; } catch (e) { /* sin almacenamiento */ }
+    }
+  } else {
+    try { sessionStorage.removeItem(CLAVE_RECARGA); } catch (e) { /* nada */ }
+  }
+
+  const ls = sonidoLocal();
+  if (pref.sonido === null || typeof pend.sonido === 'boolean') { if (pref.sonido !== ls) subir.sonido = ls; }
+  else if (pref.sonido !== ls) {
+    window.dispatchEvent(new CustomEvent('lola:aplicar-preferencias', { detail: { sonido: pref.sonido } }));
+  }
+
+  if (recargar) { location.reload(); return; }
+  if (Object.keys(subir).length) { Object.assign(porGuardar, subir); vaciarPorGuardar(); }
+  else if (Object.keys(pend).length) borrarPendiente();
+}
+
+// Se llama al entrar y cada vez que el menú vuelve a estar a la vista.
+function alVolverAlMenu() {
+  if (!cuenta || !homeVisible()) return;
+  if (sincPendiente) { sincPendiente = false; sincronizarPreferencias(); return; }
+  vaciarPorGuardar();
 }
 
 // ------------------------------------------------------------ pestañas
@@ -562,13 +719,44 @@ function crearPerfil() {
     }
   });
 
-  $('cu-p-salir').addEventListener('click', async () => {
-    const b = $('cu-p-salir');
-    ocupado(b, true, t('cerrando'));
-    cuenta = null;   // antes de cerrar: el aviso SIGNED_OUT de esta acción no es una sesión vencida
-    try { await cerrarSesion(); } finally { ocupado(b, false); }
-    alMenu(() => aLogin());
-  });
+  $('cu-p-salir').addEventListener('click', () => salir($('cu-p-salir')));
+}
+
+// Cierra la sesión de este dispositivo (desde Perfil o desde el pie del menú) y vuelve al login.
+let saliendo = false;
+async function salir(boton) {
+  if (saliendo || !cuenta) return;
+  saliendo = true;
+  ocupado(boton, true, t('cerrando'));
+  cuenta = null;   // antes de cerrar: el aviso SIGNED_OUT de esta acción no es una sesión vencida
+  try { await cerrarSesion(); } finally { ocupado(boton, false); saliendo = false; }
+  alMenu(() => aLogin());
+}
+
+// Botón "Cerrar sesión" del pie del menú (issue #11): antes la salida solo existía dentro de
+// Perfil y nada en el menú indicaba que estuviera ahí. Se crea aquí, junto a Perfil.
+function crearSalidaMenu() {
+  const bPerfil = $('b-perfil');
+  if (!bPerfil || $('b-salir')) return;
+  const b = document.createElement('button');
+  b.className = 'btn small';
+  b.id = 'b-salir';
+  b.type = 'button';
+  b.textContent = t('cerrar_sesion');
+  b.hidden = true;
+  b.addEventListener('click', () => salir(b));
+  bPerfil.after(b);
+}
+function actualizarSalidaMenu() {
+  const b = $('b-salir');
+  if (b) b.hidden = !cuenta;
+}
+
+// "12 de diciembre de 2026" / "December 12, 2026" en la zona horaria del dispositivo.
+function fechaLocal(iso) {
+  const d = new Date(iso);
+  if (!iso || isNaN(d)) return '-';
+  try { return d.toLocaleDateString(idiomaLocal() === 'en' ? 'en-US' : 'es-ES', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return d.toDateString(); }
 }
 
 // Sin esperas ni red: todo lo que muestra ya está en memoria (nombre y email capturados al entrar).
@@ -581,6 +769,8 @@ function abrirPerfil() {
   errorCampo(inp, ''); vigiaPerfil.limpiar();
   $('cu-p-ok').textContent = ''; $('cu-p-alerta').textContent = '';
   $('cu-p-email').textContent = emailCuenta || '-';
+  $('cu-p-desde').textContent = fechaLocal(cuenta.creadoEn);
+  $('cu-p-rol').hidden = cuenta.rol !== 'admin';   // la etiqueta de rol solo la ven los admin
   perfilOv.classList.remove('hidden');
   $('app')?.setAttribute('inert', '');
   enfocar(inp);
@@ -609,6 +799,8 @@ function iniciar() {
   mostrarCapa();
   conectarForms();
 
+  crearSalidaMenu();
+  window.addEventListener('lola:preferencias', alCambiarPreferencia);
   const bPerfil = $('b-perfil');
   if (bPerfil) { bPerfil.textContent = t('perfil'); bPerfil.addEventListener('click', abrirPerfil); }
   const inName = $('in-name');
@@ -621,6 +813,7 @@ function iniciar() {
     new MutationObserver(() => {
       if (homeVisible()) {
         if (pendiente) { const fn = pendiente; pendiente = null; fn(); }
+        alVolverAlMenu();
       } else {
         cerrarPerfil(false);
       }

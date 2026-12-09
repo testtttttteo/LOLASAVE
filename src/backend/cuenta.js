@@ -116,28 +116,45 @@ export function alCambiarSesion(fn) {
   return () => data.subscription.unsubscribe();
 }
 
-// Carga la cuenta con sesión: { id, nombre, heroes: [ids], email }.
-// El nombre sale de perfiles.nombre (única fuente de verdad). El email sale de la
-// sesión y es solo para mostrárselo a su dueño: no se publica en el puente del juego
-// ni viaja a otros jugadores.
+// Carga la cuenta con sesión con una sola ida y vuelta: RPC mi_cuenta().
+// Devuelve { id, nombre, rol, creadoEn, ultimoIngreso, heroes: [ids], skins: [{heroe, skin}],
+// equipadas: {heroe: skin}, preferencias: {idioma, sonido}, email }.
+// idioma y sonido son null si el jugador nunca guardó preferencias. El nombre y el rol salen
+// de perfiles (única fuente de verdad, nunca de user_metadata). El email sale de la sesión y
+// es solo para mostrárselo a su dueño: no se publica en el puente del juego ni viaja a otros jugadores.
 export async function cargarCuenta() {
   exigirConfig();
   const sesion = await sesionActual();
   if (!sesion) throw new ErrorCuenta('sin_sesion');
-  const uid = sesion.user.id;
-  const [perfil, heroes] = await Promise.all([
-    supabase.from('perfiles').select('id, nombre').eq('id', uid).maybeSingle(),
-    supabase.from('jugador_heroes').select('heroe_id').eq('usuario_id', uid),
-  ]);
-  if (perfil.error) throw aErrorCuenta(perfil.error, perfil.status);
-  if (heroes.error) throw aErrorCuenta(heroes.error, heroes.status);
-  if (!perfil.data) throw new ErrorCuenta('perfil_inexistente');
+  const { data, error, status } = await supabase.rpc('mi_cuenta');
+  if (error) throw aErrorCuenta(error, status);
+  if (!data || !data.id) throw new ErrorCuenta('perfil_inexistente');
   return {
-    id: perfil.data.id,
-    nombre: perfil.data.nombre,
-    heroes: (heroes.data || []).map((f) => f.heroe_id).sort(),
+    id: data.id,
+    nombre: data.nombre,
+    rol: data.rol === 'admin' ? 'admin' : 'player',
+    creadoEn: data.creado_en || null,
+    ultimoIngreso: data.ultimo_ingreso || null,
+    heroes: [...(data.heroes || [])].sort(),
+    skins: (data.skins || []).map((s) => ({ heroe: s.heroe, skin: s.skin })),
+    equipadas: { ...(data.equipadas || {}) },
+    preferencias: {
+      idioma: data.idioma === 'es' || data.idioma === 'en' ? data.idioma : null,
+      sonido: typeof data.sonido === 'boolean' ? data.sonido : null,
+    },
     email: emailDeSesion(sesion),
   };
+}
+
+// Guarda idioma y/o sonido del jugador (RPC guardar_preferencias). Un valor undefined o null
+// no cambia ese campo en el servidor. No se llama durante el combate (J1): quien la use
+// debe hacerlo con el menú a la vista.
+export async function guardarPreferencias({ idioma = null, sonido = null } = {}) {
+  exigirConfig();
+  if (idioma !== null && idioma !== 'es' && idioma !== 'en') throw new ErrorCuenta('desconocido');
+  if (idioma === null && sonido === null) return;
+  const { error, status } = await supabase.rpc('guardar_preferencias', { idioma, sonido: sonido === null ? null : !!sonido });
+  if (error) throw aErrorCuenta(error, status);
 }
 
 // Cambia el nombre del jugador con sesión. Devuelve el nombre nuevo.

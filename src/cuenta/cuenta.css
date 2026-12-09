@@ -105,8 +105,9 @@
 #in-name.cu-fijo:focus-visible { outline: 3px solid var(--oro2); outline-offset: 2px; }
 
 /* Botón Perfil del pie del menú: mismo aspecto que sus vecinos, área táctil de 44 px. */
-#b-perfil { position: relative; }
-#b-perfil::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+#b-perfil, #b-salir { position: relative; }
+#b-salir[hidden] { display: none; }
+#b-perfil::after, #b-salir::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 
 /* ---------- ventana de Perfil ---------- */
 #cu-perfil { position: fixed; inset: 0; z-index: 61; display: flex; overflow-y: auto; padding: calc(12px + var(--sat)) max(12px, var(--sar)) calc(12px + var(--sab)) max(12px, var(--sal));
@@ -123,3 +124,9 @@
   :is(#scr-cuenta, #cu-perfil) .cu-dialogo { width: min(560px, 100%); padding: 12px 14px; gap: 10px; }
   :is(#scr-cuenta, #cu-perfil) .cu-dialogo h2 { font-size: 22px; }
 }
+
+/* Cabecera de Perfil: título y etiqueta de rol (solo se muestra a los admin). */
+#cu-perfil .cu-cab { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+#cu-perfil .cu-rol { display: inline-block; padding: 2px 8px; font: 12px var(--f-num); letter-spacing: 1px; text-transform: uppercase;
+  background: var(--oro1); color: var(--tinta); border: 3px solid var(--tinta); box-shadow: inset 2px 2px 0 var(--oro2), inset -2px -2px 0 var(--oro0); }
+#cu-perfil .cu-rol[hidden] { display: none; }
