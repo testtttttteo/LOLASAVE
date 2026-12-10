@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.8</title>
+<title>LOLA V17.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1204,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.8</p>
+        <p class="sub version">LOLA V17.9</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -19309,7 +19309,7 @@ Object.assign(HEROES, {
 Object.assign(HABILIDADES, {
   // Seba: aparece una copia fantasmal de Maya que sigue a un aliado (prioriza a otro que no sea Maya) y lo cura 25 por segundo
   // durante 4 s con un ataque como el básico. No recibe daño ni proyectiles; la frenan ni muros ni héroes; se mueve a la velocidad de Maya.
-  copiaMaya: { nombre: 'Copia fantasmal', glifo: 'copiaMaya', cd: 14, cdFijo: true, dur: 5.5,   /* Seba r2: +1,5 s (4 → 5,5) */ cura: 30,   /* Seba r3: 25 → 30 por segundo */ cada: 1, busca: 400, rangoCura: 200, cerca: 70,   // (C) cd, busca, rangoCura
+  copiaMaya: { nombre: 'Copia fantasmal', glifo: 'copiaMaya', cd: 14, cdFijo: true, dur: 5,   /* Seba r2: +1,5 s (4 → 5,5); V17.9: 5 */ cura: 25,   /* Seba r3: 25 → 30 por segundo; V17.9: 25 */ cada: 1, busca: 400, rangoCura: 200, cerca: 70,   // (C) cd, busca, rangoCura
     desc: (n) => `Aparece tu copia fantasmal y sigue a un aliado, otro que no seas tú si hay alguno ${DIST(HABILIDADES.copiaMaya.busca)}. Durante ${HABILIDADES.copiaMaya.dur} s le lanza vapor que lo cura ${HABILIDADES.copiaMaya.cura} por segundo. Nada la daña ni la frena.` },
   // Seba: tetera en parábola; al caer hace 50 y se rompe en 3 pedazos hacia el frente que aturden 0,75 s (desaparecen al alcanzar a un enemigo)
   teteraMaya: { nombre: 'Tetera rota', glifo: 'teteraMaya', cd: 10, cdFijo: true, alcance: 300, vuelo: 0.825,   /* Seba r2: 10% más lenta (0,6 → 0,66 s); r3: otro 20% más lenta (0,66 → 0,825 s) */ radio: 55, dano: 50,   // (C) cd, alcance, vuelo, radio
@@ -19318,7 +19318,7 @@ Object.assign(HABILIDADES, {
   // Seba: levanta jarrones en línea hacia donde apuntas, hasta el borde del mapa. Al aparecer empujan un poco. Si un enemigo pisa uno,
   // se rompe: 33% más lento por 2 s y salen dos fantasmas (Seba r3): uno cura 75 a un aliado y otro persigue a OTRO enemigo (50 y el mismo lento)
   jarronesMaya: { nombre: 'Jarrones encantados', glifo: 'jarronesMaya', cd: 45, cdFijo: true, ulti: true, sep: 63, radio: 19.25, dur: 11, cadaJarron: 0.25,   /* Seba r6: aparecen de a uno, cada 0,25 s */   /* Seba r3: 10% más anchos (17,5 → 19,25) */   /* Seba r2: 10% más juntos (70 → 63), 25% más grandes (14 → 17,5) y +1 s (10 → 11) */ empuje: 140,   // (C) sep, radio, dur, empuje
-    lento: 0.33, lentoT: 2, arma: 0.5, marcaEnemigo: 1, marcaAliado: 0.5, sinObjetivo: 2,   /* Seba r5: se pueden romper desde los 0,5 s; marca secreta 1 s (enemigo) / 0,5 s (aliado); el fantasma se va si pasa 2 s sin a quién ir */ curaFantasma: 75, danoFantasma: 50, velFantasma: 260, vidaFantasma: 30,   /* Seba r3: no desaparecen hasta alcanzar a alguien (tope de seguridad 30 s) */   // (C) velocidad y vida de los fantasmas
+    lento: 0.33, lentoT: 2, arma: 0.5, marcaEnemigo: 1, marcaAliado: 0.5, sinObjetivo: 2,   /* Seba r5: se pueden romper desde los 0,5 s; marca secreta 1 s (enemigo) / 0,5 s (aliado); el fantasma se va si pasa 2 s sin a quién ir */ curaFantasma: 45,   /* V17.9: 75 → 45 */ danoFantasma: 45,   /* V17.9: 50 → 45 */ velFantasma: 260, vidaFantasma: 30,   /* Seba r3: no desaparecen hasta alcanzar a alguien (tope de seguridad 30 s) */   // (C) velocidad y vida de los fantasmas
     desc: (n) => `Levantas una fila de jarrones hacia donde apuntas, hasta el borde del mapa, que empujan un poco al aparecer. El enemigo que pisa uno lo rompe y queda ${Math.round(HABILIDADES.jarronesMaya.lento * 100)}% más lento ${HABILIDADES.jarronesMaya.lentoT} s. Cada jarrón roto suelta dos fantasmas: uno cura ${HABILIDADES.jarronesMaya.curaFantasma} a un aliado y el otro persigue a otro enemigo y le hace ${HABILIDADES.jarronesMaya.danoFantasma} de daño y el mismo lento. Duran ${HABILIDADES.jarronesMaya.dur} s.` },
 });
 
@@ -19495,13 +19495,13 @@ Object.assign(Game.prototype, {
         f.a = Math.atan2(dy, dx);
         if (d > paso + CONFIG.RADIO_JUGADOR * 0.6) { f.x += dx / d * paso; f.y += dy / d * paso; return; }
         f.t = 0;
-        obj.marcaMaya = this.combatTime + (cura ? h.marcaAliado : h.marcaEnemigo);   // Seba r5: marca secreta — ningún fantasma va a un marcado
+        obj.marcaMaya = this.combatTime + (cura ? h.marcaAliado : h.marcaEnemigo); obj.marcaMayaCura = !!cura;   // Seba r5: marca secreta — ningún fantasma va a un marcado
         if (cura) { this.heal(obj, h.curaFantasma, q || null); if (q) this.cargaMaya(q, obj); this.emit({ k: 'fantasmaMayaCura', x: obj.x | 0, y: obj.y | 0 }); }
         else { this.damage(obj, h.danoFantasma, q || null, { tipo: 'mag', desde: f }); if (obj.alive) this.lentoMaya(obj); this.emit({ k: 'fantasmaMayaPega', x: obj.x | 0, y: obj.y | 0 }); }
       } });
   },
   // Snapshot (índice 100): cargas de la pasiva (0–10) · 64 pasiva en recarga
-  snapMaya(p) { return this.esMaya(p) ? ((p.cargasMaya || 0) | ((p.salvaMayaHasta || 0) > this.combatTime ? 64 : 0)) : 0; },
+  snapMaya(p) { return (this.esMaya(p) ? ((p.cargasMaya || 0) | ((p.salvaMayaHasta || 0) > this.combatTime ? 64 : 0)) : 0) | ((p.marcaMaya || 0) > this.combatTime ? (p.marcaMayaCura ? 384 : 128) : 0); },   // V17.9: 128 = no puede recibir fantasma (256 = del verde)
 });
 
 // ===== bots.js =====
@@ -23853,7 +23853,8 @@ class Renderer {
       for (let i = 0; i < 3; i++) { const b = T * 9 + i * 2.1; g.fillStyle = i % 2 ? PALETA.acero2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * 10), Math.round(cy - 9 + Math.sin(b) * 5), 1, 2); }
     }
     if (p.omh & 2) this.statusGuardianOm(cx, cy);   // Om: −10% de daño (pasiva en desventaja)
-    if ((p.ik >> 4) & 3) this.statusMarcaIkik(cx, cy, (p.ik >> 4) & 3);   // Ikik: marcas del rey (1 a 3)
+    if ((p.ik >> 4) & 3) this.statusMarcaIkik(cx, cy, (p.ik >> 4) & 3);
+    if (p.mya & 128) this.statusMarcaMaya(cx, cy, !!(p.mya & 256));   // Maya (V17.9): no puede recibir fantasma   // Ikik: marcas del rey (1 a 3)
     if (p.rk & 512) this.statusVulneraReuk(cx, cy);   // Reuk: vulnerable (+5% de su daño)
     if (p.mi & 4) this.statusMarcaMiller(cx, cy);   // Miller: marcado por la granada
     if (p.to & 8) this.statusBorrachoTon(cx, cy, this.hayTonSimio());
@@ -29622,6 +29623,15 @@ Object.assign(GLIFOS, {
 });
 
 Object.assign(Renderer.prototype, {
+  statusMarcaMaya(cx, cy, verde) {   // Maya (V17.9): fantasmita tachado sobre la cabeza — por ahora no le llega ningún fantasma de jarrón
+    const g = this.g, T = this.time, x = cx + 12, y = cy - 42 + Math.round(Math.sin(T * 4));
+    const c1 = verde ? PALETA.espectro2 : PALETA.carmesi2, c0 = verde ? PALETA.espectro1 : PALETA.carmesi1;
+    g.fillStyle = PALETA.tinta; g.fillRect(x - 4, y - 5, 9, 11);
+    g.fillStyle = c1; g.fillRect(x - 3, y - 4, 7, 7); g.fillRect(x - 2, y - 5, 5, 1);
+    g.fillStyle = c0; g.fillRect(x - 3, y + 3, 2, 2); g.fillRect(x, y + 3, 1, 2); g.fillRect(x + 2, y + 3, 2, 2);
+    g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 2, 1, 2); g.fillRect(x + 1, y - 2, 1, 2);   // ojitos
+    g.fillStyle = PALETA.pergamino2; for (let i = -4; i <= 4; i++) g.fillRect(x + i, y - i, 1, 1);   // tachado
+  },
   dibujaMaya(p, cx, cy, izq, moviendo, sw, sube) {
     const g = this.g, T = this.time, fr = moviendo ? 1 + (Math.floor(T * 7) % 2) : 0;
     const W = 18, lx = cx - 9, ly = cy + 8 - 25 - sube, X = (x) => lx + (izq ? W - 1 - x : x);
@@ -31252,6 +31262,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V17.9', f: '10-12-2026', n: [
+    'Maya · Copia fantasmal: dura 5 s (antes 5,5) y cura 25 por segundo (antes 30).',
+    'Maya · Jarrones encantados: los fantasmas curan 45 (antes 75) y hacen 45 de daño (antes 50).',
+    'Maya · Jarrones encantados: el héroe que no puede recibir otro fantasma por un momento muestra un fantasmita tachado sobre la cabeza.',
+  ] },
   { v: 'V17.8', f: '10-12-2026', n: [
     'Maya · Copia fantasmal: si el héroe que cura ya tiene la vida llena, se va con otro herido de su radio (primero otro aliado; si no hay, Maya).',
   ] },
