@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.5</title>
+<title>LOLA V17.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1204,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.5</p>
+        <p class="sub version">LOLA V17.6</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -12265,6 +12265,7 @@ class Game {
     }
     if (o.basico && atacante && atacante === src && real > 0 && atacante.fx && atacante.fx.filoReuk && this.teamOf(atacante.id) !== this.teamOf(target.id) && target.alive) { delete atacante.fx.filoReuk; this.aplicarEfecto(target, 'slow', { t: HABILIDADES.parryReuk.lentoDur, mult: 1 - HABILIDADES.parryReuk.lento, k: 'filoReuk' }); this.emit({ k: 'filoReukGolpe', x: target.x | 0, y: target.y | 0 }); }   // Reuk: básico tras un parry ralentiza
     if (o.basico && atacante && atacante === src && real > 0 && (esJugador || target.enemigo) && this.esIkik(atacante) && this.teamOf(atacante.id) !== this.teamOf(target.id) && target.alive) this.marcaIkik(atacante, target);   // Ikik: cada básico deja una marca
+    if (target.hp <= 0 && !target.esUnidad && this.salvaMaya(target)) return amt;   // Maya (Seba 10-12): Reserva de té
     if (target.hp <= 0 && HEROES[target.build?.heroe]?.pasiva === 'dosVidasBipper' && !(target.bp && target.bp.mago)) { this.rompeRobot(target); return amt; }   // Bipper: el robot se rompe, sigue a pie
     if (target.hp <= 0) this.kill(target, src);
     return amt;
@@ -16484,6 +16485,9 @@ class Game {
       case 'columnasZeek': { this.columnasZeek(p, h); break; }   // Zeek: Columnas de fuego
       case 'alientoZeek': { this.alientoZeek(p, h); break; }   // Zeek: Aliento de dragón (ulti)
       case 'truequeNymora': { this.truequeNymora(p, h); break; }   // Nymora: Trueque del bosque
+      case 'copiaMaya': { this.copiaMaya(p, h); break; }   // Maya (Seba 10-12): Copia fantasmal
+      case 'teteraMaya': { this.teteraMaya(p, h); break; }   // Maya: Tetera rota
+      case 'jarronesMaya': { this.jarronesMaya(p, h); break; }   // Maya: Jarrones encantados (ulti)
       case 'unionNymora': { this.unionNymora(p, h, slot + 1); break; }   // Nymora: Unión de savia
       case 'muroNymora': { this.muroNymora(p, h); break; }   // Nymora: Muro de los antiguos (ulti)
       case 'rodadaMiller': { this.rodadaMiller(p, h); break; }   // Miller
@@ -18929,7 +18933,7 @@ class Game {
       if (z.sigue) { z.x = z.sigue.x; z.y = z.sigue.y; }
       const zx = z.x, zy = z.y;
       if (z.tick && !z.done) z.tick(z, dt);
-      if (muroNy && !z.done && z.kind !== 'muroNymora' && !z.sigue && Number.isFinite(zx) && (z.x !== zx || z.y !== zy)) {   // Nymora (Seba 01-12): lo que viaja (proyectiles-zona de ultis incluidos) se frena en su muro
+      if (muroNy && !z.done && z.kind !== 'muroNymora' && z.kind !== 'copiaMaya' && !z.sigue && Number.isFinite(zx) && (z.x !== zx || z.y !== zy)) {   // Nymora (Seba 01-12): lo que viaja (proyectiles-zona de ultis incluidos) se frena en su muro
         const c = this.cruzaMuroNymora(zx, zy, z.x, z.y);
         if (c) { z.x = c.x; z.y = c.y; z.t = 0; this.emit({ k: 'frenaMuroNymora', x: c.x | 0, y: c.y | 0 }); }
       }
@@ -19247,7 +19251,7 @@ class Game {
         (fx.avanceReuk ? 1 : 0) | (fx.dashReuk ? 2 : 0) | (fx.parryReuk ? 4 : 0) | (fx.canalCorteReuk ? 8 : 0) | (fx.conoReuk && fx.conoReuk.n === 1 ? 16 : 0) | (fx.conoReuk ? 32 : 0) | (fx.saltoReuk ? 64 : 0) | (fx.filoReuk ? 128 : 0) | (fx.impulsoReuk ? 256 : 0) | (fx.vulneraReuk ? 512 : 0),
         fx.avanceReuk ? +Math.min(1, fx.avanceReuk.e / (HABILIDADES.avanceReuk.golpes * HABILIDADES.avanceReuk.cada)).toFixed(2) : fx.canalCorteReuk ? +Math.min(1, 1 - fx.canalCorteReuk.resta / fx.canalCorteReuk.T).toFixed(2) : fx.saltoReuk ? +(fx.saltoReuk.fase === 'sube' ? Math.min(1, fx.saltoReuk.e / HABILIDADES.corteReuk.salto) : fx.saltoReuk.fase === 'cae' ? Math.max(0, 1 - fx.saltoReuk.e / HABILIDADES.corteReuk.cae) : 1).toFixed(2) : 0,
         fx.conoReuk ? +fx.conoReuk.a0.toFixed(2) : 0, fx.conoReuk ? +fx.conoReuk.a.toFixed(2) : 0,
-        (fx.impulsoHamsa ? 1 : 0) | (fx.prisaHamsa ? 2 : 0) | (p.orbeHamsa && this.zones.includes(p.orbeHamsa) ? 4 : 0) | (fx.lanzaHamsa ? 8 : 0), fx.lanzaHamsa ? +fx.lanzaHamsa.a.toFixed(2) : 0, fx.prisaHamsa ? fx.prisaHamsa.n : 0]);   // 98: cuántas veces se sumó la prisa del rayo   // 97: ángulo del brazo al lanzar   // 96: Hamsa (1 ulti, 2 prisa del rayo, 4 orbe en vuelo)   // 92: Reuk (1 avanza, 2 dash, 4 parry, 8 carga el corte, 16 cono del 2.º en el piso, 32 con cono, 64 en el aire, 128 filo listo, 256 impulso, 512 vulnerable a un Reuk); 93: Reuk, avance (0–1) o altura del salto (0–1); 94: centro del cono; 95: apunte dentro del cono   // 90: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 16·n marcas que tiene); 91: Ikik, avance del salto o del alzado (0–1)   // 89: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai   // 93: Reuk (bits), 94: Reuk avance/altura, 95–96: Reuk cono (centro, apunte), 97: Hamsa (bits), 98: Hamsa brazo, 99: Hamsa prisa
+        (fx.impulsoHamsa ? 1 : 0) | (fx.prisaHamsa ? 2 : 0) | (p.orbeHamsa && this.zones.includes(p.orbeHamsa) ? 4 : 0) | (fx.lanzaHamsa ? 8 : 0), fx.lanzaHamsa ? +fx.lanzaHamsa.a.toFixed(2) : 0, fx.prisaHamsa ? fx.prisaHamsa.n : 0, this.snapMaya(p)]);   // 100: Maya (cargas de la pasiva 0–10, 64 en recarga)   // 98: cuántas veces se sumó la prisa del rayo   // 97: ángulo del brazo al lanzar   // 96: Hamsa (1 ulti, 2 prisa del rayo, 4 orbe en vuelo)   // 92: Reuk (1 avanza, 2 dash, 4 parry, 8 carga el corte, 16 cono del 2.º en el piso, 32 con cono, 64 en el aire, 128 filo listo, 256 impulso, 512 vulnerable a un Reuk); 93: Reuk, avance (0–1) o altura del salto (0–1); 94: centro del cono; 95: apunte dentro del cono   // 90: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 16·n marcas que tiene); 91: Ikik, avance del salto o del alzado (0–1)   // 89: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai   // 93: Reuk (bits), 94: Reuk avance/altura, 95–96: Reuk cono (centro, apunte), 97: Hamsa (bits), 98: Hamsa brazo, 99: Hamsa prisa
     }
     return {
       t: 's', ph: this.phase, tm: +Math.max(0, this.timer).toFixed(1), ar: Math.round(this.arenaR),
@@ -19281,6 +19285,198 @@ class Game {
     };
   }
 }
+
+// ===== maya.js =====
+// =====================================================================
+//  LOLA — MAYA (Seba 10-12). Maga aventurera de mangas larguísimas,
+//  sombrero verde con flor blanca y capa azul con detalles verdes y
+//  turquesa. Todo con nombre propio («Maya») para no mezclarse con
+//  otros héroes. Números (C) = propuestos por Claude, salvo los de Seba.
+// =====================================================================
+
+Object.assign(HEROES, {
+  maya: {
+    casa: 'aliados',   // Seba (10-12)
+    nombre: 'Maya', rol: 'Apoyo · control', fondo: 'maya', arma: 'ninguna',
+    desc: 'Maga aventurera de mangas larguísimas. Manda a su copia fantasmal a curar a un aliado, aturde con los pedazos de su tetera y llena el mapa de jarrones encantados.',
+    vida: 360, dano: 22, recarga: 1.0, ultiCarga: 300, velocidad: 160,   // (C) apoyo frágil de media distancia, como Nymora
+    ataque: { tipo: 'proyectil', proj: 'vaporMaya', vel: 400, alcance: 280, radio: 7 },   // Seba: vapor de té a distancia; (C) números
+    habs: ['copiaMaya', 'teteraMaya', 'jarronesMaya'],
+    pasiva: 'reservaMaya',
+  },
+});
+
+Object.assign(HABILIDADES, {
+  // Seba: aparece una copia fantasmal de Maya que sigue a un aliado (prioriza a otro que no sea Maya) y lo cura 25 por segundo
+  // durante 4 s con un ataque como el básico. No recibe daño ni proyectiles; la frenan ni muros ni héroes; se mueve a la velocidad de Maya.
+  copiaMaya: { nombre: 'Copia fantasmal', glifo: 'copiaMaya', cd: 14, cdFijo: true, dur: 5.5,   /* Seba r2: +1,5 s (4 → 5,5) */ cura: 30,   /* Seba r3: 25 → 30 por segundo */ cada: 1, busca: 400, rangoCura: 200, cerca: 70,   // (C) cd, busca, rangoCura
+    desc: (n) => `Aparece tu copia fantasmal y sigue a un aliado, otro que no seas tú si hay alguno ${DIST(HABILIDADES.copiaMaya.busca)}. Durante ${HABILIDADES.copiaMaya.dur} s le lanza vapor que lo cura ${HABILIDADES.copiaMaya.cura} por segundo. Nada la daña ni la frena.` },
+  // Seba: tetera en parábola; al caer hace 50 y se rompe en 3 pedazos hacia el frente que aturden 0,75 s (desaparecen al alcanzar a un enemigo)
+  teteraMaya: { nombre: 'Tetera rota', glifo: 'teteraMaya', cd: 10, cdFijo: true, alcance: 300, vuelo: 0.825,   /* Seba r2: 10% más lenta (0,6 → 0,66 s); r3: otro 20% más lenta (0,66 → 0,825 s) */ radio: 55, dano: 50,   // (C) cd, alcance, vuelo, radio
+    pedazos: 3, abanico: 40, velPedazo: 323,   /* Seba r2: 15% más lentos (380 → 323) */ alcancePedazo: 200, radioPedazo: 12, durPedazo: 1,   /* Seba r3: pedazos 20% más grandes (10 → 12) y duran 1 s */ aturde: 0.75,   // (C) abanico (grados entre los extremos), velocidad y alcance
+    desc: (n) => `Lanzas una tetera en parábola. Al caer hace ${HABILIDADES.teteraMaya.dano} de daño y se rompe en ${HABILIDADES.teteraMaya.pedazos} pedazos hacia adelante: cada uno aturde ${fmtN(HABILIDADES.teteraMaya.aturde)} s al primer enemigo que toca.` },
+  // Seba: levanta jarrones en línea hacia donde apuntas, hasta el borde del mapa. Al aparecer empujan un poco. Si un enemigo pisa uno,
+  // se rompe: 33% más lento por 2 s y salen dos fantasmas (Seba r3): uno cura 75 a un aliado y otro persigue a OTRO enemigo (50 y el mismo lento)
+  jarronesMaya: { nombre: 'Jarrones encantados', glifo: 'jarronesMaya', cd: 45, cdFijo: true, ulti: true, sep: 63, radio: 19.25, dur: 11,   /* Seba r3: 10% más anchos (17,5 → 19,25) */   /* Seba r2: 10% más juntos (70 → 63), 25% más grandes (14 → 17,5) y +1 s (10 → 11) */ empuje: 140,   // (C) sep, radio, dur, empuje
+    lento: 0.33, lentoT: 2, curaFantasma: 75, danoFantasma: 50, velFantasma: 260, vidaFantasma: 30,   /* Seba r3: no desaparecen hasta alcanzar a alguien (tope de seguridad 30 s) */   // (C) velocidad y vida de los fantasmas
+    desc: (n) => `Levantas una fila de jarrones hacia donde apuntas, hasta el borde del mapa, que empujan un poco al aparecer. El enemigo que pisa uno lo rompe y queda ${Math.round(HABILIDADES.jarronesMaya.lento * 100)}% más lento ${HABILIDADES.jarronesMaya.lentoT} s. Cada jarrón roto suelta dos fantasmas: uno cura ${HABILIDADES.jarronesMaya.curaFantasma} a un aliado y el otro persigue a otro enemigo y le hace ${HABILIDADES.jarronesMaya.danoFantasma} de daño y el mismo lento. Duran ${HABILIDADES.jarronesMaya.dur} s.` },
+});
+
+Object.assign(PASIVAS, {
+  // Seba: cada curación de Maya a un aliado le da 1 carga; con 10, al recibir daño letal recupera 100 de vida (10 s de recarga, para probar)
+  reservaMaya: { nombre: 'Reserva de té', glifo: 'reservaMaya', cargas: 10, cura: 100, recarga: 10,
+    desc: `Cada vez que curas a un aliado ganas 1 carga. Con ${10} cargas, un golpe que te mataría te deja con ${100} de vida y gasta las cargas (recarga ${10} s).` },
+});
+
+Object.assign(GUIAS, {
+  copiaMaya: { tipo: 'propio', r: 400 }, teteraMaya: { tipo: 'punto', alcance: 300, r: 55 }, jarronesMaya: { tipo: 'linea', alcance: 900, ancho: 28 },
+});
+
+Object.assign(Game.prototype, {
+  esMaya(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'maya'); },
+  // Pasiva: 1 carga por cada curación a un aliado (no a ella misma)
+  cargaMaya(maya, q) {
+    if (!this.esMaya(maya) || !q || q.id === maya.id) return;
+    const P = PASIVAS.reservaMaya;
+    if ((maya.cargasMaya || 0) < P.cargas) { maya.cargasMaya = (maya.cargasMaya || 0) + 1; if (maya.cargasMaya === P.cargas) this.emit({ k: 'reservaMayaLista', x: maya.x | 0, y: maya.y | 0, id: maya.id }); }
+  },
+  // Pasiva: la llama damage() cuando un golpe la dejaría en 0
+  salvaMaya(p) {
+    const P = PASIVAS.reservaMaya;
+    if (!this.esMaya(p) || (p.cargasMaya || 0) < P.cargas || (p.salvaMayaHasta || 0) > this.combatTime) return false;
+    p.hp = Math.min(p.st.vidaMax, P.cura); p.cargasMaya = 0; p.salvaMayaHasta = this.combatTime + P.recarga;
+    this.emit({ k: 'salvaMaya', x: p.x | 0, y: p.y | 0, id: p.id });
+    this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: 'RESERVA DE TÉ', id: p.id });
+    return true;
+  },
+  // ---- Hab 1: Copia fantasmal (una zona: nada la daña ni la frena)
+  objetivoCopiaMaya(own, x, y, busca) {
+    let obj = null, bd = Infinity;
+    for (const q of this.players.values()) {
+      if (!q.alive || q.id === own.id || this.teamOf(q.id) !== this.teamOf(own.id)) continue;
+      const d = Math.hypot(q.x - x, q.y - y); if (d <= busca + CONFIG.RADIO_JUGADOR && d < bd) { bd = d; obj = q; }
+    }
+    return obj || own;   // Seba: prioriza a otro héroe; si no hay, a Maya
+  },
+  copiaMaya(p, h) {
+    const own = p.id, obj = this.objetivoCopiaMaya(p, p.x, p.y, h.busca);
+    const z = { id: this.nextId++, kind: 'copiaMaya', x: p.x, y: p.y, r: 14, a: p.facing, t: h.dur, total: h.dur, owner: own, obj: obj.id, prox: 0.5, w: 0,
+      tick: (z, dt) => {
+        dt = dt || 1 / 30; const q = this.players.get(own);
+        if (!q || !q.alive) { z.t = 0; return; }
+        let o = this.players.get(z.obj);
+        // Seba r2: siempre disponible para irse con otro héroe: si sigue a Maya (o a alguien muy lejos) y otro aliado entra en su radio, va con él
+        const otro = this.objetivoCopiaMaya(q, z.x, z.y, h.busca);
+        if (!o || !o.alive || (otro !== q && (o === q || dist(o, z) > h.busca + CONFIG.RADIO_JUGADOR))) { o = otro; z.obj = o.id; }
+        const dx = o.x - z.x, dy = o.y - z.y, d = Math.hypot(dx, dy), v = this.velocidadDe(q) || this.velocidadBase(q);   // Seba: a la velocidad de Maya
+        if (d > h.cerca) { const paso = Math.min(d - h.cerca, v * dt); z.x += dx / d * paso; z.y += dy / d * paso; }
+        z.a = Math.atan2(dy, dx); z.w = Math.max(0, z.w - dt);
+        z.prox -= dt; if (z.prox > 0) return; z.prox += h.cada;
+        if (d > h.rangoCura + CONFIG.RADIO_JUGADOR) return;
+        this.heal(o, h.cura, q); this.cargaMaya(q, o); z.w = 0.3;   // w: brazos arriba (como el básico)
+        this.emit({ k: 'curaCopiaMaya', x: z.x | 0, y: z.y | 0, x2: o.x | 0, y2: o.y | 0 });
+      } };
+    this.zones.push(z);
+    this.emit({ k: 'copiaMayaSale', x: p.x | 0, y: p.y | 0, id: own });
+  },
+  // ---- Hab 2: Tetera rota
+  teteraMaya(p, h) {
+    const own = p.id, a = this._apunte ? this._apunte.a : this.aim(p, h.alcance).a, d = this._apunte ? this.distApunte(h.alcance) : Math.min(h.alcance, (() => { const t = this.aim(p, h.alcance).t; return t ? dist(t, p) : h.alcance; })());
+    p.facing = a;
+    const c = { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }; this.clampWall(c);
+    this.zones.push({ id: this.nextId++, kind: 'teteraMaya', x: c.x, y: c.y, ox: p.x, oy: p.y - 10, r: h.radio, a, t: h.vuelo, total: h.vuelo, owner: own,
+      fin: () => { const q = this.players.get(own) || p; this.rompeTeteraMaya(q, c.x, c.y, a); } });
+    this.emit({ k: 'lanzaTeteraMaya', id: own, x: p.x | 0, y: p.y | 0 });
+  },
+  rompeTeteraMaya(p, x, y, a) {
+    const h = HABILIDADES.teteraMaya, own = p.id, z0 = { x, y };
+    for (const e of this.enemigos(own, false)) {
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, z0) > h.radio + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR * 0.6)) continue;
+      this.damage(e, h.dano, p, { tipo: 'mag', desde: z0 });
+    }
+    this.emit({ k: 'rompeTeteraMaya', x: x | 0, y: y | 0, r: h.radio });
+    const abre = h.abanico * Math.PI / 180;
+    for (let i = 0; i < h.pedazos; i++) {
+      const ai = a + (h.pedazos > 1 ? -abre / 2 + abre * i / (h.pedazos - 1) : 0);
+      this.zones.push({ id: this.nextId++, kind: 'pedazoMaya', x, y, r: h.radioPedazo, a: ai, t: 3, total: 3, owner: own, recorre: 0, w: i,
+        tick: (z, dt) => {
+          dt = dt || 1 / 30; const paso = h.velPedazo * RITMO.proyectil * dt, nx = z.x + Math.cos(z.a) * paso, ny = z.y + Math.sin(z.a) * paso;
+          if (this.cruzaRoca(z.x, z.y, nx, ny) || (this.hayMuroNymora() && this.cruzaMuroNymora(z.x, z.y, nx, ny))) { z.t = 0; this.emit({ k: 'poof', x: z.x | 0, y: z.y | 0 }); return; }
+          z.x = nx; z.y = ny; z.recorre += paso;
+          if (z.recorre > h.velPedazo * RITMO.proyectil * h.durPedazo || Math.hypot(z.x, z.y) > CONFIG.RADIO_ARENA + 20) { z.t = 0; return; }   // Seba r3: viajan 1 s
+          for (const e of this.players.values()) {
+            if (!e.alive || this.teamOf(e.id) === this.teamOf(own) || (e.fx && (e.fx.unidaNymora || e.fx.hundidoSmok)) || dist(e, z) > h.radioPedazo + CONFIG.RADIO_JUGADOR) continue;
+            if ((e.hidden || (e.fx && e.fx.invisible)) && !(e.fx && e.fx.expuesto)) continue;
+            this.aplicarEfecto(e, 'aturdido', { t: h.aturde });
+            this.emit({ k: 'pedazoMayaPega', x: e.x | 0, y: e.y | 0 });
+            this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'ATURDIDO', id: e.id });
+            z.t = 0; return;   // Seba: desaparece al alcanzar a un enemigo
+          }
+        } });
+    }
+  },
+  // ---- Ulti: Jarrones encantados
+  jarronesMaya(p, h) {
+    const own = p.id, a = this._apunte ? this._apunte.a : this.aim(p, 900).a; p.facing = a;
+    const R = CONFIG.RADIO_ARENA - 12, ca = Math.cos(a), sa = Math.sin(a);
+    let n = 0;
+    for (let d = 50; ; d += h.sep) {
+      const x = p.x + ca * d, y = p.y + sa * d;
+      if (Math.hypot(x, y) > R) break;
+      if (ROCAS_MAPA.some(([rx, ry, rr]) => Math.hypot(x - rx, y - ry) < rr + h.radio)) continue;   // no dentro de una roca
+      const j = { id: this.nextId++, kind: 'jarronMaya', x, y, r: h.radio, a, t: h.dur, total: h.dur, owner: own, w: n % 3,
+        prev: new Map(),
+        tick: (z, dt) => {   // Seba r2: los rompe todo enemigo que pase, también con dash o saltando (no son muros: la pasiva de Rasho no los salta)
+          for (const e of this.players.values()) {
+            if (!e.alive || this.teamOf(e.id) === this.teamOf(own)) { z.prev.delete(e.id); continue; }
+            const ant = z.prev.get(e.id) || [e.x, e.y]; z.prev.set(e.id, [e.x, e.y]);
+            const dx = e.x - ant[0], dy = e.y - ant[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((z.x - ant[0]) * dx + (z.y - ant[1]) * dy) / L2)) : 0;
+            if (Math.hypot(ant[0] + dx * t - z.x, ant[1] + dy * t - z.y) > h.radio + CONFIG.RADIO_JUGADOR * 0.6) continue;
+            this.rompeJarronMaya(z, e); return;
+          }
+        } };
+      this.zones.push(j); n++;
+      for (const q of this.players.values()) if (q.alive && dist(q, j) < h.radio + CONFIG.RADIO_JUGADOR) {   // Seba: al aparecer empujan levemente
+        const px = -sa, py = ca, lado = ((q.x - x) * px + (q.y - y) * py) >= 0 ? 1 : -1;   // hacia el costado de la fila
+        this.knock(q, q.x - px * lado * 10, q.y - py * lado * 10, h.empuje);
+      }
+    }
+    this.emit({ k: 'jarronesMayaSuben', id: own, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2), n });
+  },
+  lentoMaya(e) {   // Seba: lento no acumulable entre jarrones y fantasmas de Maya (misma clave)
+    const h = HABILIDADES.jarronesMaya;
+    this.aplicarEfecto(e, 'slow', { t: h.lentoT, mult: 1 - h.lento, k: 'lentoMaya' });
+  },
+  rompeJarronMaya(z, e) {   // Seba r3: de cada jarrón salen dos fantasmas: uno verde que cura a un aliado y uno rojo que persigue a otro enemigo
+    const h = HABILIDADES.jarronesMaya, own = z.owner;
+    z.t = 0;
+    this.lentoMaya(e);
+    this.emit({ k: 'rompeJarronMaya', x: z.x | 0, y: z.y | 0 });
+    for (const cura of [true, false]) this.fantasmaMaya(own, z.x + (cura ? -8 : 8), z.y, cura, cura ? null : e.id);
+  },
+  fantasmaMaya(own, x, y, cura, excluye) {
+    const h = HABILIDADES.jarronesMaya;
+    this.zones.push({ id: this.nextId++, kind: 'fantasmaMaya', x, y, r: 10, a: 0, t: h.vidaFantasma, total: h.vidaFantasma, owner: own, w: cura ? 1 : 0,
+      tick: (f, dt) => {
+        dt = dt || 1 / 30; const q = this.players.get(own);
+        const valido = (c) => c.alive && (cura ? this.teamOf(c.id) === this.teamOf(own) : this.teamOf(c.id) !== this.teamOf(own) && !(((c.hidden || (c.fx && c.fx.invisible)) && !(c.fx && c.fx.expuesto)) || (c.fx && (c.fx.unidaNymora || c.fx.hundidoSmok))));
+        let obj = null, bd = Infinity;
+        const cand = [...this.players.values()].filter(valido), otros = excluye ? cand.filter(c => c.id !== excluye) : cand;
+        for (const c of (otros.length ? otros : cand)) {   // el rojo no va al que pisó el jarrón, salvo que no haya otro enemigo
+          const d = dist(c, f) + (cura && c.hp >= c.st.vidaMax ? 2000 : 0); if (d < bd) { bd = d; obj = c; }
+        }
+        if (!obj) return;   // sin a quién ir: espera flotando
+        const dx = obj.x - f.x, dy = obj.y - f.y, d = Math.hypot(dx, dy), paso = h.velFantasma * RITMO.proyectil * dt;
+        f.a = Math.atan2(dy, dx);
+        if (d > paso + CONFIG.RADIO_JUGADOR * 0.6) { f.x += dx / d * paso; f.y += dy / d * paso; return; }
+        f.t = 0;
+        if (cura) { this.heal(obj, h.curaFantasma, q || null); if (q) this.cargaMaya(q, obj); this.emit({ k: 'fantasmaMayaCura', x: obj.x | 0, y: obj.y | 0 }); }
+        else { this.damage(obj, h.danoFantasma, q || null, { tipo: 'mag', desde: f }); if (obj.alive) this.lentoMaya(obj); this.emit({ k: 'fantasmaMayaPega', x: obj.x | 0, y: obj.y | 0 }); }
+      } });
+  },
+  // Snapshot (índice 100): cargas de la pasiva (0–10) · 64 pasiva en recarga
+  snapMaya(p) { return this.esMaya(p) ? ((p.cargasMaya || 0) | ((p.salvaMayaHasta || 0) > this.combatTime ? 64 : 0)) : 0; },
+});
 
 // ===== bots.js =====
 // =====================================================================
@@ -19528,6 +19724,9 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
       case 'columnasZeek': si = d < 230; break;
       case 'alientoZeek': si = d < 230 && !target.esUnidad; break;
       case 'truequeNymora': si = d < 380 && !target.esUnidad; break;   // Nymora
+      case 'copiaMaya': si = [...game.players.values()].some(q => q.alive && q !== p && game.teamOf(q.id) === game.teamOf(p.id) && q.hp < q.st.vidaMax * 0.8 && dist(q, p) < 400) || p.hp < p.st.vidaMax * 0.6; break;   // Maya
+      case 'teteraMaya': si = d < 300 && !target.esUnidad; break;
+      case 'jarronesMaya': si = d < 320 && !target.esUnidad; break;
       case 'unionNymora': si = d < 300; break;
       case 'muroNymora': si = d < 260 && !target.esUnidad && p.hp < p.st.vidaMax * 0.6; break;
       case 'rodadaMiller': si = d < 330; break;   // Miller
@@ -20834,7 +21033,7 @@ class StateBuffer {
     const pa = new Map(a.s.p.map(p => [p[0], p]));
     const players = b.s.p.map(pb => {
       const q = pa.get(pb[0]) || pb;
-      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, ny: pb[85] || 0, mi: pb[86] || 0, to: pb[87] || 0, mA: pb[88] || 0, mAp: pb[89] || 0, ak: pb[90] || 0, ik: pb[91] || 0, ikk: pb[92] || 0, rk: pb[93] || 0, rkk: pb[94] || 0, rkA: pb[95] || 0, rkB: pb[96] || 0, hm: pb[97] || 0, hmA: pb[98] || 0, hmN: pb[99] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
+      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, ny: pb[85] || 0, mi: pb[86] || 0, to: pb[87] || 0, mA: pb[88] || 0, mAp: pb[89] || 0, ak: pb[90] || 0, ik: pb[91] || 0, ikk: pb[92] || 0, rk: pb[93] || 0, rkk: pb[94] || 0, rkA: pb[95] || 0, rkB: pb[96] || 0, hm: pb[97] || 0, hmA: pb[98] || 0, hmN: pb[99] || 0, mya: pb[100] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
     });
     const ua = new Map((a.s.u || []).map(u => [u[0], u]));
     const units = (b.s.u || []).map(ub => {
@@ -21113,7 +21312,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.5, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.5, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
@@ -22471,6 +22670,7 @@ class Renderer {
     // Bombas en parábola (Biteroi)
     for (const z of view.zones) {   // Bambaa: tótem y calaca (por encima del suelo)
       const cx = this.gx(z.x), cy = this.gy(z.y), g = this.g, T = this.time;
+      if (this.zonaMaya(z, cx, cy)) continue;   // Maya (Seba 10-12)
       if (z.kind === 'fuegoMurallaOm') continue;
       if (z.kind === 'totemOm') {   // Om (Seba 26-11 r4): una sola roca tallada que gira sobre dos maderas; las 4 caras están talladas en la roca y pasan por el frente al girar
         const a = +z.a || 0, roca = rocaTotemOmSpr().der, cara = caraRocaOmSpr(), fin = z.prog > 0.85 && Math.floor(T * 8) % 2, top = cy + 4 - 22, R = 11;
@@ -23208,8 +23408,9 @@ class Renderer {
     const esKaio = meta.build.heroe === 'kaio' && gigante === 1, esBip = meta.build.heroe === 'bipper' && gigante === 1; const esBit = meta.build.heroe === 'biteroi' && gigante === 1;   // Biteroi (Seba 24-11, V10.4): rediseño grande 20×24   // Kaio / Bipper (Seba 23-11)
     const esReuk = meta.build.heroe === 'reuk' && gigante === 1;   // Reuk (Seba 04-12)
     const esHamsa = meta.build.heroe === 'hamsa' && gigante === 1;   // Hamsa (Seba 05-12)
+    const esMaya = meta.build.heroe === 'maya' && gigante === 1;   // Maya (Seba 10-12)
     const altReuk = esReuk && (p.rk & 64) ? Math.round((1 - (1 - (p.rkk || 0)) ** 2) * 70) : 0;   // Reuk (Seba r2/r5): sube muy alto, apunta arriba y cae 0,15 s después de la onda
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka ? 1 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -23419,7 +23620,7 @@ class Renderer {
     if (p.f2 & 16384) { ang = this.time * 26; verArma = true; }
     if (p.f2 & 32768) { const k = (this.time * 4) % 1; ang = p.f - (izq ? -1 : 1) * (1.6 - 2.2 * Math.min(1, k * 1.6)); verArma = true; }   // Gaia canalizando la Lluvia de estrellas: gira el brazo con su varita
     const esKazaro = meta.build.heroe === 'kazaro';
-    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
+    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar || esMaya) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
     const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
@@ -23494,6 +23695,7 @@ class Renderer {
     else if (esArkion) this.dibujaArkion(p, cx, cy, izq, moviendo, sw, sube);
     else if (esIkik) this.dibujaIkik(p, cx, cy, izq, moviendo, sw, sube);
     else if (esHamsa) this.dibujaHamsa(p, cx, cy, izq, moviendo, sw, sube);
+    else if (esMaya) this.dibujaMaya(p, cx, cy, izq, moviendo, sw, sube);
     else if (esReuk) this.dibujaReuk(p, cx, cy, izq, moviendo, sw, sube + altReuk);
     else if (esArgus) this.dibujaArgus(p, cx, cy, izq, moviendo, sw, sube);
     else if (esKaio) this.dibujaKaio(p, cx, cy, izq, moviendo, sw, sube);
@@ -26936,6 +27138,7 @@ class Renderer {
   }
   drawProj(p) {
     const cx = this.gx(p.x), cy = this.gy(p.y);
+    if (p.spr === 'vaporMaya') { this.vaporMaya(p, cx, cy); return; }   // Maya (Seba 10-12)
     if (p.spr === 'humoSmok' && this.esAguaSmok(p.owner)) {   // skin Marea (Seba 07-12: distinto al de Ora): bola de agua con estela de bruma marina, espuma y los ojos de Smok adentro
       const g = this.g, T = this.time, ca = Math.cos(p.a), sa = Math.sin(p.a), y = cy - 4;
       this._agua = true;
@@ -27160,6 +27363,7 @@ class Renderer {
       const cx = this.gx(f.x || 0), cy = this.gy(f.y || 0);
       const colJ = f.c === 'morado' ? PALETA.magia : f.c !== undefined && f.c >= 0 && COLOR_JUGADOR[f.c] ? CHAR[COLOR_JUGADOR[f.c].z] : PALETA.pergamino2;
       this._agua = !!f.agua;
+      if (this.fxMaya(f, t, cx, cy)) continue;   // Maya (Seba 10-12)
       switch (f.k) {
         case 'slash': {
           // Golpes característicos por héroe (Seba 28-10)
@@ -29269,6 +29473,278 @@ Object.assign(Renderer.prototype, {
   },
 });
 
+// ===== render-maya.js =====
+// =====================================================================
+//  LOLA — DIBUJO DE MAYA (Seba 10-12). Basado en su referencia: sombrero
+//  verde caído con banda clara, borla y flor blanca; pelo azul marino con
+//  mechón arriba; ojos turquesa; capa azul con rombos verdes y ribete
+//  crema, broche dorado, mangas larguísimas con borlas; bolso café,
+//  frasco turquesa, falda crema con ribete verde y botas azul marino.
+//  El cuerpo y las mangas no se mueven al caminar: solo los pies.
+// =====================================================================
+
+// Seba (10-12 r2): más niña y tierna, del tamaño de Azka (18×25): piel cálida, ojos grandes turquesa con brillo, mejillas rosadas
+const MAYA_CUERPO = [
+  '........kkk.......',
+  '......kkJJJk......',
+  '....kkJJJJJJk.....',
+  '..kkJJuJJJJJJk....',
+  '.kPkjJJJJJJJJJk...',
+  '.kPkkuququququk...',
+  '..kkqqkEEEEEEEEk..',
+  '...kqyqEFEEFEEFEk.',
+  '...kkqkEEFPPFPPEEk',
+  '....kEEPPPPPPPPPEk',
+  '....kEPkkPPPPkkPEk',
+  '....kEPHcPPPPHcPEk',
+  '....kEhPPPPkPPPhEk',
+  '....kEkkPPPPPPkkEk',
+  '...kGEkkJJOJJkkEGk',
+  '...kFFJlFFOFFlJFFk',
+  '..kFFlGlFFFFFlGlFk',
+  '..kFFFlFkqqqkFlFFk',
+  '..kFlGlFkmWqukGlFk',
+  '..kGqGqGkqqqqkqGqk',
+  '..kPkkPkkGqGqkkPkk',
+  '...k..k.kkkkkk.k..',
+];
+const MAYA_PIES = [   // Seba: solo se mueven los pies (quieta · paso izquierdo · paso derecho)
+  ['........kEk.kEk...', '.......kEOk.kEOk..', '.......kkkk.kkkk..'],
+  ['.......kEk...kEk..', '......kEOk...kEOk.', '......kkkk....kkk.'],
+  ['.........kEk.kEk..', '........kEOk.kEOk.', '........kkkk.kkkk.'],
+];
+const MAYA_GRANDE = MAYA_PIES.map(pies => [...MAYA_CUERPO, ...pies].map(r => r.padEnd(18, '.').slice(0, 18)));
+const MAYA_OJOS = [[8, 11], [14, 11]], MAYA_FRASCO = [12, 18];   // brillo de los ojos y del frasco
+// Tetera-lámpara de porcelana, jarrones de porcelana (2 formas) y pedazo de porcelana (Seba r2: más diseño)
+const MAYA_TETERA = [
+  '.......kk........',
+  '......kyyk.......',
+  '....kkOOOOkk.....',
+  '...kqqqqqqqqk....',
+  '.kkqFqHqqHqFqk.kk',
+  'kqkqqFqqqqFqqqkqk',
+  'kqkqqqFHHFqqqqqqk',
+  '.kkqpqqqqqqqqqkk.',
+  '...kkppppppppkk..',
+  '.....kkOOOOkk....',
+  '......kkkkkk.....',
+];
+// Seba r3: jarrones más altos y 10% más anchos; pedazo 20% más grande con detalles turquesa y verdes
+const MAYA_JARRONES = [[
+  '.....kkkkkkk......',
+  '....kOyyyyyOk.....',
+  '.....kqqqqqk......',
+  '.....kqHHHqk......',
+  '.....kqqqqqk......',
+  '...kkqqqqqqqkk....',
+  '..kqqqFqqqFqqqk...',
+  '.kqqqFHFqFHFqqqk..',
+  'kqqqqqFqqqFqqqqqk.',
+  'kqqJqqqqqqqqqJqqk.',
+  'kOOOOOOOOOOOOOOOk.',
+  'kqqHqqHqqHqqHqqpk.',
+  'kqHqHqHqHqHqHqHpk.',
+  'kqqqqqqqqqqqqqqpk.',
+  'kqqqFqqqJqqqFqqpk.',
+  '.kqqqqqqqqqqqqpk..',
+  '.kqqqqqqqqqqqqpk..',
+  '..kqqFqqqqqFqpk...',
+  '...kqqqqqqqqpk....',
+  '....kkOOOOOkk.....',
+  '.....kkkkkkk......',
+], [
+  '....kkkkkkkk......',
+  '...kOyyyyyyOk.....',
+  '....kqqqqqqk......',
+  '....kqJJJJqk......',
+  '...kkqqqqqqkk.....',
+  '..kqqqqqqqqqqk....',
+  '.kqqqJJJJJJqqqk...',
+  'kqqJJuJqqJuJJqqk..',
+  'kqJqqJJJJJJqqJqk..',
+  'kqJqqqJuuJqqqJqk..',
+  'kqqJJuJqqJuJJqqk..',
+  'kqqqqJJJJJJqqqpk..',
+  'kOOOOOOOOOOOOOOk..',
+  'kqqFqFqFqFqFqFpk..',
+  'kqqqqqqqqqqqqqpk..',
+  '.kqqqqqqqqqqqpk...',
+  '..kqqqqqqqqqpk....',
+  '...kqqqqqqqpk.....',
+  '....kkOOOOOk......',
+  '.....kkkkkk.......',
+]];
+const MAYA_PEDAZO = [
+  '..kkk...',
+  '.kqqqk..',
+  'kqHqJqk.',
+  'kqqFquk.',
+  'kJqqqqk.',
+  '.kquqk..',
+  '..kkk...',
+];
+function mayaGrande(frame) { return grandeDe('maya' + frame, 18, 25, MAYA_GRANDE[frame]); }
+
+Object.assign(CAPAS, { cuerpoMaya: L(Object.fromEntries(MAYA_GRANDE[0].slice(5, 25).map((r, i) => [i, r.slice(0, 18)]))) });
+Object.assign(APARIENCIA, { maya: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoMaya'], ['cuerpoMaya']], cabeza: [[], []] } });
+Object.assign(FONDOS, { maya: ['F', 'J'] });
+Object.assign(GLIFOS, {
+  copiaMaya:    ['..kkkkk..', '.kJuuuJk.', 'kJuEuEuJk', 'kJuuuuuJk', 'kJuJuJuJk', '.kJ.J.Jk.', '..k.k.k..', '.........', '.........'],
+  teteraMaya:   ['...kk....', '..kyyk...', '.kJJJJk.k', 'kJuJJJJkk', 'kJJJJJJk.', 'kJJJJJJk.', '.kJJJJk..', '..kkkk...', '.........'],
+  jarronesMaya: ['..kk..kk.', '.kOOk.kOk', '.kJJk.kJk', 'kJuJJkJuk', 'kJJJJkJJk', 'kJJJJkJJk', '.kJJk.kJk', '..kk...k.', '.........'],
+  reservaMaya:  ['.........', 'kkkkkkk..', 'kqJJJqkk.', 'kJuuuJk.k', 'kJuuuJkk.', 'kJJJJJk..', '.kJJJk...', 'kkkkkkk..', '.........'],
+});
+
+Object.assign(Renderer.prototype, {
+  dibujaMaya(p, cx, cy, izq, moviendo, sw, sube) {
+    const g = this.g, T = this.time, fr = moviendo ? 1 + (Math.floor(T * 7) % 2) : 0;
+    const W = 18, lx = cx - 9, ly = cy + 8 - 25 - sube, X = (x) => lx + (izq ? W - 1 - x : x);
+    g.drawImage(mayaGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
+    for (const [x, y] of MAYA_OJOS) if (Math.floor(T * 0.7 + x) % 5) { g.fillStyle = PALETA.pergamino2; g.fillRect(X(x), ly + 1 + y, 1, 1); }   // brillo de los ojos (parpadea)
+    if (Math.floor(T * 3) % 2) { g.fillStyle = PALETA.espectro2; g.fillRect(X(MAYA_FRASCO[0]), ly + 1 + MAYA_FRASCO[1], 1, 1); }   // el frasco brilla
+    // Pasiva: tacitas de té que flotan sobre ella según las cargas (la última brilla); en recarga, un reloj de vapor
+    const my = p.mya || 0, n = my & 15;
+    if (my & 64) { g.globalAlpha = 0.6; this.ring(cx, ly - 4, 4, PALETA.piedra3, 1, 1); g.globalAlpha = 1; }
+    else if (n > 0) {
+      const llena = n >= PASIVAS.reservaMaya.cargas, y0 = ly - 5;
+      if (llena) { g.globalAlpha = 0.35 + 0.25 * Math.sin(T * 6); this.bolaPixel(cx, y0, 8, PALETA.espectro2); g.globalAlpha = 1; this.tazaMaya(cx, y0, 2, true); }
+      else for (let i = 0; i < n; i++) { const x = cx - 9 + i * 2; g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y0 - 1, 3, 3); g.fillStyle = PALETA.espectro2; g.fillRect(x, y0, 1, 1); }
+    }
+  },
+  tazaMaya(x, y, s, brilla) {   // tacita de té (pasiva y fantasmas)
+    const g = this.g;
+    g.fillStyle = PALETA.tinta; g.fillRect(x - 3 * s, y - 2 * s, 6 * s + 1, 4 * s + 1); g.fillRect(x + 3 * s, y - s, 2 * s, 2 * s);
+    g.fillStyle = brilla ? PALETA.espectro2 : PALETA.espectro1; g.fillRect(x - 3 * s + 1, y - 2 * s + 1, 6 * s - 1, 4 * s - 1);
+    g.fillStyle = PALETA.pergamino2; g.fillRect(x - 3 * s + 1, y - 2 * s + 1, 6 * s - 1, s);
+  },
+  // Básico: nube de vapor de té turquesa que deja una estela rizada
+  vaporMaya(p, cx, cy) {
+    const g = this.g, T = this.time, y = cy - 8, ca = Math.cos(p.a), sa = Math.sin(p.a);
+    for (let i = 1; i <= 6; i++) { const x = Math.round(cx - ca * i * 4 + Math.sin(T * 16 + i) * 2), yy = Math.round(y - sa * i * 4 - i * 0.6); g.globalAlpha = 0.85 - i * 0.12; this.bolaPixel(x, yy, Math.max(1, 3 - (i >> 1)), i % 2 ? PALETA.espectro2 : PALETA.pergamino2); }
+    g.globalAlpha = 0.35; this.bolaPixel(cx, y, 8, PALETA.espectro2); g.globalAlpha = 1;
+    this.bolaPixel(cx, y, 5, PALETA.tinta); this.bolaPixel(cx, y, 4, PALETA.espectro1); this.bolaPixel(cx - 1, y - 1, 2, PALETA.espectro2);
+    g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 2, y - 2, 1, 1);
+  },
+  // Zonas de Maya (capa sobre el suelo). Devuelve true si la dibujó.
+  zonaMaya(z, cx, cy) {
+    const g = this.g, T = this.time;
+    if (z.kind === 'copiaMaya') {   // copia fantasmal: Maya traslúcida turquesa que flota; alza los brazos al lanzar vapor
+      const izq = Math.cos(z.a) < 0, alza = z.w > 0 ? 2 : 0, flota = Math.round(Math.sin(T * 3 + z.id) * 1) - 2, fin = z.prog > 0.85 && Math.floor(T * 10) % 2;
+      g.globalAlpha = 0.3; this.discDither(cx, cy + 6, 9, PALETA.espectro2, 2, Math.floor(T * 6)); g.globalAlpha = fin ? 0.3 : 0.62;
+      g.drawImage(this.copiaMayaSpr()[izq ? 'izq' : 'der'], cx - 9, cy + 8 - 25 + flota - alza);
+      g.globalAlpha = 1;
+      for (let i = 0; i < 3; i++) { const ph = (T * 1.2 + i / 3) % 1; g.globalAlpha = 0.7 * (1 - ph); g.fillStyle = PALETA.espectro2; g.fillRect(cx - 6 + i * 6, Math.round(cy + 2 - ph * 14), 1, 2); }   // vapor que sube
+      g.globalAlpha = 1; return true;
+    }
+    if (z.kind === 'teteraMaya') {   // tetera en parábola que gira, con aviso donde cae
+      const k = z.prog, ox = this.gx(z.ox), oy = this.gy(z.oy), x = Math.round(ox + (cx - ox) * k), y = Math.round(oy + (cy - oy) * k - Math.sin(Math.PI * k) * 40) - 6, R = Math.round(z.r * ESC);
+      g.globalAlpha = 0.25 + 0.45 * k; this.ring(cx, cy, R, PALETA.espectro2, 0.6, 1); this.discDither(cx, cy, R, PALETA.espectro1, 3, 0); g.globalAlpha = 1;
+      g.globalAlpha = 0.4; this.bolaPixel(Math.round(ox + (cx - ox) * k), Math.round(oy + (cy - oy) * k) + 8, 4, PALETA.tinta); g.globalAlpha = 1;
+      this.vientoMaya(x, y, Math.atan2((cy - oy), (cx - ox)), T, 2); this.teteraMayaDibujo(x, y, Math.floor(T * 6) % 4);
+      return true;
+    }
+    if (z.kind === 'pedazoMaya') {   // pedazo de porcelana que gira, con rizos de aire (Seba r2)
+      const y = cy - 6;
+      this.vientoMaya(cx, y, z.a, T + z.id, 3);
+      g.globalAlpha = 0.3; this.bolaPixel(cx, cy + 3, 3, PALETA.tinta); g.globalAlpha = 1;
+      this.pedazoMayaDibujo(cx, y, Math.floor(T * 14 + z.id) % 4);
+      return true;
+    }
+    if (z.kind === 'jarronMaya') {   // jarrón de cerámica turquesa con banda dorada; sube del suelo al aparecer y tiembla antes de irse
+      const sube = Math.min(1, z.prog * HABILIDADES.jarronesMaya.dur / 0.35), alto = Math.round(16 * sube);   // la altura real la recorta el dibujo
+      const fin = z.prog > 0.88, temb = fin ? (Math.floor(T * 20) % 2 ? 1 : -1) : 0;
+      g.globalAlpha = 0.35; this.bolaPixel(cx, cy + 4, 10, PALETA.tinta); g.globalAlpha = 1;
+      if (sube < 1) { g.globalAlpha = 0.6 * (1 - sube); this.ring(cx, cy + 2, 10, PALETA.espectro2, 0.6, 1); g.globalAlpha = 1; }
+      this.jarronMayaDibujo(cx + temb, cy + 6, Math.round(z.w), 30 * sube);
+      return true;
+    }
+    if (z.kind === 'fantasmaMaya') {   // fantasma: verde con una cruz si cura, morado con ojos si daña
+      const cura = z.w > 0.5, c1 = cura ? PALETA.espectro2 : PALETA.carmesi2, c0 = cura ? PALETA.espectro1 : PALETA.carmesi1, y = cy - 12 + Math.round(Math.sin(T * 6 + z.id) * 2);
+      const izq = Math.cos(z.a) < 0, ca = Math.cos(z.a), sa = Math.sin(z.a);
+      for (let i = 1; i <= 5; i++) { g.globalAlpha = 0.55 - i * 0.1; this.bolaPixel(Math.round(cx - ca * i * 4), Math.round(y + 3 - sa * i * 4), Math.max(1, 4 - i), c1); }
+      g.globalAlpha = 0.35; this.bolaPixel(cx, y, 10, c1); g.globalAlpha = 1;
+      this.bolaPixel(cx, y, 6, PALETA.tinta); this.bolaPixel(cx, y, 5, c0); this.bolaPixel(cx, y - 1, 4, c1);
+      g.fillStyle = PALETA.tinta; for (let i = -4; i <= 4; i += 2) g.fillRect(cx + i, y + 5 + ((i + Math.floor(T * 8)) & 1), 2, 2);   // borde ondulado
+      g.fillStyle = c0; for (let i = -4; i <= 4; i += 2) g.fillRect(cx + i, y + 4, 2, 2);
+      if (cura) { g.fillStyle = PALETA.tinta; g.fillRect(cx - 2, y - 12, 5, 5); g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 1, y - 11, 3, 3); g.fillRect(cx, y - 12, 1, 5); g.fillRect(cx - 2, y - 10, 5, 1); g.fillStyle = PALETA.espectro2; g.fillRect(cx, y - 10, 1, 1); }   // cruz chica encima
+      { /* Seba r4: los dos fantasmas tienen los mismos ojitos */ g.fillStyle = PALETA.tinta; g.fillRect(cx - 3 + (izq ? -1 : 1), y - 2, 2, 3); g.fillRect(cx + 1 + (izq ? -1 : 1), y - 2, 2, 3); g.fillStyle = PALETA.oro2; g.fillRect(cx - 3 + (izq ? -1 : 1), y - 2, 1, 1); g.fillRect(cx + 1 + (izq ? -1 : 1), y - 2, 1, 1); }
+      return true;
+    }
+    return false;
+  },
+  copiaMayaSpr() {   // la copia: Maya en tonos de espectro (una sola vez)
+    const M = { E: 'j', F: 'J', q: 'u', P: 'u', p: 'J', H: 'q', c: 'q', e: 'J', h: 'J', O: 'u', y: 'u', W: 'j', m: 'J', G: 'J', l: 'u', J: 'u', u: 'q', j: 'J' };
+    const filas = MAYA_GRANDE[0].map(r => r.split('').map(ch => M[ch] || ch).join(''));
+    return grandeDe('mayaCopia', 18, 25, filas);
+  },
+  teteraMayaDibujo(x, y, giro) {   // tetera-lámpara de porcelana (Seba r2): gira dándose vuelta y se balancea
+    const g = this.g, spr = grandeDe('mayaTetera', 17, 11, MAYA_TETERA), izq = giro >= 2, sube = giro % 2;
+    g.drawImage(spr[izq ? 'izq' : 'der'], x - 9, y - 6 - sube);
+    if (Math.floor(this.time * 8) % 2) { g.fillStyle = PALETA.pergamino2; g.fillRect(x + (izq ? 2 : -3), y - 4 - sube, 1, 1); }   // brillo de la porcelana
+  },
+  jarronMayaDibujo(x, base, tipo, alto) {   // jarrón de porcelana (Seba r2: 25% más grande y con dibujo); sube desde el suelo
+    const g = this.g, F = MAYA_JARRONES[tipo % 2], spr = grandeDe('mayaJarronB' + (tipo % 2), F[0].length, F.length, F).der, H = spr.height, h = Math.max(1, Math.min(H, Math.round(alto)));
+    g.drawImage(spr, 0, 0, spr.width, h, x - (spr.width >> 1), base - h, spr.width, h);
+  },
+  pedazoMayaDibujo(x, y, k) {   // pedazo de porcelana que gira (4 posiciones)
+    const g = this.g, spr = grandeDe('mayaPedazo2', 8, 7, MAYA_PEDAZO);
+    g.save(); g.translate(x, y); g.scale(k & 1 ? -1 : 1, k & 2 ? -1 : 1); g.drawImage(spr.der, -4, -4); g.restore();
+  },
+  vientoMaya(x, y, a, t, n = 2) {   // rizos de aire detrás de lo que vuela
+    const g = this.g, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
+    for (let i = 0; i < n; i++) {
+      const lado = i % 2 ? 1 : -1, d = 7 + i * 4 + ((t * 30 + i * 5) % 6);
+      for (let j = 0; j < 4; j++) { const u = d + j * 2, ond = Math.sin(t * 20 + j + i) * 2 * lado; g.globalAlpha = 0.6 - j * 0.12; g.fillStyle = j < 2 ? PALETA.pergamino2 : PALETA.piedra3; g.fillRect(Math.round(x - ca * u + px * (ond + lado * 3)), Math.round(y - sa * u + py * (ond + lado * 3)), 1, 1); }
+    }
+    g.globalAlpha = 1;
+  },
+  // Efectos de Maya. Devuelve true si lo dibujó.
+  fxMaya(f, t, cx, cy) {
+    const g = this.g;
+    switch (f.k) {
+      case 'curaCopiaMaya': {   // chorro de vapor de la copia al aliado y una cruz que sube
+        const x2 = this.gx(f.x2), y2 = this.gy(f.y2) - 8, x1 = cx, y1 = cy - 12, k = Math.min(1, t * 2.5);
+        for (let i = 0; i < 6; i++) { const u = Math.max(0, k - i * 0.06), x = Math.round(x1 + (x2 - x1) * u), y = Math.round(y1 + (y2 - y1) * u - Math.sin(Math.PI * u) * 8); g.globalAlpha = (1 - t) * (1 - i * 0.14); this.bolaPixel(x, y, i ? 2 : 3, i % 2 ? PALETA.pergamino2 : PALETA.espectro2); }
+        if (k >= 1) { g.globalAlpha = 1 - t; g.fillStyle = PALETA.espectro2; const y = y2 - 10 - Math.round(t * 10); g.fillRect(x2 - 1, y - 3, 3, 7); g.fillRect(x2 - 3, y - 1, 7, 3); }
+        g.globalAlpha = 1; return true;
+      }
+      case 'copiaMayaSale': case 'jarronesMayaSuben': { g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(10 + t * 22), PALETA.espectro2, 0.9, 2); g.globalAlpha = 1; return true; }
+      case 'lanzaTeteraMaya': return true;
+      case 'rompeTeteraMaya': {   // la tetera estalla: anillo, té que salpica y pedazos
+        const R = Math.round(f.r * ESC * (0.4 + t * 0.6));
+        g.globalAlpha = 1 - t; this.ring(cx, cy, R, PALETA.espectro2, 1, 2); this.discDither(cx, cy, R, PALETA.espectro1, 2, Math.floor(t * 10));
+        for (let i = 0; i < 10; i++) { const b = i * TAU / 10 + 0.3, d = R * (0.4 + 0.6 * t), y = cy - 4 + Math.round(Math.sin(b) * d * 0.7) - Math.round(Math.sin(Math.PI * t) * 10); g.fillStyle = i % 3 ? PALETA.pergamino2 : PALETA.marea1; g.fillRect(Math.round(cx + Math.cos(b) * d), y, 2, 2); }
+        for (let i = 0; i < 6; i++) { const b = i * TAU / 6 + t * 2, d = 6 + t * R * 1.2; g.globalAlpha = (1 - t) * 0.8; g.fillStyle = PALETA.pergamino2; for (let j = 0; j < 3; j++) g.fillRect(Math.round(cx + Math.cos(b + j * 0.18) * d), Math.round(cy - 6 + Math.sin(b + j * 0.18) * d * 0.6), 1, 1); }
+        g.globalAlpha = 1; return true;
+      }
+      case 'pedazoMayaPega': { g.globalAlpha = 1 - t; for (let i = 0; i < 4; i++) { const b = i * TAU / 4 + t * 3; this.estrellaChica ? this.estrellaChica(cx + Math.round(Math.cos(b) * 8), cy - 22 + Math.round(Math.sin(b) * 3), PALETA.oro2) : (g.fillStyle = PALETA.oro2, g.fillRect(cx + Math.round(Math.cos(b) * 8), cy - 22 + Math.round(Math.sin(b) * 3), 2, 2)); } g.globalAlpha = 1; return true; }
+      case 'rompeJarronMaya': {   // Seba r3: más animación — destello, polvo, porcelana que salta y cae, y los dos fantasmas que salen
+        const tt = Math.min(1, t * 1.2);
+        if (t < 0.15) { g.globalAlpha = 1 - t / 0.15; this.bolaPixel(cx, cy - 10, 14, PALETA.pergamino2); }   // destello
+        g.globalAlpha = (1 - t) * 0.6; this.discDither(cx, cy + 2, Math.round(8 + tt * 18), PALETA.piedra3, 2, Math.floor(t * 12));   // polvo
+        g.globalAlpha = 1 - t; this.ring(cx, cy - 4, Math.round(6 + tt * 22), PALETA.pergamino2, 0.8, 1);
+        for (let i = 0; i < 12; i++) {   // porcelana que salta en arco y cae
+          const b = i * TAU / 12 + (i % 2) * 0.2, v = 14 + (i % 4) * 6, x = Math.round(cx + Math.cos(b) * v * tt), y = Math.round(cy - 10 + Math.sin(b) * v * 0.5 * tt - Math.sin(Math.PI * tt) * (12 + (i % 3) * 5) + tt * tt * 10);
+          g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 4, 4); g.fillStyle = i % 4 === 0 ? PALETA.marea1 : i % 4 === 1 ? PALETA.espectro1 : i % 4 === 2 ? PALETA.oro1 : PALETA.pergamino2; g.fillRect(x, y, 2, 2);
+        }
+        for (const [c, dx] of [[PALETA.espectro2, -6], [PALETA.carmesi2, 6]]) { const y = cy - 10 - Math.round(tt * 16); g.globalAlpha = (1 - t) * 0.8; this.bolaPixel(cx + dx, y, 4, c); g.globalAlpha = (1 - t) * 0.5; this.bolaPixel(cx + dx, y + 5, 2, c); }   // salen los dos fantasmas
+        g.globalAlpha = 1; return true;
+      }
+      case 'fantasmaMayaCura': { g.globalAlpha = 1 - t; this.ring(cx, cy - 6, Math.round(6 + t * 16), PALETA.espectro2, 0.9, 2); g.fillStyle = PALETA.espectro2; const y = cy - 22 - Math.round(t * 12); g.fillRect(cx - 1, y - 4, 3, 9); g.fillRect(cx - 4, y - 1, 9, 3); g.globalAlpha = 1; return true; }
+      case 'fantasmaMayaPega': { g.globalAlpha = 1 - t; this.ring(cx, cy - 6, Math.round(6 + t * 16), PALETA.carmesi2, 0.9, 2); this.discDither(cx, cy - 6, 10, PALETA.carmesi1, 2, Math.floor(t * 10)); g.globalAlpha = 1; return true; }
+      case 'salvaMaya': {   // la reserva de té la salva: tetera grande que se vacía sobre ella
+        g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(10 + t * 30), PALETA.espectro2, 1, 3);
+        this.discDither(cx, cy - 8, Math.round(14 + t * 10), PALETA.espectro2, 2, Math.floor(t * 12));
+        this.teteraMayaDibujo(cx, cy - 40 + Math.round(t * 6), 0);
+        for (let i = 0; i < 5; i++) { g.fillStyle = PALETA.espectro2; g.fillRect(cx - 4 + i * 2, cy - 32 + Math.round(((t * 3 + i * 0.2) % 1) * 22), 1, 3); }
+        g.globalAlpha = 1; return true;
+      }
+      case 'reservaMayaLista': { g.globalAlpha = 1 - t; this.ring(cx, cy - 30, Math.round(4 + t * 10), PALETA.espectro2, 1, 1); g.globalAlpha = 1; return true; }
+    }
+    return false;
+  },
+});
+
 // ===== main.js =====
 // =====================================================================
 //  LOLA — MAIN: pantallas, simulación local contra bots, dibujo y controles.
@@ -30743,6 +31219,13 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V17.6', f: '10-12-2026', n: [
+    'Héroe nuevo: Maya (Aliados), maga aventurera de apoyo. Ataca con vapor de té.',
+    'Maya · Copia fantasmal: su copia sigue a un aliado (prefiere a otro antes que a Maya) y lo cura 30 por segundo durante 5,5 s. Nada la daña ni la frena.',
+    'Maya · Tetera rota: tetera en parábola que hace 50 de daño y se rompe en 3 pedazos hacia adelante; cada uno aturde 0,75 s al primer enemigo que toca.',
+    'Maya · Jarrones encantados (ulti): fila de jarrones hasta el borde del mapa. El enemigo que pasa por uno lo rompe y queda 33% más lento 2 s; de cada jarrón salen un fantasma que cura 75 a un aliado y otro que persigue a otro enemigo (50 de daño y el mismo lento).',
+    'Maya · Reserva de té (pasiva): cada curación a un aliado le da 1 carga; con 10, un golpe que la mataría la deja con 100 de vida (10 s de recarga).',
+  ] },
   { v: 'V16.9', f: '07-12-2026', n: [
     'Si un jugador sale de una partida online (en el draft o jugando), un bot toma su lugar con su héroe.',
   ] },
