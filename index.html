@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V17.7</title>
+<title>LOLA V17.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1204,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V17.7</p>
+        <p class="sub version">LOLA V17.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -19368,6 +19368,17 @@ Object.assign(Game.prototype, {
         // Seba r2: siempre disponible para irse con otro héroe: si sigue a Maya (o a alguien muy lejos) y otro aliado entra en su radio, va con él
         const otro = this.objetivoCopiaMaya(q, z.x, z.y, h.busca);
         if (!o || !o.alive || (otro !== q && (o === q || dist(o, z) > h.busca + CONFIG.RADIO_JUGADOR))) { o = otro; z.obj = o.id; }
+        // Seba r7: si el que cura ya tiene la vida llena, se va con otro herido de su radio (primero otro aliado; si no, Maya)
+        if (o.hp >= o.st.vidaMax) {
+          let mejor = null, bd = Infinity;
+          for (const c of this.players.values()) {
+            if (!c.alive || c === o || this.teamOf(c.id) !== this.teamOf(own) || c.hp >= c.st.vidaMax) continue;
+            const d = dist(c, z); if (d > h.busca + CONFIG.RADIO_JUGADOR) continue;
+            const pesa = d + (c === q ? 10000 : 0);   // Maya solo si no hay otro herido
+            if (pesa < bd) { bd = pesa; mejor = c; }
+          }
+          if (mejor) { o = mejor; z.obj = o.id; }
+        }
         const dx = o.x - z.x, dy = o.y - z.y, d = Math.hypot(dx, dy), v = this.velocidadDe(q) || this.velocidadBase(q);   // Seba: a la velocidad de Maya
         if (d > h.cerca) { const paso = Math.min(d - h.cerca, v * dt); z.x += dx / d * paso; z.y += dy / d * paso; }
         z.a = Math.atan2(dy, dx); z.w = Math.max(0, z.w - dt);
@@ -31241,6 +31252,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V17.8', f: '10-12-2026', n: [
+    'Maya · Copia fantasmal: si el héroe que cura ya tiene la vida llena, se va con otro herido de su radio (primero otro aliado; si no hay, Maya).',
+  ] },
   { v: 'V17.7', f: '10-12-2026', n: [
     'Maya · Jarrones encantados: aparecen de a uno (cada 0,25 s). Al aparecer empujan fuera al héroe que quedó encima y solo se pueden romper desde los 0,5 s.',
     'Maya · Jarrones encantados: un héroe que recibe un fantasma no recibe otro por un momento (1 s los enemigos, 0,5 s los aliados). Un fantasma que no encuentra a quién ir en 2 s desaparece.',
