@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.2</title>
+<title>LOLA V18.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1205,7 +1205,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.2</p>
+        <p class="sub version">LOLA V18.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -30809,7 +30809,7 @@ function startEquipos(tam) {
   });
   S.phase = null;
   S.game.draftModo = S.draftModo;   // Seba (29-10): draft libre o con baneos
-  S.game.competitivo = false;   // Seba (12-12): el competitivo es solo de las salas
+  S.game.competitivo = S.compBots === 'comp';   // Seba (12-12): Casual o Competitivo (salas y Jugar con bots)
   S.game.startEquipos(eq, S.mapaArena === 'volcan' || S.mapaArena === 'cumbre' ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
   startAuthority();
 }
@@ -30952,7 +30952,7 @@ function pintarSelector(cont, st, editable, conArena, cambiar) {
     html += paso(2, 'Mapa', J.mapas.map(m => op('mapa', m === st.mapa, `<span class="mm" data-m="${m}"></span>${NOMBRE_MAPA[m]}`, 'm:' + m)).join(''));
     html += paso(3, 'Equipos', J.equipos.map(e => op('chico', e === st.modo, e === 'ffa' ? 'Todos' : e, 'e:' + e, e === 'ffa' && st.mapa !== 'claro')).join(''));
     if (st.modo !== 'ffa') html += paso(4, 'Draft', op('chico', st.draft !== 'ban', 'Libre', 'd:libre') + op('chico', st.draft === 'ban', 'Con baneos', 'd:ban'));
-    if (st.modo !== 'ffa' && st.comp !== undefined) html += paso(5, 'Partida', op('chico', st.comp !== 'comp', 'Casual', 'c:casual') + op('chico', st.comp === 'comp', 'Competitivo', 'c:comp'));   // Seba (12-12): solo en las salas
+    if (st.modo !== 'ffa' && st.comp !== undefined) html += paso(5, 'Partida', op('chico', st.comp !== 'comp', 'Casual', 'c:casual') + op('chico', st.comp === 'comp', 'Competitivo', 'c:comp'));   // Seba (12-12): salas y Jugar con bots
   }
   cont.innerHTML = html;
   cont.querySelectorAll('.mm').forEach(sp => sp.replaceWith(miniatura(sp.dataset.m)));
@@ -31836,6 +31836,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fichaAbier
 $('fi-elegir').onclick = () => { if (fichaAbierta && HEROES[fichaAbierta]) { act({ t: $('fi-elegir').dataset.ban ? 'ban' : 'pick', key: fichaAbierta, skin: skinElegida(fichaAbierta) }); cerrarFicha(); } };
 // Seba (29-10): draft libre o con baneos (contra bots se recuerda; en la sala lo elige el anfitrión)
 S.draftModo = lsGet('lola-draft') === 'ban' ? 'ban' : 'libre';
+S.compBots = lsGet('lola-comp') === 'comp' ? 'comp' : 'casual';   // Seba (12-12)
 const pintarDraftModo = () => { const b = $('b-draftmodo'); b.textContent = S.draftModo === 'ban' ? 'Draft: con baneos' : 'Draft: libre'; b.classList.toggle('gold', S.draftModo === 'ban'); b.setAttribute('aria-pressed', S.draftModo === 'ban'); };
 pintarDraftModo();
 // Seba (13-11): mapa de la arena para 1v1 / 2v2 / 3v3
@@ -31857,10 +31858,10 @@ $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre'
   document.querySelectorAll('.sp-volver').forEach(b => { b.onclick = () => abrir(null); });
   $('b-entreno-h').onclick = () => $('b-entreno').click();
   const pintarBots = () => {   // Seba (05-12): selector por pasos (modo de juego → mapa → equipos → draft)
-    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo }, S.mapaArena === 'cumbre' && S.modoBots !== 'ffa' ? 'bandera' : 'duelo');
+    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, S.mapaArena === 'cumbre' && S.modoBots !== 'ffa' ? 'bandera' : 'duelo');
     pintarSelector($('sel-bots'), st, true, false, (n) => {
-      S.modoBots = n.modo; S.mapaArena = n.mapa; S.draftModo = n.draft;
-      lsSet('lola-modo', n.modo); lsSet('lola-mapa', n.mapa); lsSet('lola-draft', n.draft);
+      S.modoBots = n.modo; S.mapaArena = n.mapa; S.draftModo = n.draft; S.compBots = n.comp || 'casual';
+      lsSet('lola-modo', n.modo); lsSet('lola-mapa', n.mapa); lsSet('lola-draft', n.draft); lsSet('lola-comp', S.compBots);
       pintarMapa(); pintarDraftModo(); pintarBots();
     });
   };
@@ -31911,6 +31912,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V18.3', f: '12-12-2026', n: [
+    'Jugar con bots: también se puede elegir Casual o Competitivo.',
+  ] },
   { v: 'V18.2', f: '12-12-2026', n: [
     'Salas: nuevo paso «Partida», Casual o Competitivo (el draft sigue siendo Libre o Con baneos).',
     'Competitivo: un equipo no puede repetir categoría (Daño, Tanque, Soporte, Control de zonas, Combate).',
