@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.3</title>
+<title>LOLA V18.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -128,6 +128,20 @@ input:focus { border-color: var(--oro0); }
 #lobby-list li { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; background: var(--perg2); border: 3px solid var(--tinta); font-weight: 600; font-size: 17px; color: var(--madera0); }
 #lobby-list li img { width: 51px; height: 45px; }
 #lobby-list li.empty { background: transparent; border-style: dashed; border-color: var(--perg0); color: var(--madera2); padding: 16px; font-weight: 400; }
+#lobby-list .rolbtn { order: 9; width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0; background: var(--madera1); border: 3px solid var(--tinta); box-shadow: inset 2px 2px 0 var(--madera2), inset -2px -2px 0 var(--madera0); color: var(--perg2); font: 16px var(--f-num); cursor: pointer; }
+#lobby-list .rolbtn img { width: 18px; height: 18px; image-rendering: pixelated; }
+#lobby-list .rolbtn img.sec { width: 12px; height: 12px; opacity: .85; }
+#lobby-list .rolbtn.falta { animation: rolLate 1s steps(2) infinite; }
+#lobby-list .rolbtn:disabled { cursor: default; opacity: 1; }
+@keyframes rolLate { 50% { background: var(--madera2); } }
+#rol-pick { position: fixed; inset: 0; z-index: 90; background: rgba(14,10,22,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#rol-pick .rp-caja { background: var(--perg1); border: 3px solid var(--tinta); box-shadow: 0 0 0 3px var(--madera1); padding: 12px; max-width: 520px; width: 100%; display: grid; gap: 8px; }
+#rol-pick .rp-t { font-weight: 700; color: var(--madera0); }
+#rol-pick .rp-f { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+#rol-pick .rp-o { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 13px; line-height: 1.1; min-height: 58px; }
+#rol-pick .rp-o img { width: 20px; height: 20px; image-rendering: pixelated; }
+#rol-pick .rp-o.on { outline: 3px solid var(--oro2, #ffd34d); }
+#rol-pick .rp-acc { display: flex; justify-content: flex-end; gap: 8px; }
 #lobby-list .tagc { margin-left: auto; font: 11px var(--f-num); color: var(--madera1); text-transform: uppercase; }
 #lobby-list .x { margin-left: 6px; border: 3px solid var(--tinta); background: var(--carm1); color: var(--perg2); font: 14px var(--f-num); cursor: pointer; padding: 2px 6px; }
 #lobby-host { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
@@ -1205,7 +1219,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.3</p>
+        <p class="sub version">LOLA V18.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -3203,6 +3217,21 @@ function reglaCompetitiva(acc, heroe, picksEq, bansEq) {
   if (!c) return null;
   if (acc === 'ban') return CAT_BAN_UNA.includes(c) && bansEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya baneó un ${NOM_CATEGORIA[c]}` : null;
   return picksEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya tiene ${NOM_CATEGORIA[c]}` : null;
+}
+// Seba (12-12): roles de la sala competitiva — cada jugador define rol principal y secundario
+const ROLES_CAT = ['dano', 'tanque', 'soporte', 'zona', 'combate'];
+// ¿Se le puede dar a cada jugador pendiente uno de sus roles, todos distintos y sin las categorías ya usadas?
+function hayAsignacionRoles(listas, usadas) {
+  const rec = (i, us) => i >= listas.length || listas[i].some(c => !us.has(c) && rec(i + 1, new Set([...us, c])));
+  return rec(0, new Set(usadas));
+}
+// Motivo por el que un jugador con roles no puede elegir ese héroe (o null). pendientes: roles de sus aliados que aún no eligen; usadas: categorías ya elegidas por su equipo
+function reglaRol(heroe, misRoles, pendientes, usadas) {
+  const c = CATEGORIAS[heroe];
+  if (!c || !misRoles) return null;
+  if (!misRoles.includes(c)) return `Solo puedes elegir ${misRoles.map(r => NOM_CATEGORIA[r]).join(' o ')}`;
+  if (!hayAsignacionRoles(pendientes, [...usadas, c])) return 'Ese rol lo necesita tu equipo';
+  return null;
 }
 
 // ===== matchups.js =====
@@ -11790,11 +11819,16 @@ class Game {
   // Seba (12-12): competitivo — héroes elegidos / baneados por un equipo, y los que todavía puede tomar
   picksEq(eq, sin) { return [...this.players.values()].filter(q => q.id !== sin && this.teamOf(q.id) === eq && q.build.heroe).map(q => q.build.heroe); }
   bansEq(eq) { return (this.bans || []).filter(b => b.eq === eq).map(b => b.heroe); }
-  libresPara(eq, acc) {
+  libresPara(eq, acc, id) {
     const l = this.heroesLibres();
     if (!this.competitivo) return l;
-    const ok = l.filter(k => !reglaCompetitiva(acc, k, this.picksEq(eq), this.bansEq(eq)));
+    const ok = l.filter(k => !reglaCompetitiva(acc, k, this.picksEq(eq), this.bansEq(eq)) && !(acc === 'pick' && id && this.motivoRol(id, k)));
     return ok.length ? ok : l;   // nunca trabar el draft
+  }
+  motivoRol(id, heroe) {   // Seba (12-12): en la sala competitiva cada jugador elige solo de sus 2 roles, sin dejar a un aliado sin rol
+    const R = this.rolesSala; if (!R || !R[id]) return null;
+    const eq = this.teamOf(id), al = [...this.players.values()].filter(q => q.id !== id && this.teamOf(q.id) === eq);
+    return reglaRol(heroe, R[id], al.filter(q => !q.build.heroe && R[q.id]).map(q => R[q.id]), al.filter(q => q.build.heroe).map(q => CATEGORIAS[q.build.heroe]).filter(Boolean));
   }
 
   // Draft con baneos: turno actual { eq: 'A'|'B', acc: 'ban'|'pick' } o null
@@ -11831,7 +11865,7 @@ class Game {
     const tr = this.turnoDraft();
     if (this.draft && (!tr || tr.acc !== 'pick' || this.teamOf(id) !== tr.eq)) return 'No es tu turno de elegir';
     if (!this.heroesLibres().includes(heroe)) return (this.bans || []).some(b => b.heroe === heroe) ? 'Ese héroe está baneado' : 'Ese héroe ya lo tomó otro jugador';
-    if (this.competitivo) { const eq = this.teamOf(id), m = reglaCompetitiva('pick', heroe, this.picksEq(eq, id), this.bansEq(eq)); if (m && this.libresPara(eq, 'pick').length < this.heroesLibres().length) return m; }   // Seba (12-12): no se repiten categorías
+    if (this.competitivo) { const eq = this.teamOf(id), m = reglaCompetitiva('pick', heroe, this.picksEq(eq, id), this.bansEq(eq)); if (m && this.libresPara(eq, 'pick').length < this.heroesLibres().length) return m; const r = this.motivoRol(id, heroe); if (r && this.libresPara(eq, 'pick', id).length < this.heroesLibres().length) return r; }   // Seba (12-12): no se repiten categorías y cada uno juega su rol
     p.build.heroe = heroe;
     if (skin && skin !== 'base' && (SKINS[heroe] || []).some(s => s.k === skin)) p.build.skin = skin; else delete p.build.skin;   // Seba (07-12): skins (solo se ven distinto; juegan igual)
     p.st = statsDe(p.build);
@@ -11850,14 +11884,12 @@ class Game {
     const hayHumano = candidatos.some(p => !p.bot && p.connected);
     this.draft.botT -= dt;
     if ((!hayHumano && this.draft.botT <= 0) || this.timer <= 0) {
-      const libres = this.libresPara(tr.eq, tr.acc);
+      const quien = tr.acc === 'pick' ? (candidatos.find(p => p.bot || !p.connected) || candidatos[0]) : null;
+      const libres = this.libresPara(tr.eq, tr.acc, quien && quien.id);
       if (!libres.length) { this.avanzarDraft(); return; }
       const k = libres[Math.floor(Math.random() * libres.length)];
       if (tr.acc === 'ban') this.ban(candidatos[0].id, k);
-      else {
-        const quien = candidatos.find(p => p.bot || !p.connected) || candidatos[0];
-        if (quien) this.pick(quien.id, k); else this.avanzarDraft();
-      }
+      else if (quien) this.pick(quien.id, k); else this.avanzarDraft();
     }
   }
 
@@ -11866,7 +11898,7 @@ class Game {
       this.updateDraftBan(dt);
       if (this.turnoDraft()) return;
       // Terminó el draft con baneos: si alguien quedó sin héroe (alguien salió), se le asigna uno libre
-      for (const p of this.players.values()) if (!p.build.heroe) { const l = this.libresPara(this.teamOf(p.id), 'pick'); if (l.length) { p.build.heroe = l[0]; p.st = statsDe(p.build); } }
+      for (const p of this.players.values()) if (!p.build.heroe) { const l = this.libresPara(this.teamOf(p.id), 'pick', p.id); if (l.length) { p.build.heroe = l[0]; p.st = statsDe(p.build); } }
       this.draft = null;
     }
     if (!this.draftPausa || this.draftListo) this.timer -= dt;   // la ficha detallada pausa el reloj (solo contra bots)
@@ -11876,7 +11908,7 @@ class Game {
     if (humanosListos || this.timer <= 0) {
       for (const p of this.players.values()) {
         if (p.build.heroe) continue;
-        const libres = this.libresPara(this.teamOf(p.id), 'pick');
+        const libres = this.libresPara(this.teamOf(p.id), 'pick', p.id);
         if (!libres.length) break;
         this.pick(p.id, libres[Math.floor(Math.random() * libres.length)]);
       }
@@ -19315,7 +19347,7 @@ class Game {
     this.metaDirty = false;
     return {
       t: 'm', phase: this.phase, round: this.round, hostId: this.hostId, timer: this.timer, modo: this.modo, mapa: this.mapa || null, pausa: !!this.pausa,
-      draft: this.draft ? { turnos: this.draft.turnos, paso: this.draft.paso } : null, bans: this.bans || [], listo: !!this.draftListo, comp: !!this.competitivo,
+      draft: this.draft ? { turnos: this.draft.turnos, paso: this.draft.paso } : null, bans: this.bans || [], listo: !!this.draftListo, comp: !!this.competitivo, roles: this.rolesSala || null,
       equipos: this.modo === 'equipos' ? this.equipos : null, marcador: this.marcador || null, killsMeta: this.killsMeta(), equipoGanador: this.equipoGanador || null,
       pve: this.modo === 'pve' && this.pve ? this.pveMeta() : null,
       players: [...this.players.values()].map(p => ({
@@ -30635,6 +30667,7 @@ function handleRemote(peerId, msg) {
     case 'ban': err = g.ban(peerId, msg.key); break;
     case 'subir': err = g.subir(peerId, msg.slot); break;
     case 'ready': g.setReady(peerId, msg.v); break;
+    case 'rol': err = ponerRol(peerId, msg.v); break;
   }
   if (err) S.host.sendTo(peerId, { t: 'err', text: err });
 }
@@ -30647,6 +30680,7 @@ function act(msg) {
   if (msg.t === 'ban') err = g.ban(S.myId, msg.key);
   if (msg.t === 'subir') err = g.subir(S.myId, msg.slot);
   if (msg.t === 'ready') g.setReady(S.myId, msg.v);
+  if (msg.t === 'rol') err = ponerRol(S.myId, msg.v);
   if (err) toast(err);
 }
 
@@ -30809,7 +30843,7 @@ function startEquipos(tam) {
   });
   S.phase = null;
   S.game.draftModo = S.draftModo;   // Seba (29-10): draft libre o con baneos
-  S.game.competitivo = S.compBots === 'comp';   // Seba (12-12): Casual o Competitivo (salas y Jugar con bots)
+  S.game.competitivo = S.compBots === 'comp'; S.game.rolesSala = null;   // Seba (12-12): Casual o Competitivo (salas y Jugar con bots)
   S.game.startEquipos(eq, S.mapaArena === 'volcan' || S.mapaArena === 'cumbre' ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
   startAuthority();
 }
@@ -30977,7 +31011,63 @@ function faltaParaEmpezar(m) {
   if (n < tam * 2) return `Faltan ${tam * 2 - n} jugador${tam * 2 - n > 1 ? 'es' : ''} o bots`;
   if (n > tam * 2) return `Sobran ${n - tam * 2} para ${sala.modo}`;
   if (a !== tam || b !== tam) return 'Equipos disparejos: toca a un jugador para cambiarlo de equipo';
+  if (sala.comp === 'comp') {   // Seba (12-12): en competitivo cada uno define sus roles y el equipo tiene que poder cubrir uno distinto por jugador
+    const roles = sala.roles || {}, sin = m.players.find(p => !p.bot && !(roles[p.id] && roles[p.id].length === 2));
+    if (sin) return `Falta que ${sin.id === S.myId ? 'elijas tus roles' : sin.name + ' elija sus roles'}`;
+    for (const eq of ['A', 'B']) {
+      const l = m.players.filter(p => sala.equipos[p.id] === eq).map(p => roles[p.id] || ROLES_CAT);
+      if (!hayAsignacionRoles(l, [])) return `Equipo ${eq === 'A' ? 'Azul' : 'Rojo'}: faltan roles distintos`;
+    }
+  }
   return null;
+}
+// Seba (12-12): rol principal y secundario de un jugador en la sala competitiva (lo guarda el anfitrión)
+function ponerRol(id, v) {
+  const g = S.game;
+  if (!g || !g.sala || g.phase !== 'lobby') return null;
+  if (!Array.isArray(v) || v.length !== 2 || v[0] === v[1] || !v.every(r => ROLES_CAT.includes(r))) return 'Elige un rol principal y uno secundario distintos';
+  g.sala.roles = { ...(g.sala.roles || {}), [id]: [v[0], v[1]] };
+  g.metaDirty = true;
+  return null;
+}
+// Los bots completan los roles que les faltan a sus equipos (solo el anfitrión)
+function rolesBots() {
+  const g = S.game, sala = g && g.sala;
+  if (!sala || sala.comp !== 'comp') return;
+  const roles = { ...(sala.roles || {}) }; let cambio = false;
+  for (const eq of ['A', 'B']) {
+    const js = [...g.players.values()].filter(p => sala.equipos[p.id] === eq), bots = js.filter(p => p.bot);
+    if (!bots.length) continue;
+    const ok = hayAsignacionRoles(js.map(p => roles[p.id] || ROLES_CAT), []) && bots.every(b => roles[b.id]);
+    if (ok) continue;
+    const cub = new Set(js.filter(p => !p.bot).flatMap(p => roles[p.id] ? [roles[p.id][0]] : []));
+    const libres = ROLES_CAT.filter(r => !cub.has(r));
+    bots.forEach((b, i) => { const r1 = libres[i % libres.length] || ROLES_CAT[i % 5], r2 = libres[(i + 1) % libres.length] !== r1 ? libres[(i + 1) % libres.length] : ROLES_CAT.find(r => r !== r1); roles[b.id] = [r1, r2]; });
+    cambio = true;
+  }
+  if (cambio) { sala.roles = roles; g.metaDirty = true; }
+}
+const ICONOS_ROL = {   // íconos de los roles (se dibujan una vez y quedan como imagen)
+  dano:    ['......4', '.....43', '....43.', '.O.43..', '..O3...', '.wO.O..', 'w......'],
+  tanque:  ['.kkkkk.', 'k33433k', 'k34443k', 'k33433k', '.k343k.', '..k3k..', '...k...'],
+  soporte: ['..kkk..', '..kGk..', 'kkkGkkk', 'kGGGGGk', 'kkkGkkk', '..kGk..', '..kkk..'],
+  zona:    ['..kkk..', '.kJJJk.', 'kJkkkJk', 'kJkukJk', 'kJkkkJk', '.kJJJk.', '..kkk..'],
+  combate: ['3.....3', '.3...3.', '..3.3..', '...3...', '..O.O..', '.w...w.', 'w.....w'],
+};
+const _iconoRol = {};
+function iconoRol(r) { return _iconoRol[r] || (_iconoRol[r] = aURL(spriteSimple(ICONOS_ROL[r]), 2)); }
+function abrirRoles(actual) {   // selector de rol principal y secundario
+  let v = actual ? [...actual] : [null, null];
+  let caja = $('rol-pick');
+  if (!caja) { caja = document.createElement('div'); caja.id = 'rol-pick'; document.body.appendChild(caja); }
+  const pinta = () => {
+    const fila = (i, t) => `<div class="rp-t">${t}</div><div class="rp-f">` + ROLES_CAT.map(r => `<button class="btn rp-o${v[i] === r ? ' on' : ''}" data-i="${i}" data-r="${r}"${i === 1 && v[0] === r ? ' disabled' : ''}><img alt="" src="${iconoRol(r)}">${NOM_CATEGORIA[r]}</button>`).join('') + '</div>';
+    caja.innerHTML = `<div class="rp-caja">${fila(0, 'Rol principal')}${fila(1, 'Rol secundario')}<div class="rp-acc"><button class="btn rp-x">Cancelar</button><button class="btn rp-ok gold"${v[0] && v[1] ? '' : ' disabled'}>Listo</button></div></div>`;
+    caja.querySelectorAll('.rp-o').forEach(b => { b.onclick = () => { const i = +b.dataset.i; v[i] = b.dataset.r; if (i === 0 && v[1] === v[0]) v[1] = null; pinta(); }; });
+    caja.querySelector('.rp-x').onclick = () => caja.remove();
+    caja.querySelector('.rp-ok').onclick = () => { act({ t: 'rol', v }); caja.remove(); };
+  };
+  pinta();
 }
 
 function renderLobby() {
@@ -31003,6 +31093,15 @@ function renderLobby() {
       li.title = 'Cambiar de equipo';
       li.onclick = () => { S.game.sala.equipos[p.id] = eq === 'A' ? 'B' : 'A'; S.game.metaDirty = true; };
     }
+    if (sala.comp === 'comp' && conEquipos) {   // Seba (12-12): botón café de roles a la derecha del nombre
+      const r = (sala.roles || {})[p.id], b = document.createElement('button');
+      b.className = 'rolbtn' + (r ? '' : ' falta');
+      b.innerHTML = r ? `<img alt="" src="${iconoRol(r[0])}"><img class="sec" alt="" src="${iconoRol(r[1])}">` : '?';
+      b.title = r ? `Roles: ${NOM_CATEGORIA[r[0]]} y ${NOM_CATEGORIA[r[1]]}` : 'Elegir roles';
+      b.disabled = p.id !== S.myId;
+      b.onclick = (e) => { e.stopPropagation(); abrirRoles(r); };
+      li.appendChild(b);
+    }
     if (isAuth() && p.bot) {
       const x = document.createElement('button');
       x.className = 'x'; x.textContent = 'X'; x.title = 'Quitar bot';
@@ -31023,6 +31122,7 @@ function renderLobby() {
   $('lobby-host').classList.toggle('hidden', !isAuth());
   $('lobby-wait').classList.toggle('hidden', isAuth());
   $('b-addbot').disabled = m.players.length >= CONFIG.MAX_JUGADORES;
+  if (isAuth()) rolesBots();
   const falta = faltaParaEmpezar(m);
   $('b-start').disabled = !!falta;
   $('b-start').textContent = falta || 'Empezar partida';
@@ -31037,6 +31137,7 @@ function empezarSala() {
   if (g.sala.modo === 'entreno') { g.modo = 'entreno'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
+  g.rolesSala = g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
   if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, g.sala.mapa === 'volcan' || g.sala.mapa === 'cumbre' ? g.sala.mapa : null); }
 }
 
@@ -31289,9 +31390,13 @@ function textoAtaque(h) {
 function motivoCompetitivo(k, acc) {   // Seba (12-12): por qué mi equipo no puede tomar/banear este héroe en competitivo (o null)
   if (!S.meta || !S.meta.comp || !S.meta.equipos) return null;
   const eq = S.meta.equipos[S.myId];
-  const picks = S.meta.players.filter(p => p.id !== S.myId && S.meta.equipos[p.id] === eq && p.build.heroe).map(p => p.build.heroe);
+  const al = S.meta.players.filter(p => p.id !== S.myId && S.meta.equipos[p.id] === eq);
+  const picks = al.filter(p => p.build.heroe).map(p => p.build.heroe);
   const bans = (S.meta.bans || []).filter(b => b.eq === eq).map(b => b.heroe);
-  return reglaCompetitiva(acc, k, picks, bans);
+  const m = reglaCompetitiva(acc, k, picks, bans);
+  if (m || acc !== 'pick' || !S.meta.roles || !S.meta.roles[S.myId]) return m;
+  const R = S.meta.roles;
+  return reglaRol(k, R[S.myId], al.filter(p => !p.build.heroe && R[p.id]).map(p => R[p.id]), picks.map(h => CATEGORIAS[h]).filter(Boolean));
 }
 function accionDraft(h) {
   const me = S.metaById.get(S.myId), EB = estadoBan();
@@ -31912,6 +32017,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V18.4', f: '12-12-2026', n: [
+    'Salas en Competitivo: cada jugador elige su rol principal y secundario (botón al lado de su nombre). La partida empieza cuando el equipo tiene roles distintos suficientes.',
+    'Draft competitivo en salas: cada jugador solo puede elegir héroes de sus 2 roles, sin repetir categoría con su equipo.',
+  ] },
   { v: 'V18.3', f: '12-12-2026', n: [
     'Jugar con bots: también se puede elegir Casual o Competitivo.',
   ] },
