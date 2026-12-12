@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.1</title>
+<title>LOLA V18.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -859,6 +859,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .ro-h.ver { border-color: var(--oro2); outline: 2px solid var(--oro2); outline-offset: -6px; }
 .ro-h.tomado img, .ro-h.mio img { opacity: .55; }
 .ro-h.baneado img { filter: grayscale(1) brightness(.5); }
+.ro-h.bloq img { filter: grayscale(.85) brightness(.7); opacity: .6; }   /* Seba (12-12): competitivo, categoría ya cubierta */
 .ro-m { position: absolute; left: 2px; right: 2px; top: 22px; font: 8px var(--f-num); font-style: normal; text-align: center; padding: 1px 0; background: var(--tinta); color: var(--perg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ro-m.az { color: var(--acero2); } .ro-m.ro { color: var(--carm2); } .ro-m.ban { color: var(--carm2); }
 .ro-h.mio .ro-m { color: var(--oro2); }
@@ -1204,7 +1205,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.1</p>
+        <p class="sub version">LOLA V18.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -3191,6 +3192,18 @@ HABILIDADES.muroNymora.trazo = 4;     // segundos para dibujarlo
 { const M = HABILIDADES.muroNymora;
   M.desc = () => `Durante ${fmtN(M.trazo)} s dejas un muro detrás de ti a medida que caminas, hasta que se te acaba la tinta (un largo de distancia ${DIST(M.largo * M.tinta)}; vuelve a apretar para terminarlo antes). El muro dura ${fmtN(M.dur)} s: nadie lo cruza, ni aliados ni enemigos, y frena todos los proyectiles y habilidades, incluso los de ultis; nada daña ni cura a través de él (salvo las áreas que lo tocan).`; }
 HABILIDADES.unionNymora.hps = 35;   // Nymora (Seba 01-12, V12.8): la Unión cura 35 por segundo al aliado (el daño a enemigos sigue en 20)
+
+// Seba (11-12): categorías de los héroes (las usa el modo competitivo de las salas)
+const CATEGORIAS = { lire: 'dano', maidas: 'dano', rasho: 'dano', xerxius: 'dano', argus: 'dano', miller: 'dano', lei: 'dano', biteroi: 'dano', takichi: 'dano', fatum: 'dano', shai: 'dano', kiro: 'dano', smok: 'dano', hamsa: 'dano', azka: 'dano', beast: 'tanque', trelgon: 'tanque', golagore: 'tanque', arkion: 'tanque', ton: 'tanque', monh: 'soporte', om: 'soporte', legios: 'soporte', maya: 'soporte', pippin: 'soporte', nymora: 'soporte', jurgen: 'zona', aldor: 'zona', gaia: 'zona', nigromante: 'zona', aracnida: 'zona', bipper: 'zona', juice: 'zona', eliza: 'zona', zeal: 'zona', aethar: 'zona', vario: 'zona', bambaa: 'zona', zinro: 'zona', ora: 'zona', rin: 'combate', kaio: 'combate', ash: 'combate', driiar: 'combate', kazaro: 'combate', vatrius: 'combate', ann: 'combate', zeek: 'combate', ikik: 'combate', hazak: 'combate', tenebris: 'combate', ronin: 'combate', reuk: 'combate' };
+const NOM_CATEGORIA = { dano: 'Daño', tanque: 'Tanque', soporte: 'Soporte', zona: 'Control de zonas', combate: 'Combate' };
+const CAT_BAN_UNA = ['tanque', 'soporte'];   // Seba (12-12): las categorías más chicas; en competitivo cada equipo banea como máximo 1 de cada una
+// Seba (12-12): reglas del competitivo. picksEq / bansEq: héroes ya elegidos / baneados por ese equipo. Devuelve el motivo si no se puede (o null).
+function reglaCompetitiva(acc, heroe, picksEq, bansEq) {
+  const c = CATEGORIAS[heroe];
+  if (!c) return null;
+  if (acc === 'ban') return CAT_BAN_UNA.includes(c) && bansEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya baneó un ${NOM_CATEGORIA[c]}` : null;
+  return picksEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya tiene ${NOM_CATEGORIA[c]}` : null;
+}
 
 // ===== matchups.js =====
 // Generado por tools/matchups.js (2026-12-04): % de duelos 1v1 que gana la fila contra la columna.
@@ -11774,6 +11787,16 @@ class Game {
     return Object.keys(HEROES).filter(k => !tomados.has(k));
   }
 
+  // Seba (12-12): competitivo — héroes elegidos / baneados por un equipo, y los que todavía puede tomar
+  picksEq(eq, sin) { return [...this.players.values()].filter(q => q.id !== sin && this.teamOf(q.id) === eq && q.build.heroe).map(q => q.build.heroe); }
+  bansEq(eq) { return (this.bans || []).filter(b => b.eq === eq).map(b => b.heroe); }
+  libresPara(eq, acc) {
+    const l = this.heroesLibres();
+    if (!this.competitivo) return l;
+    const ok = l.filter(k => !reglaCompetitiva(acc, k, this.picksEq(eq), this.bansEq(eq)));
+    return ok.length ? ok : l;   // nunca trabar el draft
+  }
+
   // Draft con baneos: turno actual { eq: 'A'|'B', acc: 'ban'|'pick' } o null
   turnoDraft() {
     const d = this.draft;
@@ -11793,6 +11816,7 @@ class Game {
     if (!p || this.phase !== 'draft' || !tr) return 'No hay baneos ahora';
     if (tr.acc !== 'ban' || this.teamOf(id) !== tr.eq) return 'No es tu turno de banear';
     if (!HEROES[heroe] || !this.heroesLibres().includes(heroe)) return 'Ese héroe no se puede banear';
+    if (this.competitivo) { const m = reglaCompetitiva('ban', heroe, this.picksEq(tr.eq), this.bansEq(tr.eq)); if (m && this.libresPara(tr.eq, 'ban').length < this.heroesLibres().length) return m; }   // Seba (12-12)
     this.bans.push({ heroe, eq: tr.eq });
     this.emit({ k: 'anuncio', s: `${tr.eq === 'A' ? 'AZUL' : 'ROJO'} BANEA A ${HEROES[heroe].nombre.toUpperCase()}`, chico: true });
     this.avanzarDraft();
@@ -11807,6 +11831,7 @@ class Game {
     const tr = this.turnoDraft();
     if (this.draft && (!tr || tr.acc !== 'pick' || this.teamOf(id) !== tr.eq)) return 'No es tu turno de elegir';
     if (!this.heroesLibres().includes(heroe)) return (this.bans || []).some(b => b.heroe === heroe) ? 'Ese héroe está baneado' : 'Ese héroe ya lo tomó otro jugador';
+    if (this.competitivo) { const eq = this.teamOf(id), m = reglaCompetitiva('pick', heroe, this.picksEq(eq, id), this.bansEq(eq)); if (m && this.libresPara(eq, 'pick').length < this.heroesLibres().length) return m; }   // Seba (12-12): no se repiten categorías
     p.build.heroe = heroe;
     if (skin && skin !== 'base' && (SKINS[heroe] || []).some(s => s.k === skin)) p.build.skin = skin; else delete p.build.skin;   // Seba (07-12): skins (solo se ven distinto; juegan igual)
     p.st = statsDe(p.build);
@@ -11825,7 +11850,7 @@ class Game {
     const hayHumano = candidatos.some(p => !p.bot && p.connected);
     this.draft.botT -= dt;
     if ((!hayHumano && this.draft.botT <= 0) || this.timer <= 0) {
-      const libres = this.heroesLibres();
+      const libres = this.libresPara(tr.eq, tr.acc);
       if (!libres.length) { this.avanzarDraft(); return; }
       const k = libres[Math.floor(Math.random() * libres.length)];
       if (tr.acc === 'ban') this.ban(candidatos[0].id, k);
@@ -11841,7 +11866,7 @@ class Game {
       this.updateDraftBan(dt);
       if (this.turnoDraft()) return;
       // Terminó el draft con baneos: si alguien quedó sin héroe (alguien salió), se le asigna uno libre
-      for (const p of this.players.values()) if (!p.build.heroe) { const l = this.heroesLibres(); if (l.length) { p.build.heroe = l[0]; p.st = statsDe(p.build); } }
+      for (const p of this.players.values()) if (!p.build.heroe) { const l = this.libresPara(this.teamOf(p.id), 'pick'); if (l.length) { p.build.heroe = l[0]; p.st = statsDe(p.build); } }
       this.draft = null;
     }
     if (!this.draftPausa || this.draftListo) this.timer -= dt;   // la ficha detallada pausa el reloj (solo contra bots)
@@ -11851,7 +11876,7 @@ class Game {
     if (humanosListos || this.timer <= 0) {
       for (const p of this.players.values()) {
         if (p.build.heroe) continue;
-        const libres = this.heroesLibres();
+        const libres = this.libresPara(this.teamOf(p.id), 'pick');
         if (!libres.length) break;
         this.pick(p.id, libres[Math.floor(Math.random() * libres.length)]);
       }
@@ -19290,7 +19315,7 @@ class Game {
     this.metaDirty = false;
     return {
       t: 'm', phase: this.phase, round: this.round, hostId: this.hostId, timer: this.timer, modo: this.modo, mapa: this.mapa || null, pausa: !!this.pausa,
-      draft: this.draft ? { turnos: this.draft.turnos, paso: this.draft.paso } : null, bans: this.bans || [], listo: !!this.draftListo,
+      draft: this.draft ? { turnos: this.draft.turnos, paso: this.draft.paso } : null, bans: this.bans || [], listo: !!this.draftListo, comp: !!this.competitivo,
       equipos: this.modo === 'equipos' ? this.equipos : null, marcador: this.marcador || null, killsMeta: this.killsMeta(), equipoGanador: this.equipoGanador || null,
       pve: this.modo === 'pve' && this.pve ? this.pveMeta() : null,
       players: [...this.players.values()].map(p => ({
@@ -30784,6 +30809,7 @@ function startEquipos(tam) {
   });
   S.phase = null;
   S.game.draftModo = S.draftModo;   // Seba (29-10): draft libre o con baneos
+  S.game.competitivo = false;   // Seba (12-12): el competitivo es solo de las salas
   S.game.startEquipos(eq, S.mapaArena === 'volcan' || S.mapaArena === 'cumbre' ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
   startAuthority();
 }
@@ -30915,7 +30941,7 @@ function normalizarSel(st, juego) {
   if (!J.mapas.includes(mapa)) mapa = J.mapas[0];
   if (!J.equipos.includes(modo)) modo = juego === 'bandera' ? '3v3' : '2v2';
   if (modo === 'ffa' && mapa !== 'claro') modo = '2v2';   // todos contra todos se juega en el Claro
-  return { modo, mapa, draft: draft || 'libre' };
+  return { modo, mapa, draft: draft || 'libre', ...(st.comp !== undefined ? { comp: st.comp } : {}) };
 }
 function pintarSelector(cont, st, editable, conArena, cambiar) {
   const juego = juegoDe(st), J = JUEGOS[juego];
@@ -30926,6 +30952,7 @@ function pintarSelector(cont, st, editable, conArena, cambiar) {
     html += paso(2, 'Mapa', J.mapas.map(m => op('mapa', m === st.mapa, `<span class="mm" data-m="${m}"></span>${NOMBRE_MAPA[m]}`, 'm:' + m)).join(''));
     html += paso(3, 'Equipos', J.equipos.map(e => op('chico', e === st.modo, e === 'ffa' ? 'Todos' : e, 'e:' + e, e === 'ffa' && st.mapa !== 'claro')).join(''));
     if (st.modo !== 'ffa') html += paso(4, 'Draft', op('chico', st.draft !== 'ban', 'Libre', 'd:libre') + op('chico', st.draft === 'ban', 'Con baneos', 'd:ban'));
+    if (st.modo !== 'ffa' && st.comp !== undefined) html += paso(5, 'Partida', op('chico', st.comp !== 'comp', 'Casual', 'c:casual') + op('chico', st.comp === 'comp', 'Competitivo', 'c:comp'));   // Seba (12-12): solo en las salas
   }
   cont.innerHTML = html;
   cont.querySelectorAll('.mm').forEach(sp => sp.replaceWith(miniatura(sp.dataset.m)));
@@ -30936,6 +30963,7 @@ function pintarSelector(cont, st, editable, conArena, cambiar) {
     if (k === 'm') n = normalizarSel({ ...n, mapa: v }, juegoDe({ ...n, mapa: v }));
     if (k === 'e') n.modo = v;
     if (k === 'd') n.draft = v;
+    if (k === 'c') n.comp = v;
     cambiar(n);
   }; });
 }
@@ -30984,12 +31012,12 @@ function renderLobby() {
     ul.appendChild(li);
   }
   // Seba (05-12): desplegables (solo el anfitrión los cambia)
-  const clave = [sala.modo, sala.mapa, sala.draft, isAuth()].join();
+  const clave = [sala.modo, sala.mapa, sala.draft, sala.comp, isAuth()].join();
   if ($('sel-sala').dataset.k !== clave) {   // se repinta solo si cambió algo
     $('sel-sala').dataset.k = clave;
-    pintarSelector($('sel-sala'), { modo: sala.modo, mapa: sala.mapa || 'claro', draft: sala.draft || 'libre' }, isAuth(), true, (n) => {
+    pintarSelector($('sel-sala'), { modo: sala.modo, mapa: sala.mapa || 'claro', draft: sala.draft || 'libre', comp: sala.comp || 'casual' }, isAuth(), true, (n) => {
       if (!isAuth() || !S.game.sala) return;
-      S.game.sala.modo = n.modo; S.game.sala.mapa = n.mapa; S.game.sala.draft = n.draft; S.game.metaDirty = true;
+      S.game.sala.modo = n.modo; S.game.sala.mapa = n.mapa; S.game.sala.draft = n.draft; S.game.sala.comp = n.comp || 'casual'; S.game.metaDirty = true;
     });
   }
   $('lobby-host').classList.toggle('hidden', !isAuth());
@@ -31008,7 +31036,8 @@ function empezarSala() {
   if (falta) { toast(falta); return; }
   if (g.sala.modo === 'entreno') { g.modo = 'entreno'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
-  else { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, g.sala.mapa === 'volcan' || g.sala.mapa === 'cumbre' ? g.sala.mapa : null); }
+  g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
+  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, g.sala.mapa === 'volcan' || g.sala.mapa === 'cumbre' ? g.sala.mapa : null); }
 }
 
 async function share() {
@@ -31180,7 +31209,7 @@ function renderDraft() {
     const hs = Object.keys(HEROES).filter(k => HEROES[k].casa === ck);
     return `<div class="ro-casa ${ck}" style="--n:${hs.length}"><div class="ro-t"><img alt="" src="${imgIcono(c.glifo, c.fondo, 2)}">${esc(c.nombre)}</div><div class="ro-fila">` + hs.map(k => {
       const d = duenos.get(k), bn = baneados.get(k);
-      const cls = (k === S.verDraft ? ' ver' : '') + (d ? (d.id === S.myId ? ' mio' : ' tomado') : bn ? ' baneado' : '');
+      const cls = (k === S.verDraft ? ' ver' : '') + (d ? (d.id === S.myId ? ' mio' : ' tomado') : bn ? ' baneado' : '') + (!d && !bn && ac0(k).off && motivoCompetitivo(k, ac0(k).ban ? 'ban' : 'pick') ? ' bloq' : '');
       const marca = d ? `<i class="ro-m ${eqs ? (eqs[d.id] === 'A' ? 'az' : 'ro') : ''}">${d.id === S.myId ? 'TÚ' : esc(d.name.slice(0, 6))}</i>` : '';
       return `<button class="ro-h${cls}" data-h="${k}" title="${esc(HEROES[k].nombre)}" aria-label="${esc(HEROES[k].nombre)}" aria-pressed="${k === S.verDraft}"><img alt="" src="${retratoHeroe(k, d ? d.colorIdx : me.colorIdx, 2)}">${marca}</button>`;   // V9.8: solo el retrato
     }).join('') + '</div></div>';
@@ -31257,8 +31286,19 @@ function textoAtaque(h) {
 }
 
 // Botón de la carta / ficha: banear, elegir o esperar el turno
+function motivoCompetitivo(k, acc) {   // Seba (12-12): por qué mi equipo no puede tomar/banear este héroe en competitivo (o null)
+  if (!S.meta || !S.meta.comp || !S.meta.equipos) return null;
+  const eq = S.meta.equipos[S.myId];
+  const picks = S.meta.players.filter(p => p.id !== S.myId && S.meta.equipos[p.id] === eq && p.build.heroe).map(p => p.build.heroe);
+  const bans = (S.meta.bans || []).filter(b => b.eq === eq).map(b => b.heroe);
+  return reglaCompetitiva(acc, k, picks, bans);
+}
 function accionDraft(h) {
   const me = S.metaById.get(S.myId), EB = estadoBan();
+  const k = Object.keys(HEROES).find(x => HEROES[x] === h), mc = (acc) => k ? motivoCompetitivo(k, acc) : null;
+  if (!EB) { const m = mc('pick'); if (m && !(me && me.build.heroe)) return { ban: false, texto: m, off: true }; }
+  else if (EB.puedoBanear) { const m = mc('ban'); if (m) return { ban: true, texto: m, off: true }; }
+  else if (EB.puedoElegir) { const m = mc('pick'); if (m) return { ban: false, texto: m, off: true }; }
   if (!EB) return { ban: false, texto: `Elegir ${h.nombre}`, off: !!(me && me.build.heroe) };
   if (EB.puedoBanear) return { ban: true, texto: `Banear ${h.nombre}`, off: false };
   if (EB.puedoElegir) return { ban: false, texto: `Elegir ${h.nombre}`, off: false };
@@ -31332,7 +31372,7 @@ function fichaHtml(k, colorIdx = 0, conId = true, skin) {
       <p class="fi-nota">% de duelos que gana, medido con bots (${MATCHUPS_INFO.duelos} por pareja). Es una guía: un jugador que apunta bien cambia los números.</p>` : '';
   // Seba (05-11): dos columnas (en el celular apaisado se ven lado a lado: datos a la izquierda, habilidades a la derecha)
   return `<div class="fi-cols"><div class="fi-izq"><div class="fi-top"><img alt="" src="${retratoHeroe(k, colorIdx, 4, skin)}">
-      <div><h3 ${conId ? 'id="fi-nombre"' : ''}>${esc(h.nombre)}</h3><div class="hr">${esc(h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<p class="fi-desc">${esc(h.desc)}</p>` : ''}</div></div>
+      <div><h3 ${conId ? 'id="fi-nombre"' : ''}>${esc(h.nombre)}</h3><div class="hr">${CATEGORIAS[k] ? esc(NOM_CATEGORIA[CATEGORIAS[k]]) + ' · ' : ''}${esc(h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<p class="fi-desc">${esc(h.desc)}</p>` : ''}</div></div>
     <div class="heroe fi-stats">${statsHtml(h)}</div>
     <div class="fi-sec">Ataque básico</div><p class="fi-at">${esc(textoAtaque(h))}</p>
     <div class="fi-sec">Pasiva</div>
@@ -31871,6 +31911,12 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V18.2', f: '12-12-2026', n: [
+    'Salas: nuevo paso «Partida», Casual o Competitivo (el draft sigue siendo Libre o Con baneos).',
+    'Competitivo: un equipo no puede repetir categoría (Daño, Tanque, Soporte, Control de zonas, Combate).',
+    'Competitivo con baneos: cada equipo puede banear como máximo 1 Tanque y 1 Soporte.',
+    'La ficha de cada héroe muestra su categoría.',
+  ] },
   { v: 'V18.1', f: '12-12-2026', n: [
     'Kazaro · Arena de la estepa: el enemigo que muere encerrado ya no reaparece dentro de la arena.',
     'Captura la bandera: el medidor ya no muestra 100% antes de ganar; al llegar al 100% el equipo gana de inmediato.',
@@ -32545,7 +32591,7 @@ const TXT_EN = {
   'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',
   'Modo de juego': 'Game mode', 'Mapa': 'Map', 'Equipos': 'Teams', 'Draft': 'Draft', 'Duelo': 'Duel', 'Captura la bandera': 'Capture the flag',
-  'Claro': 'Glade', 'Volcán': 'Volcano', 'Cumbre': 'Summit', 'Libre': 'Free', 'Con baneos': 'With bans', 'Draft: libre': 'Draft: free', 'Mapa: Claro': 'Map: Glade',
+  'Claro': 'Glade', 'Volcán': 'Volcano', 'Cumbre': 'Summit', 'Libre': 'Free', 'Con baneos': 'With bans', 'Casual': 'Casual', 'Competitivo': 'Ranked', 'Partida': 'Match', 'Draft: libre': 'Draft: free', 'Mapa: Claro': 'Map: Glade',
   'Crear sala': 'Create room', 'Unirse': 'Join', 'Código de sala': 'Room code', 'Tu nombre': 'Your name', 'Compartir enlace': 'Share link', 'Conectando…': 'Connecting…',
   'Esperando al anfitrión': 'Waiting for the host', 'Empezar partida': 'Start match', '+ Agregar bot': '+ Add bot', 'CÓDIGO': 'CODE', 'Anfitrión': 'Host', 'Bot': 'Bot',
   'Elige tu héroe': 'Choose your hero', 'Elegir': 'Pick', 'Matchups': 'Matchups', 'Sin elegir': 'Not picked', 'Skins': 'Skins', 'Cerrar': 'Close', 'Bloqueada': 'Locked',
