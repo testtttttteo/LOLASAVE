@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.0</title>
+<title>LOLA V18.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1204,7 +1204,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.0</p>
+        <p class="sub version">LOLA V18.1</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -9948,24 +9948,24 @@ const HAMSA_GRANDE = [   // Seba (05-12): al caminar solo se levanta un pie 1 px
 const HAMSA_MANO = [16, 15], HAMSA_HOMBRO = [13, 12], HAMSA_CUELLO = [3, 10], HAMSA_OJO = [10, 7];
 function hamsaGrande(frame) { return grandeDe('hm' + frame, 20, 26, HAMSA_GRANDE[frame]); }
 // Seba (04-12): Reuk, el espadachín errante (Errantes) — pelo negro revuelto, bufanda roja, kimono gris oscuro con mangas blancas rotas, vendas, sandalias. 20×26; la espada enorme y la cola de la bufanda se dibujan aparte
-const REUK_GRANDE = [   // Seba (06-12): al caminar solo se levanta un pie 1 px (antes los pies se corrían a los lados y el sprite parpadeaba)
+const REUK_GRANDE = [   // Seba (12-12): pañuelo claro (gris plata). Seba (10-12): pelo con mechones plateados para diferenciarlo de Ronin. Seba (06-12): al caminar solo se levanta un pie 1 px (antes los pies se corrían a los lados y el sprite parpadeaba)
   [
     '.......kk..k........',
-    '.....kk1kkk1k.k.....',
-    '....k1nn1nnnk1k.....',
-    '...k1nnnnn1nnnk.....',
-    '..k1nnnn1nnnnnnk....',
-    '.k1nn1nnnnnPnn1k....',
+    '.....kk4kkk4k.k.....',
+    '....k4nn4nnnk4k.....',
+    '...k4nnnnn4nnnk.....',
+    '..k3nnnn3nnnnnnk....',
+    '.k3nn3nnnnnPnn3k....',
     '..knnnnnnkkPnnk.....',
     '...knnnnnpqkPk......',
     '...knnnnppPmPk......',
-    '....knRkkpppk.......',
-    '...kRRRRRRkk........',
-    '..kRrRRRRRRRk.......',
-    '.kRRkq21R2qRRRk.....',
-    '.kRkqq121k12qRRk....',
-    '.kRkqP1121k21qkqk...',
-    '.kRkPPk22O22kkPPk...',
+    '....kn4kkpppk.......',
+    '...k444444kk........',
+    '..k434444444k.......',
+    '.k44kq2142q444k.....',
+    '.k4kqq121k12q44k....',
+    '.k4kqP1121k21qkqk...',
+    '.k4kPPk22O22kkPPk...',
     '..kkppkwOyOwk.kppk..',
     '...kqqk11211k..kk...',
     '....kk1n121n1k......',
@@ -9979,21 +9979,21 @@ const REUK_GRANDE = [   // Seba (06-12): al caminar solo se levanta un pie 1 px 
   ],
   [
     '.......kk..k........',
-    '.....kk1kkk1k.k.....',
-    '....k1nn1nnnk1k.....',
-    '...k1nnnnn1nnnk.....',
-    '..k1nnnn1nnnnnnk....',
-    '.k1nn1nnnnnPnn1k....',
+    '.....kk4kkk4k.k.....',
+    '....k4nn4nnnk4k.....',
+    '...k4nnnnn4nnnk.....',
+    '..k3nnnn3nnnnnnk....',
+    '.k3nn3nnnnnPnn3k....',
     '..knnnnnnkkPnnk.....',
     '...knnnnnpqkPk......',
     '...knnnnppPmPk......',
-    '....knRkkpppk.......',
-    '...kRRRRRRkk........',
-    '..kRrRRRRRRRk.......',
-    '.kRRkq21R2qRRRk.....',
-    '.kRkqq121k12qRRk....',
-    '.kRkqP1121k21qkqk...',
-    '.kRkPPk22O22kkPPk...',
+    '....kn4kkpppk.......',
+    '...k444444kk........',
+    '..k434444444k.......',
+    '.k44kq2142q444k.....',
+    '.k4kqq121k12q44k....',
+    '.k4kqP1121k21qkqk...',
+    '.k4kPPk22O22kkPPk...',
     '..kkppkwOyOwk.kppk..',
     '...kqqk11211k..kk...',
     '....kk1n121n1k......',
@@ -10007,21 +10007,21 @@ const REUK_GRANDE = [   // Seba (06-12): al caminar solo se levanta un pie 1 px 
   ],
   [
     '.......kk..k........',
-    '.....kk1kkk1k.k.....',
-    '....k1nn1nnnk1k.....',
-    '...k1nnnnn1nnnk.....',
-    '..k1nnnn1nnnnnnk....',
-    '.k1nn1nnnnnPnn1k....',
+    '.....kk4kkk4k.k.....',
+    '....k4nn4nnnk4k.....',
+    '...k4nnnnn4nnnk.....',
+    '..k3nnnn3nnnnnnk....',
+    '.k3nn3nnnnnPnn3k....',
     '..knnnnnnkkPnnk.....',
     '...knnnnnpqkPk......',
     '...knnnnppPmPk......',
-    '....knRkkpppk.......',
-    '...kRRRRRRkk........',
-    '..kRrRRRRRRRk.......',
-    '.kRRkq21R2qRRRk.....',
-    '.kRkqq121k12qRRk....',
-    '.kRkqP1121k21qkqk...',
-    '.kRkPPk22O22kkPPk...',
+    '....kn4kkpppk.......',
+    '...k444444kk........',
+    '..k434444444k.......',
+    '.k44kq2142q444k.....',
+    '.k4kqq121k12q44k....',
+    '.k4kqP1121k21qkqk...',
+    '.k4kPPk22O22kkPPk...',
     '..kkppkwOyOwk.kppk..',
     '...kqqk11211k..kk...',
     '....kk1n121n1k......',
@@ -17843,7 +17843,8 @@ class Game {
       const mult = 1 + u.n.extra * Math.max(0, heroesDentro - 1);
       u.mult = mult;
       for (const q of this.players.values()) {
-        if (!q.alive || this.teamOf(q.id) === this.teamOf(u.owner)) continue;
+        if (!q.alive) { u.dentro.delete(q.id); continue; }   // Seba (12-12): el que muere deja de estar encerrado; al reaparecer no vuelve a la arena
+        if (this.teamOf(q.id) === this.teamOf(u.owner)) continue;
         if (q.fx && (q.fx.jetpack || q.fx.saltoLanza)) { /* en el aire no lo frena el borde */ } else borde(q, q.id, CONFIG.RADIO_JUGADOR);
         if (u.dentro.has(q.id) && dist(q, u) < u.r) this.aplicarEfecto(q, 'fuegoAzul', { t: 0.25, dps: u.n.fuego * mult, src: u.owner, k: 'arena' });
       }
@@ -20312,7 +20313,7 @@ Object.assign(Game.prototype, {
         if (enBase && !rival) {   // Seba (05-12): si un rival pisa tu base, no cuenta
           C.cg = eq;
           C.medidor[eq] = Math.min(1, C.medidor[eq] + dt / CM.medidor);
-          if (C.medidor[eq] >= 1 && !this.objGanador) { this.objGanador = eq; this.emit({ k: 'anuncio', s: `¡EL EQUIPO ${eq === 'A' ? 'AZUL' : 'ROJO'} LLENA SU MEDIDOR!` }); }
+          if (C.medidor[eq] >= 1 - 1e-6 && !this.objGanador) { this.objGanador = eq; this.emit({ k: 'anuncio', s: `¡EL EQUIPO ${eq === 'A' ? 'AZUL' : 'ROJO'} LLENA SU MEDIDOR!` }); }
         }
         return;
       }
@@ -20347,7 +20348,7 @@ Object.assign(Game.prototype, {
     const e = { espera: 0, centro: 1, llevada: 2, suelo: 3 }[C.estado];
     return { e, fu: C.estado === 'llevada' ? Math.round(C.fuera || 0) : 0, x: Math.round(C.x), y: Math.round(C.y), p: C.portador ? C.portador.id : null, eq: C.portador ? this.teamOf(C.portador.id) : null,
       pr: C.progEq ? +(C.prog / (C.primera ? CM.bandera.primera : CM.bandera.recoger)).toFixed(2) : 0, pe: C.progEq,
-      m: [+C.medidor.A.toFixed(3), +C.medidor.B.toFixed(3)], ab: Math.max(0, Math.ceil(CM.bandera.abre - T)), su: Math.max(0, Math.ceil(C.sueloT)),
+      m: [Math.floor(C.medidor.A * 1000) / 1000, Math.floor(C.medidor.B * 1000) / 1000],   /* Seba (12-12): hacia abajo, para que nunca se vea 100% sin haber ganado */ ab: Math.max(0, Math.ceil(CM.bandera.abre - T)), su: Math.max(0, Math.ceil(C.sueloT)),
       hl: C.heleo.i, pa: C.paso ? 1 : 0, ps: C.paso ? 0 : Math.max(0, Math.ceil((CM.paso.abre - T) * 4) / 4),
       nb: N.activa || 0, nk: N.activa ? +Math.min(1, (T - (N.fin - NB.dura)) / 2, (N.fin - T) / 2).toFixed(2) : 0, cg: C.cg };
   },
@@ -25115,7 +25116,7 @@ class Renderer {
     const s = izq ? 1 : -1, amp = 0.9 + 0.5 * st.m, caida = 0.6 - 0.3 * st.m, pts = [];
     for (let i = 0; i <= 10; i++) pts.push([Math.round(x + s * i * 1.3), Math.round(y + i * caida + Math.sin(T * 3.5 - i * 0.45) * amp * i / 10)]);
     for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], PALETA.tinta, 0, 0, i < 5 ? 5 : i < 8 ? 4 : 3);
-    for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], i % 4 === 3 ? PALETA.carmesi0 : PALETA.carmesi1, 0, 0, i < 5 ? 3 : i < 8 ? 2 : 1);
+    for (let i = 1; i < pts.length; i++) this.linea(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], i % 4 === 3 ? PALETA.piedra2 : PALETA.piedra3, 0, 0, i < 5 ? 3 : i < 8 ? 2 : 1);   // Seba (12-12): pañuelo claro
   }
   medialunaReuk(cx, cy, a0, a1, R, al, grosor, roja) {   // estela de un corte (arco de a0 a a1); roja: carmesí con borde magenta
     const g = this.g, c1 = roja ? PALETA.carmesi2 : PALETA.pergamino2, c2 = roja ? PALETA.magenta2 : PALETA.carmesi2; let d = a1 - a0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
@@ -29640,7 +29641,7 @@ Object.assign(Renderer.prototype, {
       if (carga) this.ring(cx, cy, R + 5, CHAR[cj.z], 1, 1);
       const m = bd ? bd.m[i] : 0;
       if (m > 0) { const a0 = -Math.PI / 2; this.arc(cx, cy, R + 3, a0, a0 + TAU * m, PALETA.tinta, 3); this.arc(cx, cy, R + 3, a0, a0 + TAU * m, CHAR[cj.z], 2); }
-      const t = texto(`${Math.round(m * 100)}%`, CHAR[cj.z]); g.drawImage(t, cx - (t.width >> 1), cy + R + 5);
+      const t = texto(`${Math.floor(m * 100)}%`, CHAR[cj.z]); g.drawImage(t, cx - (t.width >> 1), cy + R + 5);
     }
     for (const [hi, [hx, hy]] of CM.heleo.puntos.entries()) {   // Heleo: el encendido late en verde con cruz y burbujas; el apagado queda café
       const cx = this.gx(hx), cy = this.gy(hy), R = Math.round(CM.heleo.r * ESC);
@@ -30116,6 +30117,16 @@ Object.assign(GLIFOS, {
 });
 
 class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
+  // Seba (10-12): todo lo de Ronin se guarda como imagen y se pega de una vez (no píxel por píxel en cada cuadro), para que no se trabe el juego.
+  // fn dibuja con los ayudantes de siempre (this.g apunta al lienzo de la imagen) en coordenadas locales (0,0 = esquina de la imagen).
+  ringRonin(cx, cy, r, col, dens = 1, gros = 1) {   // anillo que crece (efectos): radio de a 2 px y guardado como imagen desde la primera vez
+    r = Math.max(1, Math.round(r / 2) * 2); const m = r + gros + 1, lado = m * 2 + 1;
+    const img = this.forma(`ron|ring|${r}|${col}|${dens}|${gros}`, lado, lado, (cg) => { const g0 = this.g; this.g = cg; try { this.ring(m, m, r, col, dens, gros); } finally { this.g = g0; } });
+    this.g.drawImage(img, Math.round(cx) - m, Math.round(cy) - m);
+  }
+  formaRonin(key, w, h, x, y, fn) {
+    this.formaEn('ron|' + key, w, h, (cg) => { const g0 = this.g; this.g = cg; try { fn(); } finally { this.g = g0; } }, Math.round(x), Math.round(y));
+  }
   // ---- Ronin (Seba 06-12): dibujos propios, con nombre «Ronin», para no mezclarse con otros héroes
   filtraCapaRonin(view, myId) {   // Ronin: cada jugador está en el mapa (capa 0) o en una arena demoníaca (capa = id de la arena)
     const capas = new Map(); for (const p of view.players) if (p.ronCp) capas.set(p.id, p.ronCp);
@@ -30151,23 +30162,28 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
         for (let i = 0; i < 3; i++) { const b = T * 3 + i * TAU / 3; g.fillStyle = PALETA.carmesi2; g.fillRect(Math.round(cx + Math.cos(b) * 3), Math.round(cy + Math.sin(b) * 3), 1, 1); }
         g.globalAlpha = 1; continue;
       }
-      const R = Math.round(z.r * ESC), lat = 0.5 + 0.5 * Math.sin(T * 3);
-      this.bolaPixel(cx, cy, R + 2, PALETA.tinta); this.bolaPixel(cx, cy, R, PALETA.noche);
-      this.discDither(cx, cy, R - 1, PALETA.piedra0, 3, 0); this.discDither(cx, cy, R - 1, PALETA.carmesi0, 5, 1);
-      for (let i = 0; i < 9; i++) {   // grietas de lava desde el centro
-        const b = i * TAU / 9 + 0.3, r0 = R * 0.18, r1 = R * (0.62 + ((i * 37) % 10) / 40);
-        this.linea(Math.round(cx + Math.cos(b) * r0), Math.round(cy + Math.sin(b) * r0), Math.round(cx + Math.cos(b) * r1), Math.round(cy + Math.sin(b) * r1), PALETA.carmesi0, 3, i, 2);
-        g.globalAlpha = 0.55 + 0.45 * lat; this.linea(Math.round(cx + Math.cos(b) * r0), Math.round(cy + Math.sin(b) * r0), Math.round(cx + Math.cos(b) * r1), Math.round(cy + Math.sin(b) * r1), i % 3 ? PALETA.carmesi1 : PALETA.antorcha, 3, i, 1); g.globalAlpha = 1;
-      }
-      this.ring(cx, cy, Math.round(R * 0.18), PALETA.carmesi1, 1, 1); g.globalAlpha = 0.5 + 0.5 * lat; this.bolaPixel(cx, cy, 3, PALETA.carmesi2); g.globalAlpha = 1;   // sello del centro
-      this.ring(cx, cy, R - 7, PALETA.carmesi0, 1, 1); this.ring(cx, cy, R - 1, PALETA.carmesi1, 1, 2);
+      const R = Math.round(z.r * ESC), lat = 0.5 + 0.5 * Math.sin(T * 3), M = R + 9, lado = M * 2 + 1;
+      this.formaRonin(`arena|${R}`, lado, lado, cx - M, cy - M, () => {   // piso, grietas, anillos y púas del borde: una sola imagen
+        const g = this.g, cx = M, cy = M;
+        this.bolaPixel(cx, cy, R + 2, PALETA.tinta); this.bolaPixel(cx, cy, R, PALETA.noche);
+        this.discDither(cx, cy, R - 1, PALETA.piedra0, 3, 0); this.discDither(cx, cy, R - 1, PALETA.carmesi0, 5, 1);
+        for (let i = 0; i < 9; i++) { const b = i * TAU / 9 + 0.3, r0 = R * 0.18, r1 = R * (0.62 + ((i * 37) % 10) / 40); this.linea(Math.round(cx + Math.cos(b) * r0), Math.round(cy + Math.sin(b) * r0), Math.round(cx + Math.cos(b) * r1), Math.round(cy + Math.sin(b) * r1), PALETA.carmesi0, 3, i, 2); }
+        this.ring(cx, cy, Math.round(R * 0.18), PALETA.carmesi1, 1, 1);
+        this.ring(cx, cy, R - 7, PALETA.carmesi0, 1, 1); this.ring(cx, cy, R - 1, PALETA.carmesi1, 1, 2);
+        for (let i = 0; i < 20; i++) {   // púas del borde
+          const b = i * TAU / 20, x = Math.round(cx + Math.cos(b) * (R + 1)), y = Math.round(cy + Math.sin(b) * (R + 1)), h = i % 2 ? 4 : 6;
+          for (let k = 0; k < h; k++) { const w = Math.max(0, Math.round((h - k) / 3)); g.fillStyle = PALETA.tinta; g.fillRect(x - w - 1, y - k, w * 2 + 3, 1); g.fillStyle = k > h - 3 ? PALETA.carmesi2 : PALETA.piedra1; g.fillRect(x - w, y - k, w * 2 + 1, 1); }
+        }
+      });
+      g.globalAlpha = 0.55 + 0.45 * lat;
+      this.formaRonin(`arenaLava|${R}`, lado, lado, cx - M, cy - M, () => {   // la lava de las grietas (late con la opacidad)
+        const cx = M, cy = M;
+        for (let i = 0; i < 9; i++) { const b = i * TAU / 9 + 0.3, r0 = R * 0.18, r1 = R * (0.62 + ((i * 37) % 10) / 40); this.linea(Math.round(cx + Math.cos(b) * r0), Math.round(cy + Math.sin(b) * r0), Math.round(cx + Math.cos(b) * r1), Math.round(cy + Math.sin(b) * r1), i % 3 ? PALETA.carmesi1 : PALETA.antorcha, 3, i, 1); }
+      });
+      g.globalAlpha = 0.5 + 0.5 * lat; this.bolaPixel(cx, cy, 3, PALETA.carmesi2); g.globalAlpha = 1;   // sello del centro
       for (let i = 0; i < 16; i++) {   // runas que giran lento entre los anillos
         const b = i * TAU / 16 + T * 0.2, x = Math.round(cx + Math.cos(b) * (R - 4)), y = Math.round(cy + Math.sin(b) * (R - 4));
         g.fillStyle = i % 2 ? PALETA.carmesi2 : PALETA.magenta1; g.fillRect(x, y - 1, 1, 3); if (i % 2) g.fillRect(x - 1, y, 3, 1);
-      }
-      for (let i = 0; i < 20; i++) {   // púas del borde
-        const b = i * TAU / 20, x = Math.round(cx + Math.cos(b) * (R + 1)), y = Math.round(cy + Math.sin(b) * (R + 1)), h = i % 2 ? 4 : 6;
-        for (let k = 0; k < h; k++) { const w = Math.max(0, Math.round((h - k) / 3)); g.fillStyle = PALETA.tinta; g.fillRect(x - w - 1, y - k, w * 2 + 3, 1); g.fillStyle = k > h - 3 ? PALETA.carmesi2 : PALETA.piedra1; g.fillRect(x - w, y - k, w * 2 + 1, 1); }
       }
       for (let i = 0; i < 14; i++) { const ph = (T * 0.6 + i / 14) % 1, b = i * 2.4, d = R * (0.2 + 0.75 * ((i * 53) % 10) / 10); g.globalAlpha = (1 - ph) * 0.8; g.fillStyle = i % 3 ? PALETA.carmesi2 : PALETA.antorcha; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d - ph * 14), 1, 2); }   // brasas que suben
       g.globalAlpha = 1;
@@ -30195,8 +30211,15 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     const g = this.g, cx = this.gx(z.x), cy = this.gy(z.y), R = Math.round(z.r * ESC) + 2, queda = Math.max(0, 1 - (z.prog || 0));
     g.save(); g.beginPath(); g.rect(0, 0, this.W, this.H); g.arc(cx, cy, R, 0, TAU, true); g.fillStyle = PALETA.tinta; g.fill('evenodd'); g.restore();
     this.ring(cx, cy, R, PALETA.carmesi0, 1, 2);
-    const pasos = Math.ceil(TAU * R * 1.2), fin = Math.round(pasos * queda), lat = queda < 0.2 && Math.floor(this.time * 8) % 2;
-    for (let i = 0; i < fin; i++) { const a = -Math.PI / 2 + (i / pasos) * TAU; g.fillStyle = lat ? PALETA.pergamino2 : i % 6 < 3 ? PALETA.antorcha : PALETA.carmesi2; g.fillRect(Math.round(cx + Math.cos(a) * R) - 1, Math.round(cy + Math.sin(a) * R) - 1, 2, 2); }   // tiempo que queda
+    const lat = queda < 0.2 && Math.floor(this.time * 8) % 2 ? 1 : 0, M = R + 3, lado = M * 2 + 1;
+    if (queda <= 0) return;
+    // tiempo que queda: el anillo completo es una imagen; se muestra solo la parte que queda (recorte en abanico)
+    g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, M + 2, -Math.PI / 2, -Math.PI / 2 + queda * TAU); g.closePath(); g.clip();
+    this.formaRonin(`tiempo|${R}|${lat}`, lado, lado, cx - M, cy - M, () => {
+      const g = this.g, pasos = Math.ceil(TAU * R * 1.2);
+      for (let i = 0; i < pasos; i++) { const a = -Math.PI / 2 + (i / pasos) * TAU; g.fillStyle = lat ? PALETA.pergamino2 : i % 6 < 3 ? PALETA.antorcha : PALETA.carmesi2; g.fillRect(Math.round(M + Math.cos(a) * R) - 1, Math.round(M + Math.sin(a) * R) - 1, 2, 2); }
+    });
+    g.restore();
   }
   puasRoninDibujo(z) {   // Púas del infierno (Seba r2): cada púa sale más grande que la anterior, con el piso agrietado y núcleo de lava
     const g = this.g, T = this.time, H = HABILIDADES.puasRonin, total = H.gesto + H.cada * (H.puas - 1) + 0.55, el = (z.prog || 0) * total, a = z.a || 0;
@@ -30205,42 +30228,59 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
       const esc = 1 + 0.3 * i, sube = Math.min(1, age / 0.07), salto = age < 0.12 ? 1 + 0.25 * Math.sin(age / 0.12 * Math.PI) : 1, baja = el > total - 0.2 ? Math.max(0, (total - el) / 0.2) : 1, k = sube * baja * salto;
       const d = H.paso * (i + 1), cx = this.gx(z.x + Math.cos(a) * d), cy = this.gy(z.y + Math.sin(a) * d), R = Math.round(H.radio * (1 + H.crece * i) * ESC);
       g.globalAlpha = 0.6 * baja; this.discDither(cx, cy, R, PALETA.carmesi0, 2, i); g.globalAlpha = 0.35 * baja; this.ring(cx, cy, R, PALETA.carmesi2, 0.6, 1); g.globalAlpha = 1;
-      for (let j = 0; j < 6; j++) { const b = j * TAU / 6 + i; this.linea(cx, cy, Math.round(cx + Math.cos(b) * R), Math.round(cy + Math.sin(b) * R), j % 2 ? PALETA.carmesi1 : PALETA.antorcha, 2, i * 7 + j, 1); }   // grietas con lava
-      for (const [ox, hh] of [[-7, 0.55], [7, 0.65], [-3, 0.8], [0, 1]]) {   // cuatro púas: las de los lados más bajas
-        const h = Math.round(16 * esc * hh * k), bw = 3 * esc * (hh > 0.9 ? 1 : 0.75); if (h < 1) continue;
+      g.globalAlpha = baja; this.formaRonin(`grietas|${i}|${R}`, R * 2 + 5, R * 2 + 5, cx - R - 2, cy - R - 2, () => { for (let j = 0; j < 6; j++) { const b = j * TAU / 6 + i, c = R + 2; this.linea(c, c, Math.round(c + Math.cos(b) * R), Math.round(c + Math.sin(b) * R), j % 2 ? PALETA.carmesi1 : PALETA.antorcha, 2, i * 7 + j, 1); } }); g.globalAlpha = 1;   // grietas con lava
+      const vf = Math.floor(T * 12) % 4;
+      for (const [ox, hh] of [[-7, 0.55], [7, 0.65], [-3, 0.8], [0, 1]]) {   // cuatro púas: cada una es una imagen (su altura completa); al salir se ve solo la punta que asoma del piso
+        const H0 = Math.round(16 * esc * hh), bw = 3 * esc * (hh > 0.9 ? 1 : 0.75), cw = Math.ceil(bw) + 1, W = cw * 2 + 2, h = Math.round(H0 * k); if (h < 1 || H0 < 1) continue;
         const x0 = cx + Math.round(ox * esc);
-        for (let y = 0; y < h; y++) {
-          const w = Math.max(0, Math.round((h - y) / h * bw)), yy = cy + 2 - y;
-          g.fillStyle = PALETA.tinta; g.fillRect(x0 - w - 1, yy, w * 2 + 3, 1);
-          g.fillStyle = y > h - 3 ? PALETA.carmesi2 : PALETA.piedra1; g.fillRect(x0 - w, yy, w * 2 + 1, 1);
-          if (w > 0 && y < h - 3) { g.fillStyle = PALETA.noche; g.fillRect(x0 + w, yy, 1, 1); g.fillStyle = PALETA.piedra2; g.fillRect(x0 - w, yy, 1, 1); g.fillStyle = (y + Math.floor(T * 12)) % 4 === 0 ? PALETA.oro2 : y % 2 ? PALETA.antorcha : PALETA.carmesi1; g.fillRect(x0, yy, 1, 1); }   // luz, sombra y vena de lava que sube
-        }
+        const img = this.forma(`ron|pua|${H0}|${bw}|${vf}`, W, H0, (cg) => {
+          for (let y = 0; y < H0; y++) {
+            const w = Math.max(0, Math.round((H0 - y) / H0 * bw)), yy = H0 - 1 - y;
+            cg.fillStyle = PALETA.tinta; cg.fillRect(cw - w - 1, yy, w * 2 + 3, 1);
+            cg.fillStyle = y > H0 - 3 ? PALETA.carmesi2 : PALETA.piedra1; cg.fillRect(cw - w, yy, w * 2 + 1, 1);
+            if (w > 0 && y < H0 - 3) { cg.fillStyle = PALETA.noche; cg.fillRect(cw + w, yy, 1, 1); cg.fillStyle = PALETA.piedra2; cg.fillRect(cw - w, yy, 1, 1); cg.fillStyle = (y + vf) % 4 === 0 ? PALETA.oro2 : y % 2 ? PALETA.antorcha : PALETA.carmesi1; cg.fillRect(cw, yy, 1, 1); }   // luz, sombra y vena de lava que sube
+          } });
+        const vis = Math.min(h, H0), extra = Math.max(0, h - H0);
+        g.drawImage(img, 0, 0, W, vis, x0 - cw, cy + 3 - vis - extra, W, vis);
       }
       for (let j = 0; j < 4; j++) { const ph = (T * 2 + j / 4 + i * 0.3) % 1; g.globalAlpha = (1 - ph) * baja; g.fillStyle = j % 2 ? PALETA.antorcha : PALETA.carmesi2; g.fillRect(cx - 6 + j * 4, cy - Math.round(16 * esc * k) - Math.round(ph * 10), 1, 2); } g.globalAlpha = 1;   // brasas
     }
   }
-  espadaRonin(hx, hy, a, L, fuego) {   // Ronin (Seba r2): espada infernal — pomo con gema, guarda con cuernos, hoja aserrada con canal de lava que fluye y llamas en el filo
-    const g = this.g, T = this.time, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
+  espadaRonin(hx, hy, a, L, fuego) {   // Ronin: la espada se guarda como imagen por ángulo (48) y por paso de la lava (6); encima solo van el brillo del pomo y de la gema y las llamas
+    const g = this.g, T = this.time, N = 48, ai = ((Math.round(a / TAU * N) % N) + N) % N, aq = ai * TAU / N, fase = Math.floor(T * 18) % 6, M = L + 10;
+    this.formaRonin(`esp|${ai}|${fase}|${L}`, M * 2 + 1, M * 2 + 1, hx - M, hy - M, () => this.espadaRoninFija(M, M, aq, L, fase));
+    const ca = Math.cos(aq), sa = Math.sin(aq), nx = -sa, ny = ca, P = (d, s2) => [Math.round(hx + ca * d + nx * s2), Math.round(hy + sa * d + ny * s2)];
+    { const [x, y] = P(-6, 0); g.fillStyle = Math.floor(T * 6) % 2 ? PALETA.carmesi2 : PALETA.antorcha; g.fillRect(x, y, 1, 1); }   // pomo
+    { const [x, y] = P(1, 0); g.fillStyle = Math.floor(T * 5) % 2 ? PALETA.oro2 : PALETA.antorcha; g.fillRect(x, y, 1, 1); }   // gema encendida
+    const n = fuego ? 6 : 3;
+    for (let i = 0; i < n; i++) { const ph = (T * 3 + i / n) % 1, d = Math.round(L * (0.45 + 0.5 * ((i * 37) % 10) / 10)), [x, y] = P(d, -6); g.globalAlpha = 1 - ph; g.fillStyle = ph < 0.3 ? PALETA.oro2 : ph < 0.6 ? PALETA.antorcha : PALETA.carmesi2; g.fillRect(x, y - Math.round(ph * (fuego ? 7 : 4)), 1, fuego ? 2 : 1); }   // llamas del filo
+    g.globalAlpha = 1;
+  }
+  espadaRoninFija(hx, hy, a, L, fase) {   // dibujo de la espada para la imagen (se hace una sola vez por ángulo y paso de lava)   // Ronin (Seba r2): espada infernal — pomo con gema, guarda con cuernos, hoja aserrada con canal de lava que fluye y llamas en el filo
+    const g = this.g, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
     const P = (d, s2) => [Math.round(hx + ca * d + nx * s2), Math.round(hy + sa * d + ny * s2)];
     const px = (d, s2, col) => { const [x, y] = P(d, s2); g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-    { const [x, y] = P(-6, 0); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = Math.floor(T * 6) % 2 ? PALETA.carmesi2 : PALETA.antorcha; g.fillRect(x, y, 1, 1); }   // pomo
+    { const [x, y] = P(-6, 0); g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = PALETA.carmesi2; g.fillRect(x, y, 1, 1); }   // pomo
     { const [x0, y0] = P(-5, 0), [x1, y1] = P(0, 0); this.linea(x0, y0, x1, y1, PALETA.tinta, 0, 0, 3); this.linea(x0, y0, x1, y1, PALETA.carmesi0, 0, 0, 1); px(-3, 0, PALETA.carmesi1); px(-1, 0, PALETA.carmesi1); }   // mango con tiras
     for (let s2 = -4; s2 <= 4; s2++) for (let d = 1; d <= 2; d++) px(d, s2, Math.abs(s2) === 4 || (d === 2 && Math.abs(s2) > 1) ? PALETA.tinta : PALETA.piedra1);   // guarda
     for (const s of [-1, 1]) { px(0, s * 5, PALETA.tinta); px(-1, s * 6, PALETA.tinta); px(-2, s * 6, PALETA.carmesi2); }   // cuernos de la guarda
-    px(1, 0, Math.floor(T * 5) % 2 ? PALETA.oro2 : PALETA.antorcha); px(2, 0, PALETA.carmesi1);   // gema encendida
-    const fase = T * 18;
+    px(1, 0, PALETA.antorcha); px(2, 0, PALETA.carmesi1);   // gema encendida
+    { const [x0, y0] = P(3, 0), [x1, y1] = P(L - 3, 0); this.linea(x0, y0, x1, y1, PALETA.tinta, 0, 0, 5); this.linea(x0, y0, x1, y1, PALETA.piedra2, 0, 0, 3); }   // hoja maciza debajo: en diagonal, los píxeles sueltos dejaban huecos y la espada se veía traslúcida
     for (let d = 3; d <= L - 3; d++) {
       for (let s2 = -2; s2 <= 2; s2++) {
         let col = Math.abs(s2) === 2 ? PALETA.tinta : s2 === -1 ? PALETA.piedra3 : s2 === 1 ? PALETA.piedra1 : null;
         if (s2 === 0) { const f = ((d - fase) % 6 + 6) % 6; col = f < 1 ? PALETA.oro2 : f < 3 ? PALETA.antorcha : PALETA.carmesi1; }   // canal de lava que fluye hacia la punta
         px(d, s2, col);
       }
-      if (d % 3 === 0 && d < L - 4) px(d, 3, PALETA.tinta);   // lomo aserrado
+      if (d < L - 4) {   // Seba (10-12): espada dentada — dientes de sierra en los dos filos (más grandes en el filo de corte)
+        const f = d % 4;
+        if (f === 0) { px(d, -3, PALETA.piedra3); px(d, -4, PALETA.tinta); px(d - 1, -3, PALETA.tinta); }   // diente del filo: punta de acero
+        else if (f === 1) { px(d, -3, PALETA.piedra2); px(d, -4, PALETA.piedra3); px(d, -5, PALETA.tinta); px(d + 1, -4, PALETA.tinta); }
+        else if (f === 2) px(d, -3, PALETA.tinta);
+        if (d % 3 === 0) { px(d, 3, PALETA.piedra1); px(d, 4, PALETA.tinta); px(d + 1, 3, PALETA.tinta); }   // dientes del lomo
+      }
     }
     for (let k = 1; k <= 3; k++) { const d = L - 3 + k, w = 2 - Math.ceil(k * 0.7); for (let s2 = -w - 1; s2 <= w + 1; s2++) px(d, s2, Math.abs(s2) === w + 1 || k === 3 ? PALETA.tinta : PALETA.carmesi2); }   // punta al rojo
-    const n = fuego ? 6 : 3;
-    for (let i = 0; i < n; i++) { const ph = (T * 3 + i / n) % 1, d = Math.round(L * (0.45 + 0.5 * ((i * 37) % 10) / 10)), [x, y] = P(d, -3); g.globalAlpha = 1 - ph; g.fillStyle = ph < 0.3 ? PALETA.oro2 : ph < 0.6 ? PALETA.antorcha : PALETA.carmesi2; g.fillRect(x, y - Math.round(ph * (fuego ? 7 : 4)), 1, fuego ? 2 : 1); }   // llamas que suben del filo
-    g.globalAlpha = 1;
   }
   brazoRonin(sx, sy, hx, hy, dirX, abierta) {   // brazo de adelante con guantelete (aparte del cuerpo, para animar el golpe)
     const g = this.g, mx = (sx + hx) / 2, my = (sy + hy) / 2, ex = Math.round(mx - dirX * 2), ey = Math.round(my + 2);
@@ -30251,9 +30291,19 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     g.fillStyle = PALETA.tinta; g.fillRect(hx - 2, hy - 2, 5, 5); g.fillStyle = abierta ? PALETA.carmesi2 : PALETA.piedra2; g.fillRect(hx - 1, hy - 1, 3, 3); g.fillStyle = PALETA.antorcha; g.fillRect(hx, hy, 1, 1);   // guantelete
   }
   dibujaRonin(p, cx, cy, izq, moviendo, sw, sube) {   // Seba r3 (10-12): 5% más chico, con las mismas proporciones (todo escalado junto desde los pies)
-    const g = this.g, E = 0.95, px = cx, py = cy + 8;
-    g.save(); g.translate(px, py); g.scale(E, E); g.translate(-px, -py);
-    try { this.dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube); } finally { g.restore(); }
+    // Se dibuja a tamaño real en un lienzo aparte y luego se copia al 95% sin suavizado: si se escala al dibujar,
+    // los rectángulos de 1 px (espada, brazo, rayos) quedan con bordes a medias y se ven traslúcidos.
+    const g = this.g, E = 0.95, S = 240, ox = Math.round(cx) - S / 2, oy = Math.round(cy) - S / 2;
+    if (!this._lienzoRonin) { const c = document.createElement('canvas'); c.width = c.height = S; this._lienzoRonin = c.getContext('2d'); }
+    const og = this._lienzoRonin;
+    og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, S, S); og.imageSmoothingEnabled = false; og.globalAlpha = 1; og.globalCompositeOperation = 'source-over';
+    og.translate(-ox, -oy);
+    this.g = og;
+    try { this.dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube); } finally { this.g = g; }
+    const px = Math.round(cx), py = Math.round(cy) + 8, a0 = g.globalAlpha, s0 = g.imageSmoothingEnabled;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(og.canvas, Math.round(px - (px - ox) * E), Math.round(py - (py - oy) * E), Math.round(S * E), Math.round(S * E));
+    g.imageSmoothingEnabled = s0; g.globalAlpha = a0;
   }
   dibujaRoninCuerpo(p, cx, cy, izq, moviendo, sw, sube) {   // Seba r2 (06-12): Ronin — cuerpo con vetas de lava que laten, brazo y espada aparte; golpe en tres tiempos (alza, corta, vuelve)
     const g = this.g, T = this.time, rn = p.ron || 0, k = p.ronk || 0, dirX = izq ? -1 : 1;
@@ -30327,17 +30377,17 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
     const g = this.g, T = this.time;
     switch (f.k) {
         case 'gestoRonin': { g.globalAlpha = 1 - t; for (let i = 0; i < 5; i++) { const b = (f.a || 0) + (i - 2) * 0.35, d = 6 + t * 14; g.fillStyle = i % 2 ? PALETA.carmesi2 : PALETA.antorcha; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy - 10 + Math.sin(b) * d), 2, 2); } g.globalAlpha = 1; break; }   // Ronin: gesto de la mano
-        case 'puaRonin': { g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(6 + t * 16), PALETA.carmesi2, 0.8, 2); for (let i = 0; i < 6; i++) { const b = i * TAU / 6 + (f.n || 0), d = 4 + t * 18; g.fillStyle = i % 2 ? PALETA.piedra1 : PALETA.tinta; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d - t * 10), 2, 2); } g.globalAlpha = 1; break; }   // Ronin: la púa revienta el piso
-        case 'latigoRoninGolpe': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(4 + t * 12), PALETA.carmesi2, 1, 2); this.ring(cx, cy - 8, Math.round(2 + t * 7), PALETA.antorcha, 0.7, 1); g.globalAlpha = 1; break; }   // Ronin: el látigo engancha
-        case 'canalArenaRoninIni': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, Math.round(4 + t * 14), PALETA.magenta1, 0.8, 1); g.globalAlpha = 1; break; }
+        case 'puaRonin': { g.globalAlpha = 1 - t; this.ringRonin(cx, cy, Math.round(6 + t * 16), PALETA.carmesi2, 0.8, 2); for (let i = 0; i < 6; i++) { const b = i * TAU / 6 + (f.n || 0), d = 4 + t * 18; g.fillStyle = i % 2 ? PALETA.piedra1 : PALETA.tinta; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d - t * 10), 2, 2); } g.globalAlpha = 1; break; }   // Ronin: la púa revienta el piso
+        case 'latigoRoninGolpe': { g.globalAlpha = 1 - t; this.ringRonin(cx, cy - 8, Math.round(4 + t * 12), PALETA.carmesi2, 1, 2); this.ringRonin(cx, cy - 8, Math.round(2 + t * 7), PALETA.antorcha, 0.7, 1); g.globalAlpha = 1; break; }   // Ronin: el látigo engancha
+        case 'canalArenaRoninIni': { g.globalAlpha = 1 - t; this.ringRonin(cx, cy - 8, Math.round(4 + t * 14), PALETA.magenta1, 0.8, 1); g.globalAlpha = 1; break; }
         case 'arenaRoninSeVa': case 'arenaRoninCierra': {   // Ronin: se deshace (o vuelve) en un remolino rojo y negro
           const k = f.k === 'arenaRoninSeVa' ? t : 1 - t; g.globalAlpha = 1 - (f.k === 'arenaRoninSeVa' ? t : t * t);
           for (let i = 0; i < 12; i++) { const b = i * TAU / 12 + t * 7, d = 4 + k * 16, y = cy - 10 - Math.round(k * 10) + Math.round(Math.sin(b) * d * 0.5); g.fillStyle = i % 3 ? PALETA.carmesi1 : PALETA.tinta; g.fillRect(Math.round(cx + Math.cos(b) * d), y, 2, 3); }
-          this.ring(cx, cy, Math.round(6 + k * 10), PALETA.carmesi2, 0.7, 1); g.globalAlpha = 1; break; }
-        case 'arenaRoninAbre': { const R = Math.round((f.r || 160) * ESC); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.3 + 0.7 * t)), PALETA.carmesi2, 1, 3); this.ring(cx, cy, Math.round(R * (0.2 + 0.8 * t)) - 4, PALETA.magenta1, 0.7, 1); g.globalAlpha = 1; break; }
+          this.ringRonin(cx, cy, Math.round(6 + k * 10), PALETA.carmesi2, 0.7, 1); g.globalAlpha = 1; break; }
+        case 'arenaRoninAbre': { const R = Math.round((f.r || 160) * ESC); g.globalAlpha = 1 - t; this.ringRonin(cx, cy, Math.round(R * (0.3 + 0.7 * t)), PALETA.carmesi2, 1, 3); this.ringRonin(cx, cy, Math.round(R * (0.2 + 0.8 * t)) - 4, PALETA.magenta1, 0.7, 1); g.globalAlpha = 1; break; }
         case 'espadazoRonin': {   // Ronin (Seba r2): golpe — chispazo de fuego donde cae la espada (la estela la dibuja el brazo)
           if (t < 0.4) break; const q = (t - 0.4) / 0.6, a = f.a || 0, x = Math.round(cx + Math.cos(a) * 26), y = Math.round(cy - 8 + Math.sin(a) * 22);
-          g.globalAlpha = 1 - q; this.ring(x, y, Math.round(2 + q * 8), PALETA.antorcha, 0.8, 1);
+          g.globalAlpha = 1 - q; this.ringRonin(x, y, Math.round(2 + q * 8), PALETA.antorcha, 0.8, 1);
           for (let i = 0; i < 7; i++) { const b = a + (i - 3) * 0.45, d = 2 + q * 12; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.carmesi2; g.fillRect(Math.round(x + Math.cos(b) * d), Math.round(y + Math.sin(b) * d - q * 4), 1, 1); }
           g.globalAlpha = 1; break; }
       default: return false;
@@ -31821,6 +31871,12 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V18.1', f: '12-12-2026', n: [
+    'Kazaro · Arena de la estepa: el enemigo que muere encerrado ya no reaparece dentro de la arena.',
+    'Captura la bandera: el medidor ya no muestra 100% antes de ganar; al llegar al 100% el equipo gana de inmediato.',
+    'Ronin: espada dentada y dibujo más nítido.',
+    'Reuk: pelo con mechones plateados y pañuelo claro.',
+  ] },
   { v: 'V18.0', f: '10-12-2026', n: [
     'Héroe nuevo: Ronin (Renegados), soldado infernal. Levanta púas del infierno que aturden, arrastra con su látigo y se lleva a un enemigo a su arena demoníaca para un duelo.',
     'Maya: velocidad de movimiento 132 (antes 160), igual a la del héroe más rápido.',
