@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.5</title>
+<title>LOLA V18.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1156,6 +1156,21 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 .demo-note{font-size:14px;color:var(--madera1);text-align:center;line-height:1.4}
 .demo-note b{color:var(--carm1)}
 
+
+/* Seba (12-12): grupos por categoría (Daño, Tanque, Soporte, Control de zonas, Combate) */
+.ro-casa.cat-dano, .col-casa.cat-dano { background: #5e1424; box-shadow: inset 3px 3px 0 #a8233a; }
+.ro-casa.cat-dano .ro-h, .col-casa.cat-dano .col-h { background: #a8233a; box-shadow: inset 0 -3px 0 #5e1424; }
+.ro-casa.cat-tanque, .col-casa.cat-tanque { background: #3d3a4f; box-shadow: inset 3px 3px 0 #5b5872; }
+.ro-casa.cat-tanque .ro-h, .col-casa.cat-tanque .col-h { background: #5b5872; box-shadow: inset 0 -3px 0 #3d3a4f; }
+.ro-casa.cat-soporte, .col-casa.cat-soporte { background: #1f3d2a; box-shadow: inset 3px 3px 0 #3f7a3a; }
+.ro-casa.cat-soporte .ro-h, .col-casa.cat-soporte .col-h { background: #3f7a3a; box-shadow: inset 0 -3px 0 #1f3d2a; }
+.ro-casa.cat-zona, .col-casa.cat-zona { background: #241044; box-shadow: inset 3px 3px 0 #4a2590; }
+.ro-casa.cat-zona .ro-h, .col-casa.cat-zona .col-h { background: #4a2590; box-shadow: inset 0 -3px 0 #241044; }
+.ro-casa.cat-combate, .col-casa.cat-combate { background: #6b3f22; box-shadow: inset 3px 3px 0 #9c6334; }
+.ro-casa.cat-combate .ro-h, .col-casa.cat-combate .col-h { background: #9c6334; box-shadow: inset 0 -3px 0 #6b3f22; }
+.ro-casa.cat-otros, .col-casa.cat-otros { background: #2b2340; box-shadow: inset 3px 3px 0 #3d3a4f; }
+.ro-casa.cat-otros .ro-h, .col-casa.cat-otros .col-h { background: #3d3a4f; box-shadow: inset 0 -3px 0 #2b2340; }
+.ro-t img:not([src]) { display: none; }
 </style>
 <div id="app">
   <canvas id="cv"></canvas>
@@ -1219,7 +1234,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.5</p>
+        <p class="sub version">LOLA V18.6</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -1273,7 +1288,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   <section class="screen hidden" id="scr-coleccion">
     <div class="col-wrap">
       <div class="col-head"><button class="btn small" id="b-col-volver">Volver</button><h2>Colección</h2></div>
-      <div class="col-acc"><button class="btn small" id="b-col-matriz">Ver tabla de matchups</button></div>
+      <div class="col-acc"><button class="btn small" id="b-col-orden">Ordenar por categoría</button></div>
       <div id="col-grid"></div>
     </div>
   </section>
@@ -1310,7 +1325,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   <section class="screen hidden" id="scr-draft">
     <!-- Seba (30-10): selección en una sola pantalla — roster por casa a la izquierda, ficha a la derecha, jugadores abajo -->
     <div class="draft-wrap sel v2">
-      <div class="draft-head"><button class="btn small dr-salir" id="b-dr-salir" title="Salir de la partida" aria-label="Salir de la partida">✕</button><h2>Elige tu héroe</h2><div class="dr-turnos hidden" id="dr-turnos"></div><button class="btn small" id="b-matriz">Matchups</button><div class="sb-item timer" id="dr-timer">180</div></div>
+      <div class="draft-head"><button class="btn small dr-salir" id="b-dr-salir" title="Salir de la partida" aria-label="Salir de la partida">✕</button><h2>Elige tu héroe</h2><div class="dr-turnos hidden" id="dr-turnos"></div><button class="btn small" id="b-orden">Ordenar por categoría</button><div class="sb-item timer" id="dr-timer">180</div></div>
       <div class="sel-main">
         <div class="sel-roster" id="dr-roster"></div>
         <div class="sel-card panel"><div class="sel-card-cuerpo" id="dr-card"></div><div class="sel-lock"><button class="btn gold" id="dr-lock">Elegir</button></div></div>
@@ -31457,9 +31472,9 @@ function renderDraft() {
   const ac0 = (k) => accionDraft(HEROES[k]);
   if (!S.verDraft || !HEROES[S.verDraft]) S.verDraft = me.build.heroe || Object.keys(HEROES).find(k => !duenos.has(k) && !baneados.has(k)) || Object.keys(HEROES)[0];
   if (me.build.heroe && S.verDraftPick !== me.build.heroe) { S.verDraft = me.build.heroe; S.verDraftPick = me.build.heroe; }
-  $('dr-roster').innerHTML = Object.entries(CASAS).map(([ck, c]) => {
-    const hs = Object.keys(HEROES).filter(k => HEROES[k].casa === ck);
-    return `<div class="ro-casa ${ck}" style="--n:${hs.length}"><div class="ro-t"><img alt="" src="${imgIcono(c.glifo, c.fondo, 2)}">${esc(c.nombre)}</div><div class="ro-fila">` + hs.map(k => {
+  $('dr-roster').innerHTML = gruposHeroes().map(gr => {   // Seba (12-12): por casa o por categoría
+    const hs = gr.hs;
+    return `<div class="ro-casa ${gr.cls}" style="--n:${hs.length}"><div class="ro-t">${gr.icono ? `<img alt="" src="${gr.icono}">` : ''}${esc(gr.nombre)}</div><div class="ro-fila">` + hs.map(k => {
       const d = duenos.get(k), bn = baneados.get(k);
       const cls = (k === S.verDraft ? ' ver' : '') + (d ? (d.id === S.myId ? ' mio' : ' tomado') : bn ? ' baneado' : '') + (!d && !bn && ac0(k).off && motivoCompetitivo(k, ac0(k).ban ? 'ban' : 'pick') ? ' bloq' : '');
       const marca = d ? `<i class="ro-m ${eqs ? (eqs[d.id] === 'A' ? 'az' : 'ro') : ''}">${d.id === S.myId ? 'TÚ' : esc(d.name.slice(0, 6))}</i>` : '';
@@ -31666,30 +31681,7 @@ function cerrarFicha() {
   $('ficha').classList.add('hidden');
 }
 
-// Tabla completa: % de duelos que gana la fila contra la columna
-function abrirMatriz() {
-  if (typeof MATCHUPS === 'undefined') return;
-  if (S.mode === 'local' && S.game) S.game.draftPausa = true;
-  fichaAbierta = '__matriz';
-  const ids = Object.keys(HEROES).filter(k => MATCHUPS[k]);
-  const cab = ids.map(k => `<th scope="col"><img alt="${esc(HEROES[k].nombre)}" title="${esc(HEROES[k].nombre)}" src="${retratoHeroe(k, 0, 2)}"></th>`).join('');
-  const filas = ids.map(a => {
-    const r = resumenMatchups(a);
-    return `<tr><th scope="row"><div class="mz-n"><img alt="" src="${retratoHeroe(a, 0, 2)}"><span>${esc(HEROES[a].nombre)}</span></div></th>` + ids.map(b => {
-      if (a === b) return '<td class="yo">—</td>';
-      const v = MATCHUPS[a][b];
-      const cls = v >= UMBRAL_FUERTE ? 'f' : v <= UMBRAL_DEBIL ? 'd' : 'p';
-      return `<td class="${cls}">${v}</td>`;
-    }).join('') + `<td class="prom">${r.prom}</td></tr>`;
-  }).join('');
-  $('fi-cuerpo').innerHTML = `<h3 id="fi-nombre">Tabla de matchups</h3>
-    <p class="fi-desc">Cada casilla es el % de duelos 1 contra 1 que gana el héroe de la fila contra el de la columna. Verde: le gana (60% o más). Rojo: pierde (40% o menos).</p>
-    <div class="tabla-wrap"><table class="matriz"><thead><tr><th></th>${cab}<th scope="col">Prom.</th></tr></thead><tbody>${filas}</tbody></table></div>
-    <p class="fi-nota">Medido con bots que apuntan solos, ${MATCHUPS_INFO.duelos} duelos por pareja (${MATCHUPS_INFO.fecha}). Sirve como guía para el PvP; los objetivos y el 2v2 cambian las cosas.</p>`;
-  $('fi-elegir').classList.add('hidden');
-  $('ficha').classList.remove('hidden');
-  $('fi-cerrar').focus();
-}
+// Seba (12-12): se quitó la tabla de matchups (ahora se ordena por casa o por categoría)
 
 function renderMejoras() {
   const m = S.meta;
@@ -32092,6 +32084,26 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fichaAbier
 $('fi-elegir').onclick = () => { if (fichaAbierta && HEROES[fichaAbierta]) { act({ t: $('fi-elegir').dataset.ban ? 'ban' : 'pick', key: fichaAbierta, skin: skinElegida(fichaAbierta) }); cerrarFicha(); } };
 // Seba (29-10): draft libre o con baneos (contra bots se recuerda; en la sala lo elige el anfitrión)
 S.draftModo = lsGet('lola-draft') === 'ban' ? 'ban' : 'libre';
+// Seba (12-12): se quitó la tabla de matchups; el botón ahora agrupa los héroes por casa o por categoría
+S.ordenHeroes = lsGet('lola-orden') === 'cat' ? 'cat' : 'casa';
+function gruposHeroes() {
+  const ks = Object.keys(HEROES);
+  if (S.ordenHeroes === 'cat') {
+    const g = ROLES_CAT.map(c => ({ k: c, cls: 'cat-' + c, nombre: NOM_CATEGORIA[c], icono: iconoRol(c), hs: ks.filter(h => CATEGORIAS[h] === c) }));
+    const otros = ks.filter(h => !CATEGORIAS[h]);
+    if (otros.length) g.push({ k: 'otros', cls: 'cat-otros', nombre: 'Otros', icono: null, hs: otros });
+    return g.filter(x => x.hs.length);
+  }
+  return Object.entries(CASAS).map(([ck, c]) => ({ k: ck, cls: ck, nombre: c.nombre, icono: imgIcono(c.glifo, c.fondo, 2), hs: ks.filter(h => HEROES[h].casa === ck) }));
+}
+function grupoDe(k) { return S.ordenHeroes === 'cat' ? (CATEGORIAS[k] || 'otros') : HEROES[k].casa; }
+function textoOrden() { return S.ordenHeroes === 'cat' ? 'Ordenar por casa' : 'Ordenar por categoría'; }
+function cambiarOrden() {
+  S.ordenHeroes = S.ordenHeroes === 'cat' ? 'casa' : 'cat'; lsSet('lola-orden', S.ordenHeroes);
+  for (const id of ['b-orden', 'b-col-orden']) { const b = $(id); if (b) b.textContent = textoOrden(); }
+  if (S.phase === 'draft' && S.meta) renderDraft();
+  if (!$('scr-coleccion').classList.contains('hidden')) repintarColeccion();
+}
 S.compBots = lsGet('lola-comp') === 'comp' ? 'comp' : 'casual';   // Seba (12-12)
 const pintarDraftModo = () => { const b = $('b-draftmodo'); b.textContent = S.draftModo === 'ban' ? 'Draft: con baneos' : 'Draft: libre'; b.classList.toggle('gold', S.draftModo === 'ban'); b.setAttribute('aria-pressed', S.draftModo === 'ban'); };
 pintarDraftModo();
@@ -32125,7 +32137,7 @@ $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre'
   $('b-bots-ir').onclick = ir;
 }
 
-$('b-matriz').onclick = abrirMatriz;
+$('b-orden').onclick = cambiarOrden; $('b-orden').textContent = textoOrden();
 $('dr-roster').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) { S.verDraft = b.dataset.h; if (selVentana()) $('dr-modal').classList.remove('hidden'); renderDraft(); } });
 $('drm-x').onclick = cerrarDrModal;
 $('dr-modal').addEventListener('click', (e) => { if (e.target === $('dr-modal')) cerrarDrModal(); });
@@ -32155,11 +32167,13 @@ $('b-reiniciar').onclick = reiniciarPartida;
 // Seba (30-10): desde la pausa se puede volver al menú inicial
 $('b-inicio').onclick = () => { if (S.game) S.game.pausa = false; $('scr-pausa').classList.add('hidden'); $('b-pausa').classList.add('hidden'); leave(); };
 // Seba (30-10): Colección — botones chicos con el retrato de cada héroe, agrupados por casa; al tocar se abre su ficha
-function abrirColeccion() {
-  $('col-grid').innerHTML = Object.entries(CASAS).map(([ck, c]) => {
-    const hs = Object.keys(HEROES).filter(k => HEROES[k].casa === ck);
-    return `<div class="col-casa ${ck}"><div class="col-t">${esc(c.nombre)}</div><div class="col-fila">` + hs.map(k => `<button class="col-h" data-h="${k}" aria-label="Ficha de ${esc(HEROES[k].nombre)}"><img alt="" src="${retratoHeroe(k, ck === 'aliados' ? 1 : 0, 3)}"><span>${esc(HEROES[k].nombre)}</span></button>`).join('') + '</div></div>';
+function repintarColeccion() {   // Seba (12-12): por casa o por categoría
+  $('col-grid').innerHTML = gruposHeroes().map(gr => {
+    return `<div class="col-casa ${gr.cls}"><div class="col-t">${esc(gr.nombre)}</div><div class="col-fila">` + gr.hs.map(k => `<button class="col-h" data-h="${k}" aria-label="Ficha de ${esc(HEROES[k].nombre)}"><img alt="" src="${retratoHeroe(k, HEROES[k].casa === 'aliados' ? 1 : 0, 3)}"><span>${esc(HEROES[k].nombre)}</span></button>`).join('') + '</div></div>';
   }).join('');
+}
+function abrirColeccion() {
+  repintarColeccion();
   showScreen('scr-coleccion');
 }
 $('b-coleccion').onclick = abrirColeccion;
@@ -32168,6 +32182,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V18.6', f: '12-12-2026', n: [
+    'Se quitó la tabla de matchups. En su lugar, un botón ordena los héroes por casa o por categoría (en el draft y en Héroes).',
+  ] },
   { v: 'V18.5', f: '12-12-2026', n: [
     'Aracnida: nuevo aspecto (viuda negra con patas de araña, ojos rojos y el reloj de arena en el corsé).',
     'Aracnida · Tejer: telarañas nuevas, más detalladas.',
@@ -32765,7 +32782,7 @@ function abrirPatch() {
 }
 $('b-patch').onclick = abrirPatch;
 $('b-patch-volver').onclick = () => showScreen('scr-home');
-$('b-col-matriz').onclick = abrirMatriz;
+$('b-col-orden').onclick = cambiarOrden; $('b-col-orden').textContent = textoOrden();
 // Seba (07-12): Redimir código (en Héroes) — desbloquea skins hasta cerrar el juego
 $('b-col-codigo').onclick = () => {
   let ov = $('cod-ov');
