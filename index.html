@@ -20516,8 +20516,8 @@ function botCumbre(game, p, target, vida) {
 CONFIG.SANTUARIO = {
   radio: 682,                                   // Seba (13-12): 10% más de radio (antes 620)
   base: { x: -517, y: 0, r: 80, cura: 5 },      // A (azul) al oeste; B es el espejo x → −x. Seba (13-12): se aleja con el mapa y cura 5/s a su equipo
-  altares: [[0, -319, 'NORTE'], [-360, 400, 'SUROESTE'], [360, 400, 'SURESTE']],   /* Seba (13-12): los del sur más abiertos y más abajo */   // Seba: uno al norte y dos en diagonal hacia abajo
-  r: 62,                                        // (C) radio del altar
+  altares: [[0, -319, 'NORTE'], [-368, 403, 'SUROESTE'], [368, 403, 'SURESTE']],   /* Seba (13-12): los del sur más abiertos y más abajo */   // Seba: uno al norte y dos en diagonal hacia abajo
+  r: 65,                                        // (C) radio del altar; Seba (13-12): 5% más grande (62 → 65)
   abre: 20,                                     // (C) los altares se pueden tomar desde los 20 s
   captura: 3,                                   // (C) 3 s parado dentro (más rápido con aliados: +25% por cada uno extra)
   porAliado: 0.25,
@@ -30128,8 +30128,19 @@ Object.assign(Renderer.prototype, {
       if (a[3]) this.ring(cx, cy, R + 3, Math.floor(T * 6) % 2 ? PALETA.pergamino2 : PALETA.carmesi2, 1, 1);   // disputado
       if (a[1] && a[2] > 0) { const cc = CHAR[saCols(a[1]).z], a0 = -Math.PI / 2; this.arc(cx, cy, R + 3, a0, a0 + TAU * Math.min(1, a[2]), PALETA.tinta, 3); this.arc(cx, cy, R + 3, a0, a0 + TAU * Math.min(1, a[2]), cc, 2); }
       const an = saAnillo(dueno); g.drawImage(an.c, cx - an.off, cy - an.off);   // anillo de piedras rúnicas y cristal que flota (imágenes en caché)
-      const cr = saCristal(dueno), bob = Math.round(Math.sin(T * 2 + i) * 2), w = cr.width * 2, h = cr.height * 2;
-      g.drawImage(cr, cx - (w >> 1), cy - h - 2 + bob, w, h);
+      const cr = saCristal(dueno), bob = Math.round(Math.sin(T * 2 + i) * 2), w = Math.round(cr.width * 2.1), h = Math.round(cr.height * 2.1);   // Seba (13-12): gema 5% más grande y más arriba
+      const gy = cy - h - 8 + bob;
+      g.drawImage(cr, cx - (w >> 1), gy, w, h);
+      if (dueno) {   // Seba (13-12): de vez en cuando, un rayo del color del equipo baja de la gema a una piedra de abajo (solo estético)
+        const slot = Math.floor(T * 4 + i * 1.7), ph = T * 4 + i * 1.7 - slot;
+        if (hash(slot, i, 61) < 0.3 && ph < 0.6) {
+          const k = 1 + Math.floor(hash(slot, i, 67) * 4), a = k * TAU / 8 + TAU / 16, Rr = Math.round(SA.r * ESC) - 1;   // piedras de abajo (k = 1..4)
+          const sx = Math.round(cx + Math.cos(a) * Rr), sy = Math.round(cy + Math.sin(a) * Rr) - 4, col = CHAR[cj.z];
+          this.linea(cx - 1, gy + h - 3, sx - 1, sy - 1, PALETA.tinta, 3, slot, 4);
+          this.linea(cx, gy + h - 2, sx, sy, ph < 0.3 ? PALETA.pergamino2 : col, 3, slot, 2);
+          g.fillStyle = col; g.fillRect(sx - 2, sy - 1, 5, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(sx - 1, sy, 3, 1);   // chispa en la piedra
+        }
+      }
       if (sa && sa.ab > 0) { const t = texto(String(sa.ab), PALETA.pergamino2); g.drawImage(t, cx - (t.width >> 1), cy + 10); }
     });
   },
