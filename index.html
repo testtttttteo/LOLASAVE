@@ -19800,7 +19800,7 @@ Object.assign(HEROES, {
     casa: 'aliados',   // (C) Seba no dijo casa
     nombre: 'Henrik', rol: 'Control · inventor', fondo: 'henrik', arma: 'ninguna',
     desc: 'Inventor con un brazo robótico que dispara rayos amarillos. Manda a Butler, su robot ayudante, planta drones que encadenan a sus rivales y se envuelve en una tormenta eléctrica.',
-    vida: 375, dano: 26,   /* Seba (r5): 380 → 375 */ recarga: 1.2, ultiCarga: 300, velocidad: 150,   // Seba: vida 380, rango medio · (C) el resto (base; abajo pasan por el RITMO)
+    vida: 375, dano: 25,   /* Seba (r5): vida 380 → 375; (r8) daño 26 → 25 */ recarga: 1.2, ultiCarga: 300, velocidad: 150,   // Seba: vida 380, rango medio · (C) el resto (base; abajo pasan por el RITMO)
     ataque: { tipo: 'proyectil', proj: 'rayoHenrik', vel: 520, alcance: 320, radio: 6 },
     habs: ['butlerHenrik', 'dronHenrik', 'tormentaHenrik'],
     pasiva: 'portalesHenrik',
@@ -19824,8 +19824,8 @@ Object.assign(HABILIDADES, {
 
 Object.assign(PASIVAS, {
   // Seba: una vez por partida, 2 portales donde quieras (a 490 como máximo entre ellos). Solo sus aliados los usan. Igual que los del Santuario.
-  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 40, espera: 1.25, cd: 4,   /* Seba (r6): espera después de cada viaje; (r7) 2 → 4 s */   // (C) alcance desde Henrik al ponerlos
-    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 4 s sin funcionar.` },
+  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 40, espera: 1.25, cd: 8,   /* Seba (r6): espera después de cada viaje; (r7) 2 → 4 s; (r8) 4 → 8 s */   // (C) alcance desde Henrik al ponerlos
+    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 8 s sin funcionar.` },
 });
 
 CATEGORIAS.henrik = 'zona';   // Seba: Control de zonas
