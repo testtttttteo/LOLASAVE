@@ -3230,9 +3230,10 @@ const CATEGORIAS = { lire: 'dano', maidas: 'dano', rasho: 'dano', xerxius: 'dano
 const NOM_CATEGORIA = { dano: 'Daño', tanque: 'Tanque', soporte: 'Soporte', zona: 'Control de zonas', combate: 'Combate' };
 const CAT_BAN_UNA = ['tanque', 'soporte'];   // Seba (12-12): las categorías más chicas; en competitivo cada equipo banea como máximo 1 de cada una
 // Seba (12-12): reglas del competitivo. picksEq / bansEq: héroes ya elegidos / baneados por ese equipo. Devuelve el motivo si no se puede (o null).
-function reglaCompetitiva(acc, heroe, picksEq, bansEq) {
+function reglaCompetitiva(acc, heroe, picksEq, bansEq, picksRival) {
   const c = CATEGORIAS[heroe];
   if (!c) return null;
+  if (acc === 'ban' && picksRival && picksRival.some(k => CATEGORIAS[k] === c)) return `El rival ya tiene ${NOM_CATEGORIA[c]}`;   // Seba (13-12): banear esa categoría ya no sirve
   if (acc === 'ban') return CAT_BAN_UNA.includes(c) && bansEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya baneó un ${NOM_CATEGORIA[c]}` : null;
   return picksEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya tiene ${NOM_CATEGORIA[c]}` : null;
 }
@@ -11840,7 +11841,7 @@ class Game {
   libresPara(eq, acc, id) {
     const l = this.heroesLibres();
     if (!this.competitivo) return l;
-    const ok = l.filter(k => !reglaCompetitiva(acc, k, this.picksEq(eq), this.bansEq(eq)) && !(acc === 'pick' && id && this.motivoRol(id, k)));
+    const ok = l.filter(k => !reglaCompetitiva(acc, k, this.picksEq(eq), this.bansEq(eq), this.picksEq(eq === 'A' ? 'B' : 'A')) && !(acc === 'pick' && id && this.motivoRol(id, k)));
     return ok.length ? ok : l;   // nunca trabar el draft
   }
   motivoRol(id, heroe) {   // Seba (12-12): en la sala competitiva cada jugador elige solo de sus 2 roles, sin dejar a un aliado sin rol
@@ -11868,7 +11869,7 @@ class Game {
     if (!p || this.phase !== 'draft' || !tr) return 'No hay baneos ahora';
     if (tr.acc !== 'ban' || this.teamOf(id) !== tr.eq) return 'No es tu turno de banear';
     if (!HEROES[heroe] || !this.heroesLibres().includes(heroe)) return 'Ese héroe no se puede banear';
-    if (this.competitivo) { const m = reglaCompetitiva('ban', heroe, this.picksEq(tr.eq), this.bansEq(tr.eq)); if (m && this.libresPara(tr.eq, 'ban').length < this.heroesLibres().length) return m; }   // Seba (12-12)
+    if (this.competitivo) { const m = reglaCompetitiva('ban', heroe, this.picksEq(tr.eq), this.bansEq(tr.eq), this.picksEq(tr.eq === 'A' ? 'B' : 'A')); if (m && this.libresPara(tr.eq, 'ban').length < this.heroesLibres().length) return m; }   // Seba (12-12)
     this.bans.push({ heroe, eq: tr.eq });
     this.emit({ k: 'anuncio', s: `${tr.eq === 'A' ? 'AZUL' : 'ROJO'} BANEA A ${HEROES[heroe].nombre.toUpperCase()}`, chico: true });
     this.avanzarDraft();
@@ -31984,7 +31985,8 @@ function motivoCompetitivo(k, acc) {   // Seba (12-12): por qué mi equipo no pu
   const al = S.meta.players.filter(p => p.id !== S.myId && S.meta.equipos[p.id] === eq);
   const picks = al.filter(p => p.build.heroe).map(p => p.build.heroe);
   const bans = (S.meta.bans || []).filter(b => b.eq === eq).map(b => b.heroe);
-  const m = reglaCompetitiva(acc, k, picks, bans);
+  const rival = S.meta.players.filter(p => S.meta.equipos[p.id] && S.meta.equipos[p.id] !== eq && p.build.heroe).map(p => p.build.heroe);   // Seba (13-12)
+  const m = reglaCompetitiva(acc, k, picks, bans, rival);
   if (m || acc !== 'pick' || !S.meta.roles || !S.meta.roles[S.myId]) return m;
   const R = S.meta.roles;
   return reglaRol(k, R[S.myId], al.filter(p => !p.build.heroe && R[p.id]).map(p => R[p.id]), picks.map(h => CATEGORIAS[h]).filter(Boolean));
@@ -31998,6 +32000,10 @@ function accionDraft(h) {
   if (!EB) return { ban: false, texto: `Elegir ${h.nombre}`, off: !!(me && me.build.heroe) };
   if (EB.puedoBanear) return { ban: true, texto: `Banear ${h.nombre}`, off: false };
   if (EB.puedoElegir) return { ban: false, texto: `Elegir ${h.nombre}`, off: false };
+  if (!(me && me.build.heroe)) {   // Seba (13-12): fuera de mi turno igual veo bloqueado lo que mi equipo ya no puede tomar (o banear, si viene un ban nuestro)
+    const acc = EB.tr && EB.tr.eq === EB.miEq && EB.tr.acc === 'ban' ? 'ban' : 'pick', m = mc(acc);
+    if (m) return { ban: acc === 'ban', texto: m, off: true };
+  }
   return { ban: false, texto: me && me.build.heroe ? 'Ya elegiste' : EB.tr ? `Turno de ${NOM_EQ[EB.tr.eq]}` : 'Esperando', off: true };
 }
 
@@ -32613,6 +32619,7 @@ const PATCH_NOTES = [
     'Santuario: un altar se toma quedándose 3 s dentro sin rivales (más rápido con aliados). Al tomarlo, cura 50 una sola vez a los aliados que estén dentro.',
     'Santuario: dos portales, uno al medio del camino de abajo y otro arriba del altar norte. Quédate 1,25 s en uno y apareces en el otro; lo pueden usar todos a la vez, aliados y enemigos.',
     'Competitivo: en los picks, los héroes parten ordenados por categoría.',
+    'Competitivo: no se puede banear una categoría que el rival ya eligió (ya no puede repetirla).',
     'Santuario: tope de 10 min; gana el medidor más lleno. Si están iguales, muerte súbita: gana quien saque 1% de ventaja o deje sin héroes en pie al rival.',
   ] },
   { v: 'V18.6', f: '12-12-2026', n: [
