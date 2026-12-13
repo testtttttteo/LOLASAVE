@@ -31165,30 +31165,30 @@ for (const k of Object.getOwnPropertyNames(RoninRender.prototype)) if (k !== 'co
 //  se guarda como imagen (los rayos son pocas líneas cortas).
 // =====================================================================
 
-const HENRIK_CUERPO = [   // Seba (13-12, r2): según su referencia — pelo rubio desordenado, ojos ámbar, abrigo negro largo con ribetes dorados, camisa clara, cinturón, pantalón cargo ancho, zapatillas con dorado y brazo robótico gris con articulaciones doradas
+const HENRIK_CUERPO = [   // Seba (13-12, r2): según su referencia (r4: cara de perfil como Hamsa y brazo normal simple) — pelo rubio desordenado, ojos ámbar, abrigo negro largo con ribetes dorados, camisa clara, cinturón, pantalón cargo ancho, zapatillas con dorado y brazo robótico gris con articulaciones doradas
  '.........k..k.k.........',
- '.......kkpkkpkPk........',
- '......kpPPpPPpPpkk......',
- '.....kpPPpPPPpPPPpk.....',
- '....kopPPPPpPPPPPPpk....',
- '....kppPpPPPpPPPpPPpk...',
- '.....kopPpPPPppPpPPpk...',
- '.....kpopkpqqqqpPqqPk...',
- '......kpkqqqqkOkqqk.....',
- '.......kpqqqqqqqPPk.....',
- '.......kkqqqqqkPqk......',
- '......kOkkkqqqqkkkOk....',
- '.....kOnOkk4qq4kknOk....',
- '...kk3OnnnO4444OnnnOk...',
- '..k343knnnnO44Onnnnnk...',
- '..k3yy3knnnnO4Onnnnnk...',
- '..k3yy3knnn1nOn1nnknqk..',
- '..kk33kknnn1nyn1nnkqqk..',
- '...k43k.knnnn4nnnnkkk...',
- '...k3y3kknk22222knnOk...',
- '...k343kk2kk4ykk2knnOk..',
- '..k33433knnnnnnnnnnnOk..',
- '..k4yy34knn1nnnn1nnnOk..',
+ '.......kkpkkpkpkk.......',
+ '......kpPPpPPpPPPk......',
+ '.....kpPPqPPPqPPPPk.....',
+ '....kpPPPPPPPPPPPPPk....',
+ '....kpPpPPpPPPPpPPPPk...',
+ '.....kpPPPPpPPPPPPPk....',
+ '.....kpPpPPPkqqqpkPk....',
+ '......kpPpPkqqqqOqk.....',
+ '......kpPPpkqqqqqqqk....',
+ '.......kkpkqqqqPkk......',
+ '......kOkkkqqqqkkOk.....',
+ '.....kOnOkk4qq4knOk.....',
+ '...kk3OnnnO4444OknnOk...',
+ '..k343knnnnO44OknnnOk...',
+ '..k3yy3knnnnO4knnnnOk...',
+ '..k3yy3knnn1nOknnnnOk...',
+ '..kk33kknnn1nykn1nnOk...',
+ '...k43k.knnnn4knnnnOk...',
+ '...k3y3kknk222knnnOk....',
+ '...k343kk2kk4ykqqknnOk..',
+ '..k33433knnnnnkqqknnnOk.',
+ '..k4yy34knn1nnnkknnnnOk.',
  '..k3333kkn11nkn11nknnOk.',
  '...kkkk.kn1nnkn1nnkknnk.',
  '........kn1nnkkn1nnkkk..',
@@ -31205,8 +31205,8 @@ const HENRIK_SIN_BRAZO = HENRIK_CUERPO.map((r, i) => HENRIK_CORTE[i] ? '.'.repea
 const HENRIK_BRAZO = Object.keys(HENRIK_CORTE).map(i => HENRIK_CUERPO[i].slice(0, HENRIK_CORTE[i]).padEnd(8, '.'));   // 8×12, va en (0, 13)
 const HENRIK_GRANDE = HENRIK_PIES.map(p => [...HENRIK_SIN_BRAZO, ...p.map(r => r.slice(0, 24).padEnd(24, '.'))]);
 const HENRIK_PALMA = ['.k3k.', 'k343k', '3yqy3', 'k343k', '.k3k.'];
-function henrikGrande(fr) { return grandeDe('henrik3' + fr, 24, 30, HENRIK_GRANDE[fr]); }
-function henrikBrazo() { return grandeDe('henrikBrazo', 8, 12, HENRIK_BRAZO); }
+function henrikGrande(fr) { return grandeDe('henrik4' + fr, 24, 30, HENRIK_GRANDE[fr]); }
+function henrikBrazo() { return grandeDe('henrikBrazo4', 8, 12, HENRIK_BRAZO); }
 function henrikPalma() { return grandeDe('henrikPalma', 5, 5, HENRIK_PALMA); }
 // Portal de Henrik (Seba 13-12, r2): de pie, con marco metálico y bobinas, sobre una base de metal. Remolino amarillo; magenta mientras alguien lo usa
 function henrikPortalSpr(on, f, soloBase) {
@@ -31392,7 +31392,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
         const cx = this.gx(px), cy = this.gy(py), s = henrikPortalSpr(!!on, Math.floor(T * (on ? 20 : 10)) % 16);   // de pie: la base toca el piso en el punto del portal
         g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 14, PALETA.tinta, 1, 0); g.globalAlpha = 1;
         g.drawImage(s, cx - 15, cy - 38);
-        if (on && prog > 0) { const a0 = -Math.PI / 2; this.arc(cx, cy - 44, 5, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, cy - 44, 5, a0, a0 + TAU * prog, PALETA.magenta2, 2); }   // reloj arriba del portal
+        if (on && prog > 0) { const ry = cy - 52, a0 = -Math.PI / 2; this.discHenrik(cx, ry, 6, PALETA.tinta, 1, 0); this.ringHenrik(cx, ry, 6, PALETA.piedra1, 1, 1); this.arc(cx, ry, 6, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, ry, 6, a0, a0 + TAU * prog, PALETA.magenta2, 2); }   // Seba (r4): reloj más arriba del portal, sobre un fondo oscuro
       }
     }
   }
