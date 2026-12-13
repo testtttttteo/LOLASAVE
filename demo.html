@@ -20036,8 +20036,8 @@ Object.assign(HABILIDADES, {
 
 Object.assign(PASIVAS, {
   // Seba: una vez por partida, 2 portales donde quieras (a 490 como máximo entre ellos). Solo sus aliados los usan. Igual que los del Santuario.
-  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 40, espera: 1.25, cd: 2,   /* Seba (r6): 2 s sin funcionar después de cada viaje */   // (C) alcance desde Henrik al ponerlos
-    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 2 s sin funcionar.` },
+  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 40, espera: 1.25, cd: 4,   /* Seba (r6): espera después de cada viaje; (r7) 2 → 4 s */   // (C) alcance desde Henrik al ponerlos
+    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 4 s sin funcionar.` },
 });
 
 CATEGORIAS.henrik = 'zona';   // Seba: Control de zonas
@@ -31731,6 +31731,14 @@ const HENRIK_BUTLER_PARPADEO = HENRIK_BUTLER.map((r, i) => i === 6 ? '..k3kkkkkk
 const HENRIK_DRON_CUERPO = ['..k.kkkkk.k..', '...k23332k...', '..k2333332k..', '..k33LLL33k..', '..k2333332k..', '...kk333kk...', '..k.k.k.k.k..'];   // L = luz (apagada o amarilla)
 const HENRIK_HELICE = [['kkk.......kkk', '.k.........k.'], ['.k.........k.', 'k.k.......k.k']];   // hélices: 2 cuadros
 const HENRIK_DRON = [0, 1].map(arm => [0, 1].map(f => [...HENRIK_HELICE[f], ...HENRIK_DRON_CUERPO.map(r => r.replace(/L/g, arm ? 'y' : '3'))]));
+function butlerHenrikGlow() {   // Seba (r7): halo dorado alrededor de Butler (silueta agrandada 1 px, en una sola imagen)
+  if (butlerHenrikGlow.c) return butlerHenrikGlow.c;
+  const s = butlerHenrikSpr(false).der, c = document.createElement('canvas'); c.width = s.width + 4; c.height = s.height + 4;
+  const g = c.getContext('2d');
+  for (const [dx, dy] of [[0, 2], [4, 2], [2, 0], [2, 4], [1, 1], [3, 1], [1, 3], [3, 3]]) g.drawImage(s, dx, dy);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = PALETA.oro2; g.fillRect(0, 0, c.width, c.height);
+  return (butlerHenrikGlow.c = c);
+}
 function butlerHenrikSpr(parpadea) { return parpadea ? grandeDe('henrikButlerP', 14, 17, HENRIK_BUTLER_PARPADEO) : grandeDe('henrikButler2', 14, 17, HENRIK_BUTLER); }
 function dronHenrikSpr(arm, f) { return grandeDe('henrikDron2' + arm + f, 13, 9, HENRIK_DRON[arm][f]); }
 
@@ -31793,9 +31801,11 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     if (u.kind === 'butlerHenrik') {
       const s = butlerHenrikSpr(Math.floor(this.time * 2.5) % 5 === 0), izq = Math.cos(u.f || 0) < 0, bob = Math.floor(this.time * 4) % 2;
       g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 6, PALETA.tinta, 1, 0); g.globalAlpha = 1;
-      g.drawImage(izq ? s.izq : s.der, cx - 7, cy - 16 - bob);
+      const W = Math.round(s.der.width * 1.05), Hh = Math.round(s.der.height * 1.05), x0 = cx - (W >> 1), y0 = cy - Hh + 1 - bob;   // Seba (r7): 5% más grande
+      const gl = butlerHenrikGlow(); g.globalAlpha = 0.45 + 0.2 * Math.sin(this.time * 5); g.drawImage(gl, x0 - 2, y0 - 2, W + 4, Hh + 4); g.globalAlpha = 1;   // brillo dorado que late
+      g.drawImage(izq ? s.izq : s.der, x0, y0, W, Hh);
       if (u.mh > 0) {   // Seba (r3): barra de vida como toda invocación
-        const bw = 14, by = cy - 22 - bob;
+        const bw = 14, by = y0 - 6;
         g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 4);
         g.fillStyle = PALETA.carmesi0; g.fillRect(cx - bw / 2, by, bw, 2);
         g.fillStyle = this.esAliado(u.owner) ? PALETA.bosque2 : PALETA.carmesi2; g.fillRect(cx - bw / 2, by, Math.round(bw * Math.max(0, Math.min(1, u.hp / u.mh))), 2);
