@@ -12029,6 +12029,7 @@ class Game {
     this.objGanador = null;
     this.iniciarCumbre();   // Seba (05-12): Cumbre — captura la bandera
     this.iniciarSantuario();   // Seba (13-12): Santuario — altares
+    this.portalesH = []; for (const q of this.players.values()) q.portalesH = null;   // Henrik: portales nuevos cada partida
     if (this.modo === 'equipos') { this.marcador = { A: 0, B: 0 }; this.cuckoT = CONFIG.CUCKO.aparece; this.cucko = null; }   // marcador = kills por equipo
     this.arenaR = CONFIG.RADIO_ARENA;
     this.combatTime = 0;
@@ -12232,6 +12233,7 @@ class Game {
     if (esJugador && target.fx && this.presaZinro(target)) amt *= 1 + PASIVAS.presaZinro.extra;   // Zinro: presa acorralada (+2% bajo control, no se acumula)   // Zizzer: cerca de un espantapájaros, +20% de todas las fuentes
     if (esJugador && this.desventajaOm(target)) amt *= 1 - PASIVAS.guardianOm.reduce;   // Om: Guardián del templo (−10% en desventaja)
     if (src && src.fx && src.fx.buffEliza && src !== target && amt > 0) { delete src.fx.buffEliza; amt += HABILIDADES.nocheEliza.extra; this.emit({ k: 'buffElizaGolpe', x: target.x | 0, y: target.y | 0 }); }   // Eliza: Manto de la noche (+25 a lo primero que pegue)
+    if (target.fx && target.fx.cableHenrik) amt *= 1 + HABILIDADES.dronHenrik.amp;   // Henrik: conectado al dron (+10% de todas las fuentes)
     if (target.fx && target.fx.vulnAntena) amt *= 1 + HABILIDADES.antenaBipper.vulnera;   // Bipper: campo magnético (+10% bajo el 33% de vida)
     if (esJugador && HEROES[target.build?.heroe]?.pasiva === 'duelo' && this.enDuelo(target)) amt *= 1 - PASIVAS.duelo.reduce;   // Ann: 1 contra 1, −5%   // Zinro: presa acorralada (+2% bajo control, no se acumula)   // Zizzer: cerca de un espantapájaros, +20% de todas las fuentes
     if (esJugador && target.fx && target.fx.enTela) amt *= 1 - target.fx.enTela.buff;   // Aracnida sobre su tela
@@ -15333,7 +15335,8 @@ class Game {
   velocidadBase(p) {
     let v = p.st.velocidad;
     if (p.fx.enTela) v *= 1 + (p.fx.enTela.vel ?? p.fx.enTela.buff);   // Aracnida sobre su tela
-    if (p.fx.carga) v *= 1 + 0.01 * p.fx.carga.n;   // Rasho: carga eléctrica
+    if (p.fx.carga) v *= 1 + 0.01 * p.fx.carga.n;
+    if (p.fx.tormentaHenrik) v *= 1 + (p.fx.tormentaHenrik.vel || 0);   // Henrik: la Tormenta acelera (+5% y +5% por segundo)   // Rasho: carga eléctrica
     if (p.fx.fuga) v *= 1 + p.fx.fuga.pct;
     if (p.fx.mayhem) v *= 1.3;
     if (p.fx.manto) v *= 1 + p.fx.manto.vel;          // Shai: Manto de luz
@@ -16578,6 +16581,9 @@ class Game {
       case 'teteraMaya': { this.teteraMaya(p, h); break; }   // Maya: Tetera rota
       case 'jarronesMaya': { this.jarronesMaya(p, h); break; }   // Maya: Jarrones encantados (ulti)
       case 'puasRonin': { this.puasRonin(p, h); break; }   // Ronin
+      case 'butlerHenrik': { this.butlerHenrik(p, h); break; }   // Henrik
+      case 'dronHenrik': { this.dronHenrik(p, h); break; }
+      case 'tormentaHenrik': { this.tormentaHenrik(p, h); break; }
       case 'latigoRonin': { this.latigoRonin(p, h); break; }
       case 'arenaRonin': { const a = this._apunte ? this._apunte.a : this.aim(p, h.largo).a; p.facing = a; p.disparo = null; this.aplicarEfecto(p, 'canalArenaRonin', { t: h.canal + 0.2, resta: h.canal, a, acc: {}, k: 0 }); this.emit({ k: 'canalArenaRoninIni', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) }); break; }
       case 'unionNymora': { this.unionNymora(p, h, slot + 1); break; }   // Nymora: Unión de savia
@@ -18120,6 +18126,8 @@ class Game {
       if (u.t >= u.dur) { u.alive = false; this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0, c: 'magia' }); }
     }
     for (const u of this.units) {
+      if (u.alive && u.kind === 'butlerHenrik') { this.updateButlerHenrik(u, dt); continue; }   // Henrik: Butler se mueve y ataca a su manera
+      if (u.kind === 'dronHenrik') continue;   // Henrik: el dron lo maneja su zona
       if (!u.alive || u.enemigo || u.mapaU || u.kind === 'orbeVida' || u.kind === 'circuloVida' || u.kind === 'mina' || u.kind === 'nubeTormenta' || u.kind === 'clon' || u.kind === 'trampaZinro' || u.kind === 'clonSmok' || u.kind === 'rataIkik' || u.kind === 'clonPippin' || u.kind === 'clonAzka' || u.kind === 'tela' || u.kind === 'lanza' || u.kind === 'arenaEstepa' || u.kind === 'muroRoca' || u.kind === 'almaErrante' || u.kind === 'totemGaia' || u.kind === 'torretaBrasas') continue;
       const d = UNIDADES[u.kind];
       const own = this.players.get(u.owner);
@@ -18864,6 +18872,7 @@ class Game {
         const seq = p.input.s[s];
         if (seq !== p.seen[s]) { p.seen[s] = seq; this.castAbility(p, s, { a: p.input.sa ? p.input.sa[s] : null, d: p.input.sd ? p.input.sd[s] : null }); }
       }
+      if (p.input.s[3] !== undefined && p.input.s[3] !== p.seen[3]) { p.seen[3] = p.input.s[3]; if (this.esHenrik(p)) this.portalHenrik(p, { a: p.input.sa ? p.input.sa[3] : null, d: p.input.sd ? p.input.sd[3] : null }); }   // Henrik: botón 4 (portales)
     }
 
     // Separación entre jugadores
@@ -19020,6 +19029,7 @@ class Game {
     if (this.modo === 'equipos' && this.objetivos) this.updateObjetivos(dt);
     if (this.cm) this.updateCumbre(dt);
     if (this.sa) this.updateSantuario(dt);
+    if (this.portalesH && this.portalesH.length) this.updatePortalesHenrik(dt);   // Henrik: portales
     if (this.vc) this.updateVolcan(dt);
     // Avisos y bombas en el aire (en PvE los maneja updateEnemigos)
     const muroNy = this.hayMuroNymora();
@@ -19348,7 +19358,7 @@ class Game {
         (fx.avanceReuk ? 1 : 0) | (fx.dashReuk ? 2 : 0) | (fx.parryReuk ? 4 : 0) | (fx.canalCorteReuk ? 8 : 0) | (fx.conoReuk && fx.conoReuk.n === 1 ? 16 : 0) | (fx.conoReuk ? 32 : 0) | (fx.saltoReuk ? 64 : 0) | (fx.filoReuk ? 128 : 0) | (fx.impulsoReuk ? 256 : 0) | (fx.vulneraReuk ? 512 : 0),
         fx.avanceReuk ? +Math.min(1, fx.avanceReuk.e / (HABILIDADES.avanceReuk.golpes * HABILIDADES.avanceReuk.cada)).toFixed(2) : fx.canalCorteReuk ? +Math.min(1, 1 - fx.canalCorteReuk.resta / fx.canalCorteReuk.T).toFixed(2) : fx.saltoReuk ? +(fx.saltoReuk.fase === 'sube' ? Math.min(1, fx.saltoReuk.e / HABILIDADES.corteReuk.salto) : fx.saltoReuk.fase === 'cae' ? Math.max(0, 1 - fx.saltoReuk.e / HABILIDADES.corteReuk.cae) : 1).toFixed(2) : 0,
         fx.conoReuk ? +fx.conoReuk.a0.toFixed(2) : 0, fx.conoReuk ? +fx.conoReuk.a.toFixed(2) : 0,
-        (fx.impulsoHamsa ? 1 : 0) | (fx.prisaHamsa ? 2 : 0) | (p.orbeHamsa && this.zones.includes(p.orbeHamsa) ? 4 : 0) | (fx.lanzaHamsa ? 8 : 0), fx.lanzaHamsa ? +fx.lanzaHamsa.a.toFixed(2) : 0, fx.prisaHamsa ? fx.prisaHamsa.n : 0, this.snapMaya(p), ...this.snapRonin(p)]);   // 100: Maya (cargas de la pasiva 0–10, 64 en recarga)   // 98: cuántas veces se sumó la prisa del rayo   // 97: ángulo del brazo al lanzar   // 96: Hamsa (1 ulti, 2 prisa del rayo, 4 orbe en vuelo)   // 92: Reuk (1 avanza, 2 dash, 4 parry, 8 carga el corte, 16 cono del 2.º en el piso, 32 con cono, 64 en el aire, 128 filo listo, 256 impulso, 512 vulnerable a un Reuk); 93: Reuk, avance (0–1) o altura del salto (0–1); 94: centro del cono; 95: apunte dentro del cono   // 90: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 16·n marcas que tiene); 91: Ikik, avance del salto o del alzado (0–1)   // 89: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai   // 93: Reuk (bits), 94: Reuk avance/altura, 95–96: Reuk cono (centro, apunte), 97: Hamsa (bits), 98: Hamsa brazo, 99: Hamsa prisa
+        (fx.impulsoHamsa ? 1 : 0) | (fx.prisaHamsa ? 2 : 0) | (p.orbeHamsa && this.zones.includes(p.orbeHamsa) ? 4 : 0) | (fx.lanzaHamsa ? 8 : 0), fx.lanzaHamsa ? +fx.lanzaHamsa.a.toFixed(2) : 0, fx.prisaHamsa ? fx.prisaHamsa.n : 0, this.snapMaya(p), ...this.snapRonin(p), 0, this.snapHenrik(p)]);   // 105 libre (Bastios en la demo); 106: Henrik   // 100: Maya (cargas de la pasiva 0–10, 64 en recarga)   // 98: cuántas veces se sumó la prisa del rayo   // 97: ángulo del brazo al lanzar   // 96: Hamsa (1 ulti, 2 prisa del rayo, 4 orbe en vuelo)   // 92: Reuk (1 avanza, 2 dash, 4 parry, 8 carga el corte, 16 cono del 2.º en el piso, 32 con cono, 64 en el aire, 128 filo listo, 256 impulso, 512 vulnerable a un Reuk); 93: Reuk, avance (0–1) o altura del salto (0–1); 94: centro del cono; 95: apunte dentro del cono   // 90: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 16·n marcas que tiene); 91: Ikik, avance del salto o del alzado (0–1)   // 89: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai   // 93: Reuk (bits), 94: Reuk avance/altura, 95–96: Reuk cono (centro, apunte), 97: Hamsa (bits), 98: Hamsa brazo, 99: Hamsa prisa
     }
     return {
       t: 's', ph: this.phase, tm: +Math.max(0, this.timer).toFixed(1), ar: Math.round(this.arenaR),
@@ -19362,6 +19372,7 @@ class Game {
       vc: this.vc ? this.vcSnap() : null,
       bd: this.cm ? this.cmSnap() : null,
       sa: this.sa ? this.saSnap() : null,
+      hpt: this.snapPortalesHenrik ? this.snapPortalesHenrik() : null,
       zo: this.objetivos ? { ab: Math.max(0, Math.ceil(CONFIG.OBJETIVOS.apertura - this.combatTime)), o: this.objetivos.map(o => [o.x, o.y, this.colorDeEquipo(o.dueno), this.colorDeEquipo(o.equipo), +(o.prog / CONFIG.OBJETIVOS.captura).toFixed(2), o.disputado ? 1 : 0, o.dueno, o.lado]), ck: !CONFIG.CUCKO.activo ? 0 : this.cucko ? -1 : Math.max(0, Math.ceil(this.cuckoT || 0)) } : null,
       ev: events,
     };
@@ -19776,6 +19787,246 @@ class RoninGame {   // métodos de Ronin (se copian a Game.prototype)
 }
 for (const k of Object.getOwnPropertyNames(RoninGame.prototype)) if (k !== 'constructor') Game.prototype[k] = RoninGame.prototype[k];
 
+// ===== henrik.js =====
+// =====================================================================
+//  LOLA — HENRIK (Seba 13-12). Humano con brazo robótico; su electricidad
+//  es AMARILLA (nunca azul). Control de zonas. Números (C) = propuestos
+//  por Claude; el resto es de Seba.
+// =====================================================================
+
+Object.assign(HEROES, {
+  henrik: {
+    casa: 'aliados',   // (C) Seba no dijo casa
+    nombre: 'Henrik', rol: 'Control · inventor', fondo: 'henrik', arma: 'ninguna',
+    desc: 'Inventor con un brazo robótico que dispara rayos amarillos. Manda a Butler, su robot ayudante, planta drones que encadenan a sus rivales y se envuelve en una tormenta eléctrica.',
+    vida: 380, dano: 26, recarga: 1.2, ultiCarga: 300, velocidad: 150,   // Seba: vida 380, rango medio · (C) el resto (base; abajo pasan por el RITMO)
+    ataque: { tipo: 'proyectil', proj: 'rayoHenrik', vel: 520, alcance: 320, radio: 6 },
+    habs: ['butlerHenrik', 'dronHenrik', 'tormentaHenrik'],
+    pasiva: 'portalesHenrik',
+  },
+});
+
+Object.assign(HABILIDADES, {
+  // Seba: Butler — 150 de vida, básico de 16 a rango corto, dura 6,5 s o hasta ser destruido. Cada 1 s un rayo a un enemigo cercano: 10 y −20% de velocidad por 2 s.
+  // Seba: se mueve solo y rastrea enemigos visibles en su radio (si por algo ve a un invisible, también lo ataca).
+  butlerHenrik: { nombre: 'Butler', glifo: 'butlerHenrik', cd: 12, cdFijo: true, vida: 150, dano: 16, cada: 1, alcance: 150, dur: 6.5, rayo: 10, rayoCada: 1, rayoRadio: 160, lento: 0.2, lentoDur: 2, rastreo: 320, vel: 120,   // (C) cd, cadencia, alcances, rastreo y velocidad
+    desc: () => { const h = HABILIDADES.butlerHenrik; return `Invocas a Butler, tu robot ayudante (${h.vida} de vida, ${fmtN(h.dur)} s). Persigue enemigos cercanos, les dispara (${h.dano}) y cada ${h.rayoCada} s le tira un rayo a uno: ${h.rayo} de daño y ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
+  // Seba: planta un dron que se arma en 0,75 s. Los enemigos en su radio al armarse quedan conectados por un cable: reciben 10% más de daño de todo.
+  // Si salen del radio: 40 de daño y aturdidos 1,25 s.
+  dronHenrik: { nombre: 'Dron de anclaje', glifo: 'dronHenrik', cd: 10, cdFijo: true, alcance: 240, arma: 0.75, radio: 140, dur: 5, amp: 0.10, dano: 40, aturde: 1.25,   // (C) cd, alcance, radio y duración
+    desc: () => { const h = HABILIDADES.dronHenrik; return `Plantas un dron que se arma en ${fmtN(h.arma)} s. Los enemigos dentro quedan conectados con un cable (${h.dur} s): reciben ${Math.round(h.amp * 100)}% más de daño. Si salen del radio, reciben ${h.dano} y quedan aturdidos ${fmtN(h.aturde)} s.`; } },
+  // Seba: tormenta de rayos alrededor de Henrik por 4,5 s. Crece cada segundo (radio 60 → 165). Daño cada 0,1 s: 2,5 y +1,5 por segundo.
+  // Velocidad: +5% y +5% más por cada segundo.
+  tormentaHenrik: { nombre: 'Tormenta', glifo: 'tormentaHenrik', cd: 60, cdFijo: true, ulti: true, dur: 4.5, r0: 60, r1: 165, dano0: 2.5, danoMas: 1.5, cada: 0.1, vel0: 0.05, velMas: 0.05,
+    desc: () => { const h = HABILIDADES.tormentaHenrik; return `Te rodeas de una tormenta eléctrica por ${fmtN(h.dur)} s que crece cada segundo. Daña cada ${fmtN(h.cada)} s a los enemigos dentro (${fmtN(h.dano0)}, +${fmtN(h.danoMas)} por segundo) y te da ${Math.round(h.vel0 * 100)}% de velocidad (+${Math.round(h.velMas * 100)}% por segundo).`; } },
+});
+
+Object.assign(PASIVAS, {
+  // Seba: una vez por partida, 2 portales donde quieras (a 490 como máximo entre ellos). Solo sus aliados los usan. Igual que los del Santuario.
+  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 26, espera: 1.25,   // (C) alcance desde Henrik al ponerlos
+    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen en el otro.` },
+});
+
+CATEGORIAS.henrik = 'zona';   // Seba: Control de zonas
+
+Object.assign(GUIAS, {
+  butlerHenrik: { tipo: 'punto', alcance: 80, r: 20 }, dronHenrik: { tipo: 'punto', alcance: 240, r: 140 }, tormentaHenrik: { tipo: 'propio', r: 165 },
+  portalHenrik: { tipo: 'punto', alcance: 300, r: 26 },
+});
+
+// Igual que Bastios: se carga después de config.js, así que se le aplica el RITMO global aquí (sus habilidades tienen recarga fija)
+{
+  const h = HEROES.henrik;
+  h.velocidad = Math.round(h.velocidad * RITMO.movimiento);
+  h.recarga = Math.round((Math.round(h.recarga * RITMO.recarga * 100) / 100 + 0.2) * 100) / 100;
+  h.ultiCarga = Math.round(h.ultiCarga * CONFIG.ULTI_REQUISITO);
+}
+UNIDADES.butlerHenrik = { vel: 0 };   // lo mueve updateButlerHenrik
+UNIDADES.dronHenrik = { vel: 0, invulnerable: true };
+
+class HenrikGame {   // métodos de Henrik (se copian a Game.prototype)
+  esHenrik(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'henrik'); }
+
+  // ---- Hab 1: Butler
+  butlerHenrik(p, h) {
+    for (const u of this.units) if (u.alive && u.kind === 'butlerHenrik' && u.owner === p.id) { u.alive = false; this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0 }); }   // uno a la vez
+    const a = this._apunte ? this._apunte.a : (p.facing || 0), c = { x: p.x + Math.cos(a) * 36, y: p.y + Math.sin(a) * 36 };
+    this.clampWall(c);
+    this.units.push({ id: this.nextId++, kind: 'butlerHenrik', owner: p.id, esUnidad: true, alive: true, x: c.x, y: c.y, hp: h.vida, maxHp: h.vida, cd: 0.4, rayoCd: 0.5, t: 0, dur: h.dur, facing: a, fx: {}, kbx: 0, kby: 0, tipo: 0 });
+    this.emit({ k: 'butlerHenrikSale', x: c.x | 0, y: c.y | 0 });
+  }
+  updateButlerHenrik(u, dt) {
+    const h = HABILIDADES.butlerHenrik, own = this.players.get(u.owner);
+    u.t += dt; u.cd -= dt; u.rayoCd -= dt;
+    this.tickEfectos(u, dt);
+    if (!u.alive) return;
+    if (u.t >= u.dur) { u.alive = false; this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0 }); return; }
+    if (u.fx.aturdido || u.fx.empujeAldor) return;
+    // Rastrea al enemigo visible más cercano dentro de su radio (nearestEnemy ya salta invisibles salvo que estén expuestos); si no hay, vuelve con Henrik
+    const obj = this.nearestEnemy(u, h.rastreo);
+    let tx, ty, parar;
+    if (obj) { tx = obj.x; ty = obj.y; parar = h.alcance - 30; }
+    else if (own && own.alive) { tx = own.x; ty = own.y; parar = 60; }
+    const slow = u.fx.slow ? u.fx.slow.mult : 1;
+    if (tx !== undefined) {
+      const dx = tx - u.x, dy = ty - u.y, dd = Math.hypot(dx, dy);
+      if (dd > parar) { u.x += dx / dd * h.vel * RITMO.movimiento * slow * dt; u.y += dy / dd * h.vel * RITMO.movimiento * slow * dt; }
+      if (Math.abs(dx) > 2) u.facing = dx > 0 ? 0 : Math.PI;
+    }
+    u.x += (u.kbx || 0) * dt; u.y += (u.kby || 0) * dt;
+    const dec = Math.exp(-7 * dt); u.kbx *= dec; u.kby *= dec;
+    this.clampWall(u); this.chocarMuros(u, u.owner); this.chocarRocas(u, 12);
+    // Básico: chispa a rango corto
+    if (obj && u.cd <= 0 && dist(obj, u) <= h.alcance + CONFIG.RADIO_JUGADOR) {
+      u.cd = h.cada;
+      this.spawnProj(u, Math.atan2(obj.y - u.y, obj.x - u.x), { vel: 420, alcance: h.alcance + 20, radio: 5, dmg: h.dano, tipo: 'mag', spr: 'chispaButler', sinEmpuje: true });
+    }
+    // Rayo cada 1 s a un enemigo cercano (héroe o invocación): 10 y lento
+    if (u.rayoCd <= 0) {
+      const e = this.nearestEnemy(u, h.rayoRadio);
+      if (e) {
+        u.rayoCd = h.rayoCada;
+        this.emit({ k: 'rayoHenrik', x1: u.x | 0, y1: (u.y - 14) | 0, x2: e.x | 0, y2: (e.y - 8) | 0 });
+        this.damage(e, h.rayo, u, { tipo: 'mag', desde: u });
+        if (e.alive) this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'rayoButler' });
+      } else u.rayoCd = 0.1;
+    }
+  }
+
+  // ---- Hab 2: Dron de anclaje
+  dronHenrik(p, h) {
+    let c = { x: p.x, y: p.y };
+    if (this._apunte) { const d = this.distApunte(h.alcance); c = { x: p.x + Math.cos(this._apunte.a) * d, y: p.y + Math.sin(this._apunte.a) * d }; }
+    else { const t = this.target(p, h.alcance); if (t) c = { x: t.x, y: t.y }; }
+    this.clampWall(c);
+    const own = p.id, u = { id: this.nextId++, kind: 'dronHenrik', owner: own, esUnidad: true, alive: true, sinCuerpo: true, x: c.x, y: c.y, hp: 1, maxHp: 0, cd: 0, t: 0, dur: 0, facing: 0, fx: {}, tipo: 0 };
+    this.units.push(u);
+    const conectados = new Set();
+    this.zones.push({ id: this.nextId++, kind: 'dronHenrik', x: c.x, y: c.y, r: h.radio, t: h.arma + h.dur, total: h.arma + h.dur, owner: own, armado: false,
+      tick: (z) => {
+        if (!z.armado && z.total - z.t >= h.arma) {   // se arma: conecta a los enemigos dentro
+          z.armado = true; u.tipo = 1;
+          for (const e of this.jugadoresEnemigos(own)) {
+            if (!e.alive || (e.capaRonin || 0) || Math.hypot(e.x - c.x, e.y - c.y) > h.radio) continue;
+            conectados.add(e.id); this.aplicarEfecto(e, 'cableHenrik', { t: z.t + 0.1, dron: u.id, x: c.x, y: c.y });
+          }
+          this.emit({ k: 'dronHenrikArma', x: c.x | 0, y: c.y | 0, r: h.radio, n: conectados.size });
+        }
+        if (!z.armado) return;
+        for (const id of [...conectados]) {
+          const e = this.players.get(id);
+          if (!e || !e.alive || !e.fx.cableHenrik || e.fx.cableHenrik.dron !== u.id) { conectados.delete(id); continue; }
+          if (Math.hypot(e.x - c.x, e.y - c.y) <= h.radio) continue;
+          conectados.delete(id); delete e.fx.cableHenrik;   // salió del radio: el cable se corta y lo castiga
+          const q = this.players.get(own);
+          this.emit({ k: 'cableHenrikCorta', x1: c.x | 0, y1: c.y | 0, x2: e.x | 0, y2: e.y | 0 });
+          this.damage(e, h.dano, q || u, { tipo: 'mag', desde: u });
+          if (e.alive) { this.aplicarEfecto(e, 'aturdido', { t: h.aturde }); this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'ATURDIDO', id: e.id }); }
+        }
+      },
+      fin: () => {
+        u.alive = false;
+        for (const id of conectados) { const e = this.players.get(id); if (e && e.fx.cableHenrik && e.fx.cableHenrik.dron === u.id) delete e.fx.cableHenrik; }
+        this.emit({ k: 'poof', x: c.x | 0, y: c.y | 0 });
+      } });
+    this.emit({ k: 'dronHenrikSale', x: c.x | 0, y: c.y | 0 });
+  }
+
+  // ---- Ulti: Tormenta
+  tormentaHenrik(p, h) {
+    const own = p.id;
+    this.aplicarEfecto(p, 'tormentaHenrik', { t: h.dur, vel: h.vel0, ini: this.combatTime });
+    let acum = 0;
+    this.zones.push({ id: this.nextId++, kind: 'tormentaHenrik', x: p.x, y: p.y, r: h.r0, t: h.dur, total: h.dur, owner: own,
+      tick: (z, dt) => {
+        dt = dt || 1 / 30;
+        const q = this.players.get(own);
+        if (!q || !q.alive) { z.t = 0; return; }
+        const s = Math.min(4, Math.floor(z.total - z.t));   // segundos completos
+        z.x = q.x; z.y = q.y; z.r = h.r0 + (h.r1 - h.r0) * s / 4;   // crece cada segundo: 60 → 165
+        if (q.fx.tormentaHenrik) q.fx.tormentaHenrik.vel = h.vel0 + h.velMas * s;   // +5% y +5% por segundo
+        acum += dt;
+        while (acum >= h.cada) {
+          acum -= h.cada;
+          const d = h.dano0 + h.danoMas * s;
+          for (const e of this.enemigos(own)) {
+            if (!e.alive || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || Math.hypot(e.x - z.x, e.y - z.y) > z.r + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+            this.damage(e, d, q, { tipo: 'mag', desde: z, ulti: true, tick: true });
+          }
+        }
+      },
+      fin: () => { const q = this.players.get(own); if (q && q.fx) delete q.fx.tormentaHenrik; } });
+    this.emit({ k: 'tormentaHenrikIni', id: own, x: p.x | 0, y: p.y | 0 });
+  }
+
+  // ---- Botón 4: Portales (una vez por partida, 2 cargas)
+  portalHenrik(p, ap) {
+    const P = PASIVAS.portalesHenrik;
+    if (!p.alive || p.fx.aturdido || (p.capaRonin || 0)) return;
+    if (!p.portalesH) p.portalesH = { quedan: 2, pts: [] };
+    const st = p.portalesH;
+    if (st.quedan <= 0) return;
+    let c = { x: p.x, y: p.y };
+    if (ap && Number.isFinite(ap.a)) { const d = Number.isFinite(ap.d) ? Math.max(0, Math.min(P.alcance, ap.d < 0 ? -ap.d * P.alcance : ap.d)) : P.alcance; c = { x: p.x + Math.cos(ap.a) * d, y: p.y + Math.sin(ap.a) * d }; }
+    if (st.pts.length === 1) {   // el segundo: a 490 como máximo del primero
+      const a = st.pts[0], dd = Math.hypot(c.x - a.x, c.y - a.y);
+      if (dd > P.max) { c.x = a.x + (c.x - a.x) / dd * P.max; c.y = a.y + (c.y - a.y) / dd * P.max; }
+    }
+    this.clampWall(c);
+    st.pts.push({ x: c.x, y: c.y }); st.quedan--;
+    this.emit({ k: 'ring', x: c.x, y: c.y, r: 34, c: 'oro' });
+    if (st.pts.length === 2) {
+      if (!this.portalesH) this.portalesH = [];
+      this.portalesH.push({ owner: p.id, eq: this.teamOf(p.id), p: st.pts.map(q => [q.x, q.y]), on: 0, prog: 0 });
+      this.emit({ k: 'txt', x: p.x | 0, y: p.y | 0, s: 'PORTALES LISTOS', id: p.id });
+    }
+    this.metaDirty = true;
+  }
+  updatePortalesHenrik(dt) {
+    const L = this.portalesH;
+    if (!L || !L.length) return;
+    const P = PASIVAS.portalesHenrik;
+    for (const pt of L) { pt.on = 0; pt.prog = 0; }
+    for (const p of this.players.values()) {
+      const eq = this.teamOf(p.id);
+      let hallado = null;
+      if (p.alive && !(p.capaRonin || 0)) for (const pt of L) {
+        if (pt.eq !== eq) continue;
+        const i = pt.p.findIndex(([x, y]) => Math.hypot(p.x - x, p.y - y) <= P.r);
+        if (i >= 0) { hallado = { pt, i }; break; }
+      }
+      if (!hallado) { p.hPortal = null; p.hSalio = true; continue; }
+      if (p.hSalio === false) continue;   // recién llegado: primero tiene que salir
+      const { pt, i } = hallado, key = pt.owner + ':' + i;
+      if (!p.hPortal || p.hPortal.key !== key) p.hPortal = { key, t: 0 };
+      p.hPortal.t += dt;
+      pt.on = 1; pt.prog = Math.max(pt.prog, Math.min(1, p.hPortal.t / P.espera));
+      if (p.hPortal.t >= P.espera) {
+        const [ox, oy] = pt.p[i], [dx, dy] = pt.p[1 - i];
+        this.emit({ k: 'ring', x: ox, y: oy, r: 34, c: 'oro' });
+        p.x = dx + (p.x - ox); p.y = dy + (p.y - oy); p.hPortal = null; p.hSalio = false;
+        this.emit({ k: 'ring', x: dx, y: dy, r: 34, c: 'oro' });
+      }
+    }
+  }
+  snapPortalesHenrik() {
+    const L = this.portalesH;
+    return L && L.length ? L.map(pt => [pt.p[0][0] | 0, pt.p[0][1] | 0, pt.p[1][0] | 0, pt.p[1][1] | 0, pt.eq, pt.on, +pt.prog.toFixed(2)]) : null;
+  }
+
+  // Snapshot (índice 106): 1 conectado a un dron · 2 tormenta · 4·n portales que le quedan (0–2) · 16·segundos de tormenta (0–4)
+  snapHenrik(p) {
+    const fx = p.fx || {};
+    let v = (fx.cableHenrik ? 1 : 0) | (fx.tormentaHenrik ? 2 : 0);
+    if (this.esHenrik(p)) {
+      v |= (p.portalesH ? p.portalesH.quedan : 2) << 2;
+      if (fx.tormentaHenrik) v |= Math.min(4, Math.floor(this.combatTime - fx.tormentaHenrik.ini)) << 4;
+    }
+    return v;
+  }
+}
+for (const k of Object.getOwnPropertyNames(HenrikGame.prototype)) if (k !== 'constructor') Game.prototype[k] = HenrikGame.prototype[k];
+
 // ===== bots.js =====
 // =====================================================================
 //  LOLA — BOTS: suben habilidades entre rondas y pelean solos.
@@ -20026,6 +20277,9 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
       case 'copiaMaya': si = [...game.players.values()].some(q => q.alive && q !== p && game.teamOf(q.id) === game.teamOf(p.id) && q.hp < q.st.vidaMax * 0.8 && dist(q, p) < 400) || p.hp < p.st.vidaMax * 0.6; break;   // Maya
       case 'teteraMaya': si = d < 300 && !target.esUnidad; break;
       case 'puasRonin': si = d < 220; break;   // Ronin
+      case 'butlerHenrik': si = d < 350; break;   // Henrik
+      case 'dronHenrik': si = d < 240 && !target.esUnidad; break;
+      case 'tormentaHenrik': si = d < 140 && !target.esUnidad; break;
       case 'latigoRonin': si = d > 90 && d < 250 && !target.esUnidad; break;
       case 'arenaRonin': si = d < 170 && !target.esUnidad; break;
       case 'jarronesMaya': si = d < 320 && !target.esUnidad; break;
@@ -21252,7 +21506,7 @@ const sonido = new Sonido();
 //      1/2/3 (o K/L/I, Q/E/R) lanzan hacia el mouse.
 // =====================================================================
 
-const TECLAS_HAB = [['k', 'q', '1'], ['l', 'e', '2'], ['i', 'r', '3'], ['o']];
+const TECLAS_HAB = [['k', 'q', '1'], ['l', 'e', '2'], ['i', 'r', '3'], ['o', '4']];
 const ARRASTRE_MIN = 14;      // px para que un toque cuente como apuntado manual
 const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo
 
@@ -21528,7 +21782,7 @@ class StateBuffer {
     const pa = new Map(a.s.p.map(p => [p[0], p]));
     const players = b.s.p.map(pb => {
       const q = pa.get(pb[0]) || pb;
-      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, ny: pb[85] || 0, mi: pb[86] || 0, to: pb[87] || 0, mA: pb[88] || 0, mAp: pb[89] || 0, ak: pb[90] || 0, ik: pb[91] || 0, ikk: pb[92] || 0, rk: pb[93] || 0, rkk: pb[94] || 0, rkA: pb[95] || 0, rkB: pb[96] || 0, hm: pb[97] || 0, hmA: pb[98] || 0, hmN: pb[99] || 0, mya: pb[100] || 0, ron: pb[101] || 0, ronk: pb[102] || 0, ronA: pb[103] || 0, ronCp: pb[104] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
+      return { id: pb[0], x: lerp(q[1], pb[1], k), y: lerp(q[2], pb[2], k), hp: pb[3], mh: pb[4], f: lerpAng(q[5], pb[5], k), flags: pb[6], cd: pb.slice(7, 12), ack: pb[12], cargas: pb[13], ulti: pb[14], esc: pb[15] || 0, salto: pb[17] || 0, f2: pb[18] || 0, ex: pb[20] || 0, cp: pb[21] || 0, f3: pb[23] || 0, av: pb[24] || 0, vn: pb[25] || 0, rs: pb[26] || 0, cc: pb[27] || 0, cq: pb[28] || 0, fp: pb[29] || 0, mc: pb[30] || 0, gv: pb[31] || 0, vx: pb[32] || 0, vy: pb[33] || 0, lq: pb[34] || 0, md: pb[35] || 0, f4: pb[36] || 0, mcuenta: pb[37] || 0, mseg: pb[38] || 0, mfin: (pb[39] ?? -1), zc: pb[40] || 0, zf: pb[41] || 0, zg: pb[42] || 0, ze: pb[43] || 0, sd: pb[44] || 0, sds: pb[45] || 0, lc: pb[46] || 0, lr: pb[47] || 0, la: pb[48] || 0, le: pb[49] || 0, ga: pb[50] || 0, om: pb[51] ? { x: pb[52], y: pb[53] } : null, oe: pb[54] || 0, og: pb[55] || 0, kp: pb[56] || 0, ka: pb[57] || 0, kb: pb[58] || 0, ku: pb[59] || 0, ko: pb[60] || 0, gb: pb[61] || 0, gh: pb[62] || 0, gu: pb[63] || 0, gr: pb[64] || 0, bb: pb[65] || 0, sm: pb[66] || 0, rn: pb[67] || 0, zn: pb[68] || 0, rc: pb[69] || 0, xa: pb[70] || 0, xa2: pb[71] || 0, kk: pb[72] || 0, bp: pb[73] || 0, k3: pb[74] || 0, k4: pb[75] || 0, ar: pb[76] || 0, ar2: pb[77] || 0, el: pb[78] || 0, omh: pb[79] || 0, hz: pb[80] || 0, pp: pb[81] || 0, az: pb[82] || 0, ju: pb[83] || 0, zk: pb[84] || 0, ny: pb[85] || 0, mi: pb[86] || 0, to: pb[87] || 0, mA: pb[88] || 0, mAp: pb[89] || 0, ak: pb[90] || 0, ik: pb[91] || 0, ikk: pb[92] || 0, rk: pb[93] || 0, rkk: pb[94] || 0, rkA: pb[95] || 0, rkB: pb[96] || 0, hm: pb[97] || 0, hmA: pb[98] || 0, hmN: pb[99] || 0, mya: pb[100] || 0, ron: pb[101] || 0, ronk: pb[102] || 0, ronA: pb[103] || 0, ronCp: pb[104] || 0, hen: pb[106] || 0, my: pb[22] || 0, ua: lerpAng(q[19] || pb[19] || 0, pb[19] || 0, k) };   // ua suavizado entre fotos
     });
     const ua = new Map((a.s.u || []).map(u => [u[0], u]));
     const units = (b.s.u || []).map(ub => {
@@ -21543,7 +21797,7 @@ class StateBuffer {
     // Seba (05-12): lo que viaja como zona (orbe de Hamsa, botellas, barriles…) se interpola entre cuadros, igual que los jugadores: se mueve fluido
     const za = new Map((a.s.z || []).map(z => [z[0], z])), zl = (z, i) => { const q = za.get(z[0]); return q && Math.abs(q[1] - z[1]) + Math.abs(q[2] - z[2]) < 90 ? lerp(q[i], z[i], k) : z[i]; };
     const zones = (b.s.z || []).map(z => ({ id: z[0], x: zl(z, 1), y: zl(z, 2), r: z[3], kind: z[4], prog: z[5], a: z[6], w: z[7], ox: z[8], oy: z[9], owner: z[10] || 0, rev: z[12] || 0, oculto: z[11] || 0 }));
-    return { players, units, projs, zones, ar: lerp(a.s.ar, b.s.ar, k), vc: b.s.vc || null, bd: b.s.bd || null, sa: b.s.sa || null, zo: b.s.zo || null };
+    return { players, units, projs, zones, ar: lerp(a.s.ar, b.s.ar, k), vc: b.s.vc || null, bd: b.s.bd || null, sa: b.s.sa || null, hpt: b.s.hpt || null, zo: b.s.zo || null };
   }
 }
 
@@ -21809,7 +22063,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
@@ -22482,6 +22736,7 @@ class Renderer {
     g.drawImage(A.canvas, this.ox - A.C, this.oy - A.C);
     if (this.mapa === 'volcan') this.drawVolcan(view);
     if (this.mapa === 'cumbre') this.drawCumbre(view);
+    if (view.hpt) this.drawPortalesHenrik(view);   // Henrik: portales (cualquier mapa)
     if (this.mapa === 'santuario') this.drawSantuario(view);   // Seba (13-12): bases y altares   // Seba (05-12): Cumbre — bases, Heleo, bandera   // Seba (13-11): lava viva y guarida del jefe
 
     // Llamas de las casas quemadas
@@ -23173,6 +23428,7 @@ class Renderer {
     // Bombas en parábola (Biteroi)
     for (const z of view.zones) {   // Bambaa: tótem y calaca (por encima del suelo)
       const cx = this.gx(z.x), cy = this.gy(z.y), g = this.g, T = this.time;
+      if (this.zonaHenrik(z, cx, cy)) continue;   // Henrik
       if (this.zonaMaya(z, cx, cy)) continue;   // Maya (Seba 10-12)
       if (z.kind === 'fuegoMurallaOm') continue;
       if (z.kind === 'totemOm') {   // Om (Seba 26-11 r4): una sola roca tallada que gira sobre dos maderas; las 4 caras están talladas en la roca y pasan por el frente al girar
@@ -24340,7 +24596,8 @@ class Renderer {
     }
     if (p.omh & 2) this.statusGuardianOm(cx, cy);   // Om: −10% de daño (pasiva en desventaja)
     if ((p.ik >> 4) & 3) this.statusMarcaIkik(cx, cy, (p.ik >> 4) & 3);
-    if (p.mya & 128) this.statusMarcaMaya(cx, cy, !!(p.mya & 256));   // Maya (V17.9): no puede recibir fantasma
+    if (p.mya & 128) this.statusMarcaMaya(cx, cy, !!(p.mya & 256));
+    if (p.hen & 1) this.estadoHenrik(p, cx, cy, this.unidadesVista);   // Henrik: cable al dron   // Maya (V17.9): no puede recibir fantasma
     if (p.ron) this.statusRonin(p, cx, cy);   // Ronin: rayos, arena, látigo y furia   // Ikik: marcas del rey (1 a 3)
     if (p.rk & 512) this.statusVulneraReuk(cx, cy);   // Reuk: vulnerable (+5% de su daño)
     if (p.mi & 4) this.statusMarcaMiller(cx, cy);   // Miller: marcado por la granada
@@ -27306,6 +27563,7 @@ class Renderer {
   }
 
   drawUnit(u, metaById) {
+    if ((u.kind === 'butlerHenrik' || u.kind === 'dronHenrik') && this.dibujaUnidadHenrik(u)) return;   // Henrik: Butler y el dron
     if (u.kind === 'muro') { this.drawMuro(u); return; }
     if (u.kind === 'muroRoca') { this.drawMuroRoca(u); return; }
     if (u.kind === 'enemigo') { this.drawEnemigo(u); return; }
@@ -27855,7 +28113,7 @@ class Renderer {
     else s = otro(p.spr, Math.floor(this.time * 8));
     // Estela: puntos detrás del proyectil, en el color de su tipo
     const col = { cartaVario: PALETA.magenta2, corazonVario: PALETA.magenta2, corazonVarioChico: PALETA.magenta2, flecha: PALETA.pergamino2, flechaBosque: PALETA.bosque2, flechaElfica: PALETA.oro2, virote: PALETA.pergamino1, sombra: PALETA.magia,
-      humoSmok: PALETA.piedra0, orbeBambaa: PALETA.magia, orbeFuego: PALETA.antorcha, orbeSangre: PALETA.carmesi2, orbeAgua: PALETA.marea2, bolaFuego: PALETA.antorcha, piedra: PALETA.piedra3, rocaGrande: PALETA.piedra3, rayoBola: PALETA.acero2, rayoBolaCargada: PALETA.oro2, trueno: PALETA.acero2, telaGancho: PALETA.pergamino2, petaloGaia: PALETA.magia, ganchoShai: PALETA.acero2, discoGaia: PALETA.carmesi2, grillete: PALETA.antorcha }[p.spr] || PALETA.pergamino2;
+      humoSmok: PALETA.piedra0, orbeBambaa: PALETA.magia, orbeFuego: PALETA.antorcha, orbeSangre: PALETA.carmesi2, orbeAgua: PALETA.marea2, bolaFuego: PALETA.antorcha, piedra: PALETA.piedra3, rocaGrande: PALETA.piedra3, rayoBola: PALETA.acero2, rayoHenrik: PALETA.oro2, chispaButler: PALETA.oro2, rayoBolaCargada: PALETA.oro2, trueno: PALETA.acero2, telaGancho: PALETA.pergamino2, petaloGaia: PALETA.magia, ganchoShai: PALETA.acero2, discoGaia: PALETA.carmesi2, grillete: PALETA.antorcha }[p.spr] || PALETA.pergamino2;
     const ca = Math.cos(p.a), sa = Math.sin(p.a);
     for (let i = 1; i <= 5; i++) {
       if (i > 3 && (Math.floor(this.time * 20) + i) % 2) continue;
@@ -27879,6 +28137,7 @@ class Renderer {
       const colJ = f.c === 'morado' ? PALETA.magia : f.c !== undefined && f.c >= 0 && COLOR_JUGADOR[f.c] ? CHAR[COLOR_JUGADOR[f.c].z] : PALETA.pergamino2;
       this._agua = !!f.agua;
       if (this.fxMaya(f, t, cx, cy)) continue;   
+      if (this.fxHenrik(f, t, cx, cy)) continue;   // Henrik
       if (this.fxRonin(f, t, cx, cy)) continue;   // Ronin
       if (this.fxAracnida(f, t, cx, cy)) continue;   // Aracnida: colmillos gigantes   // Maya (Seba 10-12)
       switch (f.k) {
@@ -30131,11 +30390,11 @@ function saCristal(eq) {
 const SA_LUCES = Array.from({ length: 26 }, (_, i) => { const a = hash(i, 1, 51) * TAU, r = 60 + hash(i, 2, 53) * 500; return [Math.cos(a) * r, Math.sin(a) * r * 0.9, hash(i, 3, 57) * TAU]; });
 
 // Portal (Seba 13-12): óvalo con remolino; turquesa quieto, magenta cuando alguien lo está usando. 4 cuadros por color, en caché
-function saPortal(activo, f) {
-  const k = 'pt' + (activo ? 1 : 0) + f;
+function saPortal(activo, f, pal) {
+  const k = 'pt' + (pal || '') + (activo ? 1 : 0) + f;
   if (saCache.has(k)) return saCache.get(k);
   const W = 44, H = 28, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), P = activo ? [PALETA.magenta0, PALETA.magenta1, PALETA.magenta2] : [PALETA.espectro0, PALETA.espectro1, PALETA.espectro2];
+  const g = c.getContext('2d'), P = activo ? [PALETA.magenta0, PALETA.magenta1, PALETA.magenta2] : pal === 'oro' ? [PALETA.oro0, PALETA.oro1, PALETA.oro2] : [PALETA.espectro0, PALETA.espectro1, PALETA.espectro2];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dx = (x + 0.5 - W / 2) / (W / 2), dy = (y + 0.5 - H / 2) / (H / 2), d = Math.hypot(dx, dy);
     if (d > 1) continue;
@@ -30891,6 +31150,157 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
 }
 for (const k of Object.getOwnPropertyNames(RoninRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = RoninRender.prototype[k];
 
+// ===== render-henrik.js =====
+// =====================================================================
+//  LOLA — DIBUJO DE HENRIK (Seba 13-12). Humano con brazo robótico y
+//  antiparras; su electricidad es AMARILLA (nunca azul). Butler, su
+//  robot, el dron de anclaje y los portales también. Regla de Seba: todo
+//  se guarda como imagen (los rayos son pocas líneas cortas).
+// =====================================================================
+
+Object.assign(CAPAS, {
+  cuerpoHenrik: L({   // (C) pelo castaño, antiparras amarillas, chaqueta oscura, pañuelo del color del jugador, brazo robótico grande gris con luces amarillas
+    3: '......kkkkkk........',
+    4: '.....kwWWmWWk.......',
+    5: '....kwWWWWWWmk......',
+    6: '....kkkkkkkkkk......',
+    7: '....kwkyqkyqkk......',
+    8: '....kwkyykyykk......',
+    9: '.....kPPPPPkPk......',
+    10: '.....kPPPPPPPk......',
+    11: '......kPPPpPk.......',
+    12: '......kkXXXXkk......',
+    13: '.....k2nXXXXnkk44k..',
+    14: '....k2nnnnnnnk4334k.',
+    15: '...kP2nynnnnyk3yy3k.',
+    16: '...kP2nynnnnyk4334k.',
+    17: '...kpk2nnnnnnkk44kk.',
+    18: '....k.kyyyyyyk4yy4k.',
+  }),
+  piernasHenrik0: L({
+    19: '.......k1kk1kk44k...',
+    20: '.......k1kk1k.......',
+    21: '......kkkk.kkkk.....',
+  }),
+  piernasHenrik1: L({
+    19: '.......k1kk1kk44k...',
+    20: '......k1k..k1k......',
+    21: '.....kkkk..kkkk.....',
+  }),
+});
+Object.assign(APARIENCIA, { henrik: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoHenrik'], ['cuerpoHenrik']], cabeza: [[], []], quieto: 'piernasHenrik0', paso: 'piernasHenrik1' } });
+Object.assign(FONDOS, { henrik: ['n', 'y'] });
+Object.assign(OTROS, {
+  rayoHenrik: [   // descarga amarilla del brazo
+    ['...y....', '..yqy...', '.yqqqy..', 'yqqqqqy.', '.yqqqy..', '..yqy...', '...y....', '........'],
+    ['........', '..y.y...', '.yqqqy..', '..qqq...', '.yqqqy..', '..y.y...', '........', '........'],
+  ],
+  chispaButler: [
+    ['........', '...y....', '..yqy...', '...y....', '........', '........', '........', '........'],
+    ['........', '..y.y...', '...q....', '..y.y...', '........', '........', '........', '........'],
+  ],
+});
+Object.assign(GLIFOS, {
+  butlerHenrik:   ['....y....', '..kkkkk..', '.k4y3y4k.', '.k43334k.', '..kkkkk..', '.k2y2y2k.', '.k22222k.', '.k2k.k2k.', '.kk...kk.'],
+  dronHenrik:     ['y.......y', 'k2k...k2k', '..k333k..', '..k3y3k..', '..k333k..', 'k2k.y.k2k', 'y...y...y', '....y....', '...yyy...'],
+  tormentaHenrik: ['..y...y..', '.y.yky.y.', 'y.kyyyk.y', '.kyqqqyk.', 'yyyqqqyyy', '.kyqqqyk.', 'y.kyyyk.y', '.y.yky.y.', '..y...y..'],
+  portalHenrik:   ['..kkkkk..', '.kyyyyyk.', 'kyOOOOOyk', 'kyOqqqOyk', 'kyOqkqOyk', 'kyOqqqOyk', 'kyOOOOOyk', '.kyyyyyk.', '..kkkkk..'],
+});
+const HENRIK_BUTLER = ['...y....', '..k4k...', '.k4444k.', 'k4y33y4k', 'k433334k', '.kkkkkk.', '.k2222k.', 'k2y22y2k', 'k222222k', '.k2kk2k.', 'k11kk11k'];
+const HENRIK_DRON = [
+  ['y.....y', 'k2k.k2k', '.kk3kk.', '.k333k.', '.kk3kk.', 'k2k.k2k', '.......'],   // armándose
+  ['y.....y', 'k2k.k2k', '.kk3kk.', '.k3y3k.', '.kk3kk.', 'k2k.k2k', '...y...'],   // armado
+];
+function butlerHenrikSpr() { return grandeDe('henrikButler', 8, 11, HENRIK_BUTLER); }
+function dronHenrikSpr(k) { return grandeDe('henrikDron' + k, 7, 7, HENRIK_DRON[k]); }
+
+class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
+  imgHenrik(key, w, h, fn) { return this.forma('hen|' + key, w, h, (cg) => { const g0 = this.g; this.g = cg; try { fn(cg); } finally { this.g = g0; } }); }
+  ringHenrik(cx, cy, r, col, dens = 1, gros = 1) {   // anillo guardado como imagen
+    r = Math.max(1, Math.round(r / 2) * 2); const m = r + gros + 1, lado = m * 2 + 1;
+    this.g.drawImage(this.imgHenrik(`ring|${r}|${col}|${dens}|${gros}`, lado, lado, () => this.ring(m, m, r, col, dens, gros)), Math.round(cx) - m, Math.round(cy) - m);
+  }
+  discHenrik(cx, cy, r, col, paso = 2, off = 0) {
+    r = Math.max(1, Math.round(r / 2) * 2); const lado = r * 2 + 3;
+    this.g.drawImage(this.imgHenrik(`disc|${r}|${col}|${paso}|${off & 3}`, lado, lado, () => this.discDither(r + 1, r + 1, r, col, paso, off & 3)), Math.round(cx) - r - 1, Math.round(cy) - r - 1);
+  }
+  // Rayo amarillo quebrado entre dos puntos (pocas líneas cortas; cambia de forma cada pocos cuadros)
+  rayoHenrikLinea(x1, y1, x2, y2, semilla, grueso = 1) {
+    const n = 6, pts = [[x1, y1]];
+    for (let i = 1; i < n; i++) { const k = i / n, j = (hash(i, semilla, Math.floor(this.time * 15)) - 0.5) * 12; pts.push([Math.round(x1 + (x2 - x1) * k + j), Math.round(y1 + (y2 - y1) * k - j)]); }
+    pts.push([x2, y2]);
+    for (let i = 0; i < n; i++) this.linea(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], PALETA.tinta, 0, 0, grueso + 2);
+    for (let i = 0; i < n; i++) this.linea(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], i % 2 ? PALETA.oro2 : PALETA.pergamino2, 0, 0, grueso);
+  }
+
+  dibujaUnidadHenrik(u) {
+    const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y);
+    if (u.kind === 'butlerHenrik') {
+      const s = butlerHenrikSpr(), izq = Math.cos(u.facing || 0) < 0, bob = Math.floor(this.time * 4) % 2;
+      g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 6, PALETA.tinta, 1, 0); g.globalAlpha = 1;
+      g.drawImage(izq ? s.izq : s.der, cx - 8, cy - 20 - bob, 16, 22);
+      return true;
+    }
+    if (u.kind === 'dronHenrik') {
+      const armado = +u.tipo === 1, s = dronHenrikSpr(armado ? 1 : 0), H = HABILIDADES.dronHenrik, R = Math.round(H.radio * ESC);
+      if (armado) { g.globalAlpha = 0.18; this.discHenrik(cx, cy, R, PALETA.oro1, 3, 0); g.globalAlpha = 0.7; this.ringHenrik(cx, cy, R, PALETA.oro2, 0.5, 1); g.globalAlpha = 1; }
+      else { g.globalAlpha = 0.5; this.ringHenrik(cx, cy, R, PALETA.oro1, 0.3, 1); g.globalAlpha = 1; }
+      const flota = Math.round(Math.sin(this.time * 6) * 1.5);
+      g.drawImage(s.der, cx - 7, cy - 16 + flota, 14, 14);
+      return true;
+    }
+    return false;
+  }
+  zonaHenrik(z, cx, cy) {
+    const g = this.g, T = this.time;
+    if (z.kind === 'dronHenrik') return true;   // se dibuja con la unidad
+    if (z.kind === 'tormentaHenrik') {   // esfera de rayos alrededor de Henrik, crece cada segundo
+      const R = Math.round(z.r * ESC);
+      g.globalAlpha = 0.16 + 0.05 * Math.sin(T * 12); this.discHenrik(cx, cy - 6, R, PALETA.oro1, 2, Math.floor(T * 10)); g.globalAlpha = 0.85;
+      this.ringHenrik(cx, cy - 6, R, PALETA.oro2, 0.6, 1); g.globalAlpha = 1;
+      for (let i = 0; i < 3; i++) {   // 3 rayos del centro al borde
+        const a = hash(i, z.id || 1, Math.floor(T * 12)) * TAU;
+        this.rayoHenrikLinea(cx, cy - 10, Math.round(cx + Math.cos(a) * R), Math.round(cy - 6 + Math.sin(a) * R), i + 7);
+      }
+      return true;
+    }
+    return false;
+  }
+  // Sobre el héroe: cable al dron (si está conectado)
+  estadoHenrik(p, cx, cy, units) {
+    if (!(p.hen & 1)) return;
+    let best = null, bd = 1e9;
+    for (const u of units || []) if (u.kind === 'dronHenrik') { const d = Math.hypot(u.x - p.x, u.y - p.y); if (d < bd) { bd = d; best = u; } }
+    if (!best) return;
+    const dx = this.gx(best.x), dy = this.gy(best.y) - 10;
+    this.linea(cx, cy - 8, dx, dy, PALETA.tinta, 0, 0, 3);
+    this.linea(cx, cy - 8, dx, dy, Math.floor(this.time * 8) % 2 ? PALETA.oro2 : PALETA.oro1, 0, 0, 1);
+  }
+  drawPortalesHenrik(view) {
+    const g = this.g, T = this.time;
+    for (const [x1, y1, x2, y2, eq, on, prog] of view.hpt || []) {
+      for (const [px, py] of [[x1, y1], [x2, y2]]) {
+        const cx = this.gx(px), cy = this.gy(py), s = saPortal(!!on, Math.floor(T * (on ? 20 : 10)) % 16, 'oro');
+        g.drawImage(s, cx - (s.width >> 1), cy - (s.height >> 1));
+        if (on && prog > 0) { const a0 = -Math.PI / 2; this.arc(cx, cy, 24, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, cy, 24, a0, a0 + TAU * prog, PALETA.magenta2, 2); }
+      }
+    }
+  }
+
+  fxHenrik(f, t, cx, cy) {
+    const g = this.g;
+    switch (f.k) {
+      case 'rayoHenrik': { if (t > 0.7) return true; this.rayoHenrikLinea(this.gx(f.x1), this.gy(f.y1), this.gx(f.x2), this.gy(f.y2), (f.x1 + f.y2) | 0); g.fillStyle = PALETA.pergamino2; g.fillRect(this.gx(f.x2) - 1, this.gy(f.y2) - 1, 3, 3); return true; }
+      case 'cableHenrikCorta': { g.globalAlpha = 1 - t; this.rayoHenrikLinea(this.gx(f.x1), this.gy(f.y1) - 10, this.gx(f.x2), this.gy(f.y2) - 8, 3, 2); this.ringHenrik(this.gx(f.x2), this.gy(f.y2) - 8, 6 + Math.round(t * 10), PALETA.oro2, 1, 1); g.globalAlpha = 1; return true; }
+      case 'dronHenrikArma': { const R = Math.round(f.r * ESC * (0.4 + t * 0.6)); g.globalAlpha = 1 - t; this.ringHenrik(cx, cy, R, PALETA.oro2, 1, 2); g.globalAlpha = 1; return true; }
+      case 'dronHenrikSale': case 'butlerHenrikSale': { g.globalAlpha = 1 - t; this.ringHenrik(cx, cy - 6, 4 + Math.round(t * 12), PALETA.oro2, 1, 1); g.globalAlpha = 1; return true; }
+      case 'tormentaHenrikIni': { g.globalAlpha = 1 - t; this.ringHenrik(cx, cy - 6, 8 + Math.round(t * 30), PALETA.oro2, 1, 2); g.globalAlpha = 1; return true; }
+    }
+    return false;
+  }
+}
+for (const k of Object.getOwnPropertyNames(HenrikRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = HenrikRender.prototype[k];
+
 // ===== render-aracnida.js =====
 // =====================================================================
 //  LOLA — ARACNIDA, rework visual (Seba 12-12). Viuda negra: pelo largo
@@ -31095,6 +31505,7 @@ function guiaActual() {
       : { x: p.x, y: p.y, tipo: 'linea', a, alcance: at.alcance, ancho: 0, debil };
   if (ap) {
     if (ap.slot < 0) return ap.a === null ? null : basica(ap.a, false, ap.frac);
+    if (ap.slot === 3) return p.build.heroe === 'henrik' ? { ...GUIAS.portalHenrik, x: p.x, y: p.y, a: ap.a, d: GUIAS.portalHenrik.alcance * Math.max(0.1, ap.frac || 0) } : null;   // Henrik: portales
     const k = habilidadesDe(p.build)[ap.slot];
     if (!k || p.build.niv[ap.slot] < 1) return null;
     const lev = p.fx ? !!p.fx.vendaval : !!p.lev;   // Lei levitando: la guía pasa a ser el punto de la rueda dentro del radio
@@ -32252,6 +32663,10 @@ function setupActionButtons() {
   if (!me || !me.build.heroe) return;
   $('b-atk').querySelector('.ic').src = imgArma('sable', 3);   // Seba (06-12): el mismo ícono para todos — una espada = ataque básico
   BTN_HAB[3].classList.add('hidden');
+  if (me.build.heroe === 'henrik') {   // Henrik: 4.º botón, los portales (una vez por partida)
+    const b3 = BTN_HAB[3]; b3.classList.remove('hidden', 'ulti', 'bloq', 'auto');
+    b3.querySelector('.key').textContent = '4'; b3.querySelector('.ic').src = imgIcono('portalHenrik', 'henrik', 3);
+  }
   habilidadesDe(me.build).forEach((k, i) => {
     const btn = BTN_HAB[i];
     const H = HABILIDADES[k];
@@ -32391,6 +32806,12 @@ function updateHud(latest, now) {
     $('me-xpt').textContent = `Nivel ${meta.build.nivelH || 1}${meta.puntos ? ` · ${meta.puntos} punto${meta.puntos > 1 ? 's' : ''}` : ''}`;
   }
   const habs = habilidadesDe(meta?.build || {});
+  if (meta && meta.build.heroe === 'henrik') {   // Henrik: puntos de portales que quedan; sin portales, el botón queda apagado
+    const b3 = BTN_HAB[3], q = ((me[106] || 0) >> 2) & 3;
+    let cg = b3.querySelector('.cg'); if (!cg) { cg = document.createElement('span'); cg.className = 'cg'; b3.appendChild(cg); }
+    const txt = '●'.repeat(q) + '○'.repeat(2 - q); if (cg.textContent !== txt) cg.textContent = txt;
+    b3.classList.toggle('bloq', q <= 0);
+  }
   for (let i = 0; i < 3; i++) {
     BTN_HAB[i].classList.toggle('silenciado', !!(me[6] & 64));   // Seba (28-10): silenciado = nube negra sobre las habilidades
     const k = habs[i];
@@ -32618,6 +33039,7 @@ const PATCH_NOTES = [
     'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor en 2 min; con los 3, en 1 min 30 s. Con 1 o ninguno no carga. Parado en tu base te curas 5 de vida por segundo.',
     'Santuario: un altar se toma quedándose 3 s dentro sin rivales (más rápido con aliados). Al tomarlo, cura 50 una sola vez a los aliados que estén dentro.',
     'Santuario: dos portales, uno al medio del camino de abajo y otro arriba del altar norte. Quédate 1,25 s en uno y apareces en el otro; lo pueden usar todos a la vez, aliados y enemigos.',
+    'Nuevo héroe: Henrik (Aliados · Control de zonas). Inventor con brazo robótico y rayos amarillos: invoca a Butler, su robot ayudante; planta un dron que encadena a los rivales (+10% de daño recibido; si se alejan, 40 y aturdidos); su ulti es una tormenta que crece y lo acelera. Una vez por partida pone 2 portales para su equipo (botón 4).',
     'Competitivo: en los picks, los héroes parten ordenados por categoría.',
     'Competitivo: no se puede banear una categoría que el rival ya eligió (ya no puede repetirla).',
     'Santuario: tope de 10 min; gana el medidor más lleno. Si están iguales, muerte súbita: gana quien saque 1% de ventaja o deje sin héroes en pie al rival.',
