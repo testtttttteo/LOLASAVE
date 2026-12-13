@@ -20525,8 +20525,8 @@ CONFIG.SANTUARIO = {
   porAliado: 0.25,
   baja: 0.5,                                    // (C) si se vacía a medio capturar, el avance baja a la mitad de velocidad
   cura: 50,                                     // Seba: cura única de 50 a quienes estén dentro al capturarse
-  medidor: 99,                                  // Seba: el ritmo de la Cumbre (90 s con 2 altares); (13-12) 10% más lento → 99 s
-  bono3: 1.33,                                  // Seba: con los 3, 33% más rápido
+  medidor: 120,                                 // Seba (13-12): 2 min con 2 altares
+  bono3: 4 / 3,                                 // Seba: con los 3, 33% más rápido → 1 min 30 s
   portales: { p: [[0, 352], [0, -470]], r: 26, espera: 1.25 },   // Seba (13-12): portal al medio del camino de abajo ↔ arriba del altar norte; 1,25 s parado y te lleva al otro; todos a la vez
   duracion: 600,                                // Seba: tope 10:00
   // Ruinas: columnas rotas y estatuas caídas [x, y, r] (frenan cuerpos y proyectiles como las rocas). Las de x ≠ 0 se reflejan en x.
@@ -31189,7 +31189,7 @@ function onPhase(ph) {
   if (ph === 'countdown') { S.lastCount = null; sonido.reiniciar(); renderer.reiniciarEfectos(); }
   if (ph === 'results' || ph === 'gameover') sonido.fin = true; else sonido.fin = false;
   if (ph === 'lobby') showScreen('scr-lobby');
-  else if (ph === 'draft') { cerrarDrModal(); S.casaDraft = null; S.verDraft = null; S.verDraftPick = null; $('dr-card').dataset.h = ''; S.ultFirmaDraft = undefined; S.ultPicks = {}; S.ultNBans = 0; showScreen('scr-draft'); }
+  else if (ph === 'draft') { cerrarDrModal(); S.casaDraft = null; S.verDraft = null; S.verDraftPick = null; $('dr-card').dataset.h = ''; S.ultFirmaDraft = undefined; S.ultPicks = {}; S.ultNBans = 0; S.ordenCompPend = true; showScreen('scr-draft'); }
   if (ph !== 'draft' && fichaAbierta) cerrarFicha();
   else if (ph === 'mejoras') showScreen('scr-shop');
   else if (combate) showScreen(null);
@@ -31828,6 +31828,7 @@ const NOM_EQ = { A: 'AZUL', B: 'ROJO' };
 function renderDraft() {
   const me = S.metaById.get(S.myId);
   if (!me) return;
+  if (S.ordenCompPend) { S.ordenCompPend = false; if (S.meta.comp) { S.ordenHeroes = 'cat'; const bo = $('b-orden'); if (bo) bo.textContent = textoOrden(); } }   // Seba (13-12): en Competitivo los picks parten ordenados por categoría
   const duenos = new Map(S.meta.players.filter(p => p.build.heroe).map(p => [p.build.heroe, p]));
   const EB = estadoBan();
   const baneados = new Map((S.meta.bans || []).map(b => [b.heroe, b.eq]));
@@ -32608,9 +32609,10 @@ $('b-coleccion').onclick = abrirColeccion;
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
   { v: 'V18.7', f: '13-12-2026', n: [
-    'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor (99 s); con los 3, un 33% más rápido. Con 1 o ninguno no carga. Parado en tu base te curas 5 de vida por segundo.',
+    'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor en 2 min; con los 3, en 1 min 30 s. Con 1 o ninguno no carga. Parado en tu base te curas 5 de vida por segundo.',
     'Santuario: un altar se toma quedándose 3 s dentro sin rivales (más rápido con aliados). Al tomarlo, cura 50 una sola vez a los aliados que estén dentro.',
     'Santuario: dos portales, uno al medio del camino de abajo y otro arriba del altar norte. Quédate 1,25 s en uno y apareces en el otro; lo pueden usar todos a la vez, aliados y enemigos.',
+    'Competitivo: en los picks, los héroes parten ordenados por categoría.',
     'Santuario: tope de 10 min; gana el medidor más lleno. Si están iguales, muerte súbita: gana quien saque 1% de ventaja o deje sin héroes en pie al rival.',
   ] },
   { v: 'V18.6', f: '12-12-2026', n: [
