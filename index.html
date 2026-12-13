@@ -643,7 +643,9 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 /* Seba (05-12): Cumbre — marcador chico y al grano: % en blanco sobre el color del equipo, kills chicas, banderita en quien la tiene */
 #marcador .mc-fl { display: none; }
 #marcador.cm .mc-bar, #marcador.cm .mc-mid .mc-obj { display: none; }
-#marcador.cm.sa .mc-mid .mc-obj { display: flex; }   /* Seba (13-12): Santuario — cuadritos de los altares */
+#marcador.cm.sa .mc-mid .mc-obj { display: flex; }
+#marcador .mc-c.flash { animation: mcBorde 0.3s steps(2) infinite; }   /* Seba (13-12): altar en captura */
+@keyframes mcBorde { 0% { border-color: var(--oro2); box-shadow: 0 0 0 1px var(--oro2); } 100% { border-color: var(--oro1); box-shadow: none; } }   /* Seba (13-12): Santuario — cuadritos de los altares */
 #marcador.cm .mc-eq { min-width: 0; padding: 2px 7px; gap: 4px; }
 #marcador.cm .mc-eq.az { background: var(--acero1); }
 #marcador.cm .mc-eq.ro { background: var(--carm1); }
@@ -31301,7 +31303,7 @@ function actualizarMarcador(latest) {
     const sa = latest.sa;
     if (sa.ms) html += '<span class="mc-txt">muerte súbita</span>';
     else if (sa.ab > 0) html += `<span class="mc-txt">altares ${sa.ab}</span>`;
-    else for (const a of sa.a) html += `<span class="mc-c ${a[0] ? 'tomado ' + (a[0] === 'A' ? 'a' : 'b') : a[2] > 0 ? 'capt' : 'libre'}"></span>`;
+    else for (const a of sa.a) html += `<span class="mc-c ${a[0] ? 'tomado ' + (a[0] === 'A' ? 'a' : 'b') : 'libre'}${a[1] && a[2] > 0 ? ' flash' : ''}"></span>`;   // Seba (13-12): el borde flashea en dorado mientras alguien lo captura
   }
   if (zo) {
     if (zo.ab > 0) html += `<span class="mc-txt">círculos ${zo.ab}</span>`;
