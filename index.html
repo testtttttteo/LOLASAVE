@@ -20525,6 +20525,7 @@ CONFIG.SANTUARIO = {
   cura: 50,                                     // Seba: cura única de 50 a quienes estén dentro al capturarse
   medidor: 99,                                  // Seba: el ritmo de la Cumbre (90 s con 2 altares); (13-12) 10% más lento → 99 s
   bono3: 1.33,                                  // Seba: con los 3, 33% más rápido
+  portales: { p: [[0, 352], [0, -470]], r: 26, espera: 1.25 },   // Seba (13-12): portal al medio del camino de abajo ↔ arriba del altar norte; 1,25 s parado y te lleva al otro; todos a la vez
   duracion: 600,                                // Seba: tope 10:00
   // Ruinas: columnas rotas y estatuas caídas [x, y, r] (frenan cuerpos y proyectiles como las rocas). Las de x ≠ 0 se reflejan en x.
   ruinas: [[0, 40, 30], [-165, -165, 22], [-260, -10, 20], [-130, 250, 20]],   /* Seba (13-12): menos piedras */   // Seba (13-12): ninguna pegada a los altares
@@ -20551,6 +20552,24 @@ Object.assign(Game.prototype, {
       if (!p.alive || p.capaRonin) continue;
       const b = this.saBase(this.teamOf(p.id));
       if (Math.hypot(p.x - b.x, p.y - b.y) <= SA.base.r) this.heal(p, SA.base.cura * dt);
+    }
+    // Portales (Seba 13-12): 1,25 s parado en uno y apareces en el otro. Cada uno lleva su propio tiempo; hay que salir para volver a usarlo
+    const PT = SA.portales;
+    S.pt = PT.p.map(() => [0, 0]);
+    for (const p of this.players.values()) {
+      if (!p.alive || p.capaRonin) { p.saPortal = null; continue; }
+      const i = PT.p.findIndex(([x, y]) => Math.hypot(p.x - x, p.y - y) <= PT.r);
+      if (i < 0) { p.saPortal = null; p.saSalio = true; continue; }
+      if (p.saSalio === false) continue;   // recién llegado: primero tiene que salir del portal
+      if (!p.saPortal || p.saPortal.i !== i) p.saPortal = { i, t: 0 };
+      p.saPortal.t += dt;
+      S.pt[i][0] = 1; S.pt[i][1] = Math.max(S.pt[i][1], Math.min(1, p.saPortal.t / PT.espera));
+      if (p.saPortal.t >= PT.espera) {
+        const [ox, oy] = PT.p[i], [dx, dy] = PT.p[1 - i];
+        this.emit({ k: 'ring', x: ox, y: oy, r: 34, c: 'magia' });
+        p.x = dx + (p.x - ox); p.y = dy + (p.y - oy); p.saPortal = null; p.saSalio = false;
+        this.emit({ k: 'ring', x: dx, y: dy, r: 34, c: 'magia' });
+      }
     }
     if (T < SA.abre) return;
     if (!S.abiertos) { S.abiertos = true; this.emit({ k: 'anuncio', s: '¡LOS ALTARES SE PUEDEN CAPTURAR!' }); }
@@ -20602,7 +20621,7 @@ Object.assign(Game.prototype, {
   saSnap() {
     const S = this.sa;
     return { ab: Math.max(0, Math.ceil(SA.abre - this.combatTime)), m: [Math.floor(S.medidor.A * 1000) / 1000, Math.floor(S.medidor.B * 1000) / 1000],
-      a: S.alt.map(a => [a.dueno, a.eq, +(a.prog / SA.captura).toFixed(2), a.disp ? 1 : 0]), cg: S.cg, x3: S.tres ? 1 : 0, ms: S.subita ? 1 : 0 };
+      a: S.alt.map(a => [a.dueno, a.eq, +(a.prog / SA.captura).toFixed(2), a.disp ? 1 : 0]), cg: S.cg, x3: S.tres ? 1 : 0, ms: S.subita ? 1 : 0, pt: S.pt ? S.pt.map(q => [q[0], +q[1].toFixed(2)]) : null };
   },
 });
 
@@ -30108,9 +30127,33 @@ function saCristal(eq) {
 // Luciérnagas: puntos fijos que flotan (unas pocas, una llamada cada una)
 const SA_LUCES = Array.from({ length: 26 }, (_, i) => { const a = hash(i, 1, 51) * TAU, r = 60 + hash(i, 2, 53) * 500; return [Math.cos(a) * r, Math.sin(a) * r * 0.9, hash(i, 3, 57) * TAU]; });
 
+// Portal (Seba 13-12): óvalo con remolino; turquesa quieto, magenta cuando alguien lo está usando. 4 cuadros por color, en caché
+function saPortal(activo, f) {
+  const k = 'pt' + (activo ? 1 : 0) + f;
+  if (saCache.has(k)) return saCache.get(k);
+  const W = 44, H = 28, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), P = activo ? [PALETA.magenta0, PALETA.magenta1, PALETA.magenta2] : [PALETA.espectro0, PALETA.espectro1, PALETA.espectro2];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = (x + 0.5 - W / 2) / (W / 2), dy = (y + 0.5 - H / 2) / (H / 2), d = Math.hypot(dx, dy);
+    if (d > 1) continue;
+    let col;
+    if (d > 0.86) col = PALETA.tinta;
+    else if (d > 0.72) col = P[2];
+    else { const a = Math.atan2(dy, dx) + d * 5 - f * TAU / 4, s = Math.sin(a * 3); col = s > 0.55 ? P[2] : s > -0.1 ? P[1] : d < 0.25 ? PALETA.pergamino2 : P[0]; }
+    g.fillStyle = col; g.fillRect(x, y, 1, 1);
+  }
+  saCache.set(k, c);
+  return c;
+}
+
 Object.assign(Renderer.prototype, {
   drawSantuario(view) {
     const g = this.g, T = this.time, sa = view.sa;
+    SA.portales.p.forEach(([px, py], i) => {   // portales
+      const q = sa && sa.pt ? sa.pt[i] : [0, 0], on = !!q[0], cx = this.gx(px), cy = this.gy(py), s = saPortal(on, Math.floor(T * (on ? 10 : 5)) % 4);
+      g.drawImage(s, cx - (s.width >> 1), cy - (s.height >> 1));
+      if (on && q[1] > 0) { const a0 = -Math.PI / 2; this.arc(cx, cy, 24, a0, a0 + TAU * q[1], PALETA.tinta, 3); this.arc(cx, cy, 24, a0, a0 + TAU * q[1], PALETA.magenta2, 2); }
+    });
     for (const [i, eq] of ['A', 'B'].entries()) {   // bases, con su medidor alrededor
       const s = eq === 'A' ? 1 : -1, cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0], cx = this.gx(SA.base.x * s), cy = this.gy(SA.base.y), R = Math.round(SA.base.r * ESC);
       const carga = sa && sa.cg === eq;
@@ -32563,6 +32606,7 @@ const PATCH_NOTES = [
   { v: 'V18.7', f: '13-12-2026', n: [
     'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor (99 s); con los 3, un 33% más rápido. Con 1 o ninguno no carga. Parado en tu base te curas 5 de vida por segundo.',
     'Santuario: un altar se toma quedándose 3 s dentro sin rivales (más rápido con aliados). Al tomarlo, cura 50 una sola vez a los aliados que estén dentro.',
+    'Santuario: dos portales, uno al medio del camino de abajo y otro arriba del altar norte. Quédate 1,25 s en uno y apareces en el otro; lo pueden usar todos a la vez, aliados y enemigos.',
     'Santuario: tope de 10 min; gana el medidor más lleno. Si están iguales, muerte súbita: gana quien saque 1% de ventaja o deje sin héroes en pie al rival.',
   ] },
   { v: 'V18.6', f: '12-12-2026', n: [
