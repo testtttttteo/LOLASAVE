@@ -19800,7 +19800,7 @@ Object.assign(HEROES, {
     casa: 'aliados',   // (C) Seba no dijo casa
     nombre: 'Henrik', rol: 'Control · inventor', fondo: 'henrik', arma: 'ninguna',
     desc: 'Inventor con un brazo robótico que dispara rayos amarillos. Manda a Butler, su robot ayudante, planta drones que encadenan a sus rivales y se envuelve en una tormenta eléctrica.',
-    vida: 380, dano: 26, recarga: 1.2, ultiCarga: 300, velocidad: 150,   // Seba: vida 380, rango medio · (C) el resto (base; abajo pasan por el RITMO)
+    vida: 375, dano: 26,   /* Seba (r5): 380 → 375 */ recarga: 1.2, ultiCarga: 300, velocidad: 150,   // Seba: vida 380, rango medio · (C) el resto (base; abajo pasan por el RITMO)
     ataque: { tipo: 'proyectil', proj: 'rayoHenrik', vel: 520, alcance: 320, radio: 6 },
     habs: ['butlerHenrik', 'dronHenrik', 'tormentaHenrik'],
     pasiva: 'portalesHenrik',
@@ -31165,19 +31165,19 @@ for (const k of Object.getOwnPropertyNames(RoninRender.prototype)) if (k !== 'co
 //  se guarda como imagen (los rayos son pocas líneas cortas).
 // =====================================================================
 
-const HENRIK_CUERPO = [   // Seba (13-12, r2): según su referencia (r4: cara de perfil como Hamsa y brazo normal simple) — pelo rubio desordenado, ojos ámbar, abrigo negro largo con ribetes dorados, camisa clara, cinturón, pantalón cargo ancho, zapatillas con dorado y brazo robótico gris con articulaciones doradas
+const HENRIK_CUERPO = [   // Seba (13-12, r2): según su referencia (r5: cara de perfil al estilo Hamsa — ojo blanco y ámbar, ceja, nariz y boca, piel más cálida que el pelo; brazo normal simple) — pelo rubio desordenado, ojos ámbar, abrigo negro largo con ribetes dorados, camisa clara, cinturón, pantalón cargo ancho, zapatillas con dorado y brazo robótico gris con articulaciones doradas
  '.........k..k.k.........',
- '.......kkpkkpkpkk.......',
- '......kpPPpPPpPPPk......',
- '.....kpPPqPPPqPPPPk.....',
- '....kpPPPPPPPPPPPPPk....',
- '....kpPpPPpPPPPpPPPPk...',
- '.....kpPPPPpPPPPPPPk....',
- '.....kpPpPPPkqqqpkPk....',
- '......kpPpPkqqqqOqk.....',
- '......kpPPpkqqqqqqqk....',
- '.......kkpkqqqqPkk......',
- '......kOkkkqqqqkkOk.....',
+ '.......kkOkkOkOkk.......',
+ '......kOppOppOpppk......',
+ '.....kOppPpppPppppk.....',
+ '....kOpppppppppppppk....',
+ '....kOpOppOppppOppppk...',
+ '.....kOppppOpppppppk....',
+ '.....kOpOpppkPPkkkpk....',
+ '......kOpOpkPPPqOPk.....',
+ '......kOppOkPPPPPPPk....',
+ '.......kkOkPPPkPPk......',
+ '......kOkkkPPPPkkOk.....',
  '.....kOnOkk4qq4knOk.....',
  '...kk3OnnnO4444OknnOk...',
  '..k343knnnnO44OknnnOk...',
@@ -31205,8 +31205,8 @@ const HENRIK_SIN_BRAZO = HENRIK_CUERPO.map((r, i) => HENRIK_CORTE[i] ? '.'.repea
 const HENRIK_BRAZO = Object.keys(HENRIK_CORTE).map(i => HENRIK_CUERPO[i].slice(0, HENRIK_CORTE[i]).padEnd(8, '.'));   // 8×12, va en (0, 13)
 const HENRIK_GRANDE = HENRIK_PIES.map(p => [...HENRIK_SIN_BRAZO, ...p.map(r => r.slice(0, 24).padEnd(24, '.'))]);
 const HENRIK_PALMA = ['.k3k.', 'k343k', '3yqy3', 'k343k', '.k3k.'];
-function henrikGrande(fr) { return grandeDe('henrik4' + fr, 24, 30, HENRIK_GRANDE[fr]); }
-function henrikBrazo() { return grandeDe('henrikBrazo4', 8, 12, HENRIK_BRAZO); }
+function henrikGrande(fr) { return grandeDe('henrik5' + fr, 24, 30, HENRIK_GRANDE[fr]); }
+function henrikBrazo() { return grandeDe('henrikBrazo5', 8, 12, HENRIK_BRAZO); }
 function henrikPalma() { return grandeDe('henrikPalma', 5, 5, HENRIK_PALMA); }
 // Portal de Henrik (Seba 13-12, r2): de pie, con marco metálico y bobinas, sobre una base de metal. Remolino amarillo; magenta mientras alguien lo usa
 function henrikPortalSpr(on, f, soloBase) {
@@ -31392,7 +31392,11 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
         const cx = this.gx(px), cy = this.gy(py), s = henrikPortalSpr(!!on, Math.floor(T * (on ? 20 : 10)) % 16);   // de pie: la base toca el piso en el punto del portal
         g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 14, PALETA.tinta, 1, 0); g.globalAlpha = 1;
         g.drawImage(s, cx - 15, cy - 38);
-        if (on && prog > 0) { const ry = cy - 52, a0 = -Math.PI / 2; this.discHenrik(cx, ry, 6, PALETA.tinta, 1, 0); this.ringHenrik(cx, ry, 6, PALETA.piedra1, 1, 1); this.arc(cx, ry, 6, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, ry, 6, a0, a0 + TAU * prog, PALETA.magenta2, 2); }   // Seba (r4): reloj más arriba del portal, sobre un fondo oscuro
+        if (on && prog > 0) {   // Seba (r5): el círculo muestra los segundos que faltan para el viaje
+          const ry = cy - 54, a0 = -Math.PI / 2, R = 9, falta = Math.max(0, PASIVAS.portalesHenrik.espera * (1 - prog));
+          this.discHenrik(cx, ry, R, PALETA.tinta, 1, 0); this.ringHenrik(cx, ry, R, PALETA.piedra1, 1, 1); this.arc(cx, ry, R, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, ry, R, a0, a0 + TAU * prog, PALETA.magenta2, 2);
+          const tx = texto(falta.toFixed(1).replace('.', ','), PALETA.pergamino2); g.drawImage(tx, cx - (tx.width >> 1), ry - (tx.height >> 1));
+        }   // Seba (r4): reloj más arriba del portal, sobre un fondo oscuro
       }
     }
   }
@@ -32920,7 +32924,7 @@ function updateHud(latest, now) {
     const b3 = BTN_HAB[3], q = ((me[106] || 0) >> 2) & 3;
     let cg = b3.querySelector('.cg'); if (!cg) { cg = document.createElement('span'); cg.className = 'cg'; b3.appendChild(cg); }
     const txt = '●'.repeat(q) + '○'.repeat(2 - q); if (cg.textContent !== txt) cg.textContent = txt;
-    b3.classList.toggle('bloq', q <= 0);
+    b3.classList.toggle('hidden', q <= 0);   // Seba (r5): con los dos portales puestos, el botón desaparece
   }
   for (let i = 0; i < 3; i++) {
     BTN_HAB[i].classList.toggle('silenciado', !!(me[6] & 64));   // Seba (28-10): silenciado = nube negra sobre las habilidades
