@@ -24174,9 +24174,10 @@ class Renderer {
     const esHamsa = meta.build.heroe === 'hamsa' && gigante === 1;   // Hamsa (Seba 05-12)
     const esMaya = meta.build.heroe === 'maya' && gigante === 1;   // Maya (Seba 10-12)
     const esRonin = meta.build.heroe === 'ronin' && gigante === 1;   // Ronin (Seba 06-12)
+    const esHenrik = meta.build.heroe === 'henrik' && gigante === 1;   // Henrik (Seba 13-12, r2): dibujo grande
     const esAracnida = meta.build.heroe === 'aracnida' && gigante === 1;   // Aracnida (rework visual, Seba 12-12)
     const altReuk = esReuk && (p.rk & 64) ? Math.round((1 - (1 - (p.rkk || 0)) ** 2) * 70) : 0;   // Reuk (Seba r2/r5): sube muy alto, apunta arriba y cae 0,15 s después de la onda
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esHenrik ? 7 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -24386,7 +24387,7 @@ class Renderer {
     if (p.f2 & 16384) { ang = this.time * 26; verArma = true; }
     if (p.f2 & 32768) { const k = (this.time * 4) % 1; ang = p.f - (izq ? -1 : 1) * (1.6 - 2.2 * Math.min(1, k * 1.6)); verArma = true; }   // Gaia canalizando la Lluvia de estrellas: gira el brazo con su varita
     const esKazaro = meta.build.heroe === 'kazaro';
-    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar || esMaya || esRonin || esAracnida) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
+    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar || esMaya || esRonin || esAracnida || esHenrik) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
     const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
@@ -24464,6 +24465,7 @@ class Renderer {
     else if (esMaya) this.dibujaMaya(p, cx, cy, izq, moviendo, sw, sube);
     else if (esRonin) this.dibujaRonin(p, cx, cy, izq, moviendo, sw, sube);
     else if (esAracnida) this.dibujaAracnida(p, cx, cy, izq, moviendo, sw, sube);
+    else if (esHenrik) this.dibujaHenrik(p, cx, cy, izq, moviendo, sw, sube);
     else if (esReuk) this.dibujaReuk(p, cx, cy, izq, moviendo, sw, sube + altReuk);
     else if (esArgus) this.dibujaArgus(p, cx, cy, izq, moviendo, sw, sube);
     else if (esKaio) this.dibujaKaio(p, cx, cy, izq, moviendo, sw, sube);
@@ -31158,37 +31160,79 @@ for (const k of Object.getOwnPropertyNames(RoninRender.prototype)) if (k !== 'co
 //  se guarda como imagen (los rayos son pocas líneas cortas).
 // =====================================================================
 
-Object.assign(CAPAS, {
-  cuerpoHenrik: L({   // (C) pelo castaño, antiparras amarillas, chaqueta oscura, pañuelo del color del jugador, brazo robótico grande gris con luces amarillas
-    3: '......kkkkkk........',
-    4: '.....kwWWmWWk.......',
-    5: '....kwWWWWWWmk......',
-    6: '....kkkkkkkkkk......',
-    7: '....kwkyqkyqkk......',
-    8: '....kwkyykyykk......',
-    9: '.....kPPPPPkPk......',
-    10: '.....kPPPPPPPk......',
-    11: '......kPPPpPk.......',
-    12: '......kkXXXXkk......',
-    13: '.....k2nXXXXnkk44k..',
-    14: '....k2nnnnnnnk4334k.',
-    15: '...kP2nynnnnyk3yy3k.',
-    16: '...kP2nynnnnyk4334k.',
-    17: '...kpk2nnnnnnkk44kk.',
-    18: '....k.kyyyyyyk4yy4k.',
-  }),
-  piernasHenrik0: L({
-    19: '.......k1kk1kk44k...',
-    20: '.......k1kk1k.......',
-    21: '......kkkk.kkkk.....',
-  }),
-  piernasHenrik1: L({
-    19: '.......k1kk1kk44k...',
-    20: '......k1k..k1k......',
-    21: '.....kkkk..kkkk.....',
-  }),
-});
-Object.assign(APARIENCIA, { henrik: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoHenrik'], ['cuerpoHenrik']], cabeza: [[], []], quieto: 'piernasHenrik0', paso: 'piernasHenrik1' } });
+const HENRIK_CUERPO = [   // Seba (13-12, r2): según su referencia — pelo rubio desordenado, ojos ámbar, abrigo negro largo con ribetes dorados, camisa clara, cinturón, pantalón cargo ancho, zapatillas con dorado y brazo robótico gris con articulaciones doradas
+ '.........k..k.k.........',
+ '.......kkpkkpkPk........',
+ '......kpPPpPPpPpkk......',
+ '.....kpPPpPPPpPPPpk.....',
+ '....kopPPPPpPPPPPPpk....',
+ '....kppPpPPPpPPPpPPpk...',
+ '.....kopPpPPPppPpPPpk...',
+ '.....kpopkpqqqqpPqqPk...',
+ '......kpkqqqqkOkqqk.....',
+ '.......kpqqqqqqqPPk.....',
+ '.......kkqqqqqkPqk......',
+ '......kOkkkqqqqkkkOk....',
+ '.....kOnOkk4qq4kknOk....',
+ '...kk3OnnnO4444OnnnOk...',
+ '..k343knnnnO44Onnnnnk...',
+ '..k3yy3knnnnO4Onnnnnk...',
+ '..k3yy3knnn1nOn1nnknqk..',
+ '..kk33kknnn1nyn1nnkqqk..',
+ '...k43k.knnnn4nnnnkkk...',
+ '...k3y3kknk22222knnOk...',
+ '...k343kk2kk4ykk2knnOk..',
+ '..k33433knnnnnnnnnnnOk..',
+ '..k4yy34knn1nnnn1nnnOk..',
+ '..k3333kkn11nkn11nknnOk.',
+ '...kkkk.kn1nnkn1nnkknnk.',
+ '........kn1nnkkn1nnkkk..',
+ '........k11nnk.k11nnk...',
+];
+const HENRIK_PIES = [   // quieto · paso · paso (solo se mueven los pies)
+ ['.......knnnk...knnnk.....', '......kn44yyk.kn44yyk....', '......kkkkkkk.kkkkkkk....'],
+ ['......knnnk.....knnnk....', '.....kn44yyk...kn44yyk...', '.....kkkkkkk...kkkkkkk...'],
+ ['........knnnk.knnnk......', '.......kn44yykn44yyk.....', '.......kkkkkkkkkkkkk.....'],
+];
+const HENRIK_GRANDE = HENRIK_PIES.map(p => [...HENRIK_CUERPO, ...p.map(r => r.slice(0, 24).padEnd(24, '.'))]);
+function henrikGrande(fr) { return grandeDe('henrik2' + fr, 24, 30, HENRIK_GRANDE[fr]); }
+// Portal de Henrik (Seba 13-12, r2): de pie, con marco metálico y bobinas, sobre una base de metal. Remolino amarillo; magenta mientras alguien lo usa
+function henrikPortalSpr(on, f) {
+  const k = 'hpt' + (on ? 1 : 0) + f;
+  if (henrikPortalSpr.c.has(k)) return henrikPortalSpr.c.get(k);
+  const W = 30, H = 42, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), P = on ? [PALETA.magenta0, PALETA.magenta1, PALETA.magenta2] : [PALETA.oro0, PALETA.oro1, PALETA.oro2];
+  const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+  const cx = 15, cy = 17, RX = 12, RY = 16;   // óvalo de pie
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = (x + 0.5 - cx) / RX, dy = (y + 0.5 - cy) / RY, d = Math.hypot(dx, dy);
+    if (d > 1) continue;
+    if (d > 0.9) px(x, y, PALETA.tinta);
+    else if (d > 0.74) px(x, y, (x + y) % 5 === 0 ? PALETA.piedra1 : dx < -0.2 ? PALETA.piedra3 : PALETA.piedra2);   // marco de metal
+    else if (d > 0.68) px(x, y, PALETA.tinta);
+    else { const a = Math.atan2(dy, dx) + d * 4 - f * TAU / 48, s = Math.sin(a * 3) + (((x + y) & 1) ? 0.12 : -0.12);
+      px(x, y, d < 0.16 ? PALETA.pergamino2 : s > 0.6 ? P[2] : s > -0.05 ? P[1] : P[0]); }
+  }
+  for (const s of [-1, 1]) {   // bobinas a los lados con luces
+    const bx = cx + s * 12;
+    for (let y = 9; y <= 25; y++) { px(bx - 1, y, PALETA.tinta); px(bx, y, y % 3 === 0 ? PALETA.oro1 : PALETA.piedra1); px(bx + 1, y, PALETA.tinta); }
+    px(bx, 8, PALETA.tinta); px(bx, 26, PALETA.tinta);
+    if ((f + (s > 0 ? 8 : 0)) % 16 < 8) { px(bx, 12, PALETA.oro2); px(bx, 21, PALETA.oro2); }
+  }
+  px(cx, 0, PALETA.oro2); px(cx - 1, 1, PALETA.tinta); px(cx + 1, 1, PALETA.tinta); px(cx, 1, PALETA.oro1);   // antena con luz
+  // base metálica (en el piso)
+  for (let y = 32; y < H; y++) for (let x = 2; x < W - 2; x++) {
+    const dx = (x + 0.5 - cx) / 13, dy = (y + 0.5 - 36) / 5, d = Math.hypot(dx, dy);
+    if (d > 1) continue;
+    px(x, y, d > 0.82 ? PALETA.tinta : dy < -0.2 ? PALETA.piedra2 : (x % 4 === 0 && dy > 0.1 ? PALETA.oro1 : PALETA.piedra1));
+  }
+  for (let x = 9; x <= 21; x++) px(x, 32, PALETA.tinta);   // une el marco con la base
+  henrikPortalSpr.c.set(k, c);
+  return c;
+}
+henrikPortalSpr.c = new Map();
+Object.assign(CAPAS, { cuerpoHenrik: L(Object.fromEntries(HENRIK_GRANDE[0].slice(0, 24).map((r, i) => [i, r.slice(2, 22)]))) });
+Object.assign(APARIENCIA, { henrik: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoHenrik'], ['cuerpoHenrik']], cabeza: [[], []] } });
 Object.assign(FONDOS, { henrik: ['n', 'y'] });
 Object.assign(OTROS, {
   rayoHenrik: [   // descarga amarilla del brazo
@@ -31215,6 +31259,16 @@ function butlerHenrikSpr() { return grandeDe('henrikButler', 8, 11, HENRIK_BUTLE
 function dronHenrikSpr(k) { return grandeDe('henrikDron' + k, 7, 7, HENRIK_DRON[k]); }
 
 class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
+  dibujaHenrik(p, cx, cy, izq, moviendo, sw, sube) {   // imagen guardada (24×30); al caminar solo cambian los pies
+    const g = this.g, T = this.time, fr = moviendo ? 1 + (Math.floor(T * 6) % 2) : 0, lx = Math.round(cx) - 12, ly = Math.round(cy) + 8 - 30 - sube;
+    g.drawImage(henrikGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
+    const hx = lx + (izq ? 23 - 4 : 4), hy = ly + 15;   // la articulación del hombro robótico late
+    if (Math.floor(T * 3) % 2) { g.fillStyle = PALETA.pergamino2; g.fillRect(hx, hy, 1, 1); }
+    if ((p.hen || 0) & 2) for (let i = 0; i < 3; i++) {   // con la Tormenta, chispas en el brazo
+      const a = hash(i, 5, Math.floor(T * 14)) * TAU, r = 4 + hash(i, 6, Math.floor(T * 14)) * 5;
+      g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(Math.round(hx + Math.cos(a) * r), Math.round(hy + 4 + Math.sin(a) * r), 1, 1);
+    }
+  }
   imgHenrik(key, w, h, fn) { return this.forma('hen|' + key, w, h, (cg) => { const g0 = this.g; this.g = cg; try { fn(cg); } finally { this.g = g0; } }); }
   ringHenrik(cx, cy, r, col, dens = 1, gros = 1) {   // anillo guardado como imagen
     r = Math.max(1, Math.round(r / 2) * 2); const m = r + gros + 1, lado = m * 2 + 1;
@@ -31280,9 +31334,10 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     const g = this.g, T = this.time;
     for (const [x1, y1, x2, y2, eq, on, prog] of view.hpt || []) {
       for (const [px, py] of [[x1, y1], [x2, y2]]) {
-        const cx = this.gx(px), cy = this.gy(py), s = saPortal(!!on, Math.floor(T * (on ? 20 : 10)) % 16, 'oro');
-        g.drawImage(s, cx - (s.width >> 1), cy - (s.height >> 1));
-        if (on && prog > 0) { const a0 = -Math.PI / 2; this.arc(cx, cy, 24, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, cy, 24, a0, a0 + TAU * prog, PALETA.magenta2, 2); }
+        const cx = this.gx(px), cy = this.gy(py), s = henrikPortalSpr(!!on, Math.floor(T * (on ? 20 : 10)) % 16);   // de pie: la base toca el piso en el punto del portal
+        g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 14, PALETA.tinta, 1, 0); g.globalAlpha = 1;
+        g.drawImage(s, cx - 15, cy - 38);
+        if (on && prog > 0) { const a0 = -Math.PI / 2; this.arc(cx, cy - 44, 5, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, cy - 44, 5, a0, a0 + TAU * prog, PALETA.magenta2, 2); }   // reloj arriba del portal
       }
     }
   }
