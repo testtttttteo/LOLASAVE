@@ -20514,26 +20514,26 @@ function botCumbre(game, p, target, vida) {
 // =====================================================================
 
 CONFIG.SANTUARIO = {
-  radio: 620,                                   // (C) un poco más chico que la Cumbre: tres puntos cerca
-  base: { x: -470, y: 0, r: 80 },               // A (azul) al oeste; B es el espejo x → −x
-  altares: [[0, -290, 'NORTE'], [-300, 330, 'SUROESTE'], [300, 330, 'SURESTE']],   /* Seba (13-12): los del sur más abiertos y más abajo */   // Seba: uno al norte y dos en diagonal hacia abajo
+  radio: 682,                                   // Seba (13-12): 10% más de radio (antes 620)
+  base: { x: -517, y: 0, r: 80, cura: 5 },      // A (azul) al oeste; B es el espejo x → −x. Seba (13-12): se aleja con el mapa y cura 5/s a su equipo
+  altares: [[0, -319, 'NORTE'], [-360, 400, 'SUROESTE'], [360, 400, 'SURESTE']],   /* Seba (13-12): los del sur más abiertos y más abajo */   // Seba: uno al norte y dos en diagonal hacia abajo
   r: 62,                                        // (C) radio del altar
   abre: 20,                                     // (C) los altares se pueden tomar desde los 20 s
   captura: 3,                                   // (C) 3 s parado dentro (más rápido con aliados: +25% por cada uno extra)
   porAliado: 0.25,
   baja: 0.5,                                    // (C) si se vacía a medio capturar, el avance baja a la mitad de velocidad
   cura: 50,                                     // Seba: cura única de 50 a quienes estén dentro al capturarse
-  medidor: 90,                                  // Seba: el ritmo de la Cumbre (90 s con 2 altares)
+  medidor: 99,                                  // Seba: el ritmo de la Cumbre (90 s con 2 altares); (13-12) 10% más lento → 99 s
   bono3: 1.33,                                  // Seba: con los 3, 33% más rápido
   duracion: 600,                                // Seba: tope 10:00
   // Ruinas: columnas rotas y estatuas caídas [x, y, r] (frenan cuerpos y proyectiles como las rocas). Las de x ≠ 0 se reflejan en x.
-  ruinas: [[0, 40, 30], [-150, -150, 22], [-330, -230, 26], [-235, -10, 20], [-110, 230, 20], [-430, 150, 22], [-380, -330, 22]],   // Seba (13-12): ninguna pegada a los altares
-  arboles: [[0, 470], [-320, -110], [320, -110], [-200, -360], [200, -360], [-170, 130], [170, 130]],   // Seba (13-12): 7 árboles esparcidos y simétricos
+  ruinas: [[0, 40, 30], [-165, -165, 22], [-260, -10, 20], [-130, 250, 20]],   /* Seba (13-12): menos piedras */   // Seba (13-12): ninguna pegada a los altares
+  arboles: [[0, 520], [-352, -121], [352, -121], [-220, -396], [220, -396], [-187, 143], [187, 143]],   // Seba (13-12): 7 árboles esparcidos y simétricos
 };
 const SA = CONFIG.SANTUARIO;
 const SA_ROCAS = SA.ruinas.flatMap(([x, y, r]) => x ? [[x, y, r], [-x, y, r]] : [[x, y, r]]);
 // Nodos para que los bots rodeen las ruinas
-const SA_NODOS = [[-470, 0], [470, 0], [0, -200], [0, 150], [-180, 60], [180, 60], [-230, -230], [230, -230], [-60, 300], [60, 300], [0, -380], [-260, 160], [260, 160], [-500, 230], [500, 230], ...SA.altares.map(a => [a[0], a[1]])];
+const SA_NODOS = [[-517, 0], [517, 0], [0, -220], [0, 165], [-200, 70], [200, 70], [-250, -250], [250, -250], [-70, 340], [70, 340], [0, -420], [-290, 180], [290, 180], [-540, 250], [540, 250], ...SA.altares.map(a => [a[0], a[1]])];
 
 Object.assign(Game.prototype, {
   saBase(eq) { return { x: eq === 'A' ? SA.base.x : -SA.base.x, y: SA.base.y }; },
@@ -20547,6 +20547,11 @@ Object.assign(Game.prototype, {
   updateSantuario(dt) {
     const S = this.sa, T = this.combatTime, nomEq = { A: 'AZUL', B: 'ROJO' };
     if (!S || this.objGanador) return;
+    for (const p of this.players.values()) {   // Seba (13-12): parado en su base, cura 5 de vida por segundo
+      if (!p.alive || p.capaRonin) continue;
+      const b = this.saBase(this.teamOf(p.id));
+      if (Math.hypot(p.x - b.x, p.y - b.y) <= SA.base.r) this.heal(p, SA.base.cura * dt);
+    }
     if (T < SA.abre) return;
     if (!S.abiertos) { S.abiertos = true; this.emit({ k: 'anuncio', s: '¡LOS ALTARES SE PUEDEN CAPTURAR!' }); }
     // Altares: un solo equipo dentro avanza; con rivales dentro se congela; vacío, el avance baja de a poco
@@ -29979,11 +29984,11 @@ function saPixelRuina(x, y, dx, dy, r) {
   if (dd > r) { const ds = Math.hypot(dx - 6, (dy - 8) * 1.3); return ds < r ? (((x + y) & 1) ? P.tinta : null) : null; }   // sombra
   if (dd > r - 2.5) return P.tinta;
   if (Math.abs(vnoise(x, y, 5, 83) - 0.5) < 0.035) return P.tinta;   // grietas
-  if (vnoise(x, y, 7, 47) > 0.68) return n > 0.5 ? P.bosque1 : P.bosque0;   // musgo
-  if (dd < r * 0.55 && Math.abs(dd - r * 0.4) < 1.2) return P.piedra0;   // anillo del tambor
+  if (vnoise(x, y, 7, 47) > 0.78) return n > 0.5 ? P.bosque1 : P.bosque0;   // musgo
+  if (dd < r * 0.55 && Math.abs(dd - r * 0.4) < 1.2) return P.piedra1;   // anillo del tambor
   const luz = (-dx - dy) / (r * 1.4) + (n - 0.5) * 0.25;
-  if (luz > 0.55 && n > 0.6) return P.acero2;   // brillo de luna
-  return luz > 0.35 ? P.piedra2 : luz > -0.1 ? P.piedra1 : P.piedra0;
+  if (luz > 0.55 && n > 0.6) return P.pergamino2;   // brillo de luna
+  return luz > 0.35 ? P.pergamino1 : luz > -0.1 ? P.piedra3 : P.piedra2;   // Seba (13-12): piedras claras, que se distingan del piso
 }
 function generarSantuario() {
   const R = CONFIG.RADIO_ARENA, M = 360, S = Math.ceil((R * ESC + M) * 2), C = S / 2, P = CM_COLS;
@@ -30009,7 +30014,7 @@ function generarSantuario() {
       if (n > 0.9985) col = P.espectro2;
     } else {
       const m = vnoise(x, y, 22, 5), t = vnoise(x, y, 36, 71);
-      col = m > 0.68 ? P.piedra0 : m > 0.3 ? (((x + y) & 1) ? P.piedra0 : P.noche) : P.noche;   // Seba (13-12): tierra azulada un poco más clara
+      col = m > 0.68 ? (((x + y) & 1) ? P.piedra1 : P.piedra0) : m > 0.3 ? P.piedra0 : (((x + y) & 1) ? P.piedra0 : P.noche);   // Seba (13-12): tierra azulada un poco más clara
       if (t > 0.74 && ((x + y) & 1) && n > 0.35) col = P.bosque0;   // pasto oscuro, ralo
       if (n > 0.992) col = P.piedra1; else if (n < 0.004) col = P.espectro1;   // piedritas y brotes que brillan
       if (enCamino(wx, wy)) {   // losas
@@ -30072,7 +30077,7 @@ function generarSantuario() {
   return { canvas: c, C };
 }
 
-const ARBOL_NOCHE = { bosque0: 'marea0', bosque1: 'bosque0', bosque2: 'bosque1' };   // copas a la luz de la luna
+const ARBOL_NOCHE = { bosque0: 'vacio2', bosque1: 'magia', bosque2: 'piedra3' };   // Seba (13-12): copas lila pálido, místicas
 // Colores del altar según dueño: null = sin dueño (violeta), 'A' = azul, 'B' = rojo
 const saCols = (eq) => eq === 'A' ? COLOR_JUGADOR[1] : eq === 'B' ? COLOR_JUGADOR[0] : { x: 'A', X: 'D', z: 'I' };
 const SA_PIEDRA = ['.333.', '32223', '22z22', '2zzz2', '22z22', '2x2x2', '22222', '11111'];   // piedra con runa
@@ -32545,7 +32550,7 @@ $('b-coleccion').onclick = abrirColeccion;
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
   { v: 'V18.7', f: '13-12-2026', n: [
-    'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor (90 s); con los 3, un 33% más rápido. Con 1 o ninguno no carga.',
+    'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor (99 s); con los 3, un 33% más rápido. Con 1 o ninguno no carga. Parado en tu base te curas 5 de vida por segundo.',
     'Santuario: un altar se toma quedándose 3 s dentro sin rivales (más rápido con aliados). Al tomarlo, cura 50 una sola vez a los aliados que estén dentro.',
     'Santuario: tope de 10 min; gana el medidor más lleno. Si están iguales, muerte súbita: gana quien saque 1% de ventaja o deje sin héroes en pie al rival.',
   ] },
