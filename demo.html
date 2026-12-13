@@ -20036,8 +20036,8 @@ Object.assign(HABILIDADES, {
 
 Object.assign(PASIVAS, {
   // Seba: una vez por partida, 2 portales donde quieras (a 490 como máximo entre ellos). Solo sus aliados los usan. Igual que los del Santuario.
-  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 26, espera: 1.25,   // (C) alcance desde Henrik al ponerlos
-    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen en el otro.` },
+  portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 40, espera: 1.25, cd: 2,   /* Seba (r6): 2 s sin funcionar después de cada viaje */   // (C) alcance desde Henrik al ponerlos
+    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 2 s sin funcionar.` },
 });
 
 CATEGORIAS.henrik = 'zona';   // Seba: Control de zonas
@@ -20152,13 +20152,17 @@ class HenrikGame {   // métodos de Henrik (se copian a Game.prototype)
     const own = p.id;
     this.aplicarEfecto(p, 'tormentaHenrik', { t: h.dur, vel: h.vel0, ini: this.combatTime });
     let acum = 0;
-    this.zones.push({ id: this.nextId++, kind: 'tormentaHenrik', x: p.x, y: p.y, r: h.r0, t: h.dur, total: h.dur, owner: own,
+    const ENC = 0.6;   // Seba (r6): al terminar se achica de forma fluida y continua, sin efecto (sin daño ni velocidad)
+    let rFin = h.r0;
+    this.zones.push({ id: this.nextId++, kind: 'tormentaHenrik', x: p.x, y: p.y, r: h.r0, t: h.dur + ENC, total: h.dur + ENC, owner: own,
       tick: (z, dt) => {
         dt = dt || 1 / 30;
         const q = this.players.get(own);
         if (!q || !q.alive) { z.t = 0; return; }
+        const el = z.total - z.t;
+        if (el >= h.dur) { z.x = q.x; z.y = q.y; z.r = Math.max(0, rFin * (1 - (el - h.dur) / ENC)); z.encoge = 1; if (q.fx) delete q.fx.tormentaHenrik; return; }
         const S = Math.floor(h.dur), s = Math.min(S, Math.floor(z.total - z.t));   // segundos completos
-        z.x = q.x; z.y = q.y; z.r = h.r0 + (h.r1 - h.r0) * s / S;   // crece cada segundo: 60 → 165
+        z.x = q.x; z.y = q.y; z.r = h.r0 + (h.r1 - h.r0) * s / S; rFin = z.r;   // crece cada segundo: 60 → 165
         if (q.fx.tormentaHenrik) q.fx.tormentaHenrik.vel = h.vel0 + h.velMas * s;   // +5% y +5% por segundo
         acum += dt;
         while (acum >= h.cada) {
@@ -20197,35 +20201,36 @@ class HenrikGame {   // métodos de Henrik (se copian a Game.prototype)
     }
     this.metaDirty = true;
   }
-  updatePortalesHenrik(dt) {
+  updatePortalesHenrik(dt) {   // Seba (r6): cada portal lleva su propio tiempo; al cumplirse viajan juntos todos los aliados que estén encima, y el par queda 2 s sin funcionar
     const L = this.portalesH;
     if (!L || !L.length) return;
     const P = PASIVAS.portalesHenrik;
-    for (const pt of L) { pt.on = 0; pt.prog = 0; }
-    for (const p of this.players.values()) {
-      const eq = this.teamOf(p.id);
-      let hallado = null;
-      if (p.alive && !(p.capaRonin || 0)) for (const pt of L) {
-        if (pt.eq !== eq) continue;
+    for (const pt of L) {
+      if (!pt.tt) pt.tt = [0, 0];
+      pt.cd = Math.max(0, (pt.cd || 0) - dt);
+      const encima = [[], []];
+      for (const p of this.players.values()) {
+        if (!p.alive || (p.capaRonin || 0) || this.teamOf(p.id) !== pt.eq) continue;
         const i = pt.p.findIndex(([x, y]) => Math.hypot(p.x - x, p.y - y) <= P.r);
-        if (i >= 0) { hallado = { pt, i }; break; }
+        if (i < 0) { if (p.hEn === pt) { p.hEn = null; p.hSalio = true; } continue; }
+        p.hEn = pt;
+        if (p.hSalio === false) continue;   // recién llegado: primero tiene que salir
+        encima[i].push(p);
       }
-      if (!hallado) { p.hPortal = null; p.hSalio = true; continue; }
-      if (p.hSalio === false) continue;   // recién llegado: primero tiene que salir
-      const { pt, i } = hallado, key = pt.owner + ':' + i;
-      if (!p.hPortal || p.hPortal.key !== key) p.hPortal = { key, t: 0 };
-      p.hPortal.t += dt;
-      pt.on = 1; pt.prog = Math.max(pt.prog, Math.min(1, p.hPortal.t / P.espera));
-      if (p.hPortal.t >= P.espera) {
+      for (let i = 0; i < 2; i++) pt.tt[i] = encima[i].length && !pt.cd ? pt.tt[i] + dt : 0;
+      const i = pt.tt[0] >= pt.tt[1] ? 0 : 1;
+      pt.on = encima[0].length + encima[1].length > 0 && !pt.cd ? 1 : 0; pt.prog = Math.min(1, pt.tt[i] / P.espera);
+      if (pt.tt[i] >= P.espera) {
         const [ox, oy] = pt.p[i], [dx, dy] = pt.p[1 - i];
         this.emit({ k: 'ring', x: ox, y: oy, r: 34, c: 'oro' });
-        p.x = dx + (p.x - ox); p.y = dy + (p.y - oy); p.hPortal = null; p.hSalio = false;
+        for (const p of encima[i]) { p.x = dx + (p.x - ox); p.y = dy + (p.y - oy); p.hSalio = false; p.hEn = pt; }
         this.emit({ k: 'ring', x: dx, y: dy, r: 34, c: 'oro' });
+        pt.tt = [0, 0]; pt.cd = P.cd; pt.on = 0; pt.prog = 0;
       }
     }
   }
   snapPortalesHenrik() {
-    const L = (this.portalesH || []).map(pt => [pt.p[0][0] | 0, pt.p[0][1] | 0, pt.p[1][0] | 0, pt.p[1][1] | 0, pt.eq, pt.on, +pt.prog.toFixed(2)]);
+    const L = (this.portalesH || []).map(pt => [pt.p[0][0] | 0, pt.p[0][1] | 0, pt.p[1][0] | 0, pt.p[1][1] | 0, pt.eq, pt.on, +pt.prog.toFixed(2), 0, +(pt.cd || 0).toFixed(1)]);
     for (const p of this.players.values()) if (p.portalesH && p.portalesH.pts.length === 1) { const a = p.portalesH.pts[0]; L.push([a.x | 0, a.y | 0, null, null, this.teamOf(p.id), 0, 0, 1]); }   // Seba (r3): el primero, solo la base
     return L.length ? L : null;
   }
@@ -31665,11 +31670,11 @@ function henrikGrande(fr) { return grandeDe('henrik5' + fr, 24, 30, HENRIK_GRAND
 function henrikBrazo() { return grandeDe('henrikBrazo5', 8, 12, HENRIK_BRAZO); }
 function henrikPalma() { return grandeDe('henrikPalma', 5, 5, HENRIK_PALMA); }
 // Portal de Henrik (Seba 13-12, r2): de pie, con marco metálico y bobinas, sobre una base de metal. Remolino amarillo; magenta mientras alguien lo usa
-function henrikPortalSpr(on, f, soloBase) {
-  const k = 'hpt' + (soloBase ? 'b' : (on ? 1 : 0) + '' + f);
+function henrikPortalSpr(on, f, soloBase, apagado) {
+  const k = 'hpt' + (soloBase ? 'b' : apagado ? 'x' : (on ? 1 : 0) + '' + f);
   if (henrikPortalSpr.c.has(k)) return henrikPortalSpr.c.get(k);
   const W = 30, H = 42, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), P = on ? [PALETA.magenta0, PALETA.magenta1, PALETA.magenta2] : [PALETA.oro0, PALETA.oro1, PALETA.oro2];
+  const g = c.getContext('2d'), P = apagado ? [PALETA.tinta, PALETA.noche, PALETA.piedra0] : on ? [PALETA.magenta0, PALETA.magenta1, PALETA.magenta2] : [PALETA.oro0, PALETA.oro1, PALETA.oro2];
   const px = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
   const cx = 15, cy = 17, RX = 12, RY = 16;   // óvalo de pie
   if (!soloBase) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -31842,13 +31847,14 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
   }
   drawPortalesHenrik(view) {
     const g = this.g, T = this.time;
-    for (const [x1, y1, x2, y2, eq, on, prog, solo] of view.hpt || []) {
+    for (const [x1, y1, x2, y2, eq, on, prog, solo, cd] of view.hpt || []) {
       if (solo) { const cx = this.gx(x1), cy = this.gy(y1); g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 14, PALETA.tinta, 1, 0); g.globalAlpha = 1; g.drawImage(henrikPortalSpr(false, 0, true), cx - 15, cy - 38); continue; }   // Seba (r3): primero solo la base
       for (const [px, py] of [[x1, y1], [x2, y2]]) {
-        const cx = this.gx(px), cy = this.gy(py), s = henrikPortalSpr(!!on, Math.floor(T * (on ? 20 : 10)) % 16);   // de pie: la base toca el piso en el punto del portal
+        const cx = this.gx(px), cy = this.gy(py), s = cd > 0 ? henrikPortalSpr(false, 0, false, true) : henrikPortalSpr(!!on, Math.floor(T * (on ? 20 : 10)) % 16);   // Seba (r6): en espera, sin energía   // de pie: la base toca el piso en el punto del portal
         g.globalAlpha = 0.35; this.discHenrik(cx, cy + 2, 14, PALETA.tinta, 1, 0); g.globalAlpha = 1;
         g.drawImage(s, cx - 15, cy - 38);
-        if (on && prog > 0) {   // Seba (r5): el círculo muestra los segundos que faltan para el viaje
+        if (cd > 0) { const ry = cy - 54; this.discHenrik(cx, ry, 9, PALETA.tinta, 1, 0); this.ringHenrik(cx, ry, 9, PALETA.piedra1, 1, 1); const tx = texto(cd.toFixed(1).replace('.', ','), PALETA.piedra3); g.drawImage(tx, cx - (tx.width >> 1), ry - (tx.height >> 1)); }   // cuenta de la espera
+        else if (on && prog > 0) {   // Seba (r5): el círculo muestra los segundos que faltan para el viaje
           const ry = cy - 54, a0 = -Math.PI / 2, R = 9, falta = Math.max(0, PASIVAS.portalesHenrik.espera * (1 - prog));
           this.discHenrik(cx, ry, R, PALETA.tinta, 1, 0); this.ringHenrik(cx, ry, R, PALETA.piedra1, 1, 1); this.arc(cx, ry, R, a0, a0 + TAU * prog, PALETA.tinta, 3); this.arc(cx, ry, R, a0, a0 + TAU * prog, PALETA.magenta2, 2);
           const tx = texto(falta.toFixed(1).replace('.', ','), PALETA.pergamino2); g.drawImage(tx, cx - (tx.width >> 1), ry - (tx.height >> 1));
