@@ -1407,7 +1407,6 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 "use strict";
-
 // ===== palette.js =====
 // =====================================================================
 //  PALETA OFICIAL — ningún color fuera de esta lista.
@@ -1454,7 +1453,6 @@ const COLOR_JUGADOR = [
   { x: 'g', X: 'G', z: 'l', nombre: 'bosque', hex: PALETA.bosque1 },
   { x: 'w', X: 'W', z: 'm', nombre: 'bandido', hex: PALETA.madera1 },   // enemigos del mundo 1
 ];
-
 // ===== config.js =====
 // =====================================================================
 //  LOLA — CONFIGURACIÓN
@@ -3252,7 +3250,6 @@ function reglaRol(heroe, misRoles, pendientes, usadas) {
   if (!hayAsignacionRoles(pendientes, [...usadas, c])) return 'Ese rol lo necesita tu equipo';
   return null;
 }
-
 // ===== matchups.js =====
 // Generado por tools/matchups.js (2026-12-04): % de duelos 1v1 que gana la fila contra la columna.
 // Medido con bots (apuntado automático), 4 duelos por par.
@@ -5709,7 +5706,6 @@ const MATCHUPS = {
  }
 };
 const MATCHUPS_INFO = { fecha: '2026-12-04', duelos: 4 };
-
 // ===== sprites.js =====
 // =====================================================================
 //  SPRITES — todo el arte del juego escrito como texto (1 carácter = 1 píxel).
@@ -11639,7 +11635,6 @@ Object.assign(CAPAS, { cuerpoBiteroi: L({ 0: '......kk4444kk......', 1: '.....k4
 APARIENCIA.biteroi = { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoBiteroi'], ['cuerpoBiteroi']], cabeza: [[], []] };
 // Seba (24-11, V10.4): mina nueva — carcasa remachada medio enterrada, con foco rojo
 OTROS.minaB = ['....kkkk....', '..kk1ee1kk..', '.k12211221k.', 'k1232332321k', 'k1222222221k', '.k111kk111k.', '..kkk..kkk..'];
-
 // ===== sim.js =====
 // =====================================================================
 //  LOLA — SIMULACIÓN AUTORITATIVA (corre en el anfitrión / modo práctica)
@@ -19404,7 +19399,6 @@ class Game {
     };
   }
 }
-
 // ===== maya.js =====
 // =====================================================================
 //  LOLA — MAYA (Seba 10-12). Maga aventurera de mangas larguísimas,
@@ -19622,7 +19616,6 @@ Object.assign(Game.prototype, {
   // Snapshot (índice 100): cargas de la pasiva (0–10) · 64 pasiva en recarga
   snapMaya(p) { return (this.esMaya(p) ? ((p.cargasMaya || 0) | ((p.salvaMayaHasta || 0) > this.combatTime ? 64 : 0)) : 0) | ((p.marcaMaya || 0) > this.combatTime ? (p.marcaMayaCura ? 384 : 128) : 0); },   // V17.9: 128 = no puede recibir fantasma (256 = del verde)
 });
-
 // ===== ronin.js =====
 // =====================================================================
 //  LOLA — RONIN (Seba 06-12, r2). Soldado infernal de los Renegados.
@@ -19796,7 +19789,6 @@ class RoninGame {   // métodos de Ronin (se copian a Game.prototype)
   capaRonin(id) { const q = this.players.get(id); return (q && q.capaRonin) || 0; }   // capa de un jugador (0 = el mapa; si no, el id de la arena demoníaca)
 }
 for (const k of Object.getOwnPropertyNames(RoninGame.prototype)) if (k !== 'constructor') Game.prototype[k] = RoninGame.prototype[k];
-
 // ===== henrik.js =====
 // =====================================================================
 //  LOLA — HENRIK (Seba 13-12). Humano con brazo robótico; su electricidad
@@ -20044,7 +20036,6 @@ class HenrikGame {   // métodos de Henrik (se copian a Game.prototype)
   }
 }
 for (const k of Object.getOwnPropertyNames(HenrikGame.prototype)) if (k !== 'constructor') Game.prototype[k] = HenrikGame.prototype[k];
-
 // ===== buki.js =====
 // =====================================================================
 //  LOLA — BUKI (Seba 13-12). Tanuki con sombrero de arroz (sugegasa) y
@@ -20067,10 +20058,10 @@ Object.assign(HEROES, {
 Object.assign(HABILIDADES, {
   // Seba (r3, rework): al usarla se ve el radio; dentro sopla viento hacia donde mira Buki por 3 s. Los enemigos caminan 35% más lento contra el viento
   // y son empujados levemente hacia afuera del radio.
-  vientoBuki: { nombre: 'Viento de hoja', glifo: 'vientoBuki', cd: 9, cdFijo: true, radio: 150, dur: 3, lento: 0.35, empuje: 45,   // (C) cd, radio y fuerza del empuje
+  vientoBuki: { nombre: 'Viento de hoja', glifo: 'vientoBuki', cd: 9, cdFijo: true, radio: 150, dur: 3, lento: 0.35,    // (C) cd y radio; empuje: un enemigo quieto pegado a Buki sale justo del radio en los 3 s
     desc: () => { const h = HABILIDADES.vientoBuki; return `Abanicas con tu hoja ${h.dur} s: dentro del radio sopla viento hacia donde miras. Los enemigos caminan ${Math.round(h.lento * 100)}% más lento contra el viento y son empujados hacia afuera.`; } },
   // Seba: planta un árbol (4 s). Bajo el árbol, los aliados son invisibles. Cada 1 s bota una manzana: cura 30 y el siguiente básico hace +5 (se acumulan). Las manzanas duran 2,5 s; un enemigo que la pisa 0,5 s la rompe.
-  arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 14, cdFijo: true, alcance: 200, dur: 20, frutos: 4, cada: 1.2, cura: 30,   /* Seba (r2): árbol 20 s; manzanas solo los primeros 4 s, cada 1,2 s */ extra: 5, manzanaDur: 2.5, pisar: 0.5, radioCopa: 60,   // (C) cd, alcance y tamaño de la copa
+  arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 14, cdFijo: true, alcance: 200, dur: 20, frutos: 4, cada: 1.2, cura: 30,   /* Seba (r2): árbol 20 s; manzanas solo los primeros 4 s, cada 1,2 s */ extra: 5, manzanaDur: 4.5,   /* Seba (r4): +2 s en el piso */ pisar: 0.5, radioCopa: 60,   // (C) cd, alcance y tamaño de la copa
     desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas un árbol por ${h.dur} s: bajo su copa tus aliados son invisibles. Los primeros ${h.frutos} s bota una manzana cada ${fmtN(h.cada)} s (${fmtN(h.manzanaDur)} s): cura ${h.cura} y tu siguiente básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
   // Seba: carga 3 dardos venenosos. El héroe enemigo alcanzado se duerme 2,5 s y recibe 20 por segundo por 2,5 s, más el daño del básico.
   // Se despierta si lo daña otro aliado (no Buki) y recibe otro golpe de 40.
@@ -20154,7 +20145,7 @@ class BukiGame {
           if (!tocados.has(e.id)) { tocados.add(e.id); this.hojaBuki(own, e.x, e.y, e.id); }   // pasiva: lo alcanzó con una habilidad
           const mx = e.input ? e.input.mx || 0 : 0, my = e.input ? e.input.my || 0 : 0;
           if (mx * wx + my * wy < -0.2) this.aplicarEfecto(e, 'slow', { t: 0.15, mult: 1 - h.lento, k: 'vientoBuki' });   // contra el viento: 35% más lento
-          const rx = d > 1 ? dx / d : wx, ry = d > 1 ? dy / d : wy, f = h.empuje * RITMO.movimiento * dt;   // empuje leve hacia afuera (y un poco con el viento)
+          const rx = d > 1 ? dx / d : wx, ry = d > 1 ? dy / d : wy, f = (h.radio - CONFIG.RADIO_JUGADOR) / h.dur * dt;   // Seba (r4): un muñeco pegado al frente sale justo del radio al terminar
           e.x += (rx * 0.7 + wx * 0.3) * f; e.y += (ry * 0.7 + wy * 0.3) * f;
           this.clampWall(e);
         }
@@ -20239,14 +20230,13 @@ class BukiGame {
       } });
   }
 
-  // Snapshot (índice 107): 1 dormido · 2 tiene manzanas · 4·n dardos (0–3) · 16 velocidad del remolino · 32 abanicando
+  // Snapshot (índice 107): 1 dormido · 2 tiene manzanas · 4·n dardos (0–3) · 32 abanicando · 64·n manzanas tomadas
   snapBuki(p) {
     const fx = p.fx || {};
-    return (fx.dormidoBuki ? 1 : 0) | (p.manzanasBuki ? 2 : 0) | ((p.dardosBuki ? p.dardosBuki.n : 0) << 2) | (fx.velBuki ? 16 : 0) | (fx.abanicoBuki ? 32 : 0);
+    return (fx.dormidoBuki ? 1 : 0) | (p.manzanasBuki ? 2 : 0) | ((p.dardosBuki ? p.dardosBuki.n : 0) << 2) | (fx.abanicoBuki ? 32 : 0) | (Math.min(15, p.manzanasBuki || 0) << 6);
   }
 }
 for (const k of Object.getOwnPropertyNames(BukiGame.prototype)) if (k !== 'constructor') Game.prototype[k] = BukiGame.prototype[k];
-
 // ===== bots.js =====
 // =====================================================================
 //  LOLA — BOTS: suben habilidades entre rondas y pelean solos.
@@ -20592,7 +20582,6 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
     }
     if (si && Math.random() < 0.7) { inp.sa = inp.sa || []; inp.sa[s] = null; inp.s[s] = (inp.s[s] || 0) + 1; }
   });}
-
 // ===== mapas.js =====
 // =====================================================================
 //  LOLA — MAPAS DE LA ARENA (Seba 13-11)
@@ -20757,7 +20746,6 @@ Object.assign(Game.prototype, {
     return { t: V.jefe ? 0 : Math.ceil(V.t), bf: [bf('A'), bf('B')] };
   },
 });
-
 // ===== bandera.js =====
 // =====================================================================
 //  LOLA — MAPA Y MODO «CUMBRE»: CAPTURA LA BANDERA (Seba 05-12)
@@ -20979,7 +20967,6 @@ function botCumbre(game, p, target, vida) {
   inp.atk = !!target && dist(target, p) < alcance && veo(target);
   return true;
 }
-
 // ===== santuario.js =====
 // =====================================================================
 //  LOLA — MAPA «SANTUARIO» (Seba 13-12): captura de puntos, dentro del
@@ -21171,7 +21158,6 @@ function botSantuario(game, p, target, vida) {
   inp.atk = pega();
   return true;
 }
-
 // ===== net.js =====
 // =====================================================================
 //  RED — conexión directa entre celulares con PeerJS (WebRTC).
@@ -21365,7 +21351,6 @@ class ClientSession {
     this.peer?.destroy();
   }
 }
-
 // ===== audio.js =====
 // =====================================================================
 //  SONIDO — efectos simples generados con Web Audio (sin archivos).
@@ -21719,7 +21704,6 @@ const RECETAS = {
 };
 
 const sonido = new Sonido();
-
 // ===== input.js =====
 // =====================================================================
 //  CONTROLES — joystick táctil + botones con skill shots, y teclado/mouse en PC.
@@ -21945,7 +21929,6 @@ class Controls {
     }
   }
 }
-
 // ===== render.js =====
 // =====================================================================
 //  DIBUJO EN PIXEL ART — el mundo se dibuja en un canvas de baja
@@ -25247,6 +25230,7 @@ class Renderer {
           g2.fillStyle = PALETA.bosque2; g2.fillRect(x, yy + 1, 1, 6); g2.fillStyle = PALETA.pergamino2; g2.fillRect(x, yy, 1, 1); g2.fillStyle = PALETA.bosque1; g2.fillRect(x - 1, yy + 1, 3, 1); g2.fillRect(x - 1, yy + 6, 1, 1); g2.fillRect(x + 1, yy + 6, 1, 1); }
         y -= 11;
       }
+      if (p.buk) y = this.pilaBuki(p, cx, y);   // Buki (r4): dardos de la ulti, manzanas con contador, dormido
       if ((p.f3 & 67108864) && p.lq % 10 > 0) { const n = p.lq % 10; for (let i = 0; i < n; i++) { const x = cx - (n - 1) * 5 + i * 10; this.bolaPixel(x, y + 5, 3, PALETA.tinta); this.bolaPixel(x, y + 5, 2, PALETA.acero1); this.g.fillStyle = PALETA.acero2; this.g.fillRect(x - 1, y + 4, 1, 1); } y -= 10; }   // impactos que quedan
       if (p.f3 & 268435456) { const T = this.time * 6; this.arc(cx, y + 6, 5, T, T + 4, PALETA.acero2, 1); this.arc(cx, y + 6, 2, T + 2, T + 6, PALETA.pergamino2, 1); y -= 10; }   // frenado por los abanicos de Lei
       if ((p.f3 & 4194304) && p.gv > 0) { for (let i = 0; i < p.gv; i++) this.gota(cx - (p.gv - 1) * 3 + i * 6, y + 5, 1); y -= 9; }   // Vatrius: gotas de sangre en este héroe
@@ -30108,7 +30092,6 @@ class Renderer {
     for (const [id, sw] of this.swing) { sw.t -= dt; if (sw.t <= -0.5) this.swing.delete(id); }
   }
 }
-
 // ===== render-mapas.js =====
 // =====================================================================
 //  LOLA — DIBUJO DE LOS MAPAS DE LA ARENA (Seba 13-11)
@@ -30271,7 +30254,6 @@ Object.assign(Renderer.prototype, {
     }
   },
 });
-
 // ===== render-bandera.js =====
 // =====================================================================
 //  LOLA — DIBUJO DE LA CUMBRE (Seba 05-12)
@@ -30487,7 +30469,6 @@ Object.assign(Renderer.prototype, {
     g.fillStyle = col; for (let i = 0; i < 4; i++) g.fillRect(Math.round(ax + Math.cos(a) * (9 + i)) - 1, Math.round(ay + Math.sin(a) * (9 + i)) - 1, 3 - (i >> 1), 3 - (i >> 1));
   },
 });
-
 // ===== render-santuario.js =====
 // =====================================================================
 //  LOLA — DIBUJO DEL SANTUARIO (Seba 13-12): santuario nocturno.
@@ -30700,7 +30681,6 @@ Object.assign(Renderer.prototype, {
     }
   },
 });
-
 // ===== render-maya.js =====
 // =====================================================================
 //  LOLA — DIBUJO DE MAYA (Seba 10-12). Basado en su referencia: sombrero
@@ -30988,7 +30968,6 @@ Object.assign(Renderer.prototype, {
     return false;
   },
 });
-
 // ===== render-ronin.js =====
 // =====================================================================
 //  LOLA — RONIN: sprites y dibujos (Seba 06-12, r2). Recuperado del demo
@@ -31388,7 +31367,6 @@ class RoninRender {   // métodos de Ronin (se copian a Renderer.prototype)
   }
 }
 for (const k of Object.getOwnPropertyNames(RoninRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = RoninRender.prototype[k];
-
 // ===== render-henrik.js =====
 // =====================================================================
 //  LOLA — DIBUJO DE HENRIK (Seba 13-12). Humano con brazo robótico y
@@ -31657,7 +31635,6 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
   }
 }
 for (const k of Object.getOwnPropertyNames(HenrikRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = HenrikRender.prototype[k];
-
 // ===== render-buki.js =====
 // =====================================================================
 //  LOLA — DIBUJO DE BUKI (Seba 13-12, r2). Tanuki chibi y tierno con
@@ -31714,7 +31691,7 @@ Object.assign(GLIFOS, {
   hojasBuki:  ['....ll...', '...lGGl..', '..lGlGGl.', '.lGGlGGl.', '.lGGGlGl.', '..lGGGl..', '...lGl...', '....w....', '...w.....'],
 });
 const BUKI_HOJA = ['...ll.', '..lGGl', '.lGlGl', 'lGlGl.', 'lGGl..', '.w....'];   // Seba (r2): 10% más grande
-const BUKI_MANZANA = ['...wl..', '..kwGk.', '.kReRRk', 'kReRRRk', 'kRRRRRk', 'krRRRrk', '.krrrk.'];   // Seba (r2): 20% más grande, con brillo y hojita
+const BUKI_MANZANA = ['....wl..', '..kkwGk.', '.kReRRRk', 'kReRRRRk', 'kRRRRRRk', 'kRRRRRrk', '.krRRrk.', '..kkkk..'];   // Seba (r4): 10% más grande otra vez
 const BUKI_HOJA_VIENTO = ['.l.', 'lGl', '.w.'];
 const BUKI_HOJA_GRANDE = [   // hoja de abanico
   '.....ll....', '....lGGl...', '...lGlGGl..', '..lGGlGGGl.', '.lGGGlGGGl.', '.lGGGlGGGGl', 'lGGGGlGGGl.', 'lGGGlGGGl..', '.lGlGGGl...', '..lwGGl....', '...w.l.....', '..w........', '.w.........',
@@ -31746,13 +31723,6 @@ class BukiRender {
     if (b & 16) for (let i = 0; i < 3; i++) {   // con la velocidad del remolino: hojitas que lo siguen
       const k = (T * 2 + i / 3) % 1, x = Math.round(cx - (izq ? -1 : 1) * (7 + k * 12)), y = Math.round(cy - 3 - i * 4 + Math.sin(T * 9 + i) * 2);
       g.globalAlpha = 1 - k; g.drawImage(bukiImg(BUKI_HOJA_VIENTO), x - 1, y - 1); g.globalAlpha = 1;
-    }
-    const n = (b >> 2) & 3;
-    for (let i = 0; i < n; i++) {   // ulti cargada: dardos de sueño que flotan girando sobre el sombrero
-      const a = T * 2.5 + i * TAU / 3, dx = Math.round(cx + Math.cos(a) * 10), dy = Math.round(ly - 4 + Math.sin(a) * 3);
-      const s = flechaRotada(idxAng(-Math.PI / 2 + Math.sin(T * 3 + i) * 0.3), { e: 'u', W: 'D', 3: 'h' });
-      g.globalAlpha = 0.35; this.bolaPixel(dx, dy, 4, PALETA.espectro2); g.globalAlpha = 1;
-      g.drawImage(s, dx - (s.width >> 1), dy - (s.height >> 1));
     }
   }
   brilloBuki(cx, cy, r, col) {   // brillo suave en dos capas (imágenes guardadas) que late
@@ -31840,17 +31810,40 @@ class BukiRender {
     for (const [x, y] of [[9, 9], [27, 6], [19, 17], [32, 21], [8, 22], [23, 27]]) g.drawImage(m, x, y);
     return (this._copaBuki = c);
   }
-  estadoBuki(p, cx, cy) {   // sobre el héroe: dormido (nubecita con «z»), manzana (básico potenciado)
+  estadoBuki() {}   // (r4) los estados de Buki van en la pila sobre la cabeza (pilaBuki)
+  pilaBuki(p, cx, y) {   // Seba (r4): dardos de la ulti (como las flechas de Lire), manzanas con contador y nube de sueño, sobre la barra de vida
     const g = this.g, T = this.time, b = p.buk || 0;
-    if (b & 1) {
+    if (!(b & 0x3cf)) return y;
+    y -= 10;   // por encima del nombre
+    const n = (b >> 2) & 3;
+    if (n > 0) {   // dardos de sueño cargados: halo violeta que late detrás de cada uno
+      const br = 0.7 + 0.2 * Math.sin(T * 6);
+      for (let i = 0; i < n; i++) { const x = cx - (n - 1) * 4 + i * 8, yy = y + 1 + Math.round(Math.sin(T * 4 + i) * 0.6);
+        g.globalAlpha = br; g.fillStyle = PALETA.espectro2; g.fillRect(x - 3, yy - 2, 7, 13); g.fillRect(x - 2, yy - 3, 5, 15);
+        g.globalAlpha = br * 0.5; g.fillStyle = PALETA.magia; g.fillRect(x - 4, yy, 9, 9); g.globalAlpha = 1;
+        g.fillStyle = PALETA.tinta; g.fillRect(x - 1, yy - 1, 3, 11); g.fillRect(x - 2, yy + 6, 5, 4);
+        g.fillStyle = PALETA.pergamino2; g.fillRect(x, yy, 1, 2);
+        g.fillStyle = PALETA.bosque2; g.fillRect(x, yy + 2, 1, 5);
+        g.fillStyle = PALETA.magia; g.fillRect(x - 1, yy + 7, 1, 2); g.fillRect(x + 1, yy + 7, 1, 2); g.fillStyle = PALETA.espectro2; g.fillRect(x, yy + 7, 1, 2); }
+      y -= 13;
+    }
+    const m = (b >> 6) & 15 || ((b & 2) ? 1 : 0);
+    if (m > 0) {   // manzanas tomadas, con cuántas lleva
+      const s = bukiImg(BUKI_MANZANA), tx = texto(String(m), PALETA.oro2), w = s.width + 2 + tx.width, x0 = cx - (w >> 1);
+      this.brilloBuki(x0 + 4, y + 5, 4, PALETA.oro2);
+      g.drawImage(s, x0, y + 1); g.drawImage(tx, x0 + s.width + 2, y + 1 + ((s.height - tx.height) >> 1));
+      y -= 11;
+    }
+    if (b & 1) {   // dormido: nubecita con «z»
       const nb = bukiImg(BUKI_NUBE), bob = Math.round(Math.sin(T * 2) * 1);
-      g.drawImage(nb, cx + 4, cy - 36 + bob);
+      g.drawImage(nb, cx - (nb.width >> 1), y + 3 + bob);
       for (let i = 0; i < 3; i++) {
         const k = (T * 0.7 + i / 3) % 1, t = texto(i === 1 ? 'Z' : 'z', i === 1 ? PALETA.espectro2 : PALETA.pergamino2);
-        g.globalAlpha = Math.min(1, 2 - 2 * k); g.drawImage(t, Math.round(cx + 10 + k * 10 + Math.sin(T * 3 + i) * 2), Math.round(cy - 38 - k * 14)); g.globalAlpha = 1;
+        g.globalAlpha = Math.min(1, 2 - 2 * k); g.drawImage(t, Math.round(cx + 4 + k * 8 + Math.sin(T * 3 + i) * 2), Math.round(y + 1 - k * 10)); g.globalAlpha = 1;
       }
+      y -= 10;
     }
-    if (b & 2) { const s = bukiImg(BUKI_MANZANA); this.brilloBuki(cx - 11, cy - 31, 4, PALETA.oro2); g.drawImage(s, cx - 14, cy - 36); }
+    return y;
   }
   fxBuki(f, t, cx, cy) {
     const g = this.g;
@@ -31874,7 +31867,6 @@ class BukiRender {
   }
 }
 for (const k of Object.getOwnPropertyNames(BukiRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = BukiRender.prototype[k];
-
 // ===== render-aracnida.js =====
 // =====================================================================
 //  LOLA — ARACNIDA, rework visual (Seba 12-12). Viuda negra: pelo largo
@@ -32021,7 +32013,6 @@ class AracnidaRender {   // métodos del rework visual de Aracnida (se copian a 
   }
 }
 for (const k of Object.getOwnPropertyNames(AracnidaRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = AracnidaRender.prototype[k];
-
 // ===== main.js =====
 // =====================================================================
 //  LOLA — MAIN: pantallas, simulación local contra bots, dibujo y controles.
@@ -34369,5 +34360,7 @@ function iniciarIdioma() {
     .observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 iniciarIdioma();
+</script>
+</html>
 </script>
 </html>
