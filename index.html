@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.7</title>
+<title>LOLA V18.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1237,7 +1237,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.7</p>
+        <p class="sub version">LOLA V18.8</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -33663,6 +33663,14 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V18.8', f: '14-12-2026', n: [
+    'Buki: su primera habilidad ahora es Ronda de hojas: giran 10 hojas a su alrededor por 5 s. Cada hoja que toca a un enemigo le hace 10 y lo ralentiza 25% por 2 s; a un aliado le cura 20 y le da +10% de velocidad por 2 s. La hoja se gasta al tocar. Ya no gana velocidad propia.',
+    'Buki: los árboles duran toda la partida y botan manzanas sus primeros 10 s. Puede plantar 2 seguidos y luego tiene 30 s de recarga; si planta un tercero, desaparece el primero.',
+    'Buki: las manzanas duran 4,5 s en el piso.',
+    'Buki: lo que curan sus hojas y manzanas ahora cuenta en su resumen de partida.',
+    'Bots: toman las manzanas y hojas de Buki de su equipo.',
+    'Bots: a ratos salen libres a buscar pelea; cuando van a un objetivo, se quedan en él hasta tomarlo y no sueltan tan rápido una pelea.',
+  ] },
   { v: 'V18.7', f: '13-12-2026', n: [
     'Nuevo mapa en Captura la bandera: Santuario (3v3 o 5v5). Santuario nocturno con tres altares, uno al norte y dos al sur. El equipo que domina 2 altares llena su medidor en 2 min; con los 3, en 1 min 30 s. Con 1 o ninguno no carga. Parado en tu base te curas 5 de vida por segundo.',
     'Santuario: un altar se toma quedándose 3 s dentro sin rivales (más rápido con aliados). Al tomarlo, cura 50 una sola vez a los aliados que estén dentro.',
