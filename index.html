@@ -15333,7 +15333,7 @@ class Game {
     if (p.fx.enTela) v *= 1 + (p.fx.enTela.vel ?? p.fx.enTela.buff);   // Aracnida sobre su tela
     if (p.fx.carga) v *= 1 + 0.01 * p.fx.carga.n;
     if (p.fx.tormentaHenrik) v *= 1 + (p.fx.tormentaHenrik.vel || 0);
-    if (p.fx.velBuki) v *= 1 + HABILIDADES.vientoBuki.velPor * p.fx.velBuki.n * Math.max(0, p.fx.velBuki.t / p.fx.velBuki.total);   // Buki: +10% por enemigo, se pierde en 3 s   // Henrik: la Tormenta acelera (+5% y +5% por segundo)   // Rasho: carga eléctrica
+    if (p.fx.velBuki) v *= 1 + HABILIDADES.vientoBuki.vel;   // Buki (r5): hoja de la ronda, +10% (no se acumula)
     if (p.fx.fuga) v *= 1 + p.fx.fuga.pct;
     if (p.fx.mayhem) v *= 1.3;
     if (p.fx.manto) v *= 1 + p.fx.manto.vel;          // Shai: Manto de luz
@@ -20056,13 +20056,14 @@ Object.assign(HEROES, {
 });
 
 Object.assign(HABILIDADES, {
-  // Seba (r3, rework): al usarla se ve el radio; dentro sopla viento hacia donde mira Buki por 3 s. Los enemigos caminan 35% más lento contra el viento
-  // y son empujados levemente hacia afuera del radio.
-  vientoBuki: { nombre: 'Viento de hoja', glifo: 'vientoBuki', cd: 9, cdFijo: true, radio: 150, dur: 3, lento: 0.35,    // (C) cd y radio; empuje: un enemigo quieto pegado a Buki sale justo del radio en los 3 s
-    desc: () => { const h = HABILIDADES.vientoBuki; return `Abanicas con tu hoja ${h.dur} s: dentro del radio sopla viento hacia donde miras. Los enemigos caminan ${Math.round(h.lento * 100)}% más lento contra el viento y son empujados hacia afuera.`; } },
-  // Seba: planta un árbol (4 s). Bajo el árbol, los aliados son invisibles. Cada 1 s bota una manzana: cura 30 y el siguiente básico hace +5 (se acumulan). Las manzanas duran 2,5 s; un enemigo que la pisa 0,5 s la rompe.
-  arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 14, cdFijo: true, alcance: 200, dur: 20, frutos: 4, cada: 1.2, cura: 30,   /* Seba (r2): árbol 20 s; manzanas solo los primeros 4 s, cada 1,2 s */ extra: 5, manzanaDur: 4.5,   /* Seba (r4): +2 s en el piso */ pisar: 0.5, radioCopa: 60,   // (C) cd, alcance y tamaño de la copa
-    desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas un árbol por ${h.dur} s: bajo su copa tus aliados son invisibles. Los primeros ${h.frutos} s bota una manzana cada ${fmtN(h.cada)} s (${fmtN(h.manzanaDur)} s): cura ${h.cura} y tu siguiente básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
+  // Seba (r5, rework): al activarse gira un círculo de 10 hojas alrededor de Buki. Cada hoja que alcanza a un enemigo le hace 10 y lo
+  // ralentiza 25% por 2 s (no se acumula con otras hojas); a un aliado le cura 20 y le da +10% de velocidad (no se acumula). La hoja se gasta.
+  vientoBuki: { nombre: 'Ronda de hojas', glifo: 'vientoBuki', cd: 9, cdFijo: true, hojas: 10, radio: 70, giro: 4, dur: 5,   // (C) cd, radio del círculo, giro (rad/s) y duración
+    dano: 10, lento: 0.25, lentoDur: 2, cura: 20, vel: 0.10, velDur: 2,   // (C) la velocidad dura 2 s
+    desc: () => { const h = HABILIDADES.vientoBuki; return `Giran ${h.hojas} hojas a tu alrededor (${h.dur} s). Cada hoja que toca a un enemigo le hace ${h.dano} y lo ralentiza ${Math.round(h.lento * 100)}% por ${h.lentoDur} s; a un aliado le cura ${h.cura} y le da +${Math.round(h.vel * 100)}% de velocidad. La hoja se gasta al tocar.`; } },
+  // Seba (r5): los árboles duran toda la partida y botan manzanas sus primeros 10 s. Dos árboles seguidos; al usar el segundo, 30 s de recarga.
+  arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 30, cdFijo: true, cargas: 2, alcance: 200, dur: 99999, maxArboles: 4, frutos: 10, cada: 1.2, cura: 30, extra: 5, manzanaDur: 4.5, pisar: 0.5, radioCopa: 60,   // (C) alcance, copa y tope de 4 árboles (el más viejo se va)
+    desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas un árbol que dura toda la partida (2 seguidos, luego ${h.cd} s de recarga): bajo su copa tus aliados son invisibles. Sus primeros ${h.frutos} s bota una manzana cada ${fmtN(h.cada)} s (${fmtN(h.manzanaDur)} s en el piso): cura ${h.cura} y tu siguiente básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
   // Seba: carga 3 dardos venenosos. El héroe enemigo alcanzado se duerme 2,5 s y recibe 20 por segundo por 2,5 s, más el daño del básico.
   // Se despierta si lo daña otro aliado (no Buki) y recibe otro golpe de 40.
   suenoBuki: { nombre: 'Dardos de sueño', glifo: 'suenoBuki', cd: 60, cdFijo: true, ulti: true, dardos: 3, dura: 10, sueno: 2.5, dps: 20, venenoDur: 2.5, despierta: 40,   // (C) 10 s para usar los 3 dardos
@@ -20078,7 +20079,7 @@ Object.assign(PASIVAS, {
 CATEGORIAS.buki = 'soporte';   // (C)
 
 Object.assign(GUIAS, {
-  vientoBuki: { tipo: 'propio', r: 150 }, arbolBuki: { tipo: 'punto', alcance: 200, r: 60 }, suenoBuki: { tipo: 'propio', r: 30 },
+  vientoBuki: { tipo: 'propio', r: 70 }, arbolBuki: { tipo: 'punto', alcance: 200, r: 60 }, suenoBuki: { tipo: 'propio', r: 30 },
 });
 
 {   // RITMO global (se carga después de config.js)
@@ -20128,28 +20129,36 @@ class BukiGame {
   }
 
   // ---- Hab 1: Remolino de hoja
-  vientoBuki(p, h) {
-    const own = p.id, tocados = new Set();
-    this.aplicarEfecto(p, 'abanicoBuki', { t: h.dur });   // se ve la hoja grande abanicando
-    this.zones.push({ id: this.nextId++, kind: 'vientoBuki', x: p.x, y: p.y, r: h.radio, t: h.dur, total: h.dur, owner: own, a: p.facing || 0,
+  vientoBuki(p, h) {   // r5: ronda de hojas (z.a = ángulo inicial, z.w = hojas que quedan, un bit por hoja)
+    const own = p.id, N = h.hojas;
+    this.aplicarEfecto(p, 'abanicoBuki', { t: 0.8 });
+    const z0 = { id: this.nextId++, kind: 'giroBuki', x: p.x, y: p.y, r: h.radio, t: h.dur, total: h.dur, owner: own, a: +(p.facing || 0).toFixed(2), w: (1 << N) - 1,
       tick: (z, dt) => {
-        dt = dt || 1 / 30;
         const q = this.players.get(own);
-        if (!q || !q.alive) { z.t = 0; return; }
-        z.x = q.x; z.y = q.y; z.a = q.facing || 0;   // el viento sopla hacia donde mira Buki
-        const wx = Math.cos(z.a), wy = Math.sin(z.a);
-        for (const e of this.jugadoresEnemigos(own)) {
-          if (!e.alive || e.esUnidad || (e.capaRonin || 0) !== (q.capaRonin || 0)) continue;
-          const dx = e.x - z.x, dy = e.y - z.y, d = Math.hypot(dx, dy);
-          if (d > h.radio + CONFIG.RADIO_JUGADOR) continue;
-          if (!tocados.has(e.id)) { tocados.add(e.id); this.hojaBuki(own, e.x, e.y, e.id); }   // pasiva: lo alcanzó con una habilidad
-          const mx = e.input ? e.input.mx || 0 : 0, my = e.input ? e.input.my || 0 : 0;
-          if (mx * wx + my * wy < -0.2) this.aplicarEfecto(e, 'slow', { t: 0.15, mult: 1 - h.lento, k: 'vientoBuki' });   // contra el viento: 35% más lento
-          const rx = d > 1 ? dx / d : wx, ry = d > 1 ? dy / d : wy, f = (h.radio - CONFIG.RADIO_JUGADOR) / h.dur * dt;   // Seba (r4): un muñeco pegado al frente sale justo del radio al terminar
-          e.x += (rx * 0.7 + wx * 0.3) * f; e.y += (ry * 0.7 + wy * 0.3) * f;
-          this.clampWall(e);
+        if (!q || !q.alive || !z.w) { z.t = 0; return; }
+        z.x = q.x; z.y = q.y;
+        const ang0 = z.a + h.giro * (z.total - z.t), eq = this.teamOf(own);
+        for (let i = 0; i < N; i++) {
+          if (!(z.w & (1 << i))) continue;
+          const an = ang0 + i * TAU / N, lx = z.x + Math.cos(an) * h.radio, ly = z.y + Math.sin(an) * h.radio;
+          for (const e of this.players.values()) {
+            if (!e.alive || e.id === own || (e.capaRonin || 0) !== (q.capaRonin || 0)) continue;
+            if (Math.hypot(e.x - lx, e.y - ly) > CONFIG.RADIO_JUGADOR + 6) continue;
+            if (this.teamOf(e.id) === eq) {
+              this.heal(e, h.cura); this.aplicarEfecto(e, 'velBuki', { t: h.velDur });
+              this.emit({ k: 'hojaGiroBukiAliado', x: lx | 0, y: ly | 0, id: e.id });
+            } else {
+              this.damage(e, h.dano, q, { tipo: 'mag' });
+              if (e.alive) this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'giroBuki' });   // misma clave: no se acumula
+              this.hojaBuki(own, e.x, e.y, e.id);   // pasiva
+              this.emit({ k: 'hojaGiroBukiEnemigo', x: lx | 0, y: ly | 0, id: e.id });
+            }
+            z.w &= ~(1 << i); this.metaDirty = true;
+            break;
+          }
         }
-      } });
+      } };
+    this.zones.push(z0);
     this.emit({ k: 'vientoBukiSale', id: own, x: p.x | 0, y: p.y | 0, r: h.radio });
   }
 
@@ -20160,10 +20169,12 @@ class BukiGame {
     this.clampWall(c);
     const own = p.id, eq = this.teamOf(own);
     let cuenta = h.cada;   // Seba (r3): la primera cae al plantarlo → 4 manzanas en los primeros 4 s
+    const mios = this.zones.filter(z => z.kind === 'arbolBuki' && z.owner === own && z.t > 0);
+    if (mios.length >= h.maxArboles) { mios[0].t = 0; this.emit({ k: 'arbolBukiSale', x: mios[0].x | 0, y: mios[0].y | 0 }); }   // (C) el más viejo se va
     this.zones.push({ id: this.nextId++, kind: 'arbolBuki', x: c.x, y: c.y, r: h.radioCopa, t: h.dur, total: h.dur, owner: own, eq,
       tick: (z, dt) => {
         dt = dt || 1 / 30;
-        if (z.total - z.t > h.frutos + 1e-6) return;   // solo los primeros 4 s
+        if (z.total - z.t > h.frutos + 1e-6) return;   // solo los primeros 10 s
         cuenta += dt;
         while (cuenta >= h.cada) { cuenta -= h.cada; this.manzanaBuki(own, eq, z.x, z.y); }
       } });
@@ -20488,7 +20499,7 @@ function usarHabilidadesBot(game, p, target, d, vida, ux = 0, uy = 0) {
       case 'teteraMaya': si = d < 300 && !target.esUnidad; break;
       case 'puasRonin': si = d < 220; break;   // Ronin
       case 'butlerHenrik': si = d < 350; break;   // Henrik
-      case 'vientoBuki': si = d < 150 && !target.esUnidad; break;   // Buki
+      case 'vientoBuki': si = d < 90; break;   // Buki
       case 'arbolBuki': si = d < 320; break;
       case 'suenoBuki': si = d < 300 && !target.esUnidad; break;
       case 'dronHenrik': si = d < 240 && !target.esUnidad; break;
@@ -22269,7 +22280,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
@@ -31692,6 +31703,7 @@ Object.assign(GLIFOS, {
 });
 const BUKI_HOJA = ['...ll.', '..lGGl', '.lGlGl', 'lGlGl.', 'lGGl..', '.w....'];   // Seba (r2): 10% más grande
 const BUKI_MANZANA = ['....wl..', '..kkwGk.', '.kReRRRk', 'kReRRRRk', 'kRRRRRRk', 'kRRRRRrk', '.krRRrk.', '..kkkk..'];   // Seba (r4): 10% más grande otra vez
+const BUKI_HOJA_RONDA = ['....kk..', '..kkllk.', '.kllwlGk', 'kllwllGk', 'klwllGk.', 'klllGk..', '.kGGk...', 'kk......'];   // Seba (r5): hoja de la ronda, con borde oscuro para que se vea en el pasto
 const BUKI_HOJA_VIENTO = ['.l.', 'lGl', '.w.'];
 const BUKI_HOJA_GRANDE = [   // hoja de abanico
   '.....ll....', '....lGGl...', '...lGlGGl..', '..lGGlGGGl.', '.lGGGlGGGl.', '.lGGGlGGGGl', 'lGGGGlGGGl.', 'lGGGlGGGl..', '.lGlGGGl...', '..lwGGl....', '...w.l.....', '..w........', '.w.........',
@@ -31725,6 +31737,7 @@ class BukiRender {
       g.globalAlpha = 1 - k; g.drawImage(bukiImg(BUKI_HOJA_VIENTO), x - 1, y - 1); g.globalAlpha = 1;
     }
   }
+  nacioBuki(id) { const m = this._nacBuki || (this._nacBuki = new Map()); if (!m.has(id)) { if (m.size > 200) m.clear(); m.set(id, this.time); } return this.time - m.get(id); }
   brilloBuki(cx, cy, r, col) {   // brillo suave en dos capas (imágenes guardadas) que late
     const T = this.time, k = 0.5 + 0.5 * Math.sin(T * 5 + cx * 0.1);
     this.g.globalAlpha = 0.22 + 0.18 * k; this.discDither(cx, cy, r + 3, col, 2, 0); this.g.globalAlpha = 0.45 + 0.25 * k; this.discDither(cx, cy, r, col, 1, 0); this.g.globalAlpha = 1;
@@ -31755,19 +31768,17 @@ class BukiRender {
         g.fillStyle = PALETA.madera2; g.fillRect(cx - 1, cy - 14, 1, 15);
         return true;
       }
-      case 'vientoBuki': {   // Seba (r3): se ve el radio y el viento sopla hacia donde mira Buki (rachas y hojas que cruzan el círculo)
-        const R = Math.round(z.r * ESC), wa = z.a || 0, wx = Math.cos(wa), wy = Math.sin(wa), oy = cy - 2, s = bukiImg(BUKI_HOJA_VIENTO);
-        g.globalAlpha = 0.12 + 0.05 * Math.sin(T * 6); this.discDither(cx, oy, R, PALETA.bosque2, 3, 0);
-        g.globalAlpha = 0.9; this.ring(cx, oy, R, PALETA.tinta, 1, 3); this.ring(cx, oy, R, PALETA.bosque2, 1, 1); g.globalAlpha = 1;   // borde bien marcado
-        for (let i = 0; i < 14; i++) {   // rachas de aire que avanzan con el viento y se cortan en el borde
-          const off = (hash(i, z.id, 5) - 0.5) * 2 * R, k = ((T * 1.6 + hash(i, z.id, 7)) % 1), along = (k * 2 - 1) * R;
-          const px = cx + wx * along - wy * off, py = oy + wy * along + wx * off;
-          if (Math.hypot(px - cx, py - oy) > R - 2) continue;
-          g.globalAlpha = Math.sin(k * Math.PI) * 0.9;
-          if (i % 3 === 0) g.drawImage(s, Math.round(px) - 1, Math.round(py) - 1);
-          else { g.fillStyle = i % 2 ? PALETA.pergamino2 : PALETA.bosque2; const L = 7; for (let j = 0; j < L; j++) g.fillRect(Math.round(px - wx * j), Math.round(py - wy * j), 1, 1); }
+      case 'giroBuki': {   // Seba (r5): ronda de hojas que gira alrededor de Buki (z.a ángulo inicial, z.w hojas que quedan)
+        const h = HABILIDADES.vientoBuki, R = Math.round(h.radio * ESC), oy = cy - 4, el = Math.min(h.dur, this.nacioBuki(z.id)), mask = Math.round(z.w || 0);
+        const ang0 = (z.a || 0) + h.giro * el, s = bukiImg(BUKI_HOJA_RONDA);
+        g.globalAlpha = 0.18; this.ring(cx, oy, R, PALETA.bosque2, 1, 1); g.globalAlpha = 1;
+        for (let i = 0; i < h.hojas; i++) {
+          if (!(mask & (1 << i))) continue;
+          const an = ang0 + i * TAU / h.hojas, x = Math.round(cx + Math.cos(an) * R), y = Math.round(oy + Math.sin(an) * R);
+          for (let j = 1; j <= 3; j++) { const b = an - j * 0.13; g.globalAlpha = 0.5 - j * 0.14; g.fillStyle = j === 1 ? PALETA.bosque2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * R), Math.round(oy + Math.sin(b) * R), 2, 2); }   // estela
+          g.globalAlpha = 0.35; this.bolaPixel(x, y, 7, PALETA.pergamino2); g.globalAlpha = 0.5; this.bolaPixel(x, y, 5, PALETA.bosque2); g.globalAlpha = 1;
+          g.save(); g.translate(x, y); g.rotate(an + T * 6); g.drawImage(s, -4, -4); g.restore();
         }
-        g.globalAlpha = 1;
         return true;
       }
       case 'venenoBuki': {   // burbujitas verdes que suben del dormido
@@ -31782,7 +31793,7 @@ class BukiRender {
     const g = this.g, T = this.time;
     for (const z of view.zones || []) {
       if (z.kind !== 'arbolBuki') continue;
-      const cx = this.gx(z.x), cy = this.gy(z.y), crece = Math.min(1, z.prog * 20 / 0.4 + 0.3);
+      const cx = this.gx(z.x), cy = this.gy(z.y), crece = Math.min(1, this.nacioBuki(z.id) / 0.4 + 0.3);   // r5: el árbol dura toda la partida (prog no sirve)
       const c = this.copaBuki(), W = Math.round(c.width * crece), H = Math.round(c.height * crece), top = cy - 12 - H;
       const al = this.esAliado(z.owner);
       g.globalAlpha = (al ? 0.25 : 0.35) + 0.1 * Math.sin(T * 3); this.discDither(cx, top + (H >> 1), (W >> 1) + 4, PALETA.bosque2, 2, 0);
@@ -31829,10 +31840,11 @@ class BukiRender {
     }
     const m = (b >> 6) & 15 || ((b & 2) ? 1 : 0);
     if (m > 0) {   // manzanas tomadas, con cuántas lleva
-      const s = bukiImg(BUKI_MANZANA), tx = texto(String(m), PALETA.oro2), w = s.width + 2 + tx.width, x0 = cx - (w >> 1);
-      this.brilloBuki(x0 + 4, y + 5, 4, PALETA.oro2);
-      g.drawImage(s, x0, y + 1); g.drawImage(tx, x0 + s.width + 2, y + 1 + ((s.height - tx.height) >> 1));
-      y -= 11;
+      const s = bukiImg(BUKI_MANZANA), tx = texto(String(m), PALETA.oro2), tw = tx.width * 2, th = tx.height * 2, w = s.width + 3 + tw, x0 = cx - (w >> 1), yy = y - 3;   // Seba (r5): número al doble, más visible
+      g.globalAlpha = 0.55; g.fillStyle = PALETA.tinta; g.fillRect(x0 - 2, yy - 1, w + 4, th + 2); g.globalAlpha = 1;
+      this.brilloBuki(x0 + 4, yy + (th >> 1), 4, PALETA.oro2);
+      g.drawImage(s, x0, yy + ((th - s.height) >> 1)); g.drawImage(tx, x0 + s.width + 3, yy, tw, th);
+      y -= th + 4;
     }
     if (b & 1) {   // dormido: nubecita con «z»
       const nb = bukiImg(BUKI_NUBE), bob = Math.round(Math.sin(T * 2) * 1);
@@ -31850,6 +31862,8 @@ class BukiRender {
     switch (f.k) {
       case 'vientoBukiSale': { g.globalAlpha = Math.max(0, 1 - t); this.ring(cx, cy - 4, Math.round(f.r * ESC * (0.3 + t * 0.7)), PALETA.bosque2, 0.6, 2); g.globalAlpha = 1; return true; }
       case 'arbolBukiSale': { g.globalAlpha = 1 - t; this.ring(cx, cy, 8 + Math.round(t * 24), PALETA.bosque2, 1, 2); this.ring(cx, cy, 4 + Math.round(t * 14), PALETA.oro2, 0.6, 1); g.globalAlpha = 1; return true; }
+      case 'hojaGiroBukiAliado': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 3 + Math.round(t * 12), PALETA.bosque2, 1, 1); const tx = texto('+', PALETA.bosque2); g.drawImage(tx, cx - 2, cy - 14 - Math.round(t * 8)); g.globalAlpha = 1; return true; }
+      case 'hojaGiroBukiEnemigo': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.bosque2; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.4; g.fillRect(Math.round(cx + Math.cos(a) * t * 12), Math.round(cy - 4 + Math.sin(a) * t * 9), 2, 2); } g.globalAlpha = 1; return true; }
       case 'tomaHojaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 4 + Math.round(t * 12), PALETA.bosque2, 1, 1); const tx = texto('+', PALETA.bosque2); g.drawImage(tx, cx - 2, cy - 14 - Math.round(t * 8)); g.globalAlpha = 1; return true; }
       case 'tomaManzanaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 4 + Math.round(t * 14), PALETA.oro2, 1, 1); const tx = texto('+', PALETA.oro2); g.drawImage(tx, cx - 2, cy - 16 - Math.round(t * 8)); g.globalAlpha = 1; return true; }
       case 'rompeManzanaBuki': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.carmesi1; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.fillRect(Math.round(cx + Math.cos(a) * t * 12), Math.round(cy - 3 + Math.sin(a) * t * 9), 2, 2); } g.globalAlpha = 1; return true; }
