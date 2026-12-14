@@ -20107,7 +20107,7 @@ class BukiGame {
         for (const p of this.players.values()) {
           if (!p.alive || p.id === owner || this.teamOf(p.id) !== eq || (p.capaRonin || 0)) continue;
           if (Math.hypot(p.x - z.x, p.y - z.y) > CONFIG.RADIO_JUGADOR + 8) continue;   // hoja 10% más grande
-          this.heal(p, P.cura); z.t = 0;
+          this.curaBuki(owner, p, P.cura); z.t = 0;
           this.emit({ k: 'tomaHojaBuki', x: z.x | 0, y: z.y | 0, id: p.id });
           return;
         }
@@ -20129,6 +20129,10 @@ class BukiGame {
   }
 
   // ---- Hab 1: Remolino de hoja
+  curaBuki(ownerId, p, amt) {   // la cura de Buki cuenta en su resumen de partida (curaAliados / curaPropia)
+    const s = this.players.get(ownerId);
+    if (s) this.curarAliado(s, p, amt); else this.heal(p, amt);
+  }
   vientoBuki(p, h) {   // r5: ronda de hojas (z.a = ángulo inicial, z.w = hojas que quedan, un bit por hoja)
     const own = p.id, N = h.hojas;
     this.aplicarEfecto(p, 'abanicoBuki', { t: 0.8 });
@@ -20145,7 +20149,7 @@ class BukiGame {
             if (!e.alive || e.id === own || (e.capaRonin || 0) !== (q.capaRonin || 0)) continue;
             if (Math.hypot(e.x - lx, e.y - ly) > CONFIG.RADIO_JUGADOR + 6) continue;
             if (this.teamOf(e.id) === eq) {
-              this.heal(e, h.cura); this.aplicarEfecto(e, 'velBuki', { t: h.velDur });
+              this.curaBuki(own, e, h.cura); this.aplicarEfecto(e, 'velBuki', { t: h.velDur });
               this.emit({ k: 'hojaGiroBukiAliado', x: lx | 0, y: ly | 0, id: e.id });
             } else {
               this.damage(e, h.dano, q, { tipo: 'mag' });
@@ -20193,7 +20197,7 @@ class BukiGame {
           const sobre = Math.hypot(p.x - z.x, p.y - z.y) <= CONFIG.RADIO_JUGADOR + 6;
           if (this.teamOf(p.id) === eq) {
             if (!sobre) continue;
-            this.heal(p, h.cura); p.manzanasBuki = (p.manzanasBuki || 0) + 1; this.metaDirty = true; z.t = 0;
+            this.curaBuki(own, p, h.cura); p.manzanasBuki = (p.manzanasBuki || 0) + 1; this.metaDirty = true; z.t = 0;
             this.emit({ k: 'tomaManzanaBuki', x: z.x | 0, y: z.y | 0, id: p.id });
             return;
           }
@@ -20272,6 +20276,40 @@ function botMejoras(game, p) {
   }
 }
 
+// Seba (14-12): bots un poco más libres. Cada tanto cada bot decide si va al objetivo (y se compromete con él) o anda libre peleando.
+function botLibre(game, p) {
+  if (!p.botPlanT || game.t >= p.botPlanT || p.botPlanT - game.t > 20) {   // (lo último: partida nueva)
+    p.botLibre = Math.random() < 0.3;
+    p.botPlanT = game.t + (p.botLibre ? 6 + Math.random() * 5 : 10 + Math.random() * 6);
+  }
+  return p.botLibre;
+}
+// Pelea con memoria: entra a pelear bajo «entra» y no suelta al rival hasta que se aleje más de «sale» (no cambia de idea a cada rato)
+function botPelea(p, target, entra, sale) {
+  if (!target || target.esUnidad || !target.alive) { p.botPeleaId = null; return false; }
+  const d = Math.hypot(target.x - p.x, target.y - p.y);
+  if (p.botPeleaId === target.id && d < sale) return true;
+  if (d < entra) { p.botPeleaId = target.id; return true; }
+  if (p.botPeleaId === target.id) p.botPeleaId = null;
+  return false;
+}
+// Buki: los bots toman las manzanas y hojas de su equipo que tengan cerca
+function botFrutaBuki(game, p, vida, target) {
+  const eq = game.teamOf(p.id);
+  let mejor = null, bd = Infinity;
+  for (const z of game.zones) {
+    if (z.t <= 0 || (z.kind !== 'manzanaBuki' && z.kind !== 'hojaBuki') || game.teamOf(z.owner) !== eq) continue;
+    if (z.kind === 'hojaBuki' && (z.owner === p.id || vida > 0.95)) continue;   // las hojas: Buki no las toma, y solo si falta vida
+    const d = Math.hypot(z.x - p.x, z.y - p.y);
+    if (d < (z.kind === 'manzanaBuki' ? 260 : 200) && d < bd) { bd = d; mejor = z; }
+  }
+  if (!mejor) return false;
+  if (target && !target.esUnidad && Math.hypot(target.x - p.x, target.y - p.y) < 110 && vida > 0.5) return false;   // con un rival encima, primero pelea
+  const inp = p.input, alc = p.st.ataque.alcance || (p.st.ataque.rango + 40);
+  inp.mx = (mejor.x - p.x) / (bd || 1); inp.my = (mejor.y - p.y) / (bd || 1);
+  inp.atk = !!target && Math.hypot(target.x - p.x, target.y - p.y) < alc * 0.85;
+  return true;
+}
 function botThink(game, p, dt) {
   p.botT -= dt;
   if (p.botT > 0) return;
@@ -20306,6 +20344,7 @@ function botThink(game, p, dt) {
     }
   }
 
+  if (!(game.cm && game.cm.portador === p) && botFrutaBuki(game, p, vida, target)) return;   // Seba (14-12): aprovechar manzanas y hojas de Buki
   if (game.mapa === 'cumbre') { if (botCumbre(game, p, target, vida)) return; }   // Seba (05-12): Cumbre
   else if (game.mapa === 'santuario') { if (botSantuario(game, p, target, vida)) return; }   // Seba (13-12): Santuario
   else if (distCentro > game.arenaR - 40) {
@@ -20332,7 +20371,7 @@ function botThink(game, p, dt) {
   }
 
   // Equipos: tomar los dos círculos neutrales y defender los propios
-  if (game.modo === 'equipos' && game.objetivos && game.combatTime >= CONFIG.OBJETIVOS.apertura && !p.fx.mayhem) {
+  if (game.modo === 'equipos' && game.objetivos && game.combatTime >= CONFIG.OBJETIVOS.apertura && !p.fx.mayhem && !(botLibre(game, p) && target && !target.esUnidad)) {
     const eq = game.teamOf(p.id), O = CONFIG.OBJETIVOS;
     const orden = [...game.players.values()].filter(q => game.teamOf(q.id) === eq).indexOf(p);
     // V5.0: hay que tomar los dos; defiende el que el rival esté capturando, si no va a los que falten (repartidos por orden)
@@ -20361,7 +20400,7 @@ function botThink(game, p, dt) {
         return;
       }
       // Si un rival está muy encima, pelear; si no, avanzar al círculo disparando
-      if (cercano > 140 || dz > O.r * 2.5) {
+      if (!botPelea(p, target, 140, 230) || dz > O.r * 2.5) {
         if (dz > O.r * 0.5) { inp.mx = (obj.x - p.x) / dz; inp.my = (obj.y - p.y) / dz; }
         else { const s = p.id.length % 2 ? 1 : -1; inp.mx = -Math.sin(game.t * 2) * s * 0.4; inp.my = Math.cos(game.t * 2) * 0.4; }
         inp.atk = !!target && cercano < alcance * 0.85;
@@ -20955,7 +20994,7 @@ function botCumbre(game, p, target, vida) {
   // Seba (07-12): más conciencia de la bandera
   if (suya && vida > 0.25) {   // el rival la tiene: todos van por el portador (si está a la vista y a tiro, se pelea normal)
     const q = C.portador;
-    if (target === q && dist(q, p) < 260 && veo(q)) return false;
+    if (target === q && botPelea(p, q, 260, 360) && veo(q)) return false;
     ir(q.x, q.y); inp.atk = pega(); return true;
   }
   if (nuestra && Math.hypot(C.portador.x - base.x, C.portador.y - base.y) <= CM.base.r) {   // la tenemos en la base: defenderla
@@ -20964,7 +21003,8 @@ function botCumbre(game, p, target, vida) {
     const r = 45, ang = [...p.id].reduce((a, c) => a + c.charCodeAt(0) * 0.7, 0) % (Math.PI * 2);
     ir(base.x + Math.cos(ang) * r + (eq === 'A' ? 40 : -40), base.y + Math.sin(ang) * r); inp.atk = pega(); return true;   // guardia alrededor de la base
   }
-  if (target && !target.esUnidad && dist(target, p) < 260 && vida > 0.35) {
+  const libre = botLibre(game, p);   // Seba (14-12): algunos andan libres un rato, peleando donde haya rivales
+  if (target && !target.esUnidad && vida > 0.35 && (botPelea(p, target, libre ? 600 : 260, libre ? 700 : 360))) {
     if (veo(target)) return false;   // pelea como siempre
     ir(target.x, target.y); inp.atk = false; return true;   // detrás de una roca: lo rodea en vez de quedarse pegando a la piedra
   }
@@ -21146,7 +21186,8 @@ function botSantuario(game, p, target, vida) {
   const veo = (q) => q && saLibre(p.x, p.y, q.x, q.y, 4);
   const pega = () => !!target && dist(target, p) < alcance && veo(target);
   if (vida < 0.3) { const b = game.saBase(eq); ir(b.x, b.y); inp.atk = pega(); return true; }   // poca vida: a la base
-  if (target && !target.esUnidad && dist(target, p) < 240 && vida > 0.4) {
+  const libre = botLibre(game, p);   // Seba (14-12): algunos andan libres un rato, peleando donde haya rivales
+  if (target && !target.esUnidad && vida > 0.4 && botPelea(p, target, libre ? 600 : 240, libre ? 700 : 340)) {
     if (veo(target)) return false;   // pelea como siempre
     ir(target.x, target.y); inp.atk = false; return true;
   }
@@ -21160,10 +21201,18 @@ function botSantuario(game, p, target, vida) {
     if (a.eq && a.eq !== eq) s -= 250;   // el rival lo está tomando: defenderlo
     return s;
   };
-  const orden = S.alt.slice().sort((a, b) => puntaje(a) - puntaje(b));
-  const nuestros = game.saCuenta(eq);
-  let meta = orden[nuestros >= 2 ? 0 : Math.min(orden.length - 1, k % 2)];   // con menos de 2, el equipo se reparte en dos altares
-  if (S.alt.every(a => a.dueno === eq)) meta = S.alt.slice().sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[k % 3];
+  // Seba (14-12): se compromete con su altar hasta tomarlo (o hasta ~12 s); solo cambia antes si atacan uno nuestro y no está tomando el suyo
+  const rival = eq === 'A' ? 'B' : 'A', tranquilo = (a) => a.dueno === eq && !a.disp && a.eq !== rival;
+  let meta = p.saMetaI != null ? S.alt[p.saMetaI] : null;
+  const tomando = meta && meta.dueno !== eq && Math.hypot(meta.x - p.x, meta.y - p.y) < 70;
+  const atacado = S.alt.findIndex(a => a.dueno === eq && a.eq === rival);
+  if (!meta || game.t >= p.saMetaT || p.saMetaT - game.t > 20 || (tranquilo(meta) && Math.hypot(meta.x - p.x, meta.y - p.y) < 70) || (atacado >= 0 && atacado !== p.saMetaI && !tomando)) {
+    const orden = S.alt.slice().sort((a, b) => puntaje(a) - puntaje(b));
+    const nuestros = game.saCuenta(eq);
+    meta = orden[nuestros >= 2 ? 0 : Math.min(orden.length - 1, k % 2)];   // con menos de 2, el equipo se reparte en dos altares
+    if (S.alt.every(a => a.dueno === eq)) meta = S.alt.slice().sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[k % 3];
+    p.saMetaI = S.alt.indexOf(meta); p.saMetaT = game.t + 10 + Math.random() * 4;
+  }
   const ang = (k * 2.1) % TAU, r = meta.dueno === eq ? 30 : 18;
   ir(meta.x + Math.cos(ang) * r, meta.y + Math.sin(ang) * r);
   inp.atk = pega();
