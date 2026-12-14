@@ -15619,6 +15619,7 @@ class Game {
 
   spawnProj(p, a, o) {
     if (o && o.spr === 'balaMiller') this.emit({ k: 'fogonazoMiller', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });
+    if (o && (o.spr === 'dardoBuki' || o.spr === 'dardoSuenoBuki')) this.emit({ k: 'soplaBuki', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });   // Buki: sopla la cerbatana
     if (o && o.spr === 'rayoHenrik') this.emit({ k: 'disparoHenrik', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });   // Henrik (r3): dispara con la palma del brazo robótico
     if (o && o.spr === 'saetaHamsa') this.emit({ k: 'saetaHamsaSale', id: p.id, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });   // Hamsa: el guante brilla al disparar   // Miller: fogonazo del revólver
     if (this.hayMuroNymora()) this.saltoMuroNymoraDe(p);   // Nymora: si saltó a través de su muro, dispara desde su lado
@@ -20066,11 +20067,11 @@ Object.assign(HEROES, {
 Object.assign(HABILIDADES, {
   // Seba: bate su hoja y levanta una corriente de aire alrededor que arrastra a los enemigos en círculo (rápido al principio, cada vez más lento) y los deja 33% más lentos por 2 s.
   // Por cada enemigo alcanzado, Buki gana 10% de velocidad que se va perdiendo en 3 s.
-  vientoBuki: { nombre: 'Remolino de hoja', glifo: 'vientoBuki', cd: 9, cdFijo: true, radio: 150, arrastre: 0.9, giro: 7, lento: 0.33, lentoDur: 2, velPor: 0.10, velDur: 3,   // (C) cd, radio, cuánto dura el arrastre y su giro
+  vientoBuki: { nombre: 'Remolino de hoja', glifo: 'vientoBuki', cd: 9, cdFijo: true, radio: 150, arrastre: 2, giro: 7,   /* Seba (r2): 2 s abanicando */ lento: 0.33, lentoDur: 2, velPor: 0.10, velDur: 3,   // (C) cd, radio, cuánto dura el arrastre y su giro
     desc: () => { const h = HABILIDADES.vientoBuki; return `Bates tu hoja y levantas un remolino que arrastra en círculo a los enemigos cercanos y los deja ${Math.round(h.lento * 100)}% más lentos por ${h.lentoDur} s. Por cada uno ganas ${Math.round(h.velPor * 100)}% de velocidad, que se pierde en ${h.velDur} s.`; } },
   // Seba: planta un árbol (4 s). Bajo el árbol, los aliados son invisibles. Cada 1 s bota una manzana: cura 30 y el siguiente básico hace +5 (se acumulan). Las manzanas duran 2,5 s; un enemigo que la pisa 0,5 s la rompe.
-  arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 14, cdFijo: true, alcance: 200, dur: 4, cada: 1, cura: 30, extra: 5, manzanaDur: 2.5, pisar: 0.5, radioCopa: 60,   // (C) cd, alcance y tamaño de la copa
-    desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas un árbol por ${h.dur} s: bajo su copa tus aliados son invisibles. Cada ${h.cada} s bota una manzana (${fmtN(h.manzanaDur)} s): cura ${h.cura} y tu siguiente básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
+  arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 14, cdFijo: true, alcance: 200, dur: 20, frutos: 4, cada: 1.2, cura: 30,   /* Seba (r2): árbol 20 s; manzanas solo los primeros 4 s, cada 1,2 s */ extra: 5, manzanaDur: 2.5, pisar: 0.5, radioCopa: 60,   // (C) cd, alcance y tamaño de la copa
+    desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas un árbol por ${h.dur} s: bajo su copa tus aliados son invisibles. Los primeros ${h.frutos} s bota una manzana cada ${fmtN(h.cada)} s (${fmtN(h.manzanaDur)} s): cura ${h.cura} y tu siguiente básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
   // Seba: carga 3 dardos venenosos. El héroe enemigo alcanzado se duerme 2,5 s y recibe 20 por segundo por 2,5 s, más el daño del básico.
   // Se despierta si lo daña otro aliado (no Buki) y recibe otro golpe de 40.
   suenoBuki: { nombre: 'Dardos de sueño', glifo: 'suenoBuki', cd: 60, cdFijo: true, ulti: true, dardos: 3, dura: 10, sueno: 2.5, dps: 20, venenoDur: 2.5, despierta: 40,   // (C) 10 s para usar los 3 dardos
@@ -20079,7 +20080,7 @@ Object.assign(HABILIDADES, {
 
 Object.assign(PASIVAS, {
   // Seba: cada vez que daña a un enemigo o lo alcanza con una habilidad, deja una hoja en el piso. Los aliados (no Buki) que la pisan recuperan 10. Duran lo mismo que el maná de Argus.
-  hojasBuki: { nombre: 'Hojas curativas', glifo: 'hojasBuki', cura: 10, dura: PASIVAS.ecoArgus ? PASIVAS.ecoArgus.dura : 20,
+  hojasBuki: { nombre: 'Hojas curativas', glifo: 'hojasBuki', cura: 10, cdEnemigo: 5,   /* Seba (r2): 1 hoja por enemigo cada 5 s */ dura: PASIVAS.ecoArgus ? PASIVAS.ecoArgus.dura : 20,
     desc: 'Cada vez que dañas o alcanzas a un enemigo con una habilidad dejas una hoja en el piso. Tus aliados (tú no) recuperan 10 de vida al pisarla.' },
 });
 
@@ -20100,15 +20101,20 @@ class BukiGame {
   esBuki(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'buki'); }
 
   // ---- Pasiva: hoja en el piso
-  hojaBuki(owner, x, y) {
-    const P = PASIVAS.hojasBuki, eq = this.teamOf(owner);
+  hojaBuki(owner, x, y, enemigo) {
+    const P = PASIVAS.hojasBuki, eq = this.teamOf(owner), q = this.players.get(owner);
+    if (enemigo !== undefined && q) {   // Seba (r2): una hoja por enemigo cada 5 s
+      if (!q.hojasCdBuki) q.hojasCdBuki = {};
+      if ((q.hojasCdBuki[enemigo] || -1e9) > this.combatTime - P.cdEnemigo) return;
+      q.hojasCdBuki[enemigo] = this.combatTime;
+    }
     if ((this.zones.filter(z => z.kind === 'hojaBuki' && z.owner === owner).length) >= 30) return;   // (C) tope por si acaso
     const a = Math.random() * TAU, d = 6 + Math.random() * 14;
     this.zones.push({ id: this.nextId++, kind: 'hojaBuki', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 12, t: P.dura, total: P.dura, owner,
       tick: (z) => {
         for (const p of this.players.values()) {
           if (!p.alive || p.id === owner || this.teamOf(p.id) !== eq || (p.capaRonin || 0)) continue;
-          if (Math.hypot(p.x - z.x, p.y - z.y) > CONFIG.RADIO_JUGADOR + 6) continue;
+          if (Math.hypot(p.x - z.x, p.y - z.y) > CONFIG.RADIO_JUGADOR + 8) continue;   // hoja 10% más grande
           this.heal(p, P.cura); z.t = 0;
           this.emit({ k: 'tomaHojaBuki', x: z.x | 0, y: z.y | 0, id: p.id });
           return;
@@ -20126,7 +20132,7 @@ class BukiGame {
       amt += HABILIDADES.suenoBuki.despierta;
       this.emit({ k: 'despiertaBuki', x: target.x | 0, y: target.y | 0, id: target.id });
     }
-    if (srcP && this.esBuki(srcP) && !o.tick && !target.esUnidad && this.teamOf(target.id) !== this.teamOf(srcId)) this.hojaBuki(srcId, target.x, target.y);
+    if (srcP && this.esBuki(srcP) && !o.tick && !target.esUnidad && this.teamOf(target.id) !== this.teamOf(srcId)) this.hojaBuki(srcId, target.x, target.y, target.id);
     return amt;
   }
 
@@ -20139,9 +20145,10 @@ class BukiGame {
       if (d > h.radio + CONFIG.RADIO_JUGADOR) continue;
       presos.push({ e, a: Math.atan2(e.y - p.y, e.x - p.x), r: Math.max(40, Math.min(h.radio * 0.8, d)) });
       this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'vientoBuki' });
-      this.hojaBuki(own, e.x, e.y);   // pasiva: lo alcanzó con una habilidad
+      this.hojaBuki(own, e.x, e.y, e.id);   // pasiva: lo alcanzó con una habilidad
     }
     if (presos.length) this.aplicarEfecto(p, 'velBuki', { t: h.velDur, total: h.velDur, n: presos.length });
+    this.aplicarEfecto(p, 'abanicoBuki', { t: h.arrastre });   // Seba (r2): se ve la hoja grande abanicando
     this.zones.push({ id: this.nextId++, kind: 'vientoBuki', x: p.x, y: p.y, r: h.radio, t: h.arrastre, total: h.arrastre, owner: own,
       tick: (z, dt) => {
         dt = dt || 1 / 30;
@@ -20167,7 +20174,9 @@ class BukiGame {
     let cuenta = 0;
     this.zones.push({ id: this.nextId++, kind: 'arbolBuki', x: c.x, y: c.y, r: h.radioCopa, t: h.dur, total: h.dur, owner: own, eq,
       tick: (z, dt) => {
-        dt = dt || 1 / 30; cuenta += dt;
+        dt = dt || 1 / 30;
+        if (z.total - z.t > h.frutos + 1e-6) return;   // solo los primeros 4 s
+        cuenta += dt;
         while (cuenta >= h.cada) { cuenta -= h.cada; this.manzanaBuki(own, eq, z.x, z.y); }
       } });
     this.emit({ k: 'arbolBukiSale', x: c.x | 0, y: c.y | 0 });
@@ -20233,10 +20242,10 @@ class BukiGame {
       } });
   }
 
-  // Snapshot (índice 107): 1 dormido · 2 tiene manzanas · 4·n dardos (0–3) · 16·velocidad de Buki activa
+  // Snapshot (índice 107): 1 dormido · 2 tiene manzanas · 4·n dardos (0–3) · 16 velocidad del remolino · 32 abanicando
   snapBuki(p) {
     const fx = p.fx || {};
-    return (fx.dormidoBuki ? 1 : 0) | (p.manzanasBuki ? 2 : 0) | ((p.dardosBuki ? p.dardosBuki.n : 0) << 2) | (fx.velBuki ? 16 : 0);
+    return (fx.dormidoBuki ? 1 : 0) | (p.manzanasBuki ? 2 : 0) | ((p.dardosBuki ? p.dardosBuki.n : 0) << 2) | (fx.velBuki ? 16 : 0) | (fx.abanicoBuki ? 32 : 0);
   }
 }
 for (const k of Object.getOwnPropertyNames(BukiGame.prototype)) if (k !== 'constructor') Game.prototype[k] = BukiGame.prototype[k];
@@ -22314,6 +22323,7 @@ class Renderer {
     if (ev.k === 'slash' && ev.h === 'ann' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a });   // Ann: paraguazo
     if (ev.k === 'slash' && ev.h === 'zinro' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'cuchillo' });   // Zinro: cuchillada
     if (ev.k === 'tiraBolea' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: ev.grande ? 'bolea' : 'kunai' });   // Zinro: boleadora (Volea) o kunai (básico)
+    if (ev.k === 'soplaBuki' && ev.id !== undefined) { this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'soplaBuki' }); return; }   // Buki: cerbatana
     if (ev.k === 'disparoHenrik' && ev.id !== undefined) { this.swing.set(ev.id, { t: 0.22, T: 0.22, a: ev.a, tipo: 'disparoHenrik' }); return; }   // Henrik: brazo robótico estirado al disparar
     if (ev.k === 'saetaHamsaSale' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.2, T: 0.2, a: ev.a, tipo: 'saetaHamsa' });   // Hamsa: brazo extendido al disparar
     if (ev.k === 'slash' && ev.h === 'ronin' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.34, T: 0.34, a: ev.a, tipo: 'espadaRonin' });   // Ronin: espadazo
@@ -24398,7 +24408,7 @@ class Renderer {
     const esBuki = meta.build.heroe === 'buki' && gigante === 1;   // Buki (Seba 13-12)   // Henrik (Seba 13-12, r2): dibujo grande
     const esAracnida = meta.build.heroe === 'aracnida' && gigante === 1;   // Aracnida (rework visual, Seba 12-12)
     const altReuk = esReuk && (p.rk & 64) ? Math.round((1 - (1 - (p.rkk || 0)) ** 2) * 70) : 0;   // Reuk (Seba r2/r5): sube muy alto, apunta arriba y cae 0,15 s después de la onda
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esHenrik ? 7 : esBuki ? 7 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esHenrik ? 7 : esBuki ? 0 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
@@ -28324,6 +28334,10 @@ class Renderer {
       g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 1, y - 1, 2, 2);
       return;
     }
+    if (p.spr === 'dardoSuenoBuki') {   // Buki (r2): halo verde-violeta que late y burbujitas de sueño
+      const g = this.g, k = 0.5 + 0.5 * Math.sin(this.time * 16 + p.id), hx = cx - Math.round(Math.cos(p.a) * 3), hy = cy - 4 - Math.round(Math.sin(p.a) * 3);
+      g.globalAlpha = 0.3 + 0.15 * k; this.bolaPixel(hx, hy, 9, PALETA.magia); g.globalAlpha = 0.5 + 0.2 * k; this.bolaPixel(hx, hy, 5, PALETA.espectro2); g.globalAlpha = 1;
+    }
     if (p.spr === 'flechaElfica') {   // Seba (10-11, V5.7): flechas de la Ascensión élfica con halo dorado (como el estado), para que resalten en el mapa
       const g = this.g, k = 0.5 + 0.5 * Math.sin(this.time * 18 + p.id), hx = cx - Math.round(Math.cos(p.a) * 3), hy = cy - 4 - Math.round(Math.sin(p.a) * 3);
       g.globalAlpha = 0.28 + 0.14 * k; this.bolaPixel(hx, hy, 9, PALETA.oro1); g.globalAlpha = 0.45 + 0.2 * k; this.bolaPixel(hx, hy, 6, PALETA.oro2); g.globalAlpha = 1;
@@ -28334,6 +28348,8 @@ class Renderer {
     else if (p.spr === 'flechaOro') s = flechaRotada(idxAng(p.a), { e: 'y', W: 'O' });
     else if (p.spr === 'virote') s = flechaRotada(idxAng(p.a), { e: 'W' });
     else if (p.spr === 'flechaBosque') s = flechaRotada(idxAng(p.a), { e: 'l', W: 'G', 3: 'l' });
+    else if (p.spr === 'dardoBuki') s = flechaRotada(idxAng(p.a), { e: '4', W: 'O', 3: 'l' });   // Buki (r2): dardo de bambú con plumas de hoja
+    else if (p.spr === 'dardoSuenoBuki') s = flechaRotada(idxAng(p.a), { e: 'u', W: 'D', 3: 'h' });   // Buki (r2): dardo de sueño
     else if (p.spr === 'corazonVarioChico') s = otro('corazonVario', Math.floor(this.time * 8));   // Seba (05-11): corazones laterales 20% más chicos
     else s = otro(p.spr, Math.floor(this.time * 8));
     // Estela: puntos detrás del proyectil, en el color de su tipo
@@ -31647,130 +31663,162 @@ for (const k of Object.getOwnPropertyNames(HenrikRender.prototype)) if (k !== 'c
 
 // ===== render-buki.js =====
 // =====================================================================
-//  LOLA — DIBUJO DE BUKI (Seba 13-12). Tanuki con sombrero de arroz,
-//  capa de paja, cordón verde, panza clara, cola rayada y calabaza.
-//  Todo se guarda como imagen; hojas y manzanas con brillo.
+//  LOLA — DIBUJO DE BUKI (Seba 13-12, r2). Tanuki chibi y tierno con
+//  sombrero de arroz, capa de paja, mejillas sonrosadas y cola que se
+//  mueve. Pestañea, sopla la cerbatana y abanica con una hoja grande.
+//  Todo se guarda como imagen; hojas, manzanas y árbol con brillo.
 // =====================================================================
 
-const BUKI_CUERPO = [   // 24×30 mirando a la derecha (según la referencia de Seba)
-  '...........kk...........',
-  '.........kkPpkk.........',
-  '.......kkppOpppkk.......',
-  '.....kkpppOppppOpkk.....',
-  '...kkppOpppOppppOppkk...',
-  '..kOppOOppppOppppOpppk..',
-  '..kkOOkkkkkkkkkkkkOOkk..',
-  '.....kWWWWWWWWWWWWk.....',
-  '....kWWwwwWWWWwwwWWk....',
-  '....kWwkqwWWWWkqwmWk....',
-  '....kWwwwwPPPPwwwPPk....',
-  '.....kWWPPPPkkPPPPk.....',
-  '......kkWPPPPPPPPkk.....',
-  '.....kppkkkggkkkppk.....',
-  '....kpOppOkgGgkpOppk....',
-  '...kpOpOpppkgkppOpOpk...',
-  '..kOpOkpOppPPPppOpkOpk..',
-  '..kpOkWkOpPPPPPPpkWkOk..',
-  '.kwwmkWWkPPPPPPPPkWWk...',
-  'kmwwmwkWkPPPPPPPPkWOOk..',
-  'kwmmwwkWkPPPPPPPPkkOyOk.',
-  'kmwwmwmkWkPPPPPPkWkOOOk.',
-  'kwmmwwmkWWkPPPPkWWWkOk..',
-  '.kwwmmwkWWWkkkkWWWWkk...',
-  '..kwwmkkWWWWWWWWWWWk....',
-  '...kkkk.kWWWWkkWWWWk....',
-  '........kWWWk..kWWWk....',
+const BUKI_CUERPO = [   // 18×19 + pies (Seba r2: un tercio más chico y más tierno)
+  '........kk........',
+  '......kkpOkk......',
+  '....kkppOppOkk....',
+  '..kkpOppppOppOkk..',
+  '.kOOkkkkkkkkkkOOk.',
+  '...kWWWWWWWWWWk...',
+  '..kWwwwWWWWwwwWk..',
+  '..kWwkkwWWwkkwWk..',
+  '..kWwqkwPPwqkwWk..',
+  '..kWeWPPPPPPWeWk..',
+  '...kWPPPkkPPPWk...',
+  '....kPPwPPwPPk....',
+  '....kkppggppkk....',
+  '...kpOppGGppOpk...',
+  '..kpOpkPPPkpOpk...',
+  '..kWkPPPPPPPkWk...',
+  '..kWkPPPPPPPkOOk..',
+  '...kWkPPPPPkOyOk..',
+  '....kWWkkWWkkOk...',
 ];
+const BUKI_PARPADEO = BUKI_CUERPO.map((r, i) => i === 7 ? '..kWwwwwWWwwwwWk..' : i === 8 ? '..kWkkkwPPwkkkWk..' : r);   // ojitos cerrados ^ ^
 const BUKI_PIES = [   // quieto · paso · paso (solo se mueven los pies)
-  ['........kwwwk...kwwwk...', '.......kwWWWwk.kwWWWwk..', '.......kkkkkkk.kkkkkkk..'],
-  ['.......kwwwk.....kwwwk..', '......kwWWWwk...kwWWWwk.', '......kkkkkkk...kkkkkkk.'],
-  ['.........kwwwk.kwwwk....', '........kwWWWwkwWWWwk...', '........kkkkkkkkkkkkk...'],
+  ['....kwwk.kwwk.....', '....kkkk.kkkk.....'],
+  ['...kwwk...kwwk....', '...kkkk...kkkk....'],
+  ['.....kwwkwwk......', '.....kkkkkkk......'],
 ];
-const BUKI_GRANDE = BUKI_PIES.map(p => [...BUKI_CUERPO, ...p.map(r => r.slice(0, 24).padEnd(24, '.'))]);
-function bukiGrande(fr) { return grandeDe('buki1' + fr, 24, 30, BUKI_GRANDE[fr]); }
-Object.assign(CAPAS, { cuerpoBuki: L(Object.fromEntries(BUKI_GRANDE[0].slice(0, 24).map((r, i) => [i, r.slice(2, 22)]))) });
+const BUKI_COLA = [   // cola rayada esponjosa: 3 posiciones para que se mueva
+  ['..kkk..', '.kmwmk.', 'kwmwmwk', 'kmwmwmk', 'kwmwmwk', '.kmwmk.', '..kkk..'],
+  ['...kkk.', '..kmwmk', '.kwmwmk', 'kmwmwmk', 'kwmwmk.', '.kmwk..', '..kk...'],
+  ['.kk....', 'kmwk...', 'kwmwmk.', 'kmwmwmk', '.kwmwmk', '..kmwmk', '...kkk.'],
+];
+function bukiCuerpo(fr, parp) { return grandeDe('buki2' + fr + (parp ? 'p' : ''), 18, 21, [...(parp ? BUKI_PARPADEO : BUKI_CUERPO), ...BUKI_PIES[fr]]); }
+function bukiCola(i) { return grandeDe('bukiCola' + i, 7, 7, BUKI_COLA[i]); }
+Object.assign(CAPAS, { cuerpoBuki: L(Object.fromEntries([...BUKI_CUERPO, ...BUKI_PIES[0]].map((r, i) => [i + 2, ('.' + r + '.').slice(0, 20)]))) });
 Object.assign(APARIENCIA, { buki: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoBuki'], ['cuerpoBuki']], cabeza: [[], []] } });
 Object.assign(FONDOS, { buki: ['W', 'O'] });
-Object.assign(OTROS, {
-  dardoBuki: [   // dardo de la cerbatana
-    ['........', '........', '........', 'kPPPPpk.', '........', '........', '........', '........'],
-    ['........', '........', '........', '.kPPPPpk', '........', '........', '........', '........'],
-  ],
-  dardoSuenoBuki: [   // dardo venenoso (verde espectral)
-    ['........', '........', '..u.....', 'kJJJJju.', '..u.....', '........', '........', '........'],
-    ['........', '........', '...u....', '.kJJJJju', '...u....', '........', '........', '........'],
-  ],
-});
 Object.assign(GLIFOS, {
   vientoBuki: ['...lll...', '.ll...l..', 'l..GGG..l', 'l.G...G.l', 'l.G.l.G.l', 'l..G..G.l', '.l...G.l.', '..lll.l..', '.....l...'],
   arbolBuki:  ['..GGGGG..', '.GlGGeGG.', 'GGGeGGlGG', 'GlGGGGGeG', '.GGeGlGG.', '..GGGGG..', '....W....', '....W....', '...www...'],
   suenoBuki:  ['......kk.', '.....kuk.', '....kJk..', '...kJk...', '..kJk....', '.kwk.....', 'kwk......', 'kk..DDD..', '.....D.DD'],
   hojasBuki:  ['....ll...', '...lGGl..', '..lGlGGl.', '.lGGlGGl.', '.lGGGlGl.', '..lGGGl..', '...lGl...', '....w....', '...w.....'],
 });
-const BUKI_HOJA = ['..ll.', '.lGGl', 'lGlGl', 'lGGl.', '.wl..'];
-const BUKI_MANZANA = ['..w..', '.kGk.', 'kRReR', 'kRRRR', 'krRRk', '.kkk.'];
+const BUKI_HOJA = ['...ll.', '..lGGl', '.lGlGl', 'lGlGl.', 'lGGl..', '.w....'];   // Seba (r2): 10% más grande
+const BUKI_MANZANA = ['...wl..', '..kwGk.', '.kReRRk', 'kReRRRk', 'kRRRRRk', 'krRRRrk', '.krrrk.'];   // Seba (r2): 20% más grande, con brillo y hojita
 const BUKI_HOJA_VIENTO = ['.l.', 'lGl', '.w.'];
-
+const BUKI_HOJA_GRANDE = [   // hoja de abanico
+  '.....ll....', '....lGGl...', '...lGlGGl..', '..lGGlGGGl.', '.lGGGlGGGl.', '.lGGGlGGGGl', 'lGGGGlGGGl.', 'lGGGlGGGl..', '.lGlGGGl...', '..lwGGl....', '...w.l.....', '..w........', '.w.........',
+];
+const BUKI_NUBE = ['..kkk.kk..', '.kqqqkqqk.', 'kqqPqqqqqk', 'kqqqqqPqqk', '.kkkkkkkk.'];   // nubecita de sueño
 const BUKI_IMG = new Map();
 function bukiImg(rows) { let c = BUKI_IMG.get(rows); if (!c) { c = spriteSimple(rows); BUKI_IMG.set(rows, c); } return c; }   // cada dibujo se arma una vez
 
 class BukiRender {
-  dibujaBuki(p, cx, cy, izq, moviendo, sw, sube) {   // imagen guardada (24×30); al caminar solo cambian los pies
-    const g = this.g, T = this.time, fr = moviendo ? 1 + (Math.floor(T * 6) % 2) : 0, lx = Math.round(cx) - 12, ly = Math.round(cy) + 8 - 30 - sube;
-    g.drawImage(bukiGrande(fr)[izq ? 'izq' : 'der'], lx, ly);
-    if ((p.buk || 0) & 16) for (let i = 0; i < 3; i++) {   // con la velocidad del remolino: hojitas que lo siguen
-      const k = (T * 2 + i / 3) % 1, x = Math.round(cx - (izq ? -1 : 1) * (8 + k * 14)), y = Math.round(cy - 4 - i * 5 + Math.sin(T * 9 + i) * 2);
+  dibujaBuki(p, cx, cy, izq, moviendo, sw, sube) {   // imágenes guardadas; el cuerpo no se mueve: solo pies, cola, ojos y la hoja/cerbatana
+    const g = this.g, T = this.time, b = p.buk || 0, fr = moviendo ? 1 + (Math.floor(T * 6) % 2) : 0;
+    const lx = Math.round(cx) - 9, ly = Math.round(cy) + 8 - 21 - sube, X = (x) => lx + (izq ? 17 - x : x);
+    // cola detrás: se mueve de lado a lado (más rápido al caminar)
+    const ci = [0, 1, 0, 2][Math.floor(T * (moviendo ? 8 : 3.5) + (p.id ? p.id.length : 0)) % 4], cola = bukiCola(ci);
+    g.drawImage(izq ? cola.izq : cola.der, izq ? lx + 15 : lx - 4, ly + 12);
+    const parp = (T + (p.x || 0) * 0.013) % 3.6 < 0.14;   // pestañea de vez en cuando
+    g.drawImage(bukiCuerpo(fr, parp)[izq ? 'izq' : 'der'], lx, ly);
+    const sopla = sw && sw.tipo === 'soplaBuki' && sw.t > 0 ? sw : null;
+    if (sopla) {   // sopla la cerbatana: tubito de bambú desde el hocico y una nubecita
+      const a = sopla.a || 0, k = 1 - sopla.t / (sopla.T || 0.25), mx = X(11), my = ly + 10, ex = Math.round(mx + Math.cos(a) * 9), ey = Math.round(my + Math.sin(a) * 9);
+      this.linea(mx, my, ex, ey, PALETA.tinta, 0, 0, 4); this.linea(mx, my, ex, ey, PALETA.oro1, 0, 0, 2); this.linea(mx, my - 1, ex, ey - 1, PALETA.pergamino1, 0, 0, 1);
+      g.globalAlpha = 1 - k; g.fillStyle = PALETA.pergamino2; const px = Math.round(ex + Math.cos(a) * (2 + k * 5)), py = Math.round(ey + Math.sin(a) * (2 + k * 5)); g.fillRect(px - 1, py - 1, 3, 3); g.fillRect(px + 2, py - 2, 1, 1); g.globalAlpha = 1;
+    }
+    if (b & 32) {   // abanica con una hoja grande por encima (2 s)
+      const s = bukiImg(BUKI_HOJA_GRANDE), ang = 0.7 + Math.sin(T * 14) * 0.6, hx = X(15), hy = ly + 13;   // desde la mano, hacia adelante (no tapa la barra de vida)
+      g.save(); g.translate(hx, hy); g.rotate(izq ? -ang : ang); if (izq) g.scale(-1, 1); g.drawImage(s, -2, -s.height + 2); g.restore();
+      g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 3; i++) { const k = (T * 3 + i / 3) % 1, a = (izq ? Math.PI : 0) + (i - 1) * 0.5; g.globalAlpha = 1 - k; g.fillRect(Math.round(hx + Math.cos(a) * (8 + k * 18)), Math.round(hy - 6 + Math.sin(a) * (6 + k * 12)), 2, 1); } g.globalAlpha = 1;   // ráfagas
+    }
+    if (b & 16) for (let i = 0; i < 3; i++) {   // con la velocidad del remolino: hojitas que lo siguen
+      const k = (T * 2 + i / 3) % 1, x = Math.round(cx - (izq ? -1 : 1) * (7 + k * 12)), y = Math.round(cy - 3 - i * 4 + Math.sin(T * 9 + i) * 2);
       g.globalAlpha = 1 - k; g.drawImage(bukiImg(BUKI_HOJA_VIENTO), x - 1, y - 1); g.globalAlpha = 1;
     }
+    const n = (b >> 2) & 3;
+    for (let i = 0; i < n; i++) {   // ulti cargada: dardos de sueño que flotan girando sobre el sombrero
+      const a = T * 2.5 + i * TAU / 3, dx = Math.round(cx + Math.cos(a) * 10), dy = Math.round(ly - 4 + Math.sin(a) * 3);
+      const s = flechaRotada(idxAng(-Math.PI / 2 + Math.sin(T * 3 + i) * 0.3), { e: 'u', W: 'D', 3: 'h' });
+      g.globalAlpha = 0.35; this.bolaPixel(dx, dy, 4, PALETA.espectro2); g.globalAlpha = 1;
+      g.drawImage(s, dx - (s.width >> 1), dy - (s.height >> 1));
+    }
   }
-  brilloBuki(cx, cy, r, col) {   // brillo suave (imagen guardada) que late
-    const T = this.time;
-    const k = 0.5 + 0.5 * Math.sin(T * 5 + cx * 0.1);
-    this.g.globalAlpha = 0.22 + 0.18 * k; this.discDither(cx, cy, r + 3, col, 2, 0); this.g.globalAlpha = 0.45 + 0.25 * k; this.discDither(cx, cy, r, col, 1, 0); this.g.globalAlpha = 1;   // dos capas: halo y centro
+  brilloBuki(cx, cy, r, col) {   // brillo suave en dos capas (imágenes guardadas) que late
+    const T = this.time, k = 0.5 + 0.5 * Math.sin(T * 5 + cx * 0.1);
+    this.g.globalAlpha = 0.22 + 0.18 * k; this.discDither(cx, cy, r + 3, col, 2, 0); this.g.globalAlpha = 0.45 + 0.25 * k; this.discDither(cx, cy, r, col, 1, 0); this.g.globalAlpha = 1;
   }
   zonaBuki(z, cx, cy) {
     const g = this.g, T = this.time;
     switch (z.kind) {
       case 'hojaBuki': {   // hoja curativa con brillo verde
-        this.brilloBuki(cx, cy - 2, 6, PALETA.bosque2);
+        this.brilloBuki(cx, cy - 2, 7, PALETA.bosque2);
         const s = bukiImg(BUKI_HOJA), bob = Math.round(Math.sin(T * 3 + z.id) * 1);
         g.drawImage(s, cx - (s.width >> 1), cy - (s.height >> 1) - 2 + bob);
+        if (Math.floor(T * 3 + z.id) % 5 === 0) { g.fillStyle = PALETA.pergamino2; g.fillRect(cx + 2, cy - 6 + bob, 1, 1); }   // destellito
         return true;
       }
       case 'manzanaBuki': {   // manzana con brillo dorado
-        this.brilloBuki(cx, cy - 3, 6, PALETA.oro2);
-        const s = bukiImg(BUKI_MANZANA), bob = Math.round(Math.sin(T * 4 + z.id) * 1);
         if (z.prog > 0.75 && Math.floor(T * 8) % 2) return true;   // titila antes de desaparecer
+        this.brilloBuki(cx, cy - 4, 7, PALETA.oro2);
+        const s = bukiImg(BUKI_MANZANA), bob = Math.round(Math.sin(T * 4 + z.id) * 1);
         g.drawImage(s, cx - (s.width >> 1), cy - s.height + 1 + bob);
+        if (Math.floor(T * 2.5 + z.id) % 4 === 0) { g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 2, cy - s.height + 3 + bob, 1, 1); g.fillRect(cx + 4, cy - s.height + bob, 1, 1); }
         return true;
       }
-      case 'arbolBuki': {   // tronco en el piso (la copa va encima de los héroes)
+      case 'arbolBuki': {   // tronco y raíces en el piso, con un halo que late (la copa va encima de los héroes)
+        this.brilloBuki(cx, cy, 16, PALETA.bosque2);
         g.globalAlpha = 0.35; this.discDither(cx, cy + 2, 12, PALETA.tinta, 1, 0); g.globalAlpha = 1;
-        g.fillStyle = PALETA.tinta; g.fillRect(cx - 3, cy - 14, 7, 16); g.fillStyle = PALETA.madera1; g.fillRect(cx - 2, cy - 14, 5, 15); g.fillStyle = PALETA.madera2; g.fillRect(cx - 1, cy - 14, 1, 15);
+        g.fillStyle = PALETA.tinta; g.fillRect(cx - 3, cy - 14, 7, 16); g.fillRect(cx - 6, cy, 13, 3);
+        g.fillStyle = PALETA.madera1; g.fillRect(cx - 2, cy - 14, 5, 15); g.fillRect(cx - 5, cy + 1, 11, 1);
+        g.fillStyle = PALETA.madera2; g.fillRect(cx - 1, cy - 14, 1, 15);
         return true;
       }
-      case 'vientoBuki': {   // remolino: hojas que giran alrededor de Buki, cada vez más lento
+      case 'vientoBuki': {   // remolino: anillos y hojas que giran alrededor de Buki, cada vez más lento
         const R = Math.round(z.r * ESC), k = 1 - z.prog, s = bukiImg(BUKI_HOJA_VIENTO);
         g.globalAlpha = 0.35 * k + 0.1; this.ring(cx, cy - 4, R, PALETA.bosque2, 0.35, 1); this.ring(cx, cy - 4, Math.round(R * 0.65), PALETA.pergamino2, 0.25, 1); g.globalAlpha = 1;
-        for (let i = 0; i < 10; i++) {
-          const a = i * TAU / 10 + T * 9 * (0.3 + k), r = R * (0.45 + 0.5 * ((i % 3) / 2));
+        for (let i = 0; i < 12; i++) {
+          const a = i * TAU / 12 + T * 9 * (0.3 + k), r = R * (0.35 + 0.6 * ((i % 4) / 3));
           g.drawImage(s, Math.round(cx + Math.cos(a) * r) - 1, Math.round(cy - 4 + Math.sin(a) * r * 0.8) - 1);
         }
+        g.fillStyle = PALETA.pergamino2;
+        for (let i = 0; i < 6; i++) { const a = -i * TAU / 6 - T * 7 * (0.3 + k), r = R * 0.8; g.globalAlpha = 0.6 * k + 0.2; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy - 4 + Math.sin(a) * r * 0.8), 3, 1); }   // ráfagas de aire
+        g.globalAlpha = 1;
         return true;
       }
-      case 'venenoBuki': return true;
+      case 'venenoBuki': {   // burbujitas verdes que suben del dormido
+        for (let i = 0; i < 3; i++) { const k = (T * 1.2 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillStyle = i % 2 ? PALETA.espectro2 : PALETA.magia; g.fillRect(Math.round(cx - 5 + i * 5), Math.round(cy - 10 - k * 16), 2, 2); }
+        g.globalAlpha = 1;
+        return true;
+      }
     }
     return false;
   }
-  drawArbolesBuki(view) {   // copa del árbol frutal, encima de los héroes (más transparente para tu equipo)
+  drawArbolesBuki(view) {   // copa del árbol frutal sobre los héroes: halo verde que late y lucecitas que flotan (más transparente para tu equipo)
     const g = this.g, T = this.time;
     for (const z of view.zones || []) {
       if (z.kind !== 'arbolBuki') continue;
-      const cx = this.gx(z.x), cy = this.gy(z.y), crece = Math.min(1, z.prog * 4 / 0.4 + 0.3);
-      const c = this.copaBuki();
-      g.globalAlpha = this.esAliado(z.owner) ? 0.6 : 0.92;
-      const W = Math.round(c.width * crece), H = Math.round(c.height * crece);
-      g.drawImage(c, cx - (W >> 1), cy - 12 - H, W, H);
+      const cx = this.gx(z.x), cy = this.gy(z.y), crece = Math.min(1, z.prog * 20 / 0.4 + 0.3);
+      const c = this.copaBuki(), W = Math.round(c.width * crece), H = Math.round(c.height * crece), top = cy - 12 - H;
+      const al = this.esAliado(z.owner);
+      g.globalAlpha = (al ? 0.25 : 0.35) + 0.1 * Math.sin(T * 3); this.discDither(cx, top + (H >> 1), (W >> 1) + 4, PALETA.bosque2, 2, 0);
+      g.globalAlpha = al ? 0.6 : 0.92;
+      g.drawImage(c, cx - (W >> 1), top, W, H);
+      g.globalAlpha = 1;
+      for (let i = 0; i < 6; i++) {   // lucecitas doradas que suben desde la copa
+        const k = (T * 0.6 + i / 6) % 1, x = Math.round(cx + (hash(i, z.id, 3) - 0.5) * W * 0.9), y = Math.round(top + H * 0.7 - k * (H * 0.9));
+        g.globalAlpha = Math.sin(k * Math.PI); g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(x, y, 1, 1); if (i % 3 === 0) g.fillRect(x - 1, y, 3, 1);
+      }
       g.globalAlpha = 1;
     }
   }
@@ -31784,30 +31832,38 @@ class BukiRender {
       const col = d > 0.9 ? PALETA.tinta : (dx + dy < -0.5 && hash(x, y, 7) > 0.4) ? PALETA.bosque2 : (dx + dy > 0.6) ? PALETA.bosque0 : hash(x, y, 9) > 0.8 ? PALETA.bosque0 : PALETA.bosque1;
       g.fillStyle = col; g.fillRect(x, y, 1, 1);
     }
-    for (const [x, y] of [[12, 12], [30, 9], [22, 20], [34, 24], [10, 25], [26, 30]]) { g.fillStyle = PALETA.tinta; g.fillRect(x - 1, y - 1, 4, 4); g.fillStyle = PALETA.carmesi1; g.fillRect(x, y, 2, 2); g.fillStyle = PALETA.carmesi2; g.fillRect(x, y, 1, 1); }
+    const m = bukiImg(BUKI_MANZANA);
+    for (const [x, y] of [[9, 9], [27, 6], [19, 17], [32, 21], [8, 22], [23, 27]]) g.drawImage(m, x, y);
     return (this._copaBuki = c);
   }
-  estadoBuki(p, cx, cy) {   // sobre el héroe: dormido (Zzz), manzana (básico potenciado), dardos que le quedan a Buki
+  estadoBuki(p, cx, cy) {   // sobre el héroe: dormido (nubecita con «z»), manzana (básico potenciado)
     const g = this.g, T = this.time, b = p.buk || 0;
     if (b & 1) {
+      const nb = bukiImg(BUKI_NUBE), bob = Math.round(Math.sin(T * 2) * 1);
+      g.drawImage(nb, cx + 4, cy - 36 + bob);
       for (let i = 0; i < 3; i++) {
-        const k = (T * 0.8 + i / 3) % 1, t = texto('z', PALETA.pergamino2);
-        g.globalAlpha = 1 - k; g.drawImage(t, Math.round(cx + 6 + k * 8), Math.round(cy - 34 - k * 12)); g.globalAlpha = 1;
+        const k = (T * 0.7 + i / 3) % 1, t = texto(i === 1 ? 'Z' : 'z', i === 1 ? PALETA.espectro2 : PALETA.pergamino2);
+        g.globalAlpha = Math.min(1, 2 - 2 * k); g.drawImage(t, Math.round(cx + 10 + k * 10 + Math.sin(T * 3 + i) * 2), Math.round(cy - 38 - k * 14)); g.globalAlpha = 1;
       }
     }
-    if (b & 2) { const s = bukiImg(BUKI_MANZANA); this.brilloBuki(cx - 11, cy - 30, 4, PALETA.oro2); g.drawImage(s, cx - 13, cy - 34); }
-    const n = (b >> 2) & 3;
-    for (let i = 0; i < n; i++) { g.fillStyle = PALETA.tinta; g.fillRect(cx - 6 + i * 5, cy + 10, 4, 3); g.fillStyle = PALETA.espectro2; g.fillRect(cx - 5 + i * 5, cy + 11, 2, 1); }
+    if (b & 2) { const s = bukiImg(BUKI_MANZANA); this.brilloBuki(cx - 11, cy - 31, 4, PALETA.oro2); g.drawImage(s, cx - 14, cy - 36); }
   }
   fxBuki(f, t, cx, cy) {
     const g = this.g;
     switch (f.k) {
       case 'vientoBukiSale': { g.globalAlpha = Math.max(0, 1 - t); this.ring(cx, cy - 4, Math.round(f.r * ESC * (0.3 + t * 0.7)), PALETA.bosque2, 0.6, 2); g.globalAlpha = 1; return true; }
-      case 'arbolBukiSale': { g.globalAlpha = 1 - t; this.ring(cx, cy, 8 + Math.round(t * 20), PALETA.bosque2, 1, 1); g.globalAlpha = 1; return true; }
-      case 'tomaHojaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 4 + Math.round(t * 10), PALETA.bosque2, 1, 1); g.globalAlpha = 1; return true; }
-      case 'tomaManzanaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 4 + Math.round(t * 12), PALETA.oro2, 1, 1); g.globalAlpha = 1; return true; }
-      case 'rompeManzanaBuki': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.carmesi1; for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.fillRect(Math.round(cx + Math.cos(a) * t * 10), Math.round(cy - 3 + Math.sin(a) * t * 8), 2, 2); } g.globalAlpha = 1; return true; }
-      case 'duermeBuki': case 'suenoBukiCarga': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, 6 + Math.round(t * 14), PALETA.espectro2, 1, 1); g.globalAlpha = 1; return true; }
+      case 'arbolBukiSale': { g.globalAlpha = 1 - t; this.ring(cx, cy, 8 + Math.round(t * 24), PALETA.bosque2, 1, 2); this.ring(cx, cy, 4 + Math.round(t * 14), PALETA.oro2, 0.6, 1); g.globalAlpha = 1; return true; }
+      case 'tomaHojaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 4 + Math.round(t * 12), PALETA.bosque2, 1, 1); const tx = texto('+', PALETA.bosque2); g.drawImage(tx, cx - 2, cy - 14 - Math.round(t * 8)); g.globalAlpha = 1; return true; }
+      case 'tomaManzanaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 4, 4 + Math.round(t * 14), PALETA.oro2, 1, 1); const tx = texto('+', PALETA.oro2); g.drawImage(tx, cx - 2, cy - 16 - Math.round(t * 8)); g.globalAlpha = 1; return true; }
+      case 'rompeManzanaBuki': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.carmesi1; for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.fillRect(Math.round(cx + Math.cos(a) * t * 12), Math.round(cy - 3 + Math.sin(a) * t * 9), 2, 2); } g.globalAlpha = 1; return true; }
+      case 'duermeBuki': {   // se duerme: anillo verde-violeta y la nubecita aparece
+        g.globalAlpha = 1 - t; this.ring(cx, cy - 8, 6 + Math.round(t * 16), PALETA.espectro2, 1, 2); this.ring(cx, cy - 8, 4 + Math.round(t * 10), PALETA.magia, 0.6, 1); g.globalAlpha = 1; return true;
+      }
+      case 'suenoBukiCarga': {   // carga los dardos: remolino verde-violeta que se cierra sobre Buki
+        g.globalAlpha = 1 - t; const R = Math.round(22 * (1 - t)) + 4;
+        for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + t * 6; g.fillStyle = i % 2 ? PALETA.espectro2 : PALETA.magia; g.fillRect(Math.round(cx + Math.cos(a) * R), Math.round(cy - 10 + Math.sin(a) * R * 0.7), 2, 2); }
+        this.ring(cx, cy - 8, R, PALETA.espectro2, 0.5, 1); g.globalAlpha = 1; return true;
+      }
       case 'despiertaBuki': { g.globalAlpha = 1 - t; this.ring(cx, cy - 8, 6 + Math.round(t * 16), PALETA.carmesi2, 1, 2); const tx = texto('!', PALETA.carmesi2); g.drawImage(tx, cx - 2, cy - 40 - Math.round(t * 6)); g.globalAlpha = 1; return true; }
     }
     return false;
