@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V19.2</title>
+<title>LOLA V19.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1237,7 +1237,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V19.2</p>
+        <p class="sub version">LOLA V19.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -20530,7 +20530,7 @@ Object.assign(HABILIDADES, {
     desc: () => { const h = HABILIDADES.rayoClare; return `Marcas una zona. Al segundo cae un rayo mágico: ${h.dano} y ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
   // Seba: canaliza 2 s y dispara un proyectil que arrastra a los enemigos hacia su centro (50 una vez al ser arrastrado). Al final de su rango
   // estalla en una esfera: 120 y aturde 1 s.
-  esferaClare: { nombre: 'Esfera arcana', glifo: 'esferaClare', cd: 50, cdFijo: true, ulti: true, canal: 2, alcance: 420, vel: 150, arrastre: 90, tira: 150, danoArrastre: 60, radio: 100, dano: 155,   /* Seba (r2): arrastre 50 → 60, estallido 120 → 155 */ aturde: 1,   // (C) cd, velocidad y fuerza del arrastre · Seba: alcance 420, arrastra a 90, estalla en 100
+  esferaClare: { nombre: 'Esfera arcana', glifo: 'esferaClare', cd: 50, cdFijo: true, ulti: true, canal: 2, alcance: 420, vel: 150, arrastre: 90, tira: 150, danoArrastre: 60, radio: 105, /* Seba (r3): estallido 5% más grande */ dano: 155,   /* Seba (r2): arrastre 50 → 60, estallido 120 → 155 */ aturde: 1,   // (C) cd, velocidad y fuerza del arrastre · Seba: alcance 420, arrastra a 90, estalla en 100
     desc: () => { const h = HABILIDADES.esferaClare; return `Canalizas ${h.canal} s y lanzas una esfera lenta que arrastra hacia su centro a los enemigos cercanos (${h.danoArrastre} una vez). Al final de su recorrido estalla: ${h.dano} y aturde ${h.aturde} s.`; } },
 });
 
@@ -22776,7 +22776,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { espiritusClareSalen: 0.5, espirituClareVuelve: 0.4, espirituClarePega: 0.3, rayoClareCae: 0.6, esferaClareTira: 0.35, esferaClareEstalla: 0.7, descongelaAnya: 0.5, rompeMarcaAnya: 0.4, congelaAnya: 0.5, yetiAnyaSale: 0.6, zarpazoYeti: 0.25, hieloAnyaCrece: 0.35, ventiscaAnyaCorta: 0.5, hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { espiritusClareSalen: 0.5, espirituClareVuelve: 0.4, espirituClarePega: 0.3, rayoClareCae: 0.6, esferaClareTira: 0.35, esferaClareEstalla: 0.85, descongelaAnya: 0.5, rompeMarcaAnya: 0.4, congelaAnya: 0.5, yetiAnyaSale: 0.6, zarpazoYeti: 0.25, hieloAnyaCrece: 0.35, ventiscaAnyaCorta: 0.5, hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
@@ -32675,39 +32675,66 @@ for (const k of Object.getOwnPropertyNames(AnyaRender.prototype)) if (k !== 'con
 //  grimorio café con gema azul. Todo se guarda como imagen.
 // =====================================================================
 
-const CLARE_CUERPO = [   // 20×26 + pies; mira a la derecha. Seba (r2): cara con más personalidad (pestaña, brillo en el ojo, sonrisa); el grimorio va aparte
-  '........kkkkk.......',
-  '......kkBBcBBkk.....',
-  '.....kBBcccBBBBk....',
-  '....kBBccBBBByBk....',
-  '....kBcBBBBByyyk....',
-  '...kBBBBcBBBByBk....',
-  '...kBBFPPPPPFPBk....',
-  '...kBFPPPPkkkPBk....',
-  '..kBBFPPPPkHqPBFk...',
-  '..kBFBPPPPPPPBFk....',
-  '..kFFkkPPPpPkkFk....',
-  '...kk.kqqkqqk.kk....',
-  '.....kqOqHqOqk......',
-  '....kIqqOqOqqk......',
-  '...kIDqq4qq4qk......',
-  '..kIDDqOqqqqqkk.....',
-  '..kIDDqOqqqqPPk.....',
-  '..kIDkWWyWWkkkk.....',
-  '..kIDkqOqqqOk.......',
-  '..kIDkqqnnnqqk......',
-  '.kIDDkqOnnnOqDk.....',
-  '.kIDk.kOnnnOkIDk....',
-  '.kDk..kPPkPPk.IDk...',
-  '.kk...kPkkkPk..kk...',
-  '......kDk.kDk.......',
-  '......kDk.kDk.......',
+const CLARE_CUERPO = [   // Seba (r3): más cariño — abrigo en capas, capa larga con cola que cae atrás, falda con dorado, muslos con correas, botas altas. 24×26 + pies; mira a la derecha
+  '...........kkkkk........',
+  '.........kkBBcBBkk......',
+  '........kBBcccBBBBk.....',
+  '.......kBBccBBBBByBk....',
+  '.......kBcBBBBBByyyk....',
+  '......kBBBBcBBBBByBk....',
+  '......kBBFBBBcBFPBBk....',
+  '......kBFPBPPPkkkPBk....',
+  '.....kBBFPPPPPkHqPBFk...',
+  '.....kBFBPPPPPPPPBFk....',
+  '.....kFFkkPPPPpPkkFk....',
+  '.......kk.kqqkqqk.kk....',
+  '........kkqOqHqOqk......',
+  '.......kDIq4OqO4qqk.....',
+  '......kDIq44qqq4qOk.....',
+  '.....kDIIq4qOqqqqqkk....',
+  '....kADIIq4qOqqqOPPk....',
+  '....kADIk3WWyWWWkkk.....',
+  '...kADIIkq4OnnnnOqk.....',
+  '...kADIk3q4OnnnnnOqk....',
+  '..kADIIk3q4OnOnOnOqqk...',
+  '..kADIk.k34OPPkPPOq4qk..',
+  '.kADIIk.k3qkAPkPAkq43k..',
+  '.kADIk...kkkPPkPPkkkkk..',
+  'kADIk.......kDDkDDk.....',
+  'kkkk........kDOkDOk.....',
 ];
-const CLARE_PARPADEO = CLARE_CUERPO.map((r, i) => i === 7 ? '...kBFPPPPPPPPBk....' : i === 8 ? '..kBBFPPPPkkkPBFk...' : r);
+const CLARE_PARPADEO = [
+  '...........kkkkk........',
+  '.........kkBBcBBkk......',
+  '........kBBcccBBBBk.....',
+  '.......kBBccBBBBByBk....',
+  '.......kBcBBBBBByyyk....',
+  '......kBBBBcBBBBByBk....',
+  '......kBBFBBBcBFPBBk....',
+  '......kBFPBPPPPPPPBk....',
+  '.....kBBFPPPPPkkkPBFk...',
+  '.....kBFBPPPPPPPPBFk....',
+  '.....kFFkkPPPPpPkkFk....',
+  '.......kk.kqqkqqk.kk....',
+  '........kkqOqHqOqk......',
+  '.......kDIq4OqO4qqk.....',
+  '......kDIq44qqq4qOk.....',
+  '.....kDIIq4qOqqqqqkk....',
+  '....kADIIq4qOqqqOPPk....',
+  '....kADIk3WWyWWWkkk.....',
+  '...kADIIkq4OnnnnOqk.....',
+  '...kADIk3q4OnnnnnOqk....',
+  '..kADIIk3q4OnOnOnOqqk...',
+  '..kADIk.k34OPPkPPOq4qk..',
+  '.kADIIk.k3qkAPkPAkq43k..',
+  '.kADIk...kkkPPkPPkkkkk..',
+  'kADIk.......kDDkDDk.....',
+  'kkkk........kDOkDOk.....',
+];
 const CLARE_PIES = [   // quieto · paso · paso (solo se mueven los pies)
-  ['.....kDDOkkDDOk.....', '.....kkkkk.kkkkk....'],
-  ['....kDDOk...kDDOk...', '....kkkkk...kkkkk...'],
-  ['.......kDDOkDDOk....', '.......kkkkkkkkk....'],
+  ['...........kDDOkDDOk....', '...........kkkkkkkkk....'],
+  ['..........kDDOk.kDDOk...', '..........kkkkk.kkkkk...'],
+  ['............kDDOkDDOk...', '............kkkkkkkkk...'],
 ];
 const CLARE_LIBRO = ['WOmmmO', 'WmmHmm', 'WmHqHm', 'WmmHmm', 'WOmmmO', 'WWWWWW'];   // grimorio cerrado (más grande; el contorno lo pone grandeDe)
 const CLARE_LIBRO_ABIERTO = [['qqqq.qqqq', 'q44q.q44q', 'qqqqWqqqq', 'q4q4Wq4q4', 'WWWWWWWWW'], ['.qqq.qqq.', 'qq44Wq44q', 'qqqqWqqqq', 'q4q4Wq4qq', 'WWWWWWWWW']];   // dos cuadros: las páginas se mueven
@@ -32715,9 +32742,9 @@ const CLARE_ESPIRITU = ['.yqy.', 'yqcqy', 'qcHcq', 'yqcqy', '.yqy.'];
 const CLARE_PAGINA = ['qqqq', 'q44q', 'qyyq', 'q44q'];
 const CLARE_HOJA = ['qq', 'q4'];
 const CLARE_RUNA = [['y.y', '.y.', 'y.y'], ['.y.', 'yyy', '.y.'], ['yy.', '.y.', '.yy']];
-function clareCuerpo(fr, parp) { return grandeDe('clare2' + fr + (parp ? 'p' : ''), 20, 28, [...(parp ? CLARE_PARPADEO : CLARE_CUERPO), ...CLARE_PIES[fr]]); }
+function clareCuerpo(fr, parp) { return grandeDe('clare3' + fr + (parp ? 'p' : ''), 24, 28, [...(parp ? CLARE_PARPADEO : CLARE_CUERPO), ...CLARE_PIES[fr]]); }
 function clareImg(F, k) { return grandeDe('clareI_' + k, F[0].length, F.length, F).der; }
-Object.assign(CAPAS, { cuerpoClare: L(Object.fromEntries([...CLARE_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(0, 20)]))) });
+Object.assign(CAPAS, { cuerpoClare: L(Object.fromEntries([...CLARE_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(2, 22)]))) });
 Object.assign(APARIENCIA, { clare: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoClare'], ['cuerpoClare']], cabeza: [[], []] } });
 Object.assign(FONDOS, { clare: ['D', 'O'] });
 Object.assign(GLIFOS, {
@@ -32744,13 +32771,13 @@ class ClareRender {
   dibujaClare(p, cx, cy, izq, moviendo, sw, sube) {   // Seba (r2): 10% más chica; el grimorio va aparte, más grande y animado; los espíritus vuelan detrás
     const g = this.g, T = this.time, b = p.cla || 0, canalE = !!(b & 8), canalU = !!(b & 16), canal = canalE || canalU, fr = moviendo && !canal ? 1 + (Math.floor(T * 6) % 2) : 0;
     const E = 0.9, img = clareCuerpo(fr, !canal && (T + (p.x || 0) * 0.013) % 4.1 < 0.13)[izq ? 'izq' : 'der'];
-    const W = Math.round(img.width * E), H = Math.round(img.height * E), lx = Math.round(cx) - (W >> 1), ly = Math.round(cy) + 9 - H - sube;
-    const X = (x) => Math.round(lx + (izq ? 21 - x : x + 1) * E), Y = (y) => Math.round(ly + (y + 1) * E);
+    const W = Math.round(img.width * E), H = Math.round(img.height * E), lx = Math.round(cx - (izq ? 11 : 15) * E),   /* el cuerpo (no la capa) queda centrado */ ly = Math.round(cy) + 9 - H - sube;
+    const X = (x) => Math.round(lx + (izq ? 24 - x : x + 1) * E), Y = (y) => Math.round(ly + (y + 1) * E);
     const dir = izq ? -1 : 1;
     this.espiritusClareVuelan(p, cx, ly, dir, b & 7, true);   // los de atrás, antes del cuerpo
     g.drawImage(img, lx, ly, W, H);
     const lanza = sw && sw.tipo === 'lanzaClare' && sw.t > 0;
-    const abre = canal || lanza, hx = X(15), hy = Y(16);
+    const abre = canal || lanza, hx = X(18), hy = Y(16);
     if (abre) {   // grimorio abierto: luz que sale del libro hacia arriba, hojas y chispas que suben
       const fa = Math.floor(T * 8) % 2, lb = grandeDe('clareLibroA' + fa, 9, 5, CLARE_LIBRO_ABIERTO[fa]).der, bx = hx + dir * 5, by = hy - 2;
       const k = 0.5 + 0.5 * Math.sin(T * 9), alto = canalU ? 34 : canalE ? 24 : 14;
@@ -32772,26 +32799,33 @@ class ClareRender {
     }
     this.espiritusClareVuelan(p, cx, ly, dir, b & 7, false);   // los de arriba, después
   }
-  espiritusClareVuelan(p, cx, ly, dir, n, atras) {   // Seba (r2): vuelan detrás y por encima de su espalda, con desfase y siguiéndola lento
+  espiritusClareVuelan(p, cx, ly, dir, n, atras) {   // Seba (r3): energía mágica, separados entre sí, volando detrás y siguiéndola lento con desfase
+    if (!atras) return;   // todos van detrás (se dibujan antes del cuerpo)
     const m = this._espClare || (this._espClare = new Map());
     let st = m.get(p.id);
-    if (!st || st.n !== n) { const old = st ? st.pos : []; st = { n, pos: Array.from({ length: n }, (_, i) => old[i] || { x: cx - dir * 10, y: ly + 6 }), t: this.time }; m.set(p.id, st); }
+    if (!st || st.n !== n) { const old = st ? st.pos : []; st = { n, pos: Array.from({ length: n }, (_, i) => old[i] || { x: cx - dir * 14, y: ly + 8, h: [] }), t: this.time }; m.set(p.id, st); }
     if (!n) return;
-    if (atras) {   // mueve (una vez por cuadro)
-      const dt = Math.min(0.1, Math.max(0, this.time - st.t)); st.t = this.time;
-      for (let i = 0; i < n; i++) {
-        const T = this.time, ang = i * 1.05 + 0.3, tx = cx - dir * (8 + Math.cos(ang) * 7 + (i % 2) * 3) + Math.sin(T * 1.1 + i * 1.7) * 3, ty = ly + 2 - Math.sin(ang) * 7 - (i % 3) * 3 + Math.sin(T * 1.6 + i * 2.3) * 2.5;
-        const f = 1 - Math.exp(-(1.6 + i * 0.35) * dt);   // cada uno con su propio retraso
-        st.pos[i].x += (tx - st.pos[i].x) * f; st.pos[i].y += (ty - st.pos[i].y) * f;
-      }
-    }
-    const g = this.g, s = clareImg(CLARE_ESPIRITU, 'esp');
+    const T = this.time, dt = Math.min(0.1, Math.max(0, T - st.t)); st.t = T;
+    const SLOT = [[-12, 5], [-21, -2], [-15, -12], [-27, 8], [-25, -13], [-6, -16]];   // bajo la barra de vida, separados ~10 px   // abanico a su espalda, con espacio entre uno y otro
     for (let i = 0; i < n; i++) {
-      if ((i % 2 === 0) !== atras) continue;   // la mitad detrás del cuerpo, la otra mitad por encima
-      const q = st.pos[i], x = Math.round(q.x), y = Math.round(q.y);
-      g.globalAlpha = 0.35 + 0.1 * Math.sin(this.time * 4 + i); this.bolaPixel(x, y, 4, PALETA.oro2); g.globalAlpha = 1;
-      g.drawImage(s, x - 3, y - 3);
+      const [ox, oy] = SLOT[i], q = st.pos[i];
+      const tx = cx + dir * ox + Math.sin(T * 0.9 + i * 1.9) * 2.5, ty = ly + 12 + oy + Math.sin(T * 1.3 + i * 2.4) * 2.5;
+      const f = 1 - Math.exp(-(1.7 + i * 0.25) * dt);   // cada uno con su propio retraso
+      q.x += (tx - q.x) * f; q.y += (ty - q.y) * f;
+      q.h.unshift({ x: q.x, y: q.y }); if (q.h.length > 7) q.h.length = 7;
+      this.energiaClare(q.x, q.y, i, q.h, 1);
     }
+  }
+  energiaClare(x, y, i, hist, esc) {   // un espíritu: núcleo blanco, aura que titila (azul y dorado), estela y chispitas
+    const g = this.g, T = this.time, col = i % 2 ? PALETA.marea2 : PALETA.oro2, fl = 0.5 + 0.5 * Math.sin(T * 11 + i * 2.1);
+    x = Math.round(x); y = Math.round(y);
+    if (hist) for (let j = 1; j < hist.length; j++) { const h = hist[j]; g.globalAlpha = 0.45 * (1 - j / hist.length); g.fillStyle = j < 3 ? col : PALETA.pergamino2; const w = j < 3 ? 2 : 1; g.fillRect(Math.round(h.x) - (w >> 1), Math.round(h.y) - (w >> 1), w, w); }
+    g.globalAlpha = 0.16 + 0.12 * fl; this.bolaPixel(x, y, Math.round(5 * esc), col);
+    g.globalAlpha = 0.55 + 0.25 * fl; this.bolaPixel(x, y, Math.round(2.5 * esc), col);
+    g.globalAlpha = 1; this.bolaPixel(x, y, Math.max(1, Math.round(1.5 * esc)), PALETA.pergamino2);
+    g.fillStyle = PALETA.pergamino2;
+    for (let j = 0; j < 2; j++) { const a = T * (4 + j) + i * 1.3 + j * Math.PI, r = 4 + j * 2 + Math.sin(T * 6 + i) ; g.globalAlpha = 0.5 + 0.5 * fl; g.fillRect(Math.round(x + Math.cos(a) * r * esc), Math.round(y + Math.sin(a) * r * 0.8 * esc), 1, 1); }
+    g.globalAlpha = 1;
   }
   zonaClare(z, cx, cy) {
     const g = this.g, T = this.time;
@@ -32808,28 +32842,43 @@ class ClareRender {
         }
         return true;
       }
-      case 'espirituClare': {   // espíritu volando hacia su objetivo, con estela
-        const s = clareImg(CLARE_ESPIRITU, 'esp'), a = z.a || 0;
-        for (let i = 1; i <= 4; i++) { g.globalAlpha = 0.6 - i * 0.13; g.fillStyle = i < 3 ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(Math.round(cx - Math.cos(a) * i * 4), Math.round(cy - 8 - Math.sin(a) * i * 4), 2, 2); }
-        g.globalAlpha = 0.45; this.bolaPixel(cx, cy - 8, 5, PALETA.oro2); g.globalAlpha = 1;
-        g.drawImage(s, cx - 3, cy - 11);
+      case 'espirituClare': {   // espíritu volando hacia su objetivo, con estela de energía
+        const m = this._espVueloClare || (this._espVueloClare = new Map());
+        let h = m.get(z.id); if (!h) { if (m.size > 60) m.clear(); h = []; m.set(z.id, h); }
+        h.unshift({ x: cx, y: cy - 10 }); if (h.length > 9) h.length = 9;
+        this.energiaClare(cx, cy - 10, z.id, h, 1.1);
         return true;
       }
-      case 'rayoClare': {   // aviso: círculo de runas que se cierra
-        const R = Math.round(HABILIDADES.rayoClare.radio * ESC), c = clareCirculo(R, PALETA.oro2), k = z.prog || 0;
-        g.globalAlpha = 0.18 + 0.1 * Math.sin(T * 14); this.bolaPixel(cx, cy, R, PALETA.oro1); g.globalAlpha = 0.5 + 0.5 * k;
-        g.save(); g.translate(cx, cy); g.rotate(T * 1.5); g.drawImage(c, -(c.width >> 1), -(c.height >> 1)); g.restore(); g.globalAlpha = 1;
+      case 'rayoClare': {   // Seba (r3): aviso bien notorio — piso dorado que late, borde grueso, anillo que se cierra al centro y runas que giran
+        const R = Math.round(HABILIDADES.rayoClare.radio * ESC), k = z.prog || 0, pul = 0.5 + 0.5 * Math.sin(T * (10 + k * 14));
+        g.globalAlpha = 0.22 + 0.18 * pul; this.bolaPixel(cx, cy, R, PALETA.oro1); g.globalAlpha = 0.25 + 0.2 * k; this.bolaPixel(cx, cy, Math.round(R * 0.45), PALETA.oro2);
+        g.globalAlpha = 0.95; this.ring(cx, cy, R, PALETA.oro2, 1, 2); this.ring(cx, cy, R + 2, PALETA.tinta, 1, 1);
+        g.globalAlpha = 0.9; this.ring(cx, cy, Math.max(2, Math.round(R * (1 - k))), PALETA.pergamino2, 1, 1);   // cuenta regresiva
+        g.globalAlpha = 1;
+        for (let i = 0; i < 6; i++) { const a = T * 1.8 + i * Math.PI / 3, rn = clareImg(CLARE_RUNA[i % 3], 'runa' + (i % 3)); g.drawImage(rn, Math.round(cx + Math.cos(a) * (R - 4)) - 2, Math.round(cy + Math.sin(a) * (R - 4)) - 2); }
+        if (k > 0.55) { g.globalAlpha = (k - 0.55) * 1.6 * (0.6 + 0.4 * pul); g.fillStyle = PALETA.oro2; g.fillRect(cx - 1, cy - 90, 3, 88); g.fillStyle = PALETA.pergamino2; g.fillRect(cx, cy - 90, 1, 88); g.globalAlpha = 1; }   // el rayo se anuncia desde arriba
         return true;
       }
-      case 'esferaClare': {   // esfera arcana: núcleo que late, anillo dorado y chispas que la siguen
-        const H = HABILIDADES.esferaClare, R = Math.round(H.arrastre * ESC), k = 0.5 + 0.5 * Math.sin(T * 10);
-        g.globalAlpha = 0.55; this.ring(cx, cy - 6, R, PALETA.marea2, 0.5, 1); g.globalAlpha = 0.25; this.ring(cx, cy - 6, Math.round(R * 0.7), PALETA.oro2, 0.4, 1); g.globalAlpha = 1;   // hasta dónde arrastra
+      case 'esferaClare': {   // Seba (r3): orbe 10% más grande — aura violeta, arcos de energía que giran, núcleo que late, chispas y estela
+        const H = HABILIDADES.esferaClare, R = Math.round(H.arrastre * ESC), k = 0.5 + 0.5 * Math.sin(T * 10), E = 1.1, oy = cy - 9;
+        g.globalAlpha = 0.5; this.ring(cx, cy - 6, R, PALETA.marea2, 0.5, 1); g.globalAlpha = 0.22; this.ring(cx, cy - 6, Math.round(R * 0.7), PALETA.oro2, 0.4, 1); g.globalAlpha = 1;   // hasta dónde arrastra
         g.fillStyle = PALETA.pergamino2;
-        for (let i = 0; i < 12; i++) { const a = -T * 3 + i * Math.PI / 6, q = (T * 1.2 + i / 12) % 1, d = R * (1 - q); g.globalAlpha = q; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy - 6 + Math.sin(a) * d * 0.85), 2, 2); }   // lo que arrastra hacia el centro
-        g.globalAlpha = 0.45; this.bolaPixel(cx, cy - 8, 12, PALETA.vacio2); g.globalAlpha = 0.7; this.bolaPixel(cx, cy - 8, 8 + Math.round(k * 2), PALETA.marea2); g.globalAlpha = 1;
-        this.bolaPixel(cx, cy - 8, 4, PALETA.pergamino2);
-        const c = clareCirculo(12, PALETA.oro2);
-        g.save(); g.translate(cx, cy - 8); g.rotate(T * 3); g.drawImage(c, -(c.width >> 1), -(c.height >> 1)); g.restore();
+        for (let i = 0; i < 14; i++) { const a = -T * 3 + i * Math.PI / 7, q = (T * 1.2 + i / 14) % 1, d = R * (1 - q); g.globalAlpha = q; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy - 6 + Math.sin(a) * d * 0.85), 2, 2); }   // lo que arrastra hacia el centro
+        const m = this._esfClare || (this._esfClare = new Map()); let h = m.get(z.id); if (!h) { if (m.size > 20) m.clear(); h = []; m.set(z.id, h); }
+        h.unshift({ x: cx, y: oy }); if (h.length > 10) h.length = 10;
+        for (let j = 2; j < h.length; j += 2) { g.globalAlpha = 0.35 * (1 - j / h.length); this.bolaPixel(Math.round(h[j].x), Math.round(h[j].y), Math.round((9 - j * 0.6) * E), PALETA.vacio2); }   // estela
+        g.globalAlpha = 0.35; this.bolaPixel(cx, oy, Math.round(15 * E), PALETA.vacio1);
+        g.globalAlpha = 0.5; this.bolaPixel(cx, oy, Math.round(12 * E), PALETA.vacio2);
+        g.globalAlpha = 0.75; this.bolaPixel(cx, oy, Math.round((8 + k * 2) * E), PALETA.marea2);
+        g.globalAlpha = 1; this.bolaPixel(cx, oy, Math.round((4 + k) * E), PALETA.pergamino2);
+        for (let j = 0; j < 3; j++) {   // arcos de energía girando a distinta velocidad
+          const r = Math.round((11 + j * 2) * E), v = (j % 2 ? -1 : 1) * (3 + j), col = [PALETA.oro2, PALETA.marea2, PALETA.pergamino2][j];
+          g.fillStyle = col;
+          for (let i = 0; i < 9; i++) { const a = T * v + j * 2 + i * 0.16; g.globalAlpha = 0.9 - i * 0.08; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(oy + Math.sin(a) * r * 0.9), 2, 2); }
+        }
+        g.fillStyle = PALETA.oro2;
+        for (let i = 0; i < 6; i++) { const a = -T * 5 + i * Math.PI / 3, r = (16 + Math.sin(T * 7 + i) * 3) * E; g.globalAlpha = 0.8; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(oy + Math.sin(a) * r * 0.8), 1, 1); }
+        g.globalAlpha = 1;
         return true;
       }
     }
@@ -32854,11 +32903,28 @@ class ClareRender {
         return true;
       }
       case 'esferaClareTira': { g.globalAlpha = 1 - t; this.ring(cx, cy - 6, 4 + Math.round(t * 8), PALETA.marea2, 1, 1); g.globalAlpha = 1; return true; }
-      case 'esferaClareEstalla': {   // estalla en una esfera de energía
-        const R = Math.round((f.r || 100) * ESC);
-        g.globalAlpha = Math.max(0, 0.6 - t * 0.8); this.bolaPixel(cx, cy - 6, Math.round(R * (0.4 + t * 0.6)), PALETA.marea2); g.globalAlpha = Math.max(0, 0.8 - t);
-        this.bolaPixel(cx, cy - 6, Math.round(R * 0.4 * (1 - t)), PALETA.pergamino2);
-        g.globalAlpha = 1 - t; this.ring(cx, cy - 6, Math.round(R * (0.5 + t * 0.6)), PALETA.oro2, 1, 2); this.ring(cx, cy - 6, Math.round(R * (0.3 + t * 0.9)), PALETA.vacio2, 0.6, 1); g.globalAlpha = 1;
+      case 'esferaClareEstalla': {   // Seba (r3): estallido caótico — destello, anillos que tiemblan, rayos de energía en todas direcciones y trozos que salen volando
+        const R = Math.round((f.r || 105) * ESC), oy = cy - 6, paso = Math.floor(t * 20), sem = (f.x * 7 + f.y * 13) | 0;
+        const rnd = (n) => { const v = Math.sin(sem * 12.9898 + n * 78.233 + paso * 37.7) * 43758.5453; return v - Math.floor(v); };
+        if (t < 0.15) { g.globalAlpha = 0.9 - t * 5; this.bolaPixel(cx, oy, Math.round(R * 1.1), PALETA.pergamino2); }   // destello
+        g.globalAlpha = Math.max(0, 0.65 - t * 0.8); this.bolaPixel(cx, oy, Math.round(R * (0.5 + t * 0.55)), PALETA.vacio2);
+        g.globalAlpha = Math.max(0, 0.75 - t); this.bolaPixel(cx, oy, Math.round(R * (0.35 + t * 0.3)), PALETA.marea2);
+        g.globalAlpha = Math.max(0, 0.9 - t * 1.2); this.bolaPixel(cx, oy, Math.round(R * 0.3 * (1 - t)), PALETA.pergamino2);
+        g.globalAlpha = 1 - t;
+        for (let j = 0; j < 3; j++) { const jx = Math.round((rnd(j) - 0.5) * 4), jy = Math.round((rnd(j + 9) - 0.5) * 4); this.ring(cx + jx, oy + jy, Math.round(R * (0.45 + t * (0.6 + j * 0.25))), [PALETA.oro2, PALETA.vacio2, PALETA.marea2][j], j ? 0.6 : 1, j ? 1 : 2); }
+        if (t < 0.65) {   // rayos de energía caóticos
+          for (let i = 0; i < 9; i++) {
+            const a = i * TAU / 9 + rnd(i) * 0.6, L = R * (0.6 + rnd(i + 20) * 0.7) * Math.min(1, t * 4 + 0.3);
+            let x = cx, y = oy; g.globalAlpha = (0.95 - t * 1.4) * (0.6 + 0.4 * rnd(i + 40));
+            for (let s2 = 1; s2 <= 4; s2++) { const d = L * s2 / 4, nx = cx + Math.cos(a) * d + (rnd(i * 4 + s2) - 0.5) * 8, ny = oy + Math.sin(a) * d * 0.85 + (rnd(i * 4 + s2 + 50) - 0.5) * 8; this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), i % 3 ? PALETA.marea2 : PALETA.oro2, 0, 0, 2); this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), PALETA.pergamino2, 0, 0, 1); x = nx; y = ny; }
+          }
+        }
+        for (let i = 0; i < 16; i++) {   // trozos de energía que salen volando
+          const a = i * TAU / 16 + (sem % 7) * 0.3, v = 0.6 + ((i * 37 + sem) % 10) / 12, d = R * t * 1.3 * v;
+          g.globalAlpha = Math.max(0, 1 - t * 1.1); g.fillStyle = i % 3 === 0 ? PALETA.oro2 : i % 3 === 1 ? PALETA.marea2 : PALETA.pergamino2;
+          g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(oy + Math.sin(a) * d * 0.85 + t * t * 10), 2, 2);
+        }
+        g.globalAlpha = 1;
         return true;
       }
     }
@@ -34599,6 +34665,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V19.3', f: '15-12-2026', n: [
+    'Clare: el estallido de la Esfera arcana es 5% más grande.',
+  ] },
   { v: 'V19.2', f: '14-12-2026', n: [
     'Clare: el Rayo arcano hace 95 de daño (antes 80).',
     'Clare: la Esfera arcana hace 60 al arrastrar (antes 50) y 155 al estallar (antes 120).',
