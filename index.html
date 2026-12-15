@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V19.6</title>
+<title>LOLA V19.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -432,7 +432,10 @@ input:focus { border-color: var(--oro0); }
 .heroe .hr { font: 11px var(--f-num); color: var(--carm1); text-transform: uppercase; margin-top: 4px; }
 .heroe .hd { font-size: 13px; color: var(--madera1); line-height: 1.25; }
 .heroe .hst { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-.heroe .hst div { background: var(--perg2); border: 2px solid var(--tinta); text-align: center; padding: 2px 0; }
+.heroe .hst div { background: var(--perg2); border: 2px solid var(--tinta); padding: 2px 4px; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.heroe .hst div.rango { grid-column: span 2; }
+.heroe .hst img { width: auto; height: 14px; image-rendering: pixelated; flex: none; }
+.heroe .hst span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; min-width: 0; }
 .heroe .hst b { display: block; font: 14px var(--f-num); color: var(--tinta); }
 .heroe .hst small { font: 8px var(--f-num); color: var(--madera1); text-transform: uppercase; }
 .heroe .hab { display: flex; gap: 6px; align-items: center; font-size: 13px; line-height: 1.15; }
@@ -985,6 +988,8 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
   .sel-card-cuerpo .hst div { padding: 1px 0; }
   .sel-card-cuerpo .hst b { font-size: 12px; }
   .sel-card-cuerpo .hst small { font-size: 7px; }
+  .sel-card-cuerpo .hst img { width: auto; height: 12px; }
+  .sel-card-cuerpo .hst div { padding: 1px 2px; gap: 3px; }
   .sel-card-cuerpo .fi-sec { font-size: 9px; padding: 1px 5px; }
   .sel-card-cuerpo .fi-at { font-size: 12px; line-height: 1.3; }
   .sel-card-cuerpo .fi-hab { grid-template-columns: 28px 1fr; gap: 6px; padding: 3px 5px; }
@@ -1237,7 +1242,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V19.6</p>
+        <p class="sub version">LOLA V19.7</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -2185,7 +2190,7 @@ const HABILIDADES = {
 
   // ---- Lire
   torreta:    { nombre: 'Torreta', glifo: 'diana', cd: 15, cdFijo: true, cargas: 2, max: 2,   // Seba (29-10): 14 → 15 s   // Seba (31-10): arreglo, un comentario se había comido «cargas» y «máximo»   // Seba (28-10): 2 cargas, recarga 14 s al gastar la segunda, máximo 2 activas
-                desc: (n) => `Montas a tus pies una torreta indestructible que dispara a tu ritmo durante ${n.dur} s: ${fmtN(n.dano)} por flecha. Tienes 2 cargas, que vuelven juntas 15 s después de gastar la segunda. Máximo 2 torretas a la vez.`,
+                desc: (n) => `Montas a tus pies una torreta indestructible que dispara a tu ritmo durante ${n.dur} s: ${fmtN(n.dano)} de daño por flecha. Tienes 2 cargas, que vuelven juntas 15 s después de gastar la segunda. Máximo 2 torretas a la vez.`,
                 n1: { dano: 21, dur: 5 }, n2: { dano: 27, dur: 5 } },   // Seba (05-11): duran 5 s   // Seba (28-10): 75% del daño de Lire (28 → 21), duran 6 s   // Seba (28-10): 4 → 25 → 20 por flecha
   fuga:       { nombre: 'Fuga', glifo: 'bota', cd: 14, cdFijo: true,   // Seba (29-10): 14 s exactos (antes 14,4), 25%
                 desc: (n) => `Durante ${fmtN(n.dur)} s ganas ${Math.round(n.pct * 100)}% de velocidad de movimiento y de ataque (también tus torretas disparan más rápido).`,
@@ -2513,9 +2518,9 @@ Object.assign(HABILIDADES, {
                   desc: (n) => `Durante ${HABILIDADES.botellasTon.canal} s lanzas botellas mientras caminas, en dos tandas, a cada héroe cerca: ${HABILIDADES.botellasTon.dano} de daño y confusión ${HABILIDADES.botellasTon.confunde} s a los enemigos, ${HABILIDADES.botellasTon.cura} de curación a los aliados. Dejan una poza de vino ${fmtN(HABILIDADES.botellasTon.poza)} s que hace la mitad al pisarla.` },
   // ---- Hamsa (Seba 05-12; números (C) salvo los que fijó Seba)
   orbeHamsa:     { nombre: 'Orbe errante', glifo: 'orbeHamsa', cd: 9, cdFijo: true, alcance: 336, vel: 336,   /* Seba (05-12): 5% más lento (408 → 387,6); después: dura 1 s exacto (alcance 336 a 336 por segundo) */ radio: 20, dano: 60,   /* Seba r2: 25% más grande (16 → 20), 15% más lento (480 → 408), 5% más alcance (320 → 336) */   // Seba: orbe que atraviesa (60 a cada enemigo) y desaparece; volver a apretar teletransporta a donde está el orbe (solo mientras vuela); (C) alcance 320, velocidad 480, recarga 9
-                  desc: (n) => `Lanzas un orbe que atraviesa a los enemigos (${HABILIDADES.orbeHamsa.dano} a cada uno). Mientras vuela, vuelve a apretar para aparecer donde está.` },
+                  desc: (n) => `Lanzas un orbe que atraviesa a los enemigos: ${HABILIDADES.orbeHamsa.dano} de daño a cada uno. Mientras vuela, vuelve a apretar para aparecer donde está.` },
   rayoHamsa:     { nombre: 'Rayo del horizonte', glifo: 'rayoHamsa', cd: 11, cdFijo: true, vel: 750, ancho: 30,   /* Seba r2: 25% más lento (1000 → 750) */ dano: 40, extra: 10, prisa: 0.05, prisaDur: 1,   // Seba: proyectil que cruza todo el mapa; 40 y +10 por cada enemigo (héroe o invocación) que ya alcanzó; +5% de velocidad 1 s por enemigo; (C) recarga 11, ancho 30
-                  desc: (n) => `Disparas un rayo que cruza todo el mapa. Hace ${HABILIDADES.rayoHamsa.dano} al primero que alcanza y ${HABILIDADES.rayoHamsa.extra} más a cada siguiente. Por cada enemigo alcanzado ganas ${Math.round(HABILIDADES.rayoHamsa.prisa * 100)}% de velocidad durante ${HABILIDADES.rayoHamsa.prisaDur} s.` },
+                  desc: (n) => `Disparas un rayo que cruza todo el mapa. Hace ${HABILIDADES.rayoHamsa.dano} de daño al primero que alcanza y ${HABILIDADES.rayoHamsa.extra} más a cada siguiente. Por cada enemigo alcanzado ganas ${Math.round(HABILIDADES.rayoHamsa.prisa * 100)}% de velocidad durante ${HABILIDADES.rayoHamsa.prisaDur} s.` },
   impulsoHamsa:  { nombre: 'Viento de aventura', glifo: 'impulsoHamsa', cd: 50, cdFijo: true, ulti: true, dur: 4, cdMax: 0.3, vel: 0.33,   /* Seba (06-12): recargas 0,5 → 0,3 s */   // Seba: 4 s con recargas de 0,5 s en sus habilidades y +33% de velocidad; (C) recarga 50
                   desc: (n) => `Durante ${HABILIDADES.impulsoHamsa.dur} s tus habilidades se recargan en ${fmtN(HABILIDADES.impulsoHamsa.cdMax)} s y vas ${Math.round(HABILIDADES.impulsoHamsa.vel * 100)}% más rápido.` },
   // ---- Reuk (Seba 04-12; números (C) salvo los que fijó Seba)
@@ -2526,7 +2531,7 @@ Object.assign(HABILIDADES, {
   sentenciaReuk: { nombre: 'Sentencia', glifo: 'sentenciaReuk', cd: 12, cdFijo: true, radio: 104.5, expande: 1.5, dur: 3, lento: 0.2, dps: 10, silencio: 1.5,   // Seba (05-12) r2: como la Maldición de Karilthal: se abre en 1,5 s (igual que Karilthal) y silencia solo al terminar de abrirse; radio 110 −5%; 10 de daño por segundo y 20% de lentitud adentro; (C) silencio 1,5 s, recarga 12
                   desc: (n) => `Un círculo te rodea ${HABILIDADES.sentenciaReuk.dur} s y se abre en ${fmtN(HABILIDADES.sentenciaReuk.expande)} s. Adentro: ${HABILIDADES.sentenciaReuk.dps} de daño por segundo y ${Math.round(HABILIDADES.sentenciaReuk.lento * 100)}% de lentitud. Al terminar de abrirse silencia ${fmtN(HABILIDADES.sentenciaReuk.silencio)} s a quien esté dentro.` },
   corteReuk:     { nombre: 'Juicio errante', glifo: 'corteReuk', cd: 55, cdFijo: true, ulti: true, canal: 0.45, largo: 230, ancho: 34, scope: 25, dano: 80, extra: 15, ventana: 1.5, salto: 0.4, cae: 0.15,   /* Seba r5: tras acertar se queda quieto con un cono de 25° para apuntar (como Miller); el 3.º apunta igual, arriba en el aire; (C) 1,5 s por cono, si no aprieta sale solo */ ondaLargo: 320,   /* Seba r2: en el 3.º está muy alto (nada lo alcanza) y cae 0,15 s después de soltar la onda */ ondaAncho: 84, ondaVel: 576,   /* Seba r4: onda 50% más grande (56 → 84) y 10% más lenta (640 → 576) */   // Seba: 3 cortes que cruzan (como Azka) con animación pesada (media vuelta); el 2.º solo si el 1.º acierta (cámara lenta, hacia donde vino), el 3.º solo si el 2.º acierta (en el aire suelta una onda hacia donde vino); scope 25°; 80 / 95 / 110; (C) cargas 0,45 y 0,7 s, largo 230, 1,5 s para volver a apretar, onda de 320
-                  desc: (n) => `Te das media vuelta y cruzas de un corte (${HABILIDADES.corteReuk.dano}). Si alcanzas a alguien, te quedas quieto apuntando en un cono hacia donde viniste; vuelve a apretar y cruzas de vuelta (${HABILIDADES.corteReuk.dano + HABILIDADES.corteReuk.extra}). Si vuelves a alcanzar, saltas y desde el aire apuntas en el mismo tipo de cono la onda de energía (${HABILIDADES.corteReuk.dano + 2 * HABILIDADES.corteReuk.extra}). Los cortes de vuelta solo pueden desviarse ${HABILIDADES.corteReuk.scope}°.` },
+                  desc: (n) => `Te das media vuelta y cruzas de un corte: ${HABILIDADES.corteReuk.dano} de daño. Si alcanzas a alguien, te quedas quieto apuntando en un cono hacia donde viniste; vuelve a apretar y cruzas de vuelta: ${HABILIDADES.corteReuk.dano + HABILIDADES.corteReuk.extra} de daño. Si vuelves a alcanzar, saltas y desde el aire lanzas en el mismo tipo de cono una onda de energía: ${HABILIDADES.corteReuk.dano + 2 * HABILIDADES.corteReuk.extra} de daño. Los cortes de vuelta solo pueden desviarse ${HABILIDADES.corteReuk.scope}°.` },
   // ---- Ikik (Seba 03-12; números (C) salvo los que fijó Seba)
   martilloIkik:  { nombre: 'Martillazo real', glifo: 'martilloIkik', cd: 8, cdFijo: true, canal: 0.19, cae: 0.23, largo: 230,   /* Seba (03-12): 15% más rápido (alza 0,22 → 0,19; el bastón baja 0,23 s y el daño cae al tocar el piso) y 15% más largo (200 → 230) */   /* Seba r4: 10% más rápida (alza 0,24 → 0,22) */   /* Seba r2: largo +33% (150 → 200) y el golpe 20% más lento (alza 0,2 → 0,24); lo frena y lo gira */ ancho: 34, dano: 50, extra: 25, aturde: 1,   // Seba: bastonazo de arriba abajo que estira su rango, 50; con 3 marcas +25 y aturde 1 s (y las marcas se gastan); (C) alza 0,2 s, largo 150, ancho 34, recarga 8
                   desc: (n) => `Alzas el bastón y lo dejas caer en línea: ${HABILIDADES.martilloIkik.dano} de daño. A quien tenga 3 marcas le haces ${HABILIDADES.martilloIkik.extra} más, lo aturdes ${HABILIDADES.martilloIkik.aturde} s y gastas sus marcas.` },
@@ -2585,7 +2590,7 @@ Object.assign(HABILIDADES, {
                    n1: {}, n2: {} },
   // ---- Argus (Seba 25-11; números (C) salvo los que fijó Seba)
   saltoArgus:    { nombre: 'Salto rúnico', glifo: 'saltoArgus', cd: 9, cdFijo: true, cargas: 2, max: 2, dist: 150, runas: 6, dano: 30, vel: 420, alcance: 160,   // Seba: blink corto-medio hacia donde se mueve (joystick de movimiento), 2 cargas; (26-11) menos runas y 30 c/u → 6 runas (C); (C) distancia 150, recarga 9 s al gastar la 2.ª, alcance de las runas 160
-                   desc: (n) => `Desapareces y apareces ${HABILIDADES.saltoArgus.dist} más adelante, hacia donde te mueves (atraviesa muros). Al aparecer sueltas ${HABILIDADES.saltoArgus.runas} runas en todas las direcciones: ${HABILIDADES.saltoArgus.dano} de daño cada una. ${HABILIDADES.saltoArgus.cargas} cargas; la recarga empieza al gastar la segunda.`,
+                   desc: (n) => `Desapareces y apareces a distancia ${DIST(HABILIDADES.saltoArgus.dist)} más adelante, hacia donde te mueves (atraviesa muros). Al aparecer sueltas ${HABILIDADES.saltoArgus.runas} runas en todas las direcciones: ${HABILIDADES.saltoArgus.dano} de daño cada una. ${HABILIDADES.saltoArgus.cargas} cargas; la recarga empieza al gastar la segunda.`,
                    n1: {}, n2: {} },
   rayoArgus:     { nombre: 'Rayo rúnico', glifo: 'rayoArgus', cd: 6, cdFijo: true, dur: 60, cada: 0.1, dano: 2, alcance: 400, giro: 2.025, manaSeg: 15 * 0.95, minimo: 10,   // Seba (26-11): gasta 5% menos (14,25 por s)
                      // Seba (26-11): alcance +33% (300 → 400) y se gira con el joystick de movimiento; giro 6 → 4 → 2,7 → 2,025 rad/s (Seba: más pesado; 26-11 tarde: −33% y luego −25%); al lanzarlo apunta al héroe enemigo más cercano
@@ -3101,7 +3106,7 @@ HABILIDADES.tejer.cargasTela = 2; HABILIDADES.tejer.sepTela = 1.5;      // Arác
 {
   const D = HABILIDADES.discoGaia;
   D.desc = (n) => `Lanzas un disco que rebota al azar entre enemigos cercanos: ${n.danos[0]} de daño y ${fmtN(n.aturde[0])} s de aturdimiento al primero, ${n.danos[1]} y ${fmtN(n.aturde[1])} s al segundo, ${n.danos[2]} y ${fmtN(n.aturde[2])} s al último. No repite al mismo seguido; rebota también en invocaciones e ignora las torretas.`;
-  HABILIDADES.saltoArgus.desc = () => `Desapareces y apareces ${HABILIDADES.saltoArgus.dist} más adelante, hacia donde te mueves (atraviesa muros). Al aparecer sueltas ${HABILIDADES.saltoArgus.runas} runas en todas las direcciones: ${HABILIDADES.saltoArgus.dano} de daño cada una.`;
+  HABILIDADES.saltoArgus.desc = () => `Desapareces y apareces a distancia ${DIST(HABILIDADES.saltoArgus.dist)} más adelante, hacia donde te mueves (atraviesa muros). Al aparecer sueltas ${HABILIDADES.saltoArgus.runas} runas en todas las direcciones: ${HABILIDADES.saltoArgus.dano} de daño cada una.`;
   HABILIDADES.misilesBipper.desc = () => { const H = HABILIDADES.misilesBipper; return `Lanzas ${H.misiles} misiles que persiguen a enemigos distintos sin límite de alcance: ${H.dano} de daño cada uno. Si los dos aciertan, la recarga baja a ${fmtN(H.recargaAcierto)} s. Solo con el robot.`; };
   const sedOld = HABILIDADES.sedSangre;
   sedOld.desc = (n) => `Tus próximos ${sedOld.golpes} ataques básicos (en ${sedOld.dur} s) hacen +${Math.round(n.pct * 100)}% de la vida máxima del enemigo como daño extra. El tercero te cura lo mismo que el daño que hace.`;
@@ -19438,7 +19443,7 @@ Object.assign(HABILIDADES, {
   // Seba: aparece una copia fantasmal de Maya que sigue a un aliado (prioriza a otro que no sea Maya) y lo cura 25 por segundo
   // durante 4 s con un ataque como el básico. No recibe daño ni proyectiles; la frenan ni muros ni héroes; se mueve a la velocidad de Maya.
   copiaMaya: { nombre: 'Copia fantasmal', glifo: 'copiaMaya', cd: 14, cdFijo: true, dur: 5,   /* Seba r2: +1,5 s (4 → 5,5); V17.9: 5 */ cura: 25,   /* Seba r3: 25 → 30 por segundo; V17.9: 25 */ cada: 1, busca: 400, rangoCura: 200, cerca: 70,   // (C) cd, busca, rangoCura
-    desc: (n) => `Aparece tu copia fantasmal y sigue a un aliado, otro que no seas tú si hay alguno ${DIST(HABILIDADES.copiaMaya.busca)}. Durante ${HABILIDADES.copiaMaya.dur} s le lanza vapor que lo cura ${HABILIDADES.copiaMaya.cura} por segundo. Nada la daña ni la frena.` },
+    desc: (n) => `Aparece tu copia fantasmal y sigue a un aliado a distancia ${DIST(HABILIDADES.copiaMaya.busca)} o menos (a ti, si no hay otro). Durante ${HABILIDADES.copiaMaya.dur} s le lanza vapor que lo cura ${HABILIDADES.copiaMaya.cura} por segundo. Nada la daña ni la frena.` },
   // Seba: tetera en parábola; al caer hace 50 y se rompe en 3 pedazos hacia el frente que aturden 0,75 s (desaparecen al alcanzar a un enemigo)
   teteraMaya: { nombre: 'Tetera rota', glifo: 'teteraMaya', cd: 10, cdFijo: true, alcance: 300, vuelo: 0.825,   /* Seba r2: 10% más lenta (0,6 → 0,66 s); r3: otro 20% más lenta (0,66 → 0,825 s) */ radio: 55, dano: 50,   // (C) cd, alcance, vuelo, radio
     pedazos: 3, abanico: 40, velPedazo: 323,   /* Seba r2: 15% más lentos (380 → 323) */ alcancePedazo: 200, radioPedazo: 12, durPedazo: 1,   /* Seba r3: pedazos 20% más grandes (10 → 12) y duran 1 s */ aturde: 0.75,   // (C) abanico (grados entre los extremos), velocidad y alcance
@@ -19827,21 +19832,21 @@ Object.assign(HABILIDADES, {
   // Seba: Butler — 150 de vida, básico de 16 a rango corto, dura 6,5 s o hasta ser destruido. Cada 1 s un rayo a un enemigo cercano: 10 y −20% de velocidad por 2 s.
   // Seba: se mueve solo y rastrea enemigos visibles en su radio (si por algo ve a un invisible, también lo ataca).
   butlerHenrik: { nombre: 'Butler', glifo: 'butlerHenrik', cd: 12, cdFijo: true, vida: 150, dano: 16, cada: 1, alcance: 150, dur: 6.5, rayo: 10, rayoCada: 1, rayoRadio: 160, lento: 0.2, lentoDur: 2, rastreo: 320, vel: 120,   // (C) cd, cadencia, alcances, rastreo y velocidad
-    desc: () => { const h = HABILIDADES.butlerHenrik; return `Invocas a Butler, tu robot ayudante (${h.vida} de vida, ${fmtN(h.dur)} s). Persigue enemigos cercanos, les dispara (${h.dano}) y cada ${h.rayoCada} s le tira un rayo a uno: ${h.rayo} de daño y ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
+    desc: () => { const h = HABILIDADES.butlerHenrik; return `Invocas a Butler, tu robot ayudante (${h.vida} de vida, ${fmtN(h.dur)} s). Persigue a los enemigos cercanos y les dispara (${h.dano} de daño); cada ${h.rayoCada} s le tira un rayo a uno: ${h.rayo} de daño y ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
   // Seba: planta un dron que se arma en 0,75 s. Los enemigos en su radio al armarse quedan conectados por un cable: reciben 10% más de daño de todo.
   // Si salen del radio: 40 de daño y aturdidos 1,25 s.
   dronHenrik: { nombre: 'Dron de anclaje', glifo: 'dronHenrik', cd: 10, cdFijo: true, alcance: 240, arma: 0.75, radio: 140, dur: 5, amp: 0.10, dano: 40, aturde: 1.25,   // (C) cd, alcance, radio y duración
-    desc: () => { const h = HABILIDADES.dronHenrik; return `Plantas un dron que se arma en ${fmtN(h.arma)} s. Los enemigos dentro quedan conectados con un cable (${h.dur} s): reciben ${Math.round(h.amp * 100)}% más de daño. Si salen del radio, reciben ${h.dano} y quedan aturdidos ${fmtN(h.aturde)} s.`; } },
+    desc: () => { const h = HABILIDADES.dronHenrik; return `Plantas un dron a distancia ${DIST(h.alcance)} que se arma en ${fmtN(h.arma)} s. Los enemigos en su radio ${RADIO(h.radio)} quedan conectados con un cable por ${h.dur} s y reciben ${Math.round(h.amp * 100)}% más de daño. Si salen del radio: ${h.dano} de daño y aturdidos ${fmtN(h.aturde)} s.`; } },
   // Seba: tormenta de rayos alrededor de Henrik (5,5 s desde la r3). Crece cada segundo (radio 60 → 165). Daño cada 0,1 s: 2,5 y +1,5 por segundo.
   // Velocidad: +5% y +5% más por cada segundo.
   tormentaHenrik: { nombre: 'Tormenta', glifo: 'tormentaHenrik', cd: 60, cdFijo: true, ulti: true, dur: 5.5,   /* Seba (13-12, r3): 4,5 → 5,5 s */ r0: 60, r1: 165, dano0: 2.5, danoMas: 1.5, cada: 0.1, vel0: 0.05, velMas: 0.05,
-    desc: () => { const h = HABILIDADES.tormentaHenrik; return `Te rodeas de una tormenta eléctrica por ${fmtN(h.dur)} s que crece cada segundo. Daña cada ${fmtN(h.cada)} s a los enemigos dentro (${fmtN(h.dano0)}, +${fmtN(h.danoMas)} por segundo) y te da ${Math.round(h.vel0 * 100)}% de velocidad (+${Math.round(h.velMas * 100)}% por segundo).`; } },
+    desc: () => { const h = HABILIDADES.tormentaHenrik; return `Te rodeas de una tormenta eléctrica por ${fmtN(h.dur)} s que crece cada segundo hasta un radio ${RADIO(h.r1)}. Cada ${fmtN(h.cada)} s hace ${fmtN(h.dano0)} de daño a los enemigos dentro (+${fmtN(h.danoMas)} por segundo) y te da ${Math.round(h.vel0 * 100)}% de velocidad (+${Math.round(h.velMas * 100)}% por segundo).`; } },
 });
 
 Object.assign(PASIVAS, {
   // Seba: una vez por partida, 2 portales donde quieras (a 490 como máximo entre ellos). Solo sus aliados los usan. Igual que los del Santuario.
   portalesHenrik: { nombre: 'Portales', glifo: 'portalHenrik', alcance: 300, max: 490, r: 40, espera: 1.25, cd: 8,   /* Seba (r6): espera después de cada viaje; (r7) 2 → 4 s; (r8) 4 → 8 s */   // (C) alcance desde Henrik al ponerlos
-    desc: `Botón 4 (una vez por partida): pones 2 portales, a ${490} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 8 s sin funcionar.` },
+    desc: `Botón 4 (una vez por partida): pones 2 portales, a distancia ${DIST(490)} como máximo entre sí. Tus aliados se quedan ${fmtN(1.25)} s en uno y aparecen todos juntos en el otro. Después de cada viaje, 8 s sin funcionar.` },
 });
 
 CATEGORIAS.henrik = 'zona';   // Seba: Control de zonas
@@ -20062,7 +20067,7 @@ Object.assign(HEROES, {
   buki: {
     casa: 'errantes',   // (C)
     nombre: 'Buki', rol: 'Soporte · tanuki', fondo: 'buki', arma: 'ninguna',
-    desc: 'Tanuki viajero con sombrero de arroz. Levanta remolinos con su hoja, planta árboles que esconden a sus aliados y sueltan manzanas, y duerme a sus rivales con dardos venenosos.',
+    desc: 'Tanuki viajero con sombrero de arroz. Hace girar hojas a su alrededor, planta árboles que esconden a sus aliados y sueltan manzanas, y duerme a sus rivales con dardos venenosos.',
     vida: 360, dano: 24, recarga: 1.2, ultiCarga: 300, velocidad: 150,   // (C) base; abajo pasan por el RITMO
     ataque: { tipo: 'proyectil', proj: 'dardoBuki', vel: 540, alcance: 300, radio: 5 },   // (C) cerbatana: dardo a media distancia
     habs: ['vientoBuki', 'arbolBuki', 'suenoBuki'],
@@ -20075,14 +20080,14 @@ Object.assign(HABILIDADES, {
   // ralentiza 25% por 2 s (no se acumula con otras hojas); a un aliado le cura 20 y le da +10% de velocidad (no se acumula). La hoja se gasta.
   vientoBuki: { nombre: 'Ronda de hojas', glifo: 'vientoBuki', cd: 9, cdFijo: true, hojas: 10, radio: 70, giro: 4, dur: 5,   // (C) cd, radio del círculo, giro (rad/s) y duración
     dano: 10, lento: 0.25, lentoDur: 2, cura: 20, vel: 0.10, velDur: 2,   // (C) la velocidad dura 2 s
-    desc: () => { const h = HABILIDADES.vientoBuki; return `Giran ${h.hojas} hojas a tu alrededor (${h.dur} s). Cada hoja que toca a un enemigo le hace ${h.dano} y lo ralentiza ${Math.round(h.lento * 100)}% por ${h.lentoDur} s; a un aliado le cura ${h.cura} y le da +${Math.round(h.vel * 100)}% de velocidad. La hoja se gasta al tocar.`; } },
+    desc: () => { const h = HABILIDADES.vientoBuki; return `Giran ${h.hojas} hojas a tu alrededor por ${h.dur} s. Cada hoja que toca a un enemigo le hace ${h.dano} de daño y lo deja ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s; a un aliado le cura ${h.cura} y le da +${Math.round(h.vel * 100)}% de velocidad. La hoja se gasta al tocar.`; } },
   // Seba (r5): los árboles duran toda la partida y botan manzanas sus primeros 10 s. Dos árboles seguidos; al usar el segundo, 30 s de recarga.
   arbolBuki: { nombre: 'Árbol frutal', glifo: 'arbolBuki', cd: 30, cdFijo: true, cargas: 2, alcance: 200, dur: 99999, maxArboles: 2, frutos: 10, cada: 1.2, cura: 30, extra: 5, manzanaDur: 4.5, pisar: 0.5, radioCopa: 60,   // (C) alcance, copa y tope de 2 árboles (Seba r6: el tercero saca al primero)
-    desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas un árbol que dura toda la partida (2 seguidos, luego ${h.cd} s de recarga): bajo su copa tus aliados son invisibles. Sus primeros ${h.frutos} s bota una manzana cada ${fmtN(h.cada)} s (${fmtN(h.manzanaDur)} s en el piso): cura ${h.cura} y tu siguiente básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
+    desc: () => { const h = HABILIDADES.arbolBuki; return `Plantas a distancia ${DIST(h.alcance)} un árbol que dura toda la partida (2 seguidos, luego ${h.cd} s de recarga): bajo su copa tus aliados son invisibles. Sus primeros ${h.frutos} s bota una manzana cada ${fmtN(h.cada)} s (${fmtN(h.manzanaDur)} s en el piso): cura ${h.cura} y tu siguiente ataque básico hace +${h.extra} (se acumulan). Un enemigo que la pisa ${fmtN(h.pisar)} s la rompe.`; } },
   // Seba: carga 3 dardos venenosos. El héroe enemigo alcanzado se duerme 2,5 s y recibe 20 por segundo por 2,5 s, más el daño del básico.
   // Se despierta si lo daña otro aliado (no Buki) y recibe otro golpe de 40.
   suenoBuki: { nombre: 'Dardos de sueño', glifo: 'suenoBuki', cd: 60, cdFijo: true, ulti: true, dardos: 3, dura: 10, sueno: 2.5, dps: 20, venenoDur: 2.5, despierta: 40,   // (C) 10 s para usar los 3 dardos
-    desc: () => { const h = HABILIDADES.suenoBuki; return `Cargas ${h.dardos} dardos venenosos en tus próximos básicos (${h.dura} s). El héroe enemigo alcanzado se duerme ${fmtN(h.sueno)} s y recibe ${h.dps} por segundo por ${fmtN(h.venenoDur)} s. Si otro aliado lo daña, despierta y recibe ${h.despierta} más.`; } },
+    desc: () => { const h = HABILIDADES.suenoBuki; return `Cargas ${h.dardos} dardos venenosos en tus próximos ataques básicos (${h.dura} s para usarlos). El héroe enemigo alcanzado se duerme ${fmtN(h.sueno)} s y recibe ${h.dps} de daño por segundo durante ${fmtN(h.venenoDur)} s. Si otro aliado lo daña, despierta y recibe ${h.despierta} de daño más.`; } },
 });
 
 Object.assign(PASIVAS, {
@@ -20290,22 +20295,23 @@ Object.assign(HABILIDADES, {
   // Seba: 3 esquirlas de hielo filoso (en abanico), 60 cada una. Marcan 3 s: si Anya le pega un básico al marcado, queda 20% más lento por 2 s y saltan 4 fragmentos de 25.
   esquirlasAnya: { nombre: 'Esquirlas de hielo', glifo: 'esquirlasAnya', cd: 8, cdFijo: true, n: 3, abre: 0.26, dano: 60, alcance: 380, vel: 560, marca: 3,   // (C) cd, apertura del abanico (±15°), alcance
     lento: 0.2, lentoDur: 2, fragmentos: 4, fragDano: 25, fragAlcance: 120,   // (C) los fragmentos salen del marcado hacia afuera y le pegan a los enemigos de al lado
-    desc: () => { const h = HABILIDADES.esquirlasAnya; return `Disparas ${h.n} esquirlas de hielo en abanico (${h.dano} cada una). Marcan al enemigo ${h.marca} s: si le pegas un básico, queda ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s y saltan ${h.fragmentos} fragmentos de hielo (${h.fragDano}).`; } },
+    desc: () => { const h = HABILIDADES.esquirlasAnya; return `Disparas ${h.n} esquirlas de hielo en abanico a distancia ${DIST(h.alcance)}: ${h.dano} de daño cada una. Marcan al enemigo ${h.marca} s: si le pegas un ataque básico, queda ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s y saltan ${h.fragmentos} fragmentos de hielo que hacen ${h.fragDano} de daño a los enemigos de al lado.`; } },
   // Seba: se apunta y se lanza (no se canaliza). Al segundo se levantan fragmentos de hielo: 50; crecen: 50; una tercera vez: 50 y aturde 1 s.
   hieloAnya: { nombre: 'Picos de hielo', glifo: 'hieloAnya', cd: 11, cdFijo: true, alcance: 300, radio: 80, espera: 0.625, entre: 0.78, queda: 0.8,   /* Seba (r3): el primer hielo sale 50% antes (1,25 → 0,625 s); las crecidas 25% más lentas (0,625 → 0,78 s) */   /* Seba (r2): crece 25% más lento (1 → 1,25 s; 0,5 → 0,625 s) y el hielo queda un momento en la zona */ dano: 50, aturde: 1,   // (C) cd, alcance, radio y 0,5 s entre crecidas
-    desc: () => { const h = HABILIDADES.hieloAnya; return `Marcas una zona. Al segundo se levanta hielo (${h.dano}), crece (${h.dano}) y crece otra vez (${h.dano} y aturde ${h.aturde} s).`; } },
+    desc: () => { const h = HABILIDADES.hieloAnya; return `Marcas una zona de radio ${RADIO(h.radio)} a distancia ${DIST(h.alcance)}. A los ${fmtN(h.espera)} s se levanta hielo y crece dos veces, una cada ${fmtN(h.entre)} s: ${h.dano} de daño cada vez, y la última aturde ${h.aturde} s.`; } },
   // Seba: zona apuntada, 6 s como máximo. Dentro: 2 cada 0,1 s y 40% más lento. Tras 1,5 s dentro: congelado (aturdido 1,5 s) y 4 cada 0,1 s. Se corta si aturden o silencian a Anya.
   ventiscaAnya: { nombre: 'Ventisca', glifo: 'ventiscaAnya', cd: 50, cdFijo: true, ulti: true, alcance: 320, radio: 120, dur: 6, cada: 0.1, dano: 2, danoCongelado: 4, lento: 0.4, congela: 1.5, aturde: 1.5,   // (C) cd, alcance y radio
-    desc: () => { const h = HABILIDADES.ventiscaAnya; return `Desatas una ventisca (${h.dur} s como máximo). Los enemigos dentro reciben ${h.dano} cada ${fmtN(h.cada)} s y van ${Math.round(h.lento * 100)}% más lento. Si pasan ${fmtN(h.congela)} s dentro, se congelan ${fmtN(h.aturde)} s y reciben ${h.danoCongelado} cada ${fmtN(h.cada)} s. Canalizas quieta; los congelados quedan así hasta que termine. Se corta si te aturden o silencian.`; } },
+    desc: () => { const h = HABILIDADES.ventiscaAnya; return `Canalizas quieta hasta ${h.dur} s una ventisca de radio ${RADIO(h.radio)} a distancia ${DIST(h.alcance)} (se corta si te aturden o silencian). Los enemigos dentro reciben ${h.dano * 10} de daño por segundo y van ${Math.round(h.lento * 100)}% más lentos. Quien pasa ${fmtN(h.congela)} s dentro queda congelado hasta que termine y recibe ${h.danoCongelado * 10} de daño por segundo.`; } },
 });
 
 Object.assign(PASIVAS, {
   // Seba: tras alcanzar 10 veces a enemigos con habilidades aparece un Mini Yeti (220 de vida, cuerpo a cuerpo). A su alrededor los enemigos van 25% más lento. Recibe 10% menos de daño de habilidades. Recarga 35 s.
   // Seba: dura hasta que lo maten; la cuenta y los 35 s empiezan cuando muere.
   yetiAnya: { nombre: 'Mini Yeti', glifo: 'yetiAnya', golpes: 10, vida: 200,   /* Seba (r2): 220 → 200 */ dano: 18, cada: 1, rango: 30, vel: 130, radio: 77, /* Seba (r3): −15% (90 → 77) */ lento: 0.25, reduce: 0.10, cd: 35, rastreo: 300,   // (C) daño, ritmo, rango, velocidad, radio del lento y rastreo
-    desc: `Al alcanzar 10 veces a enemigos con tus habilidades aparece un Mini Yeti (200 de vida) que pelea cuerpo a cuerpo. Los enemigos cerca de él van 25% más lento. Recibe 10% menos de daño de habilidades. Cuando muere, 35 s de espera.` },
+    desc: '' },
 });
 
+{ const P = PASIVAS.yetiAnya; P.desc = `Al alcanzar ${P.golpes} veces a enemigos con tus habilidades aparece un Mini Yeti (${P.vida} de vida) que pega cuerpo a cuerpo: ${P.dano} de daño. Los enemigos en su radio ${RADIO(P.radio)} van ${Math.round(P.lento * 100)}% más lentos. Recibe ${Math.round(P.reduce * 100)}% menos de daño de habilidades. Queda hasta que lo maten; después, ${P.cd} s de espera.`; }   // el texto se arma con los números (la ficha lo usa como texto)
 CATEGORIAS.anya = 'zona';   // (C) Control de zonas
 
 Object.assign(GUIAS, {
@@ -20524,20 +20530,20 @@ Object.assign(HABILIDADES, {
   // Seba: canaliza 1 s; del grimorio salen 6 espíritus que la acompañan. Si un enemigo (héroe o invocación) entra al radio, sale 1 espíritu
   // (con un poco de espera entre uno y otro) hacia él: 20 de daño. Si un espíritu mata, vuelve 1 a acompañarla. Quedan hasta usarse, tope 6.
   espiritusClare: { nombre: 'Espíritus del grimorio', glifo: 'espiritusClare', cd: 12, cdFijo: true, canal: 1, n: 6, radio: 180, /* Seba (r5): −10% (200 → 180) */ cada: 0.385, /* Seba (r4): salen 10% más lento (0,35 → 0,385 s) */ dano: 20, vel: 380,   // (C) cd, espera entre espíritus y velocidad
-    desc: () => { const h = HABILIDADES.espiritusClare; return `Canalizas ${h.canal} s y salen ${h.n} espíritus que te acompañan. Cuando un enemigo se acerca, sale uno por vez hacia él (${h.dano} de daño). Si un espíritu mata, vuelve uno. Quedan hasta usarse (máximo ${h.n}).`; } },
+    desc: () => { const h = HABILIDADES.espiritusClare; return `Canalizas ${h.canal} s quieta (se corta si te aturden o silencian) y salen ${h.n} espíritus que te acompañan hasta usarse. Cuando un enemigo entra a distancia ${DIST(h.radio)}, sale uno por vez hacia él: ${h.dano} de daño. Si un espíritu mata, vuelve uno.`; } },
   // Seba: en un radio medio apunta una zona chica. Al segundo cae un rayo mágico: 80 y 20% más lento por 2 s.
   rayoClare: { nombre: 'Rayo arcano', glifo: 'rayoClare', cd: 9, cdFijo: true, alcance: 260, radio: 50, espera: 1, dano: 95, /* Seba (r2): 80 → 95 */ lento: 0.2, lentoDur: 2,   // (C) cd, alcance y radio
-    desc: () => { const h = HABILIDADES.rayoClare; return `Marcas una zona. Al segundo cae un rayo mágico: ${h.dano} y ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
+    desc: () => { const h = HABILIDADES.rayoClare; return `Marcas una zona de radio ${RADIO(h.radio)} a distancia ${DIST(h.alcance)}. ${h.espera === 1 ? 'Al segundo' : `A los ${fmtN(h.espera)} s`} cae un rayo mágico: ${h.dano} de daño y ${Math.round(h.lento * 100)}% más lentos por ${h.lentoDur} s.`; } },
   // Seba: canaliza 2 s y dispara un proyectil que arrastra a los enemigos hacia su centro (50 una vez al ser arrastrado). Al final de su rango
   // estalla en una esfera: 120 y aturde 1 s.
   esferaClare: { nombre: 'Esfera arcana', glifo: 'esferaClare', cd: 50, cdFijo: true, ulti: true, canal: 2, alcance: 420, vel: 150, arrastre: 90, tiraFuera: 80, tiraDentro: 230, radioDentro: 45, queda: 1.5, /* Seba (r4): succiona menos afuera y más fuerte adentro; el estallido queda 1,5 s */ danoArrastre: 60, radio: 105, /* Seba (r3): estallido 5% más grande */ dano: 155,   /* Seba (r2): arrastre 50 → 60, estallido 120 → 155 */ aturde: 1,   // (C) cd, velocidad y fuerza del arrastre · Seba: alcance 420, arrastra a 90, estalla en 100
-    desc: () => { const h = HABILIDADES.esferaClare; return `Canalizas ${h.canal} s y lanzas una esfera lenta que arrastra hacia su centro a los enemigos cercanos (${h.danoArrastre} una vez). Al final de su recorrido estalla: ${h.dano} y aturde ${h.aturde} s.`; } },
+    desc: () => { const h = HABILIDADES.esferaClare; return `Canalizas ${h.canal} s quieta (se corta si te aturden o silencian) y lanzas una esfera lenta que recorre distancia ${DIST(h.alcance)}. Arrastra hacia su centro a los enemigos cercanos, más fuerte cuanto más cerca están: ${h.danoArrastre} de daño la primera vez. Al final estalla en un radio ${RADIO(h.radio)}: ${h.dano} de daño y aturde ${h.aturde} s. El estallido queda ${fmtN(h.queda)} s y daña igual a quien lo toque.`; } },
 });
 
 Object.assign(PASIVAS, {
   // Seba: recibir daño de habilidades le da 1 espíritu de su primera habilidad. Cada 15 s.
   grimorioClare: { nombre: 'Grimorio vivo', glifo: 'grimorioClare', cd: 15,
-    desc: `Cuando una habilidad enemiga te daña, ganas 1 espíritu (máximo 6). Cada 15 s.` },
+    desc: `Cuando una habilidad enemiga te daña, ganas 1 espíritu (máximo 6). Una vez cada 15 s.` },
 });
 
 CATEGORIAS.clare = 'dano';   // Seba: Daño
@@ -33965,10 +33971,22 @@ function renderParade() {
 }
 
 // ------------------------------------------------------------ fichas de héroe (draft y mejoras)
+// Seba (10-12, desde lola_123): íconos en la ficha para que se entienda cada número (se dibujan una vez y quedan como imagen)
+const ICONOS_STAT = {
+  vida:      ['.RR.RR.', 'ReRRRRR', 'RRRRRRR', 'RRRRRRr', '.RRRRr.', '..RRr..', '...r...'],
+  dano:      ['......4', '.....43', '....43.', '.O.43..', '..O3...', '.wO.O..', 'w......'],
+  recarga:   ['wwwwwww', '.qyyyq.', '..qyq..', '...y...', '..qyq..', '.qyyyq.', 'wwwwwww'],
+  velocidad: ['...WW..', '...WW..', '...WW..', 'F..WWW.', '.F.WWWW', 'F..mmmm', '.......'],
+  melee:     ['3.....3', '.3...3.', '..3.3..', '...3...', '..O.O..', '.w...w.', 'w.....w'],
+  distancia: ['....ww...', '...4..w..', '...4...w.', 'OOOOOOOOy', '...4...w.', '...4..w..', '....ww...'],   // arco con flecha
+};
+const _iconoStat = {};
+function iconoStat(k) { return _iconoStat[k] || (_iconoStat[k] = aURL(spriteSimple(ICONOS_STAT[k]), 2)); }
 function statsHtml(h) {
-  const c = (v, n) => `<div><b>${v}</b><small>${n}</small></div>`;
-  return `<div class="hst">${c(h.vida, 'Vida')}${c(h.dano, 'Daño/disp.')}${c(fmt(h.recarga) + ' s', 'Recarga')}${c(h.ultiCarga, 'Daño ulti')}
-    ${c(h.velocidad, 'Veloc.')}${c(h.ataque.tipo === 'melee' ? 'Cerca' : h.ataque.alcance, 'Alcance')}</div>`;
+  const c = (ic, v, n, cls = '') => `<div class="${cls}"><img alt="" src="${iconoStat(ic)}"><span><b>${v}</b><small>${n}</small></span></div>`;
+  const melee = h.ataque.tipo === 'melee';
+  return `<div class="hst">${c('vida', h.vida, 'Vida')}${c('dano', h.dano, 'Daño')}${c('recarga', fmt(h.recarga) + ' s', 'Recarga')}
+    ${c('velocidad', h.velocidad, 'Velocidad')}${c(melee ? 'melee' : 'distancia', melee ? 'Melee' : 'Distancia', 'Rango', 'rango')}</div>`;
 }
 
 // Seba (29-10): draft con baneos — turno actual, cuál es mi equipo y qué puedo hacer
@@ -34128,11 +34146,11 @@ function resumenMatchups(k) {
 
 function textoAtaque(h) {
   const a = h.ataque, carga = `${h.cargas || CONFIG.CARGAS} cargas; cada una se recupera en ${fmt(h.recarga)} s.`;
-  if (a.tipo === 'rafaga') return `Ráfaga de ${a.tiros} proyectiles seguidos: ${h.dano} de daño cada uno. Si mueves el apuntado durante la ráfaga, se abren en abanico. Alcance ${a.alcance}. ${carga}`;
-  if (a.tipo === 'escopeta') return `Escopetazo a corta distancia: ${a.perdigones} perdigones en abanico, ${fmt(h.dano / a.perdigones)} de daño cada uno (${h.dano} si dan todos). Alcance ${a.alcance}. ${carga}`;
+  if (a.tipo === 'rafaga') return `Ráfaga de ${a.tiros} proyectiles seguidos a distancia ${DIST(a.alcance)}: ${h.dano} de daño cada uno. Si mueves el apuntado durante la ráfaga, se abren en abanico. ${carga}`;
+  if (a.tipo === 'escopeta') return `Escopetazo a distancia ${DIST(a.alcance)}: ${a.perdigones} perdigones en abanico, ${fmt(h.dano / a.perdigones)} de daño cada uno (${h.dano} si dan todos). ${carga}`;
   if (a.tipo === 'melee') return `Golpe cuerpo a cuerpo en abanico frente a ti: ${h.dano} de daño. ${carga}`;
-  if (a.tipo === 'parabola') return `Bomba que cae donde apuntas (pasa por encima de todo) y explota en un área chica: ${h.dano} de daño. Alcance ${a.alcance}. ${carga}`;
-  return `Disparo a distancia: ${h.dano} de daño por impacto. Alcance ${a.alcance}. ${carga}`;
+  if (a.tipo === 'parabola') return `Bomba que cae donde apuntas, a distancia ${DIST(a.alcance)} (pasa por encima de todo), y explota en un radio pequeño: ${h.dano} de daño. ${carga}`;
+  return `Disparo a distancia ${DIST(a.alcance)}: ${h.dano} de daño por impacto. ${carga}`;
 }
 
 // Botón de la carta / ficha: banear, elegir o esperar el turno
@@ -34781,6 +34799,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V19.7', f: '15-12-2026', n: [
+    'Fichas de héroe con íconos: vida, daño, recarga, velocidad y rango (Melee o Distancia).',
+  ] },
   { v: 'V19.6', f: '15-12-2026', n: [
     'Rendimiento: los rayos de Clare y de Henrik se dibujan más livianos.',
   ] },
