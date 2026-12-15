@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V19.5</title>
+<title>LOLA V19.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1237,7 +1237,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V19.5</p>
+        <p class="sub version">LOLA V19.6</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -23398,6 +23398,27 @@ class Renderer {
   }
 
 
+  // Seba (15-12, rendimiento): rayo quebrado (o línea recta con amp = 0) guardado como imagen por largo, forma y colores, y pegado girado.
+  // Así no se pinta punto por punto en cada cuadro; para que «tiemble», se cambia de forma (6 formas guardadas por largo).
+  rayoImg(x1, y1, x2, y2, forma, colBorde, colCentro, grueso = 1, amp = 6) {
+    const L = Math.max(4, Math.round(Math.hypot(x2 - x1, y2 - y1) / 4) * 4), f = amp ? ((Math.round(forma) % 6) + 6) % 6 : 0;
+    const k = `${L}|${f}|${colBorde}|${colCentro}|${grueso}|${amp}`, cache = this._rayos || (this._rayos = new Map());
+    let c = cache.get(k);
+    if (!c) {
+      if (cache.size > 800) cache.clear();
+      const H = Math.ceil(amp) * 2 + grueso + 6, m = Math.floor(H / 2), n = amp ? 5 : 1, pts = [[2, m]];
+      for (let i = 1; i < n; i++) pts.push([2 + L * i / n, m + Math.round((hash(i, f, 11) - 0.5) * 2 * amp)]);
+      pts.push([2 + L, m]);
+      c = document.createElement('canvas'); c.width = L + grueso + 6; c.height = H;
+      const cg = c.getContext('2d');
+      const trazo = (col, w) => { cg.fillStyle = col; for (let i = 0; i < pts.length - 1; i++) { const [a0, b0] = pts[i], [a1, b1] = pts[i + 1], st = Math.max(1, Math.ceil(Math.hypot(a1 - a0, b1 - b0))); for (let j = 0; j <= st; j++) cg.fillRect(Math.round(a0 + (a1 - a0) * j / st - w / 2), Math.round(b0 + (b1 - b0) * j / st - w / 2), w, w); } };
+      if (colBorde) trazo(colBorde, grueso + 2);
+      trazo(colCentro, grueso);
+      cache.set(k, c);
+    }
+    const g = this.g;
+    g.save(); g.translate(Math.round(x1), Math.round(y1)); g.rotate(Math.atan2(y2 - y1, x2 - x1)); g.drawImage(c, -2, -Math.floor(c.height / 2)); g.restore();
+  }
   linea(x0, y0, x1, y1, col, zig = 0, seed = 0, grosor = 1) {
     const g = this.g;
     g.fillStyle = col;
@@ -32070,13 +32091,10 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     this.g.drawImage(this.imgHenrik(`disc|${r}|${col}|${paso}|${off & 3}`, lado, lado, () => this.discDither(r + 1, r + 1, r, col, paso, off & 3)), Math.round(cx) - r - 1, Math.round(cy) - r - 1);
   }
   // Rayo amarillo quebrado entre dos puntos (pocas líneas cortas; cambia de forma cada pocos cuadros)
-  rayoHenrikLinea(x1, y1, x2, y2, semilla, grueso = 1) {
-    const n = 6, pts = [[x1, y1]];
-    for (let i = 1; i < n; i++) { const k = i / n, j = (hash(i, semilla, Math.floor(this.time * 15)) - 0.5) * 12; pts.push([Math.round(x1 + (x2 - x1) * k + j), Math.round(y1 + (y2 - y1) * k - j)]); }
-    pts.push([x2, y2]);
-    for (let i = 0; i < n; i++) this.linea(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], PALETA.tinta, 0, 0, grueso + 2);
-    for (let i = 0; i < n; i++) this.linea(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], i % 2 ? PALETA.oro2 : PALETA.pergamino2, 0, 0, grueso);
+  rayoHenrikLinea(x1, y1, x2, y2, semilla, grueso = 1) {   // (15-12) guardado como imagen y pegado girado; cambia de forma cada pocos cuadros
+    this.rayoImg(x1, y1, x2, y2, semilla + Math.floor(this.time * 15), PALETA.tinta, Math.floor(this.time * 15) % 2 ? PALETA.oro2 : PALETA.pergamino2, grueso, 6);
   }
+
 
   dibujaUnidadHenrik(u) {
     const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y);
@@ -32116,7 +32134,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
       g.globalAlpha = 0.5; this.ringHenrik(cx, oy, Math.max(4, R - 4 - (fl % 3) * 2), PALETA.oro1, 0.4, 1); g.globalAlpha = 1;
       const N = 8, pts = [];
       for (let i = 0; i < N; i++) { const a = T * 2.4 + i * TAU / N; pts.push([Math.round(cx + Math.cos(a) * R), Math.round(oy + Math.sin(a) * R * 0.92)]); }
-      for (let i = 0; i < N; i++) if ((i + fl) % 3 === 0) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % N]; this.linea(x1, y1, x2, y2, PALETA.oro2, 2, i + fl, 1); }   // arcos que saltan entre chispas
+      for (let i = 0; i < N; i++) if ((i + fl) % 3 === 0) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % N]; this.rayoImg(x1, y1, x2, y2, i + fl, null, PALETA.oro2, 1, 2); }   // arcos que saltan entre chispas (guardados como imagen)
       for (const [x, y] of pts) { g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = PALETA.oro2; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(x, y, 1, 1); }
       for (let i = 0; i < 3; i++) {   // rayos del centro a las chispas
         const [x, y] = pts[Math.floor(hash(i, z.id || 1, fl) * N)];
@@ -32134,8 +32152,7 @@ class HenrikRender {   // métodos de Henrik (se copian a Renderer.prototype)
     for (const u of units || []) if (u.kind === 'dronHenrik') { const d = Math.hypot(u.x - p.x, u.y - p.y); if (d < bd) { bd = d; best = u; } }
     if (!best) return;
     const dx = this.gx(best.x), dy = this.gy(best.y) - 10;
-    this.linea(cx, cy - 8, dx, dy, PALETA.tinta, 0, 0, 3);
-    this.linea(cx, cy - 8, dx, dy, Math.floor(this.time * 8) % 2 ? PALETA.oro2 : PALETA.oro1, 0, 0, 1);
+    this.rayoImg(cx, cy - 8, dx, dy, 0, PALETA.tinta, Math.floor(this.time * 8) % 2 ? PALETA.oro2 : PALETA.oro1, 1, 0);   // cable al dron (imagen guardada)
   }
   drawPortalesHenrik(view) {
     const g = this.g, T = this.time;
@@ -32997,8 +33014,7 @@ class ClareRender {
         const R = Math.round(HABILIDADES.rayoClare.radio * ESC);
         if (t < 0.45) {
           g.globalAlpha = 1 - t * 2;
-          let x = cx, y = cy - 120;
-          for (let i = 0; i < 8; i++) { const nx = cx + (i % 2 ? 5 : -5) * (1 - i / 8), ny = y + 15; this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), PALETA.oro2, 0, 0, 4); this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), PALETA.pergamino2, 0, 0, 2); x = nx; y = ny; }
+          this.rayoImg(cx, cy - 120, cx, cy, Math.floor(t * 20), PALETA.oro2, PALETA.pergamino2, 2, 5);   // rayo guardado como imagen
           g.globalAlpha = 1;
         }
         g.globalAlpha = Math.max(0, 0.7 - t); this.bolaPixel(cx, cy, Math.round(R * (0.6 + t * 0.5)), PALETA.oro2); g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(R * (0.8 + t * 0.6)), PALETA.pergamino2, 1, 2); g.globalAlpha = 1;
@@ -33016,8 +33032,8 @@ class ClareRender {
         for (let j = 0; j < 3; j++) { const jx = Math.round((rnd(j) - 0.5) * 4), jy = Math.round((rnd(j + 9) - 0.5) * 4); this.ring(cx + jx, oy + jy, Math.round(R * (0.5 + 0.45 * ini) * (1 - j * 0.18)), [PALETA.oro2, PALETA.marea2, PALETA.pergamino2][j], j ? 0.7 : 1, j ? 1 : 2); }
         for (let i = 0; i < 9; i++) {   // rayos de energía quebrados, siempre en movimiento
           const a = i * TAU / 9 + rnd(i) * 0.6, L = R * (0.55 + rnd(i + 20) * 0.45) * ini;
-          let x = cx, y = oy; g.globalAlpha = alfa * (0.55 + 0.45 * rnd(i + 40));
-          for (let s2 = 1; s2 <= 4; s2++) { const d = L * s2 / 4, nx = cx + Math.cos(a) * d + (rnd(i * 4 + s2) - 0.5) * 8, ny = oy + Math.sin(a) * d * 0.85 + (rnd(i * 4 + s2 + 50) - 0.5) * 8; this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), i % 3 ? PALETA.marea2 : PALETA.oro2, 0, 0, 2); this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), PALETA.pergamino2, 0, 0, 1); x = nx; y = ny; }
+          g.globalAlpha = alfa * (0.55 + 0.45 * rnd(i + 40));
+          this.rayoImg(cx, oy, cx + Math.cos(a) * L, oy + Math.sin(a) * L * 0.85, i + paso, i % 3 ? PALETA.marea2 : PALETA.oro2, PALETA.pergamino2, 1, 4);   // rayo guardado como imagen
         }
         for (let i = 0; i < 16; i++) {   // trozos de energía que giran dentro del estallido
           const a = i * TAU / 16 + seg * (i % 2 ? 2 : -2), d = R * (0.3 + 0.65 * (((i * 37 + sem) % 10) / 10)) * ini;
@@ -34765,6 +34781,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V19.6', f: '15-12-2026', n: [
+    'Rendimiento: los rayos de Clare y de Henrik se dibujan más livianos.',
+  ] },
   { v: 'V19.5', f: '15-12-2026', n: [
     'Clare: el radio en que salen sus espíritus es 10% menor.',
   ] },
