@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V18.9</title>
+<title>LOLA V19.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1237,7 +1237,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V18.9</p>
+        <p class="sub version">LOLA V19.0</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -11652,7 +11652,7 @@ const CONTROL = new Set(['provocadoArkion', 'encantado', 'aturdido', 'silence', 
 // Cargas del ataque básico: 3 para todos, salvo los héroes que definen otras (Gaia: 2)
 const cargasMax = (p) => (p && p.fx && p.fx.arenaRonin && HABILIDADES.arenaRonin.cargasArena) || (p && p.build && HEROES[p.build.heroe]?.cargas) || CONFIG.CARGAS;   // Ronin: 4 cargas en su arena
 // Canalizaciones (quieto, se cortan con aturdimiento o silencio)
-const CANALES = ['canalArenaRonin', 'avanceReuk', 'canalCorteReuk', 'canalMartilloIkik', 'canalTunelIkik', 'canalEscudoArkion', 'canalOndaArkion', 'rodadaMiller', 'apuntaMiller', 'unidaNymora', 'rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canalSablazo', 'canalJet', 'canalArena', 'canalGrillete', 'canalPortal', 'canalSiega', 'canalPozo', 'embateGiro', 'canalPatada', 'canalArmario', 'canalImpacto', 'canalPozoM', 'canalMuroAldor', 'canalEcosAldor', 'canalFestin', 'canalChaos', 'canalEstocada', 'canalBendicion', 'canalGeiser', 'canalAncestro', 'canalOcaso', 'canalDanza', 'canalNatura', 'canalAnn', 'canalKO', 'rayoArgus'];
+const CANALES = ['ventiscaAnya', 'canalArenaRonin', 'avanceReuk', 'canalCorteReuk', 'canalMartilloIkik', 'canalTunelIkik', 'canalEscudoArkion', 'canalOndaArkion', 'rodadaMiller', 'apuntaMiller', 'unidaNymora', 'rodadaZeek', 'alientoZeek', 'canalAzka', 'canalPippin', 'canalSablazo', 'canalJet', 'canalArena', 'canalGrillete', 'canalPortal', 'canalSiega', 'canalPozo', 'embateGiro', 'canalPatada', 'canalArmario', 'canalImpacto', 'canalPozoM', 'canalMuroAldor', 'canalEcosAldor', 'canalFestin', 'canalChaos', 'canalEstocada', 'canalBendicion', 'canalGeiser', 'canalAncestro', 'canalOcaso', 'canalDanza', 'canalNatura', 'canalAnn', 'canalKO', 'rayoArgus'];
 // Seba (05-11): las que el jugador puede cancelar con la X (el giro del Embate no es canalización)
 // Seba (09-11): proyectiles que atraviesan el muro de Aldor (magia y lo que vuela). Todo lo demás (físico) se frena.
 // Fatum entero, sombra de Karilthal, orbes de Monh, Rasho, runas de Æthar, orbe de Driiar, corazones de Vario (C) y lo de las ultis.
@@ -20286,18 +20286,18 @@ Object.assign(HABILIDADES, {
     lento: 0.2, lentoDur: 2, fragmentos: 4, fragDano: 25, fragAlcance: 120,   // (C) los fragmentos salen del marcado hacia afuera y le pegan a los enemigos de al lado
     desc: () => { const h = HABILIDADES.esquirlasAnya; return `Disparas ${h.n} esquirlas de hielo en abanico (${h.dano} cada una). Marcan al enemigo ${h.marca} s: si le pegas un básico, queda ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s y saltan ${h.fragmentos} fragmentos de hielo (${h.fragDano}).`; } },
   // Seba: se apunta y se lanza (no se canaliza). Al segundo se levantan fragmentos de hielo: 50; crecen: 50; una tercera vez: 50 y aturde 1 s.
-  hieloAnya: { nombre: 'Picos de hielo', glifo: 'hieloAnya', cd: 11, cdFijo: true, alcance: 300, radio: 80, espera: 1, entre: 0.5, dano: 50, aturde: 1,   // (C) cd, alcance, radio y 0,5 s entre crecidas
+  hieloAnya: { nombre: 'Picos de hielo', glifo: 'hieloAnya', cd: 11, cdFijo: true, alcance: 300, radio: 80, espera: 1.25, entre: 0.625, queda: 0.8,   /* Seba (r2): crece 25% más lento (1 → 1,25 s; 0,5 → 0,625 s) y el hielo queda un momento en la zona */ dano: 50, aturde: 1,   // (C) cd, alcance, radio y 0,5 s entre crecidas
     desc: () => { const h = HABILIDADES.hieloAnya; return `Marcas una zona. Al segundo se levanta hielo (${h.dano}), crece (${h.dano}) y crece otra vez (${h.dano} y aturde ${h.aturde} s).`; } },
   // Seba: zona apuntada, 6 s como máximo. Dentro: 2 cada 0,1 s y 40% más lento. Tras 1,5 s dentro: congelado (aturdido 1,5 s) y 4 cada 0,1 s. Se corta si aturden o silencian a Anya.
   ventiscaAnya: { nombre: 'Ventisca', glifo: 'ventiscaAnya', cd: 50, cdFijo: true, ulti: true, alcance: 320, radio: 120, dur: 6, cada: 0.1, dano: 2, danoCongelado: 4, lento: 0.4, congela: 1.5, aturde: 1.5,   // (C) cd, alcance y radio
-    desc: () => { const h = HABILIDADES.ventiscaAnya; return `Desatas una ventisca (${h.dur} s como máximo). Los enemigos dentro reciben ${h.dano} cada ${fmtN(h.cada)} s y van ${Math.round(h.lento * 100)}% más lento. Si pasan ${fmtN(h.congela)} s dentro, se congelan ${fmtN(h.aturde)} s y reciben ${h.danoCongelado} cada ${fmtN(h.cada)} s. Se corta si te aturden o silencian.`; } },
+    desc: () => { const h = HABILIDADES.ventiscaAnya; return `Desatas una ventisca (${h.dur} s como máximo). Los enemigos dentro reciben ${h.dano} cada ${fmtN(h.cada)} s y van ${Math.round(h.lento * 100)}% más lento. Si pasan ${fmtN(h.congela)} s dentro, se congelan ${fmtN(h.aturde)} s y reciben ${h.danoCongelado} cada ${fmtN(h.cada)} s. Canalizas quieta; los congelados quedan así hasta que termine. Se corta si te aturden o silencian.`; } },
 });
 
 Object.assign(PASIVAS, {
   // Seba: tras alcanzar 10 veces a enemigos con habilidades aparece un Mini Yeti (220 de vida, cuerpo a cuerpo). A su alrededor los enemigos van 25% más lento. Recibe 10% menos de daño de habilidades. Recarga 35 s.
   // Seba: dura hasta que lo maten; la cuenta y los 35 s empiezan cuando muere.
-  yetiAnya: { nombre: 'Mini Yeti', glifo: 'yetiAnya', golpes: 10, vida: 220, dano: 18, cada: 1, rango: 30, vel: 130, radio: 90, lento: 0.25, reduce: 0.10, cd: 35, rastreo: 300,   // (C) daño, ritmo, rango, velocidad, radio del lento y rastreo
-    desc: `Al alcanzar 10 veces a enemigos con tus habilidades aparece un Mini Yeti (220 de vida) que pelea cuerpo a cuerpo. Los enemigos cerca de él van 25% más lento. Recibe 10% menos de daño de habilidades. Cuando muere, 35 s de espera.` },
+  yetiAnya: { nombre: 'Mini Yeti', glifo: 'yetiAnya', golpes: 10, vida: 200,   /* Seba (r2): 220 → 200 */ dano: 18, cada: 1, rango: 30, vel: 130, radio: 90, lento: 0.25, reduce: 0.10, cd: 35, rastreo: 300,   // (C) daño, ritmo, rango, velocidad, radio del lento y rastreo
+    desc: `Al alcanzar 10 veces a enemigos con tus habilidades aparece un Mini Yeti (200 de vida) que pelea cuerpo a cuerpo. Los enemigos cerca de él van 25% más lento. Recibe 10% menos de daño de habilidades. Cuando muere, 35 s de espera.` },
 });
 
 CATEGORIAS.anya = 'zona';   // (C) Control de zonas
@@ -20322,7 +20322,7 @@ class AnyaGame {   // métodos de Anya (se copian a Game.prototype)
     if (!e || e.esUnidad) return;
     const p = this.players.get(own), P = PASIVAS.yetiAnya;
     if (!p || !p.alive || !this.esAnya(p)) return;
-    if (this.yetiDeAnya(own) || (p.yetiCdAnya || 0) > 0) return;
+    if (this.units.some(u => u.alive && u.kind === 'yetiAnya') || (p.yetiCdAnya || 0) > 0) return;   // Seba (r2): un solo yeti en la partida a la vez
     p.golpesAnya = (p.golpesAnya || 0) + 1; this.metaDirty = true;
     if (p.golpesAnya >= P.golpes) { p.golpesAnya = 0; this.sacaYetiAnya(p); }
   }
@@ -20420,7 +20420,7 @@ class AnyaGame {   // métodos de Anya (se copian a Game.prototype)
     if (this._apunte) { const d = this.distApunte(h.alcance); c = { x: p.x + Math.cos(this._apunte.a) * d, y: p.y + Math.sin(this._apunte.a) * d }; }
     else { const t = this.target(p, h.alcance); if (t) c = { x: t.x, y: t.y }; }
     this.clampWall(c);
-    const own = p.id, tot = h.espera + h.entre * 2 + 0.45;
+    const own = p.id, tot = h.espera + h.entre * 2 + h.queda;
     this.zones.push({ id: this.nextId++, kind: 'hieloAnya', x: c.x, y: c.y, r: h.radio, t: tot, total: tot, owner: own, w: 0,
       tick: (z) => {
         const el = z.total - z.t, ola = el >= h.espera + h.entre * 2 ? 3 : el >= h.espera + h.entre ? 2 : el >= h.espera ? 1 : 0;
@@ -20446,12 +20446,11 @@ class AnyaGame {   // métodos de Anya (se copian a Game.prototype)
     this.clampWall(c);
     const own = p.id, dentro = new Map(), congelados = new Set(), contados = new Set();
     let acum = 0;
-    this.aplicarEfecto(p, 'ventiscaAnya', { t: h.dur });
-    this.zones.push({ id: this.nextId++, kind: 'ventiscaAnya', x: c.x, y: c.y, r: h.radio, t: h.dur, total: h.dur, owner: own,
+    const z0 = { id: this.nextId++, kind: 'ventiscaAnya', x: c.x, y: c.y, r: h.radio, t: h.dur, total: h.dur, owner: own,
       tick: (z, dt) => {
         dt = dt || 1 / 30;
         const q = this.players.get(own);
-        if (!q || !q.alive || q.fx.aturdido || q.fx.silence) { z.t = 0; if (q && q.fx) delete q.fx.ventiscaAnya; this.emit({ k: 'ventiscaAnyaCorta', x: z.x | 0, y: z.y | 0 }); return; }   // Seba: se corta con aturdimiento o silencio
+        if (!q || !q.alive || q.fx.aturdido || q.fx.silence || !q.fx.ventiscaAnya) { z.t = 0; if (q && q.fx) delete q.fx.ventiscaAnya; this.emit({ k: 'ventiscaAnyaCorta', x: z.x | 0, y: z.y | 0 }); return; }   // Seba: se corta con aturdimiento o silencio
         const R = h.radio + CONFIG.RADIO_JUGADOR;
         for (const e of this.jugadoresEnemigos(own)) {
           if (!e.alive || (e.capaRonin || 0) || Math.hypot(e.x - z.x, e.y - z.y) > R) continue;
@@ -20460,8 +20459,8 @@ class AnyaGame {   // métodos de Anya (se copian a Game.prototype)
           const t = (dentro.get(e.id) || 0) + dt; dentro.set(e.id, t);
           if (t >= h.congela && !congelados.has(e.id)) {
             congelados.add(e.id);
-            this.aplicarEfecto(e, 'aturdido', { t: h.aturde });
-            e.fx.congeladoAnya = { t: h.aturde };
+            this.aplicarEfecto(e, 'aturdido', { t: z.t + 0.1, anyaZ: z.id });   // Seba (r2): congelado hasta que termine la canalización
+            e.fx.congeladoAnya = { t: z.t + 0.1, z: z.id };
             this.emit({ k: 'congelaAnya', x: e.x | 0, y: e.y | 0, id: e.id });
           }
         }
@@ -20474,15 +20473,24 @@ class AnyaGame {   // métodos de Anya (se copian a Game.prototype)
           }
         }
       },
-      fin: () => { const q = this.players.get(own); if (q && q.fx) delete q.fx.ventiscaAnya; } });
+      fin: () => {
+        const q = this.players.get(own); if (q && q.fx) delete q.fx.ventiscaAnya;
+        for (const id of congelados) {   // termina la canalización: se descongelan
+          const e = this.players.get(id); if (!e || !e.fx) continue;
+          if (e.fx.aturdido && e.fx.aturdido.anyaZ === z0.id) delete e.fx.aturdido;
+          if (e.fx.congeladoAnya && e.fx.congeladoAnya.z === z0.id) { delete e.fx.congeladoAnya; this.emit({ k: 'descongelaAnya', x: e.x | 0, y: e.y | 0, id: e.id }); }
+        }
+      } };
+    this.zones.push(z0);
+    this.aplicarEfecto(p, 'ventiscaAnya', { t: h.dur, zona: z0 });   // Seba (r2): canaliza quieta (se corta con aturdimiento o silencio)
     this.emit({ k: 'lanzaAnya', id: own, x: p.x | 0, y: p.y | 0, a: +Math.atan2(c.y - p.y, c.x - p.x).toFixed(2) });
   }
 
-  // Snapshot (índice 105): 1 marcado por Anya · 2 congelado · 4·n aciertos para el yeti (0–10) · 64 yeti en recarga · 128 lanzando la ventisca
+  // Snapshot (índice 105): 1 marcado por Anya · 2 congelado · 4·n aciertos para el yeti (0–10) · 64 yeti en recarga · 128 canalizando la ventisca · 256·s recarga del yeti
   snapAnya(p) {
     const fx = p.fx || {};
     let v = (fx.marcaAnya ? 1 : 0) | (fx.congeladoAnya ? 2 : 0) | (fx.ventiscaAnya ? 128 : 0);
-    if (this.esAnya(p)) v |= (Math.min(15, p.golpesAnya || 0) << 2) | ((p.yetiCdAnya || 0) > 0 ? 64 : 0);
+    if (this.esAnya(p)) v |= (Math.min(15, p.golpesAnya || 0) << 2) | ((p.yetiCdAnya || 0) > 0 ? 64 : 0) | (Math.min(63, Math.ceil(p.yetiCdAnya || 0)) << 8);   // 256·s de recarga del yeti
     return v;
   }
 }
@@ -22567,7 +22575,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { rompeMarcaAnya: 0.4, congelaAnya: 0.5, yetiAnyaSale: 0.6, zarpazoYeti: 0.25, hieloAnyaCrece: 0.35, ventiscaAnyaCorta: 0.5, hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { descongelaAnya: 0.5, rompeMarcaAnya: 0.4, congelaAnya: 0.5, yetiAnyaSale: 0.6, zarpazoYeti: 0.25, hieloAnyaCrece: 0.35, ventiscaAnyaCorta: 0.5, hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'death' || ev.k === 'heal' || ev.k === 'poof') {
@@ -28639,8 +28647,7 @@ class Renderer {
     else if (p.spr === 'virote') s = flechaRotada(idxAng(p.a), { e: 'W' });
     else if (p.spr === 'flechaBosque') s = flechaRotada(idxAng(p.a), { e: 'l', W: 'G', 3: 'l' });
     else if (p.spr === 'dardoBuki') s = flechaRotada(idxAng(p.a), { e: '4', W: 'O', 3: 'l' });   // Buki (r2): dardo de bambú con plumas de hoja
-    else if (p.spr === 'esquirlaAnya') s = flechaRotada(idxAng(p.a), { e: 'q', W: 'c', 3: 'H' });   // Anya: esquirla de hielo
-    else if (p.spr === 'esquirlaBasicaAnya' || p.spr === 'fragmentoAnya') s = flechaRotada(idxAng(p.a), { e: 'c', W: 'H', 3: 'F' });
+    else if (p.spr === 'esquirlaAnya' || p.spr === 'esquirlaBasicaAnya' || p.spr === 'fragmentoAnya') s = this.proyAnya(p, cx, cy);   // Anya (r2): esquirla dentada, gema y fragmentos
     else if (p.spr === 'dardoSuenoBuki') s = flechaRotada(idxAng(p.a), { e: 'u', W: 'D', 3: 'h' });   // Buki (r2): dardo de sueño
     else if (p.spr === 'corazonVarioChico') s = otro('corazonVario', Math.floor(this.time * 8));   // Seba (05-11): corazones laterales 20% más chicos
     else s = otro(p.spr, Math.floor(this.time * 8));
@@ -32189,38 +32196,40 @@ for (const k of Object.getOwnPropertyNames(BukiRender.prototype)) if (k !== 'con
 //  blanco, con cuernitos y bufanda azul. Todo se guarda como imagen.
 // =====================================================================
 
-const ANYA_CUERPO = [   // 20×25 + pies; mira a la derecha
-  '........kkkkk.......',
-  '......kkFFFFFkk.....',
-  '.....kFFFHFFFFFk....',
-  '....kFFFFFFFFFFFk...',
-  '...kFFFFqqqqqqqFFk..',
-  '...kFFqq444444qqFk..',
-  '..kFFq444q44444PqFk.',
-  '..kFq444q44PPPPPPqk.',
-  '..kFq44q4PPPPPPPPk..',
-  '..kFq44PPPPPkkPPPk..',
-  '..kFq44PPPPPkHPPk...',
-  '.k4Fq44PPPPPPPPPk...',
-  '.k44q444PPPPPPPk....',
-  'k444kq44kkPPPkk.....',
-  'k44FkqqFqqHqFqqk....',
-  'k4FFkqFFFqcqFFFqk...',
-  'k4FkqFFFFFqFFFkPPk..',
-  'k4FkqFFFFFFFFkPPk...',
-  'kFFkqFFoOyOOoFkk....',
-  'kFFkqFFFFFFFFFk.....',
-  'kFFkqFFFEFFFFFFk....',
-  'kFkkqFFEEEFFFFFk....',
-  '.kk.kqqEEEEqqqqk....',
-  '.....knnk..knnk.....',
-  '.....knnk..knnk.....',
+const ANYA_CUERPO = [   // Seba (r2): más estilizada — cabeza más chica, cuerpo largo, más detalle. 20×26 + pies; mira a la derecha
+  '.........kkkk.......',
+  '.......kkFFFFk......',
+  '......kFFHFFFFk.....',
+  '.....kFFFFFFFFFk....',
+  '.....kFFqqqqqqFk....',
+  '....kFFq4444qqFk....',
+  '....kFq44q4PPPqk....',
+  '....kFq4q4PPPPPk....',
+  '....kFq44PPPkHPk....',
+  '...k4Fq44PPPPPk.....',
+  '...k44q44kPPPk......',
+  '..k444kqqkkkqk......',
+  '..k44FkqqHqqFk......',
+  '..k4FFkFqcqFFFk.....',
+  '..k4FkFFFqFFFqPk....',
+  '..k4FkFFFFFFkqPPk...',
+  '..k4FkqFFFFFFFkk....',
+  '..k4FkqFoyOoFFk.....',
+  '..kFFkqFFFFFFFk.....',
+  '..kFFkqFFEFFHFFk....',
+  '.kFFkkqFFEEFFFFk....',
+  '.kFFk.qFEEEEFFHFk...',
+  '.kFk..qFEnnEFHFFk...',
+  '.kk...kqqnnkqqqqk...',
+  '.......knnk.knnk....',
+  '.......knnk.knnk....',
 ];
-const ANYA_PARPADEO = ANYA_CUERPO.map((r, i) => i === 9 ? '..kFq44PPPPPPPPPPk..' : i === 10 ? '..kFq44PPPPPkkPPk...' : r);
+const ANYA_PARPADEO = ANYA_CUERPO.map((r, i) => i === 8 ? '....kFq44PPPkkPk....' : r);
+const ANYA_CANAL = ANYA_CUERPO.map((r, i) => i === 14 ? '..k4FkFFFqFFFk.k....' : i === 15 ? '..k4FkFFFFFFFk......' : r);   // ulti: la mano sube (se dibuja aparte)
 const ANYA_PIES = [   // quieto · paso · paso (solo se mueven los pies)
-  ['....kEqEk..kEqEk....', '....kkkkk..kkkkk....'],
-  ['...kEqEk....kEqEk...', '...kkkkk....kkkkk...'],
-  ['......kEqEkEqEk.....', '......kkkkkkkkk.....'],
+  ['......kEqEk.kEqEk...', '......kkkkk.kkkkk...'],
+  ['.....kEqEk...kEqEk..', '.....kkkkk...kkkkk..'],
+  ['........kEqEkEqEk...', '........kkkkkkkkk...'],
 ];
 const ANYA_BRAZO = ['kkk....', 'kFFkk..', 'kFFFqkk', '.kkqPPk', '...kPPk', '....kk.'];   // brazo estirado al lanzar (sale del hombro)
 const ANYA_CRISTAL = ['..k..', '.kck.', 'kcqHk', 'kHcHk', '.kHk.', '..k..'];
@@ -32242,15 +32251,38 @@ const YETI_CUERPO = [   // 14×14
 ];
 const YETI_PASO = YETI_CUERPO.map((r, i) => i === 12 ? '.kqq4qkkq4qqk.' : i === 13 ? '..kkkk..kkkk..' : r);
 const YETI_RUGE = YETI_CUERPO.map((r, i) => i === 7 ? 'kq4qqkEEEEkq4k' : i === 6 ? 'kqqqkkqkkkkqqk' : r);   // abre la boca al pegar
-const ANYA_PICO = [   // pico de hielo (3 tamaños)
-  ['.k.', 'kck', 'kHk', 'kk.'],
-  ['..k..', '.kqk.', '.kck.', 'kcHck', 'kHcHk', 'kkkkk'],
-  ['...k...', '..kqk..', '..kck..', '.kcqHk.', '.kcHck.', 'kcHcHck', 'kHcHcHk', 'kkkkkkk'],
+const ANYA_PICO = [   // Seba (r2): cristales de hielo (3 tamaños; el contorno lo pone grandeDe)
+  ['..q..', '.cqc.', '.cHc.', 'cHcHc', 'HcHcH', 'FHFHF'],
+  ['...q...', '..cqc..', '..cqH..', '.ccqHc.', '.cHqHc.', '.cHcHH.', 'cHcqHcH', 'cHcHcHH', 'HFHcHFH', 'FFHFHFF'],
+  ['....q....', '...cqc...', '...cqH...', '..ccqHc..', '..cHqHc..', '.qcHqHcq.', '.cHcqHcH.', '.cHcqHHc.', 'cHHcqHcHc', 'cHcHqcHHc', 'HcHcqHcHH', 'HFHcHcHFH', 'FHFHFHFHF', 'FFFFFFFFF'],
 ];
+const ANYA_ESQUIRLA = ['..c..c....', '.Hcq.Hcq..', 'HHcqqcqqqq', '.Hcq.Hcq..', '..c..c....'];   // Seba (r2): esquirla de hielo dentada (hab 1)
+const ANYA_GEMA = ['..q..', '.cqH.', 'cqcHF', '.HcF.', '..F..'];   // Seba (r2): básico con forma de gema
+const ANYA_FRAG = ['.c.', 'cqH', '.H.'];
 const ANYA_COPO = ['..k..', 'k.c.k', '.kqk.', 'kcqck', '.kqk.', 'k.c.k', '..k..'];
 
-function anyaCuerpo(fr, parp) { return grandeDe('anya1' + fr + (parp ? 'p' : ''), 20, 27, [...(parp ? ANYA_PARPADEO : ANYA_CUERPO), ...ANYA_PIES[fr]]); }
+function anyaCuerpo(fr, parp, canal) { return grandeDe('anya2' + fr + (parp ? 'p' : '') + (canal ? 'c' : ''), 20, 28, [...(canal ? ANYA_CANAL : parp ? ANYA_PARPADEO : ANYA_CUERPO), ...ANYA_PIES[fr]]); }
+function anyaBrazo() { return grandeDe('anyaBrazo', 7, 6, ANYA_BRAZO); }
 function anyaImg(F, k) { return grandeDe('anyaI_' + k, F[0].length, F.length, F).der; }
+function anyaRotada(F, key, a) {   // sprite girado en 32 pasos, guardado
+  const n = ((Math.round(a / (Math.PI * 2) * 32) % 32) + 32) % 32, k = 'anyaR|' + key + '|' + n;
+  if (cacheOtros.has(k)) return cacheOtros.get(k);
+  const W = F[0].length, H = F.length, src = matrizVacia(W, H); pintar(src, F);
+  const S = Math.ceil(Math.hypot(W, H)) + 1, C = (S - 1) / 2, an = n / 32 * Math.PI * 2, ca = Math.cos(an), sa = Math.sin(an), dst = matrizVacia(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const dx = x - C, dy = y - C, sx = Math.round(dx * ca + dy * sa + (W - 1) / 2), sy = Math.round(-dx * sa + dy * ca + (H - 1) / 2);
+    if (sx >= 0 && sx < W && sy >= 0 && sy < H && src[sy][sx]) dst[y][x] = src[sy][sx];
+  }
+  const c = aCanvas(contornear(dst)); cacheOtros.set(k, c); return c;
+}
+function anyaBorde(R, key, F, n) {   // anillo de cristalitos alrededor de un radio (una sola imagen)
+  const k = 'anyaB|' + key + R;
+  if (cacheOtros.has(k)) return cacheOtros.get(k);
+  const pico = anyaImg(F, key + 'p'), c = document.createElement('canvas'); c.width = R * 2 + 24; c.height = R * 2 + 24;
+  const x = c.getContext('2d');
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + (i % 2) * 0.07, px = Math.round(R + 12 + Math.cos(a) * R), py = Math.round(R + 12 + Math.sin(a) * R); x.drawImage(pico, px - (pico.width >> 1), py - pico.height + 2); }
+  cacheOtros.set(k, c); return c;
+}
 Object.assign(CAPAS, { cuerpoAnya: L(Object.fromEntries([...ANYA_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(0, 20)]))) });
 Object.assign(APARIENCIA, { anya: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoAnya'], ['cuerpoAnya']], cabeza: [[], []] } });
 Object.assign(FONDOS, { anya: ['F', 'H'] });
@@ -32278,49 +32310,71 @@ function anyaDisco(R, col, paso, key) {
 
 class AnyaRender {
   dibujaAnya(p, cx, cy, izq, moviendo, sw, sube) {   // el cuerpo no se mueve: solo los pies, los ojos y el brazo al lanzar
-    const g = this.g, T = this.time, fr = moviendo ? 1 + (Math.floor(T * 6) % 2) : 0;
-    const lx = Math.round(cx) - 10, ly = Math.round(cy) + 8 - 27 - sube, X = (x) => lx + (izq ? 19 - x : x);
-    const parp = (T + (p.x || 0) * 0.011) % 3.9 < 0.13;
-    g.drawImage(anyaCuerpo(fr, parp)[izq ? 'izq' : 'der'], lx, ly);
+    const g = this.g, T = this.time, canal = !!((p.any || 0) & 128), fr = moviendo && !canal ? 1 + (Math.floor(T * 6) % 2) : 0;
+    const lx = Math.round(cx) - 10, ly = Math.round(cy) + 8 - 28 - sube, X = (x) => lx + (izq ? 19 - x : x);
+    const parp = !canal && (T + (p.x || 0) * 0.011) % 3.9 < 0.13;
+    if (canal) {   // ulti: canaliza quieta con la mano en alto y un cristal grande que brilla
+      const k = 0.5 + 0.5 * Math.sin(T * 6), mx = X(14), my = ly + 13;
+      g.globalAlpha = 0.25 + 0.15 * k; this.bolaPixel(mx, ly - 2, 12, PALETA.marea2); g.globalAlpha = 1;
+    }
+    g.drawImage(anyaCuerpo(fr, parp, canal)[izq ? 'izq' : 'der'], lx, ly);
     const lanza = sw && sw.tipo === 'lanzaAnya' && sw.t > 0 ? sw : null;
-    const hx = X(15), hy = ly + 16;
+    const hx = X(15), hy = ly + 15;
+    if (canal) {
+      const br = anyaBrazo(), mx = X(13), my = ly + 13;
+      g.save(); g.translate(mx, my); g.rotate(-Math.PI / 2 + (izq ? -0.25 : 0.25)); g.drawImage(br.der, -1, -3); g.restore();
+      const c = anyaImg(ANYA_CRISTAL, 'cristal'), fy = Math.round(Math.sin(T * 5) * 1.5), cx2 = mx + (izq ? -2 : 2), cy2 = ly - 3 + fy;
+      g.globalAlpha = 0.5 + 0.25 * Math.sin(T * 8); this.bolaPixel(cx2, cy2, 6, PALETA.acero2); g.globalAlpha = 1;
+      g.drawImage(c, cx2 - (c.width >> 1), cy2 - (c.height >> 1), c.width * 2 - 2, c.height * 2 - 2);
+      g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 4; i++) { const a = T * 3 + i * Math.PI / 2, r = 8 + Math.sin(T * 4 + i) * 2; g.fillRect(Math.round(cx2 + Math.cos(a) * r), Math.round(cy2 + Math.sin(a) * r * 0.7), 1, 1); }
+      return;
+    }
     if (lanza) {   // estira la mano hacia donde lanza, con un destello de hielo
       const a = lanza.a || 0, k = 1 - lanza.t / (lanza.T || 0.3), ex = Math.round(hx + Math.cos(a) * 6), ey = Math.round(hy + Math.sin(a) * 6);
-      const br = grandeDe('anyaBrazo', 7, 6, ANYA_BRAZO);
+      const br = anyaBrazo();
       g.save(); g.translate(hx, hy - 2); g.rotate(a); g.drawImage(br.der, -1, -3); g.restore();
       g.globalAlpha = 1 - k; this.bolaPixel(ex, ey, 4 + Math.round(k * 3), PALETA.acero2); g.globalAlpha = 1;
     } else {   // cristal que flota junto a la mano
       const s = anyaImg(ANYA_CRISTAL, 'cristal'), fy = Math.round(Math.sin(T * 3) * 1.5);
-      g.globalAlpha = 0.35 + 0.15 * Math.sin(T * 4); this.bolaPixel(X(17), ly + 11 + fy, 5, PALETA.marea2); g.globalAlpha = 1;
-      g.drawImage(s, X(17) - 2, ly + 8 + fy);
+      g.globalAlpha = 0.35 + 0.15 * Math.sin(T * 4); this.bolaPixel(X(18), ly + 12 + fy, 5, PALETA.marea2); g.globalAlpha = 1;
+      g.drawImage(s, X(18) - 2, ly + 9 + fy);
     }
   }
-  hieloSobreAnya(p, cx, cy) {   // congelado: bloque de hielo encima del héroe
-    const g = this.g, c = this.bloqueHieloAnya();
-    g.globalAlpha = 0.7; g.drawImage(c, Math.round(cx) - (c.width >> 1), Math.round(cy) + 10 - c.height); g.globalAlpha = 1;
+  hieloSobreAnya(p, cx, cy) {   // congelado: bloque de cristal de hielo encima del héroe, con brillo que lo recorre
+    const g = this.g, c = this.bloqueHieloAnya(), x0 = Math.round(cx) - (c.width >> 1), y0 = Math.round(cy) + 9 - c.height, T = this.time;
+    g.globalAlpha = 0.78; g.drawImage(c, x0, y0); g.globalAlpha = 1;
+    const k = (T * 0.8 + (p.x || 0) * 0.01) % 1.6;   // destello que baja en diagonal
+    if (k < 1) { g.globalAlpha = 0.7; g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 6; i++) g.fillRect(x0 + 4 + i + Math.round(k * 14), y0 + 6 + Math.round(k * 20) - i, 1, 1); g.globalAlpha = 1; }
+    g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 3; i++) { const q = (T * 0.9 + i / 3) % 1; g.globalAlpha = 1 - q; g.fillRect(x0 + 3 + i * 9, y0 + 4 - Math.round(q * 8), 1, 1); } g.globalAlpha = 1;
   }
   bloqueHieloAnya() {
-    if (this._bloqueAnya) return this._bloqueAnya;
-    const W = 26, H = 32, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d');
-    x.fillStyle = PALETA.acero2; x.fillRect(2, 3, W - 4, H - 4);
-    x.fillStyle = PALETA.marea2; for (let i = 0; i < 6; i++) x.fillRect(4 + i * 3, 6 + (i % 3) * 7, 2, 8);
-    x.fillStyle = PALETA.pergamino2; x.fillRect(4, 5, 2, 9); x.fillRect(7, 5, 1, 4); x.fillRect(W - 7, H - 10, 2, 5);
-    x.fillStyle = PALETA.tinta; x.fillRect(2, 2, W - 4, 1); x.fillRect(2, H - 1, W - 4, 1); x.fillRect(1, 3, 1, H - 4); x.fillRect(W - 2, 3, 1, H - 4);
-    x.fillStyle = PALETA.marea1; x.fillRect(3, H - 4, W - 6, 2);
-    return (this._bloqueAnya = c);
+    if (this._bloqueAnya2) return this._bloqueAnya2;
+    const F = [   // bloque facetado con picos arriba (28×34)
+      '.....q.......q........q.....', '....cqc.....cqc......cqc....', '....cHc....cqHHc.....cHc....', '...ccHcc..ccqHHcc...ccHc....',
+      '..cqqHHccccqHHHcccccqHHcc...', '.cqqcHHHcccqHHHHcccqqHHHcc..', 'cqqccHHHHccqcHHHccqqcHHHHcc.', 'cqcccHHHHHcqcHHHHcqccHHHHHc.',
+      'cqcccHHHHHHqcHHHHqcccHHHHHHc', 'cqccHHHHHHHqcHHHHHcccHHHHHHc', 'cqccHHHHHHHqccHHHHHccHHHHHHc', 'cqcHHHHHHHHqccHHHHHHcHHHHHHc',
+      'cqcHHHHHHHqcccHHHHHHHHHHHHHc', 'cqcHHHHHHHqcccHHHHHHHHHHHHHc', 'cqcHHHHHHqccccHHHHHHHHHHHHHc', 'cqccHHHHHqcccHHHHHHHHHHHHHHc',
+      'cqccHHHHqcccHHHHHHHHHHHHHHHc', 'cqcccHHqccccHHHHHHHHHHHHHHHc', 'cqcccHqcccHHHHHHHHHHHHHHHHHc', 'cqccccqccHHHHHHHHHHHHHHHHHHc',
+      'cqcccqccHHHHHHHHHHHHHHHHHHHc', 'cqccqcccHHHHHHHHHHHHHHHHHHHc', 'cqcqccccHHHHHHHHHHHHHHHHHHHc', 'cqqcccccHHHHHHHHHHHHHHHHHHHc',
+      'cqccccccHHHHHHHHHHHHHHHHHHHc', 'cqccccccHHHHHHHHHHHHHHHHHHHc', 'cqcccccHHHHHHHHHHHHHHHHHHHHc', 'cqccccHHHHHHHHHHHHHHHHHHHHHc',
+      'cqcccHHHHHHHHHHHHHHHHHHHHHFc', 'cqccHHHHHHHHHHHHHHHHHHHHHFFc', 'ccHHHHHHHHHHHHHHHHHHHHHHFFFc', 'cHHHHHHHHHHHHHHHHHHHHHFFFFFc',
+      'HFFFFFFFFFFFFFFFFFFFFFFFFFFH', '.HHHHHHHHHHHHHHHHHHHHHHHHHH.',
+    ];
+    return (this._bloqueAnya2 = grandeDe('anyaBloque', 28, 34, F).der);
   }
   dibujaUnidadAnya(u) {
     if (u.kind !== 'yetiAnya') return false;
     const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y), T = this.time, tipo = +u.tipo || 0;
     const F = (tipo & 2) ? YETI_RUGE : (tipo & 1) && Math.floor(T * 6) % 2 ? YETI_PASO : YETI_CUERPO;
     const s = grandeDe('anyaYeti' + ((tipo & 2) ? 'r' : (tipo & 1) && Math.floor(T * 6) % 2 ? 'p' : ''), 14, 14, F), izq = Math.cos(u.f || 0) < 0;
-    const P = PASIVAS.yetiAnya, R = Math.round((P.radio) * ESC);
-    g.globalAlpha = 0.16 + 0.05 * Math.sin(T * 3); g.drawImage(anyaDisco(R, PALETA.acero2, 5, 'yeti'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;   // aura de frío (lento)
+    const P = PASIVAS.yetiAnya, R = Math.round(P.radio * ESC);
+    // Seba (r2): aura de hielo en todo el radio del lento — piso helado, borde con cristalitos y copos que giran
+    g.globalAlpha = 0.24 + 0.06 * Math.sin(T * 3); g.drawImage(anyaDisco(R, PALETA.acero2, 3, 'yeti2'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;
+    g.globalAlpha = 0.55; const bd = anyaBorde(R, 'yeti', ANYA_PICO[0], 22); g.drawImage(bd, cx - R - 12, cy - R - 12); g.globalAlpha = 1;
+    g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 8; i++) { const a = T * 0.9 + i * Math.PI / 4, r = R * (0.55 + 0.35 * ((i * 3) % 4) / 3); g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.85), 1, 1); }
     g.globalAlpha = 0.35; this.bolaPixel(cx, cy + 2, 6, PALETA.tinta); g.globalAlpha = 1;
     const W = s.der.width, H = s.der.height, x0 = cx - (W >> 1), y0 = cy - H + 3;
     g.drawImage(izq ? s.izq : s.der, x0, y0);
-    for (let i = 0; i < 3; i++) { const k = (T * 0.8 + i / 3) % 1; g.globalAlpha = 1 - k; g.fillStyle = PALETA.pergamino2; g.fillRect(Math.round(cx - 8 + i * 8 + Math.sin(T * 2 + i) * 2), Math.round(cy - 4 - k * 10), 1, 1); g.globalAlpha = 1; }   // copitos
     if (u.mh > 0) {
       const bw = 14, by = y0 - 5;
       g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 4);
@@ -32331,31 +32385,41 @@ class AnyaRender {
   }
   zonaAnya(z, cx, cy) {
     const g = this.g, T = this.time;
-    if (z.kind === 'hieloAnya') {   // aviso en el piso y picos que crecen 3 veces
-      const h = HABILIDADES.hieloAnya, R = Math.round(h.radio * ESC), ola = Math.round(z.w || 0);
-      g.globalAlpha = ola ? 0.22 : 0.18 + 0.12 * Math.sin(T * 12); g.drawImage(anyaDisco(R, PALETA.acero2, 4, 'hielo'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;
-      if (!ola) return true;
-      const pico = anyaImg(ANYA_PICO[ola - 1], 'pico' + ola);
-      for (let i = 0; i < 9; i++) {
-        const a = i * 2.4 + z.id, d = i === 0 ? 0 : (0.35 + (i % 3) * 0.22) * R, x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d * 0.8);
-        g.drawImage(pico, x - (pico.width >> 1), y - pico.height + 2);
+    if (z.kind === 'hieloAnya') {   // aviso en el piso; cristales que crecen 3 veces y quedan un momento, solo dentro de la zona
+      const h = HABILIDADES.hieloAnya, R = Math.round(h.radio * ESC), ola = Math.round(z.w || 0), fin = (z.prog || 0) > 0.82;
+      g.globalAlpha = ola ? 0.3 : 0.16 + 0.12 * Math.sin(T * 10); g.drawImage(anyaDisco(R, PALETA.acero2, 3, 'hielo2'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;
+      if (!ola) { g.globalAlpha = 0.5; this.ring(cx, cy, R, PALETA.acero2, 0.6, 1); g.globalAlpha = 1; return true; }
+      const pico = anyaImg(ANYA_PICO[ola - 1], 'pico2' + ola), alfa = fin ? Math.max(0.2, 1 - ((z.prog || 0) - 0.82) / 0.18) : 1;
+      g.globalAlpha = 0.35 * alfa; this.bolaPixel(cx, cy - 4, Math.round(R * (0.35 + ola * 0.12)), PALETA.marea2); g.globalAlpha = alfa;
+      const pts = [[0, 0], [0.55, 0.3], [-0.55, 0.25], [0.3, -0.5], [-0.35, -0.45], [0.05, 0.6], [0.7, -0.1], [-0.7, -0.05]];
+      const orden = pts.map((q, i) => [q, i]).sort((a, b) => a[0][1] - b[0][1]);   // los de atrás primero
+      for (const [[px, py], i] of orden) {
+        const x = Math.round(cx + px * R * 0.85), y = Math.round(cy + py * R * 0.7), esc = i === 0 ? 1.4 : 1;
+        const w = Math.round(pico.width * esc), hh = Math.round(pico.height * esc);
+        g.drawImage(pico, x - (w >> 1), y - hh + 2, w, hh);
       }
-      if (ola === 3) { g.globalAlpha = 0.4; this.bolaPixel(cx, cy - 4, Math.round(R * 0.5), PALETA.acero2); g.globalAlpha = 1; }
+      g.globalAlpha = 1;
+      if (!fin) { g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 5; i++) { const q = (T * 1.5 + i / 5) % 1, a = i * 1.3; g.globalAlpha = 1 - q; g.fillRect(Math.round(cx + Math.cos(a) * R * 0.5), Math.round(cy - 6 - q * 12 + Math.sin(a) * R * 0.3), 1, 1); } g.globalAlpha = 1; }
       return true;
     }
-    if (z.kind === 'ventiscaAnya') {   // ventisca: disco helado, borde y copos que giran
+    if (z.kind === 'ventiscaAnya') {   // Seba (r2): mucho más hielo y nieve — piso helado, borde de cristales, ventisca que gira y copos grandes
       const h = HABILIDADES.ventiscaAnya, R = Math.round(h.radio * ESC);
-      g.globalAlpha = 0.3; g.drawImage(anyaDisco(R, PALETA.acero2, 3, 'venti'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;
+      g.globalAlpha = 0.42; g.drawImage(anyaDisco(R, PALETA.acero2, 2, 'venti2'), cx - R - 1, cy - R - 1); g.globalAlpha = 0.25; this.bolaPixel(cx, cy, Math.round(R * 0.55), PALETA.marea2); g.globalAlpha = 1;
+      g.drawImage(anyaBorde(R, 'venti', ANYA_PICO[1], 30), cx - R - 12, cy - R - 12);
       const copo = anyaImg(ANYA_COPO, 'copo');
-      for (let i = 0; i < 16; i++) {
-        const a = T * (1.2 + (i % 3) * 0.4) + i * 0.9, d = R * (0.2 + ((i * 37) % 80) / 100), x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d * 0.85);
-        if (i % 4 === 0) g.drawImage(copo, x - 3, y - 4); else { g.fillStyle = i % 2 ? PALETA.pergamino2 : PALETA.acero2; g.fillRect(x, y, 2, 2); }
+      for (let i = 0; i < 26; i++) {   // remolino de nieve
+        const sp = 1.6 + (i % 4) * 0.35, a = T * sp + i * 0.75, d = R * (0.12 + ((i * 37) % 85) / 100), x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d * 0.85 - 4);
+        if (i % 5 === 0) g.drawImage(copo, x - 3, y - 4);
+        else { g.fillStyle = i % 3 ? PALETA.pergamino2 : PALETA.acero2; g.fillRect(x, y, i % 2 ? 2 : 1, i % 2 ? 2 : 1); const b = a - 0.18; g.globalAlpha = 0.5; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d * 0.85 - 4), 1, 1); g.globalAlpha = 1; }
       }
+      g.fillStyle = PALETA.pergamino2;   // rachas de viento
+      for (let i = 0; i < 8; i++) { const a = T * 2.2 + i * Math.PI / 4, d = R * 0.75; g.globalAlpha = 0.55; for (let j = 0; j < 5; j++) { const b = a - j * 0.06; g.fillRect(Math.round(cx + Math.cos(b) * d), Math.round(cy + Math.sin(b) * d * 0.85 - 3), 1, 1); } }
+      g.globalAlpha = 1;
       return true;
     }
     return false;
   }
-  pilaAnya(p, cx, y) {   // marca de las esquirlas sobre el enemigo y aciertos para el yeti (solo los ve Anya)
+  pilaAnya(p, cx, y) {   // marca de las esquirlas sobre el enemigo; a Anya: aciertos para el yeti o su recarga
     const g = this.g, T = this.time, b = p.any || 0;
     if (b & 1) {
       const c = anyaImg(ANYA_COPO, 'copo');
@@ -32363,22 +32427,34 @@ class AnyaRender {
       g.drawImage(c, cx - 3, y);
       y -= 10;
     }
-    const n = (b >> 2) & 15;
-    if (p.id === this.myId && !(b & 64) && n > 0) {
-      const tx = texto(n + '/' + PASIVAS.yetiAnya.golpes, PALETA.acero2), ic = anyaImg(GLIFOS.yetiAnya, 'yetiIc'), w = ic.width + 2 + tx.width, x0 = cx - (w >> 1);
-      g.drawImage(ic, x0, y); g.drawImage(tx, x0 + ic.width + 2, y + ((ic.height - tx.height) >> 1));
+    const n = (b >> 2) & 15, seg = (b >> 8) & 63;
+    if (p.id === this.myId && ((b & 64) || n > 0)) {
+      const tx = (b & 64) ? texto(seg + 's', PALETA.piedra3) : texto(n + '/' + PASIVAS.yetiAnya.golpes, PALETA.acero2), ic = anyaImg(GLIFOS.yetiAnya, 'yetiIc'), w = ic.width + 2 + tx.width, x0 = cx - (w >> 1);
+      if (b & 64) g.globalAlpha = 0.6;
+      g.drawImage(ic, x0, y); g.drawImage(tx, x0 + ic.width + 2, y + ((ic.height - tx.height) >> 1)); g.globalAlpha = 1;
       y -= ic.height + 2;
     }
     return y;
+  }
+  proyAnya(p, cx, cy) {   // devuelve la imagen del proyectil de Anya (o null)
+    if (p.spr === 'esquirlaAnya') return anyaRotada(ANYA_ESQUIRLA, 'esq', p.a);
+    if (p.spr === 'fragmentoAnya') return anyaRotada(ANYA_FRAG, 'frag', p.a);
+    if (p.spr === 'esquirlaBasicaAnya') {
+      const g = this.g, k = 0.5 + 0.5 * Math.sin(this.time * 14 + p.id);
+      g.globalAlpha = 0.3 + 0.15 * k; this.bolaPixel(cx, cy - 4, 7, PALETA.marea2); g.globalAlpha = 1;
+      return anyaImg(ANYA_GEMA, 'gema');
+    }
+    return null;
   }
   fxAnya(f, t, cx, cy) {
     const g = this.g;
     switch (f.k) {
       case 'rompeMarcaAnya': { g.globalAlpha = 1 - t; this.ring(cx, cy - 6, 4 + Math.round(t * 14), PALETA.acero2, 1, 2); g.globalAlpha = 1; return true; }
       case 'congelaAnya': { g.globalAlpha = 1 - t; this.ring(cx, cy - 6, 6 + Math.round(t * 16), PALETA.pergamino2, 1, 2); this.ring(cx, cy - 6, 3 + Math.round(t * 10), PALETA.acero2, 1, 1); g.globalAlpha = 1; return true; }
+      case 'descongelaAnya': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.acero2; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; g.fillRect(Math.round(cx + Math.cos(a) * t * 16), Math.round(cy - 8 + Math.sin(a) * t * 12 + t * t * 8), 2, 2); } g.globalAlpha = 1; return true; }
       case 'yetiAnyaSale': { g.globalAlpha = 1 - t; this.ring(cx, cy, 6 + Math.round(t * 22), PALETA.acero2, 1, 2); g.globalAlpha = 1; return true; }
       case 'zarpazoYeti': { g.globalAlpha = 1 - t; g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 3; i++) g.fillRect(cx - 5 + i * 4 - Math.round(t * 2), cy - 12 + Math.round(t * 8), 1, 6); g.globalAlpha = 1; return true; }
-      case 'hieloAnyaCrece': { g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(HABILIDADES.hieloAnya.radio * ESC * (0.6 + t * 0.4)), PALETA.pergamino2, 0.6, 1); g.globalAlpha = 1; return true; }
+      case 'hieloAnyaCrece': { g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(HABILIDADES.hieloAnya.radio * ESC * (0.5 + t * 0.4)), PALETA.pergamino2, 0.6, 1); g.globalAlpha = 1; return true; }
       case 'ventiscaAnyaCorta': { g.globalAlpha = 1 - t; this.ring(cx, cy, Math.round(HABILIDADES.ventiscaAnya.radio * ESC * (1 - t * 0.5)), PALETA.acero2, 0.5, 1); g.globalAlpha = 1; return true; }
     }
     return false;
@@ -34118,6 +34194,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V19.0', f: '14-12-2026', n: [
+    'Anya: la Ventisca ahora se canaliza (Anya queda quieta). Los enemigos congelados siguen congelados hasta que termina.',
+    'Anya: los Picos de hielo crecen 25% más lento.',
+    'Anya: el Mini Yeti tiene 200 de vida (antes 220) y solo puede haber uno en la partida a la vez.',
+  ] },
   { v: 'V18.9', f: '14-12-2026', n: [
     'Nuevo héroe: Anya (Errantes · Control de zonas). Maga del hielo: sus esquirlas marcan al rival y su básico las hace estallar; levanta picos de hielo que crecen y aturden; su ventisca congela a quien se quede dentro. Al acertar 10 habilidades aparece su Mini Yeti.',
   ] },
