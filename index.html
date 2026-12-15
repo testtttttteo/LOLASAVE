@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V19.3</title>
+<title>LOLA V19.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1237,7 +1237,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V19.3</p>
+        <p class="sub version">LOLA V19.4</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -20292,7 +20292,7 @@ Object.assign(HABILIDADES, {
     lento: 0.2, lentoDur: 2, fragmentos: 4, fragDano: 25, fragAlcance: 120,   // (C) los fragmentos salen del marcado hacia afuera y le pegan a los enemigos de al lado
     desc: () => { const h = HABILIDADES.esquirlasAnya; return `Disparas ${h.n} esquirlas de hielo en abanico (${h.dano} cada una). Marcan al enemigo ${h.marca} s: si le pegas un básico, queda ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s y saltan ${h.fragmentos} fragmentos de hielo (${h.fragDano}).`; } },
   // Seba: se apunta y se lanza (no se canaliza). Al segundo se levantan fragmentos de hielo: 50; crecen: 50; una tercera vez: 50 y aturde 1 s.
-  hieloAnya: { nombre: 'Picos de hielo', glifo: 'hieloAnya', cd: 11, cdFijo: true, alcance: 300, radio: 80, espera: 1.25, entre: 0.625, queda: 0.8,   /* Seba (r2): crece 25% más lento (1 → 1,25 s; 0,5 → 0,625 s) y el hielo queda un momento en la zona */ dano: 50, aturde: 1,   // (C) cd, alcance, radio y 0,5 s entre crecidas
+  hieloAnya: { nombre: 'Picos de hielo', glifo: 'hieloAnya', cd: 11, cdFijo: true, alcance: 300, radio: 80, espera: 0.625, entre: 0.78, queda: 0.8,   /* Seba (r3): el primer hielo sale 50% antes (1,25 → 0,625 s); las crecidas 25% más lentas (0,625 → 0,78 s) */   /* Seba (r2): crece 25% más lento (1 → 1,25 s; 0,5 → 0,625 s) y el hielo queda un momento en la zona */ dano: 50, aturde: 1,   // (C) cd, alcance, radio y 0,5 s entre crecidas
     desc: () => { const h = HABILIDADES.hieloAnya; return `Marcas una zona. Al segundo se levanta hielo (${h.dano}), crece (${h.dano}) y crece otra vez (${h.dano} y aturde ${h.aturde} s).`; } },
   // Seba: zona apuntada, 6 s como máximo. Dentro: 2 cada 0,1 s y 40% más lento. Tras 1,5 s dentro: congelado (aturdido 1,5 s) y 4 cada 0,1 s. Se corta si aturden o silencian a Anya.
   ventiscaAnya: { nombre: 'Ventisca', glifo: 'ventiscaAnya', cd: 50, cdFijo: true, ulti: true, alcance: 320, radio: 120, dur: 6, cada: 0.1, dano: 2, danoCongelado: 4, lento: 0.4, congela: 1.5, aturde: 1.5,   // (C) cd, alcance y radio
@@ -20302,7 +20302,7 @@ Object.assign(HABILIDADES, {
 Object.assign(PASIVAS, {
   // Seba: tras alcanzar 10 veces a enemigos con habilidades aparece un Mini Yeti (220 de vida, cuerpo a cuerpo). A su alrededor los enemigos van 25% más lento. Recibe 10% menos de daño de habilidades. Recarga 35 s.
   // Seba: dura hasta que lo maten; la cuenta y los 35 s empiezan cuando muere.
-  yetiAnya: { nombre: 'Mini Yeti', glifo: 'yetiAnya', golpes: 10, vida: 200,   /* Seba (r2): 220 → 200 */ dano: 18, cada: 1, rango: 30, vel: 130, radio: 90, lento: 0.25, reduce: 0.10, cd: 35, rastreo: 300,   // (C) daño, ritmo, rango, velocidad, radio del lento y rastreo
+  yetiAnya: { nombre: 'Mini Yeti', glifo: 'yetiAnya', golpes: 10, vida: 200,   /* Seba (r2): 220 → 200 */ dano: 18, cada: 1, rango: 30, vel: 130, radio: 77, /* Seba (r3): −15% (90 → 77) */ lento: 0.25, reduce: 0.10, cd: 35, rastreo: 300,   // (C) daño, ritmo, rango, velocidad, radio del lento y rastreo
     desc: `Al alcanzar 10 veces a enemigos con tus habilidades aparece un Mini Yeti (200 de vida) que pelea cuerpo a cuerpo. Los enemigos cerca de él van 25% más lento. Recibe 10% menos de daño de habilidades. Cuando muere, 35 s de espera.` },
 });
 
@@ -20523,14 +20523,14 @@ Object.assign(HEROES, {
 Object.assign(HABILIDADES, {
   // Seba: canaliza 1 s; del grimorio salen 6 espíritus que la acompañan. Si un enemigo (héroe o invocación) entra al radio, sale 1 espíritu
   // (con un poco de espera entre uno y otro) hacia él: 20 de daño. Si un espíritu mata, vuelve 1 a acompañarla. Quedan hasta usarse, tope 6.
-  espiritusClare: { nombre: 'Espíritus del grimorio', glifo: 'espiritusClare', cd: 12, cdFijo: true, canal: 1, n: 6, radio: 200, cada: 0.35, dano: 20, vel: 380,   // (C) cd, espera entre espíritus y velocidad
+  espiritusClare: { nombre: 'Espíritus del grimorio', glifo: 'espiritusClare', cd: 12, cdFijo: true, canal: 1, n: 6, radio: 200, cada: 0.385, /* Seba (r4): salen 10% más lento (0,35 → 0,385 s) */ dano: 20, vel: 380,   // (C) cd, espera entre espíritus y velocidad
     desc: () => { const h = HABILIDADES.espiritusClare; return `Canalizas ${h.canal} s y salen ${h.n} espíritus que te acompañan. Cuando un enemigo se acerca, sale uno por vez hacia él (${h.dano} de daño). Si un espíritu mata, vuelve uno. Quedan hasta usarse (máximo ${h.n}).`; } },
   // Seba: en un radio medio apunta una zona chica. Al segundo cae un rayo mágico: 80 y 20% más lento por 2 s.
   rayoClare: { nombre: 'Rayo arcano', glifo: 'rayoClare', cd: 9, cdFijo: true, alcance: 260, radio: 50, espera: 1, dano: 95, /* Seba (r2): 80 → 95 */ lento: 0.2, lentoDur: 2,   // (C) cd, alcance y radio
     desc: () => { const h = HABILIDADES.rayoClare; return `Marcas una zona. Al segundo cae un rayo mágico: ${h.dano} y ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
   // Seba: canaliza 2 s y dispara un proyectil que arrastra a los enemigos hacia su centro (50 una vez al ser arrastrado). Al final de su rango
   // estalla en una esfera: 120 y aturde 1 s.
-  esferaClare: { nombre: 'Esfera arcana', glifo: 'esferaClare', cd: 50, cdFijo: true, ulti: true, canal: 2, alcance: 420, vel: 150, arrastre: 90, tira: 150, danoArrastre: 60, radio: 105, /* Seba (r3): estallido 5% más grande */ dano: 155,   /* Seba (r2): arrastre 50 → 60, estallido 120 → 155 */ aturde: 1,   // (C) cd, velocidad y fuerza del arrastre · Seba: alcance 420, arrastra a 90, estalla en 100
+  esferaClare: { nombre: 'Esfera arcana', glifo: 'esferaClare', cd: 50, cdFijo: true, ulti: true, canal: 2, alcance: 420, vel: 150, arrastre: 90, tiraFuera: 80, tiraDentro: 230, radioDentro: 45, queda: 1.5, /* Seba (r4): succiona menos afuera y más fuerte adentro; el estallido queda 1,5 s */ danoArrastre: 60, radio: 105, /* Seba (r3): estallido 5% más grande */ dano: 155,   /* Seba (r2): arrastre 50 → 60, estallido 120 → 155 */ aturde: 1,   // (C) cd, velocidad y fuerza del arrastre · Seba: alcance 420, arrastra a 90, estalla en 100
     desc: () => { const h = HABILIDADES.esferaClare; return `Canalizas ${h.canal} s y lanzas una esfera lenta que arrastra hacia su centro a los enemigos cercanos (${h.danoArrastre} una vez). Al final de su recorrido estalla: ${h.dano} y aturde ${h.aturde} s.`; } },
 });
 
@@ -20667,29 +20667,36 @@ class ClareGame {   // métodos de Clare (se copian a Game.prototype)
           if (!e.alive || (e.capaRonin || 0)) continue;
           const dx = z.x - e.x, dy = z.y - e.y, d = Math.hypot(dx, dy);
           if (d > h.arrastre + CONFIG.RADIO_JUGADOR || d < 2) continue;
-          const f = Math.min(d, h.tira * RITMO.movimiento * dt);
+          const f = Math.min(d, (d <= h.radioDentro ? h.tiraDentro : h.tiraFuera) * RITMO.movimiento * dt);
           e.x += dx / d * f; e.y += dy / d * f; this.clampWall(e);
           if (!arrastrados.has(e.id)) { arrastrados.add(e.id); this.damage(e, h.danoArrastre, q || null, { tipo: 'mag', ulti: true }); this.emit({ k: 'esferaClareTira', x: e.x | 0, y: e.y | 0, id: e.id }); }   // Seba: 50 una vez
         }
       },
       fin: () => {   // estalla al final del recorrido
-        const q = this.players.get(own);
-        for (const e of this.enemigos(own)) {
-          if (!e.alive || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || (e.capaRonin || 0) || Math.hypot(e.x - z.x, e.y - z.y) > h.radio + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
-          this.damage(e, h.dano, q || null, { tipo: 'mag', ulti: true });
-          if (e.alive) { this.aplicarEfecto(e, 'aturdido', { t: h.aturde }); if (!e.esUnidad) this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'ATURDIDO', id: e.id }); }
-        }
-        this.emit({ k: 'esferaClareEstalla', x: z.x | 0, y: z.y | 0, r: h.radio });
+        const golpeados = new Set(), ex = z.x, ey = z.y;
+        const pega = () => {   // a todos los que estén dentro y no hayan recibido el estallido
+          const q = this.players.get(own);
+          for (const e of this.enemigos(own)) {
+            if (!e.alive || golpeados.has(e.id) || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || (e.capaRonin || 0) || Math.hypot(e.x - ex, e.y - ey) > h.radio + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
+            golpeados.add(e.id);
+            this.damage(e, h.dano, q || null, { tipo: 'mag', ulti: true });
+            if (e.alive) { this.aplicarEfecto(e, 'aturdido', { t: h.aturde }); if (!e.esUnidad) this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'ATURDIDO', id: e.id }); }
+          }
+        };
+        pega();
+        this.zones.push({ id: this.nextId++, kind: 'estallidoClare', x: ex, y: ey, r: h.radio, t: h.queda, total: h.queda, owner: own, tick: pega });   // Seba (r4): el estallido queda 1,5 s; quien lo toque recibe el daño (una vez)
+        this.emit({ k: 'esferaClareEstalla', x: ex | 0, y: ey | 0, r: h.radio });
       } };
     this.zones.push(z);
     this.emit({ k: 'lanzaClare', id: own, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });
   }
 
-  // Snapshot (índice 108): 0–7 espíritus que la acompañan · 8 canaliza los espíritus · 16 canaliza la ulti
+  // Snapshot (índice 108): 0–7 espíritus que la acompañan · 8 canaliza los espíritus · 16 canaliza la ulti · 32·n avance del canal
   snapClare(p) {
     if (!this.esClare(p)) return 0;
     const fx = p.fx || {};
-    return Math.min(7, p.espiritusClare || 0) | (fx.canalEspiritusClare ? 8 : 0) | (fx.canalEsferaClare ? 16 : 0);
+    const c = fx.canalEsferaClare || fx.canalEspiritusClare, zc = c && c.zona, prog = zc && zc.total ? Math.max(0, Math.min(1, 1 - zc.t / zc.total)) : 0;
+    return Math.min(7, p.espiritusClare || 0) | (fx.canalEspiritusClare ? 8 : 0) | (fx.canalEsferaClare ? 16 : 0) | (Math.round(prog * 31) << 5);   // 32·n: avance de la canalización (0–31)
   }
 }
 for (const k of Object.getOwnPropertyNames(ClareGame.prototype)) if (k !== 'constructor') Game.prototype[k] = ClareGame.prototype[k];
@@ -32403,61 +32410,117 @@ for (const k of Object.getOwnPropertyNames(BukiRender.prototype)) if (k !== 'con
 //  blanco, con cuernitos y bufanda azul. Todo se guarda como imagen.
 // =====================================================================
 
-const ANYA_CUERPO = [   // Seba (r2): más estilizada — cabeza más chica, cuerpo largo, más detalle. 20×26 + pies; mira a la derecha
-  '.........kkkk.......',
-  '.......kkFFFFk......',
-  '......kFFHFFFFk.....',
-  '.....kFFFFFFFFFk....',
-  '.....kFFqqqqqqFk....',
-  '....kFFq4444qqFk....',
-  '....kFq44q4PPPqk....',
-  '....kFq4q4PPPPPk....',
-  '....kFq44PPPkHPk....',
-  '...k4Fq44PPPPPk.....',
-  '...k44q44kPPPk......',
-  '..k444kqqkkkqk......',
-  '..k44FkqqHqqFk......',
-  '..k4FFkFqcqFFFk.....',
-  '..k4FkFFFqFFFqPk....',
-  '..k4FkFFFFFFkqPPk...',
-  '..k4FkqFFFFFFFkk....',
-  '..k4FkqFoyOoFFk.....',
-  '..kFFkqFFFFFFFk.....',
-  '..kFFkqFFEFFHFFk....',
-  '.kFFkkqFFEEFFFFk....',
-  '.kFFk.qFEEEEFFHFk...',
-  '.kFk..qFEnnEFHFFk...',
-  '.kk...kqqnnkqqqqk...',
-  '.......knnk.knnk....',
-  '.......knnk.knnk....',
+const ANYA_CUERPO = [   // Seba (r3): misma base, más definición — capa larga que cae atrás con borde de piel, pestaña y brillo en el ojo, pliegues en el abrigo. 24×26 + pies
+  '...........kkkk.........',
+  '.........kkFFFFk........',
+  '........kFFHFFFFk.......',
+  '.......kFFFFFFFFFk......',
+  '.......kFFqqqqqqFk......',
+  '......kFFq4444qqFk......',
+  '......kFq44q4PPPqk......',
+  '......kFq4q4PPkPPk......',
+  '......kFq44PPPkHqk......',
+  '.....k4Fq44PPPPPk.......',
+  '.....k44q44kPPPk........',
+  '....k444kqqkkkqk........',
+  '..kFk44FkqqHqqFk........',
+  '..kFk4FFkFqcqFFFk.......',
+  '.kEFk4FkFFFqFFFqPk......',
+  '.kEFk4FkFFFFFFkqPPk.....',
+  'kEEFk4FkqFFFFFFFkk......',
+  'kEEFk4FkqFoyOoFFk.......',
+  'kEEFkFFkqFEFFFFFk.......',
+  'kEEFkFFkqFEEFFHFFk......',
+  'kEFkFFkkqFEEEFFFFk......',
+  'kEFkFFk.qFEEEEFFHFk.....',
+  'kEFkFk..qFEnnEFHFFk.....',
+  'kEFkk...kqqnnkqqqqk.....',
+  '.kEEEEEEqknnk.knnk......',
+  '.kEEEEEEqknnk.knnk......',
 ];
-const ANYA_PARPADEO = ANYA_CUERPO.map((r, i) => i === 8 ? '....kFq44PPPkkPk....' : r);
-const ANYA_CANAL = ANYA_CUERPO.map((r, i) => i === 14 ? '..k4FkFFFqFFFk.k....' : i === 15 ? '..k4FkFFFFFFFk......' : r);   // ulti: la mano sube (se dibuja aparte)
+const ANYA_PARPADEO = [
+  '...........kkkk.........',
+  '.........kkFFFFk........',
+  '........kFFHFFFFk.......',
+  '.......kFFFFFFFFFk......',
+  '.......kFFqqqqqqFk......',
+  '......kFFq4444qqFk......',
+  '......kFq44q4PPPqk......',
+  '......kFq4q4PPkPPk......',
+  '......kFq44PPPkkPk......',
+  '.....k4Fq44PPPPPk.......',
+  '.....k44q44kPPPk........',
+  '....k444kqqkkkqk........',
+  '..kFk44FkqqHqqFk........',
+  '..kFk4FFkFqcqFFFk.......',
+  '.kEFk4FkFFFqFFFqPk......',
+  '.kEFk4FkFFFFFFkqPPk.....',
+  'kEEFk4FkqFFFFFFFkk......',
+  'kEEFk4FkqFoyOoFFk.......',
+  'kEEFkFFkqFEFFFFFk.......',
+  'kEEFkFFkqFEEFFHFFk......',
+  'kEFkFFkkqFEEEFFFFk......',
+  'kEFkFFk.qFEEEEFFHFk.....',
+  'kEFkFk..qFEnnEFHFFk.....',
+  'kEFkk...kqqnnkqqqqk.....',
+  '.kEEEEEEqknnk.knnk......',
+  '.kEEEEEEqknnk.knnk......',
+];
+const ANYA_CANAL = [
+  '...........kkkk.........',
+  '.........kkFFFFk........',
+  '........kFFHFFFFk.......',
+  '.......kFFFFFFFFFk......',
+  '.......kFFqqqqqqFk......',
+  '......kFFq4444qqFk......',
+  '......kFq44q4PPPqk......',
+  '......kFq4q4PPkPPk......',
+  '......kFq44PPPkHqk......',
+  '.....k4Fq44PPPPPk.......',
+  '.....k44q44kPPPk........',
+  '....k444kqqkkkqk........',
+  '..kFk44FkqqHqqFk........',
+  '..kFk4FFkFqcqFFFk.......',
+  '.kEFk4FkFFFqFFFk.k......',
+  '.kEFk4FkFFFFFFFk........',
+  'kEEFk4FkqFFFFFFFkk......',
+  'kEEFk4FkqFoyOoFFk.......',
+  'kEEFkFFkqFEFFFFFk.......',
+  'kEEFkFFkqFEEFFHFFk......',
+  'kEFkFFkkqFEEEFFFFk......',
+  'kEFkFFk.qFEEEEFFHFk.....',
+  'kEFkFk..qFEnnEFHFFk.....',
+  'kEFkk...kqqnnkqqqqk.....',
+  '.kEEEEEEqknnk.knnk......',
+  '.kEEEEEEqknnk.knnk......',
+];   // ulti: la mano sube (se dibuja aparte)
 const ANYA_PIES = [   // quieto · paso · paso (solo se mueven los pies)
-  ['......kEqEk.kEqEk...', '......kkkkk.kkkkk...'],
-  ['.....kEqEk...kEqEk..', '.....kkkkk...kkkkk..'],
-  ['........kEqEkEqEk...', '........kkkkkkkkk...'],
+  ['........kEqEk.kEqEk.....', '........kkkkk.kkkkk.....'],
+  ['.......kEqEk...kEqEk....', '.......kkkkk...kkkkk....'],
+  ['..........kEqEkEqEk.....', '..........kkkkkkkkk.....'],
 ];
 const ANYA_BRAZO = ['kkk....', 'kFFkk..', 'kFFFqkk', '.kkqPPk', '...kPPk', '....kk.'];   // brazo estirado al lanzar (sale del hombro)
 const ANYA_CRISTAL = ['..k..', '.kck.', 'kcqHk', 'kHcHk', '.kHk.', '..k..'];
-const YETI_CUERPO = [   // 14×14
-  '.kk........kk.',
-  'k32k......k32k',
-  '.k22kkkkkk22k.',
-  '..kkqqqqqqkk..',
-  '.kqqqqqqqqqqk.',
-  'kqq4kcq44kcqqk',
-  'kqqqkkq44kkqqk',
-  'kq4qqq4kk4qq4k',
-  'kqFFFFFFFFFFqk',
-  'kqqFHFFFFqqqqk',
-  'kq4qqFFqqqq4qk',
-  'kq44qqqqqq44qk',
-  '.kqq4qkkq4qqk.',
-  '.kkkk.kk.kkkk.',
+const YETI_CUERPO = [   // Seba (r3): cuadrúpedo, un poco más grande, con pelaje. 21×14, mira a la derecha
+  '...............k...k.',
+  '..............k2k.k2k',
+  '...k.k..k.k..kqqqqqqk',
+  '..kqkqkkqkqkkq3333qqk',
+  '.kqqqqqqqqqqkq3kc3kck',
+  'kqq4qqqq4qqqkq33333qk',
+  'kq4qqqqqqqq4kFk3kk3kk',
+  'kq44qqqqqqqqFHFFqqqk.',
+  'kqq44qqq4qqqqFFq4qk..',
+  '.kq444q444qq44q44k...',
+  '..kqqkqqk...kqqkqqk..',
+  '..kq4kq4k...kq4kq4k..',
+  '..k33k33k...k33k33k..',
+  '..kkkkkkk...kkkkkkk..',
 ];
-const YETI_PASO = YETI_CUERPO.map((r, i) => i === 12 ? '.kqq4qkkq4qqk.' : i === 13 ? '..kkkk..kkkk..' : r);
-const YETI_RUGE = YETI_CUERPO.map((r, i) => i === 7 ? 'kq4qqkEEEEkq4k' : i === 6 ? 'kqqqkkqkkkkqqk' : r);   // abre la boca al pegar
+function yetiCuadro(pelo, patas, ruge) {   // pelo: mechones del lomo (2 cuadros) · patas: 0 quieto, 1 y 2 caminando · ruge: boca abierta
+  const P = [null, ['.kqqk.kqqk..kqqk.kqqk', '.kq4k.kq4k..kq4k.kq4k', '.k33k.k33k..k33k.k33k', '.kkkk.kkkk..kkkk.kkkk'], ['...kqqkqqk...kqqkqqk.', '...kq4kq4k...kq4kq4k.', '...k33k33k...k33k33k.', '...kkkkkkk...kkkkkkk.']];
+  return YETI_CUERPO.map((r, i) => i === 2 && pelo ? '....k.k..k.k.kqqqqqqk' : i === 6 && ruge ? 'kq4qqqqqqqq4kFkkReRkk' : i >= 10 && patas ? P[patas][i - 10] : r);
+}
 const ANYA_PICO = [   // Seba (r2): cristales de hielo (3 tamaños; el contorno lo pone grandeDe)
   ['..q..', '.cqc.', '.cHc.', 'cHcHc', 'HcHcH', 'FHFHF'],
   ['...q...', '..cqc..', '..cqH..', '.ccqHc.', '.cHqHc.', '.cHcHH.', 'cHcqHcH', 'cHcHcHH', 'HFHcHFH', 'FFHFHFF'],
@@ -32468,7 +32531,7 @@ const ANYA_GEMA = ['..q..', '.cqH.', 'cqcHF', '.HcF.', '..F..'];   // Seba (r2):
 const ANYA_FRAG = ['.c.', 'cqH', '.H.'];
 const ANYA_COPO = ['..k..', 'k.c.k', '.kqk.', 'kcqck', '.kqk.', 'k.c.k', '..k..'];
 
-function anyaCuerpo(fr, parp, canal) { return grandeDe('anya2' + fr + (parp ? 'p' : '') + (canal ? 'c' : ''), 20, 28, [...(canal ? ANYA_CANAL : parp ? ANYA_PARPADEO : ANYA_CUERPO), ...ANYA_PIES[fr]]); }
+function anyaCuerpo(fr, parp, canal) { return grandeDe('anya3' + fr + (parp ? 'p' : '') + (canal ? 'c' : ''), 24, 28, [...(canal ? ANYA_CANAL : parp ? ANYA_PARPADEO : ANYA_CUERPO), ...ANYA_PIES[fr]]); }
 function anyaBrazo() { return grandeDe('anyaBrazo', 7, 6, ANYA_BRAZO); }
 function anyaImg(F, k) { return grandeDe('anyaI_' + k, F[0].length, F.length, F).der; }
 function anyaRotada(F, key, a) {   // sprite girado en 32 pasos, guardado
@@ -32490,7 +32553,7 @@ function anyaBorde(R, key, F, n) {   // anillo de cristalitos alrededor de un ra
   for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + (i % 2) * 0.07, px = Math.round(R + 12 + Math.cos(a) * R), py = Math.round(R + 12 + Math.sin(a) * R); x.drawImage(pico, px - (pico.width >> 1), py - pico.height + 2); }
   cacheOtros.set(k, c); return c;
 }
-Object.assign(CAPAS, { cuerpoAnya: L(Object.fromEntries([...ANYA_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(0, 20)]))) });
+Object.assign(CAPAS, { cuerpoAnya: L(Object.fromEntries([...ANYA_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(2, 22)]))) });
 Object.assign(APARIENCIA, { anya: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoAnya'], ['cuerpoAnya']], cabeza: [[], []] } });
 Object.assign(FONDOS, { anya: ['F', 'H'] });
 Object.assign(GLIFOS, {
@@ -32518,17 +32581,17 @@ function anyaDisco(R, col, paso, key) {
 class AnyaRender {
   dibujaAnya(p, cx, cy, izq, moviendo, sw, sube) {   // el cuerpo no se mueve: solo los pies, los ojos y el brazo al lanzar
     const g = this.g, T = this.time, canal = !!((p.any || 0) & 128), fr = moviendo && !canal ? 1 + (Math.floor(T * 6) % 2) : 0;
-    const lx = Math.round(cx) - 10, ly = Math.round(cy) + 8 - 28 - sube, X = (x) => lx + (izq ? 19 - x : x);
+    const lx = Math.round(cx) - 12, ly = Math.round(cy) + 8 - 28 - sube, X = (x) => lx + (izq ? 23 - x : x);
     const parp = !canal && (T + (p.x || 0) * 0.011) % 3.9 < 0.13;
     if (canal) {   // ulti: canaliza quieta con la mano en alto y un cristal grande que brilla
-      const k = 0.5 + 0.5 * Math.sin(T * 6), mx = X(14), my = ly + 13;
+      const k = 0.5 + 0.5 * Math.sin(T * 6), mx = X(16), my = ly + 13;
       g.globalAlpha = 0.25 + 0.15 * k; this.bolaPixel(mx, ly - 2, 12, PALETA.marea2); g.globalAlpha = 1;
     }
     g.drawImage(anyaCuerpo(fr, parp, canal)[izq ? 'izq' : 'der'], lx, ly);
     const lanza = sw && sw.tipo === 'lanzaAnya' && sw.t > 0 ? sw : null;
-    const hx = X(15), hy = ly + 15;
+    const hx = X(17), hy = ly + 15;
     if (canal) {
-      const br = anyaBrazo(), mx = X(13), my = ly + 13;
+      const br = anyaBrazo(), mx = X(15), my = ly + 13;
       g.save(); g.translate(mx, my); g.rotate(-Math.PI / 2 + (izq ? -0.25 : 0.25)); g.drawImage(br.der, -1, -3); g.restore();
       const c = anyaImg(ANYA_CRISTAL, 'cristal'), fy = Math.round(Math.sin(T * 5) * 1.5), cx2 = mx + (izq ? -2 : 2), cy2 = ly - 3 + fy;
       g.globalAlpha = 0.5 + 0.25 * Math.sin(T * 8); this.bolaPixel(cx2, cy2, 6, PALETA.acero2); g.globalAlpha = 1;
@@ -32543,8 +32606,8 @@ class AnyaRender {
       g.globalAlpha = 1 - k; this.bolaPixel(ex, ey, 4 + Math.round(k * 3), PALETA.acero2); g.globalAlpha = 1;
     } else {   // cristal que flota junto a la mano
       const s = anyaImg(ANYA_CRISTAL, 'cristal'), fy = Math.round(Math.sin(T * 3) * 1.5);
-      g.globalAlpha = 0.35 + 0.15 * Math.sin(T * 4); this.bolaPixel(X(18), ly + 12 + fy, 5, PALETA.marea2); g.globalAlpha = 1;
-      g.drawImage(s, X(18) - 2, ly + 9 + fy);
+      g.globalAlpha = 0.35 + 0.15 * Math.sin(T * 4); this.bolaPixel(X(20), ly + 12 + fy, 5, PALETA.marea2); g.globalAlpha = 1;
+      g.drawImage(s, X(20) - 2, ly + 9 + fy);
     }
   }
   hieloSobreAnya(p, cx, cy) {   // congelado: bloque de cristal de hielo encima del héroe, con brillo que lo recorre
@@ -32572,16 +32635,19 @@ class AnyaRender {
   dibujaUnidadAnya(u) {
     if (u.kind !== 'yetiAnya') return false;
     const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y), T = this.time, tipo = +u.tipo || 0;
-    const F = (tipo & 2) ? YETI_RUGE : (tipo & 1) && Math.floor(T * 6) % 2 ? YETI_PASO : YETI_CUERPO;
-    const s = grandeDe('anyaYeti' + ((tipo & 2) ? 'r' : (tipo & 1) && Math.floor(T * 6) % 2 ? 'p' : ''), 14, 14, F), izq = Math.cos(u.f || 0) < 0;
+    const pelo = Math.floor(T * 2.5 + u.id) % 2, patas = (tipo & 1) ? 1 + (Math.floor(T * 7) % 2) : 0, ruge = !!(tipo & 2);
+    const s = grandeDe('anyaYeti3' + pelo + patas + (ruge ? 'r' : ''), 21, 14, yetiCuadro(pelo, patas, ruge)), izq = Math.cos(u.f || 0) < 0;
     const P = PASIVAS.yetiAnya, R = Math.round(P.radio * ESC);
     // Seba (r2): aura de hielo en todo el radio del lento — piso helado, borde con cristalitos y copos que giran
     g.globalAlpha = 0.24 + 0.06 * Math.sin(T * 3); g.drawImage(anyaDisco(R, PALETA.acero2, 3, 'yeti2'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;
     g.globalAlpha = 0.55; const bd = anyaBorde(R, 'yeti', ANYA_PICO[0], 22); g.drawImage(bd, cx - R - 12, cy - R - 12); g.globalAlpha = 1;
     g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 8; i++) { const a = T * 0.9 + i * Math.PI / 4, r = R * (0.55 + 0.35 * ((i * 3) % 4) / 3); g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.85), 1, 1); }
-    g.globalAlpha = 0.35; this.bolaPixel(cx, cy + 2, 6, PALETA.tinta); g.globalAlpha = 1;
-    const W = s.der.width, H = s.der.height, x0 = cx - (W >> 1), y0 = cy - H + 3;
+    const W = s.der.width, H = s.der.height, x0 = cx - (W >> 1), y0 = cy - H + 4;
+    g.globalAlpha = 0.3; g.fillStyle = PALETA.tinta; g.fillRect(x0 + 3, y0 + H - 3, W - 6, 3); g.globalAlpha = 1;   // sombra bajo las patas
     g.drawImage(izq ? s.izq : s.der, x0, y0);
+    g.fillStyle = PALETA.pergamino2;   // escarcha que se le desprende del pelaje
+    for (let i = 0; i < 4; i++) { const k = (T * 0.7 + i / 4) % 1; g.globalAlpha = 1 - k; g.fillRect(Math.round(x0 + 3 + i * 5 + Math.sin(T * 2 + i) * 2), Math.round(y0 + 3 - k * 9), 1, 1); }
+    g.globalAlpha = 1;
     if (u.mh > 0) {
       const bw = 14, by = y0 - 5;
       g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 4);
@@ -32743,6 +32809,13 @@ const CLARE_PAGINA = ['qqqq', 'q44q', 'qyyq', 'q44q'];
 const CLARE_HOJA = ['qq', 'q4'];
 const CLARE_RUNA = [['y.y', '.y.', 'y.y'], ['.y.', 'yyy', '.y.'], ['yy.', '.y.', '.yy']];
 function clareCuerpo(fr, parp) { return grandeDe('clare3' + fr + (parp ? 'p' : ''), 24, 28, [...(parp ? CLARE_PARPADEO : CLARE_CUERPO), ...CLARE_PIES[fr]]); }
+function clareSilueta(img, col) {   // silueta de color de un cuadro (guardada)
+  const m = clareSilueta.c || (clareSilueta.c = new Map()); let porImg = m.get(img); if (!porImg) { porImg = new Map(); m.set(img, porImg); }
+  if (porImg.has(col)) return porImg.get(col);
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  porImg.set(col, c); return c;
+}
 function clareImg(F, k) { return grandeDe('clareI_' + k, F[0].length, F.length, F).der; }
 Object.assign(CAPAS, { cuerpoClare: L(Object.fromEntries([...CLARE_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(2, 22)]))) });
 Object.assign(APARIENCIA, { clare: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoClare'], ['cuerpoClare']], cabeza: [[], []] } });
@@ -32775,7 +32848,16 @@ class ClareRender {
     const X = (x) => Math.round(lx + (izq ? 24 - x : x + 1) * E), Y = (y) => Math.round(ly + (y + 1) * E);
     const dir = izq ? -1 : 1;
     this.espiritusClareVuelan(p, cx, ly, dir, b & 7, true);   // los de atrás, antes del cuerpo
+    const kC = 0.5 + 0.5 * Math.sin(T * 10), silC = canal ? clareSilueta(img, canalU ? PALETA.oro2 : PALETA.marea2) : null;
+    if (canal) { g.globalAlpha = 0.45 + 0.35 * kC; for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(silC, lx + ox, ly + oy, W, H); g.globalAlpha = 1; }   // contorno de energía
     g.drawImage(img, lx, ly, W, H);
+    if (canal) {   // Seba (r4): se llena de energía al canalizar — brillo suave encima y chispas que suben por el cuerpo
+      const k = kC, sil = silC;
+      g.globalAlpha = 0.08 + 0.12 * k; g.drawImage(sil, lx, ly, W, H); g.globalAlpha = 1;
+      g.fillStyle = canalU ? PALETA.oro2 : PALETA.pergamino2;
+      for (let i = 0; i < 6; i++) { const q = (T * 1.4 + i / 6) % 1; g.globalAlpha = 1 - q; g.fillRect(Math.round(cx - 6 + ((i * 5) % 13)), Math.round(ly + H - 4 - q * (H - 2)), 1, 2); }
+      g.globalAlpha = 1;
+    }
     const lanza = sw && sw.tipo === 'lanzaClare' && sw.t > 0;
     const abre = canal || lanza, hx = X(18), hy = Y(16);
     if (abre) {   // grimorio abierto: luz que sale del libro hacia arriba, hojas y chispas que suben
@@ -32798,6 +32880,17 @@ class ClareRender {
       if (Math.floor(T * 1.3) % 3 === 0) { g.globalAlpha = 0.8; g.fillStyle = PALETA.pergamino2; g.fillRect(bx, by - 1, 1, 1); g.globalAlpha = 1; }
     }
     this.espiritusClareVuelan(p, cx, ly, dir, b & 7, false);   // los de arriba, después
+    if (canal) {   // Seba (r4): barra que se llena con lo que falta para terminar de canalizar
+      const prog = ((b >> 5) & 31) / 31, bw = 22, bx = Math.round(cx) - (bw >> 1), by = Math.round(cy) + 12;
+      g.fillStyle = PALETA.tinta; g.fillRect(bx - 1, by - 1, bw + 2, 5);
+      g.fillStyle = PALETA.vacio0; g.fillRect(bx, by, bw, 3);
+      g.fillStyle = canalU ? PALETA.oro2 : PALETA.marea2; g.fillRect(bx, by, Math.round(bw * prog), 3);
+      g.fillStyle = PALETA.pergamino2; g.fillRect(bx, by, Math.round(bw * prog), 1);
+    }
+    if ((b & 7) && p.id === this.myId) {   // Seba (r4): a quien juega con Clare le muestra hasta dónde salen los espíritus
+      const R = Math.round(HABILIDADES.espiritusClare.radio * ESC);
+      g.globalAlpha = 0.3 + 0.08 * Math.sin(T * 2); this.ring(Math.round(cx), Math.round(cy), R, PALETA.oro2, 0.35, 1); g.globalAlpha = 1;
+    }
   }
   espiritusClareVuelan(p, cx, ly, dir, n, atras) {   // Seba (r3): energía mágica, separados entre sí, volando detrás y siguiéndola lento con desfase
     if (!atras) return;   // todos van detrás (se dibujan antes del cuerpo)
@@ -32840,6 +32933,22 @@ class ClareRender {
           for (let i = 0; i < 10; i++) { const d = 20 + i * 9 + ((T * 30) % 9); g.globalAlpha = 0.6 - i * 0.05; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy - 6 + Math.sin(a) * d), 2, 2); }
           g.globalAlpha = 1;
         }
+        return true;
+      }
+      case 'estallidoClare': {   // Seba (r4): el estallido queda 1,5 s — campo de energía que chisporrotea y se apaga
+        const R = Math.round(HABILIDADES.esferaClare.radio * ESC), k = z.prog || 0, vida = 1 - k, oy = cy - 6, paso = Math.floor(T * 14);
+        const rnd = (n) => { const v = Math.sin(z.id * 12.9898 + n * 78.233 + paso * 37.7) * 43758.5453; return v - Math.floor(v); };
+        g.globalAlpha = 0.28 * vida + 0.08 * Math.sin(T * 12); this.bolaPixel(cx, oy, R, PALETA.vacio2);
+        g.globalAlpha = 0.3 * vida; this.bolaPixel(cx, oy, Math.round(R * 0.55), PALETA.marea2);
+        g.globalAlpha = 0.85 * vida; this.ring(cx, oy, R, PALETA.oro2, 1, 2); this.ring(cx + Math.round((rnd(1) - 0.5) * 3), oy + Math.round((rnd(2) - 0.5) * 3), Math.round(R * 0.75), PALETA.marea2, 0.6, 1);
+        for (let i = 0; i < 5; i++) {   // chispazos dentro
+          const a = rnd(i) * TAU, L = R * (0.3 + rnd(i + 9) * 0.6); let x = cx, y = oy;
+          g.globalAlpha = vida * (0.4 + 0.6 * rnd(i + 30));
+          for (let s2 = 1; s2 <= 3; s2++) { const d = L * s2 / 3, nx = cx + Math.cos(a) * d + (rnd(i * 3 + s2) - 0.5) * 7, ny = oy + Math.sin(a) * d * 0.85 + (rnd(i * 3 + s2 + 40) - 0.5) * 7; this.linea(Math.round(x), Math.round(y), Math.round(nx), Math.round(ny), i % 2 ? PALETA.marea2 : PALETA.oro2, 0, 0, 1); x = nx; y = ny; }
+        }
+        g.fillStyle = PALETA.pergamino2;
+        for (let i = 0; i < 10; i++) { const a = T * 2 + i * TAU / 10, d = R * (0.4 + 0.5 * ((i * 7) % 10) / 10); g.globalAlpha = vida * (0.5 + 0.5 * Math.sin(T * 9 + i)); g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(oy + Math.sin(a) * d * 0.85), 2, 2); }
+        g.globalAlpha = 1;
         return true;
       }
       case 'espirituClare': {   // espíritu volando hacia su objetivo, con estela de energía
@@ -34665,6 +34774,13 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V19.4', f: '15-12-2026', n: [
+    'Clare: el estallido de la Esfera arcana queda 1,5 s; quien lo toque recibe el daño y el aturdimiento (una vez).',
+    'Clare: la Esfera arcana atrae menos en su borde y más fuerte cerca del centro.',
+    'Clare: sus espíritus salen 10% más lento.',
+    'Anya: el primer hielo de los Picos sale 50% antes; las crecidas siguientes son 25% más lentas.',
+    'Anya: el Mini Yeti ralentiza en un radio 15% menor.',
+  ] },
   { v: 'V19.3', f: '15-12-2026', n: [
     'Clare: el estallido de la Esfera arcana es 5% más grande.',
   ] },
