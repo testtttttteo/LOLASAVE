@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V19.9</title>
+<title>LOLA V20.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1242,7 +1242,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V19.9</p>
+        <p class="sub version">LOLA V20.0</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -11741,7 +11741,7 @@ class Game {
   startEquipos(equipos, mapa = null) {
     if (this.players.size < 2) return false;
     this.modo = 'equipos';
-    this.mapa = mapa === 'volcan' || mapa === 'cumbre' || mapa === 'santuario' ? mapa : null;   // Seba (13-11): mapa de la arena (Claro o Volcán)
+    this.mapa = mapa === 'volcan' || mapa === 'cumbre' || mapa === 'santuario' || mapa === 'fortaleza' ? mapa : null;   // Seba (13-11): mapa de la arena (Claro o Volcán)
     this.equipos = equipos;
     this.marcador = { A: 0, B: 0 };
     for (const p of this.players.values()) p.colorIdx = equipos[p.id] === 'A' ? 1 : 0;   // azul vs rojo
@@ -11825,7 +11825,7 @@ class Game {
       Object.assign(p, { ready: false, x: 0, y: 0, hp: 100, cargas: 3, ulti: 0, alive: false, facing: 0, moveX: 1, moveY: 0, cd: [0, 0, 0, 0, 0],
         kbx: 0, kby: 0, fx: {}, hidden: false, botT: 0, dmgRound: 0, killsRound: 0, muertes: 0, curaHecha: 0, racha: 0 });
     }
-    this.deathOrder = []; this.objetivos = null; this.sa = null; this.objGanador = null; this.cucko = null; this.combatTime = 0; this.round = 0;
+    this.deathOrder = []; this.objetivos = null; this.sa = null; this.as = null; this.objGanador = null; this.cucko = null; this.combatTime = 0; this.round = 0;
     this.metaDirty = true;
   }
 
@@ -11998,7 +11998,8 @@ class Game {
         const m = act.filter(q => this.teamOf(q.id) === eq).length;
         p.x = lado * R * 0.95; p.y = (k - (m - 1) / 2) * 110;   // 1, 2 o 3 por lado
         if (this.mapa === 'cumbre') { const b = this.cmBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 34; }
-        if (this.mapa === 'santuario') { const b = this.saBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 30; }   // Seba (13-12): Santuario
+        if (this.mapa === 'santuario') { const b = this.saBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 30; }
+        if (this.mapa === 'fortaleza') { const b = this.asBase(eq); p.x = b.x + (k - (m - 1) / 2) * 30; p.y = b.y; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
         p.facing = eq === 'A' ? 0 : Math.PI;
       }
       p.moveX = Math.cos(p.facing); p.moveY = Math.sin(p.facing);
@@ -12029,7 +12030,8 @@ class Game {
     this.objetivos = this.modo === 'equipos' ? CONFIG.OBJETIVOS.puntos.map(([x, y, lado], i) => ({ i, x, y, lado, dueno: null, prog: 0, equipo: null, disputado: false })) : null;
     this.objGanador = null;
     this.iniciarCumbre();   // Seba (05-12): Cumbre — captura la bandera
-    this.iniciarSantuario();   // Seba (13-12): Santuario — altares
+    this.iniciarSantuario();
+    this.iniciarAsedio();   // Seba (17-12): Asedio — cajas   // Seba (13-12): Santuario — altares
     this.portalesH = []; for (const q of this.players.values()) q.portalesH = null;   // Henrik: portales nuevos cada partida
     for (const q of this.players.values()) { q.golpesAnya = 0; q.yetiCdAnya = 0; q.yetiIdAnya = null; q.espiritusClare = 0; q.grimorioCdClare = 0; q.hiloMop = null; if (q.armaMop && this.esMop) { q.armaMop = 'katana'; if (this.esMop(q)) this.aplicaArmaMop(q); } }   // Clare: sin espíritus al empezar   // Anya: cuenta del yeti desde cero
     if (this.modo === 'equipos') { this.marcador = { A: 0, B: 0 }; this.cuckoT = CONFIG.CUCKO.aparece; this.cucko = null; }   // marcador = kills por equipo
@@ -12213,6 +12215,7 @@ class Game {
       }
     }
     let amt = amount;
+    if (target.cajaAsedio) { amt = this.asDanoCaja(target, amt, src, o); if (amt <= 0) return 0; }   // Seba (17-12): Asedio — a la caja solo básicos e invocaciones
     if (src && !src.esUnidad && target.fx && target.fx.vulneraReuk && target.fx.vulneraReuk.de === src.id) amt *= 1 + HABILIDADES.avanceReuk.vulnera;   // Reuk: vulnerable (+5% solo de Reuk)
     if ((o.basico || o.martilloIkik) && src && !src.esUnidad && target.fx && target.fx.marcaIkik && target.fx.marcaIkik.de === src.id) amt += HABILIDADES.marcasIkik.dano * target.fx.marcaIkik.n;   // Ikik: +3 por marca
     if (o.basico && src && !src.esUnidad && src.fx && src.fx.corrupcionArkion && this.esArkion(src)) amt += HABILIDADES.corrupcionArkion.dano * (src.fx.corrupcionArkion.n || 0);   // Arkion: +5 de básico por héroe enemigo en su zona
@@ -12570,7 +12573,7 @@ class Game {
     if (this.modo === 'pve') { this.caer(p); return; }
     p.hp = 0; p.alive = false; p.hidden = false;
     p.muertes = (p.muertes || 0) + 1;
-    if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
+    if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' || this.mapa === 'fortaleza' ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
     if (p.respawn > 0 && this.esNymora(p)) p.respawn *= 1 - PASIVAS.savianNymora.respawn;   // Nymora: reaparece 10% más rápido (Seba)
     p.input.atk = false; p.disparo = null; p.seen = p.input.s.slice(); p.seenD = p.input.d;   // Bug (Seba 29-10): lo que se apretó antes de morir no sale al reaparecer
     this.deathOrder.push(p.id);
@@ -12595,7 +12598,7 @@ class Game {
     this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0, c: u.kind === 'muro' ? 'hielo' : undefined });
     if (u.enemigo) { this.alMatarEnemigo(u, killer); return; }
     if (u.kind === 'cucko') { this.alMatarCucko(u, killer); return; }
-    if (u.mapaU) { this.vcMuere(u, killer); return; }
+    if (u.mapaU) { if (u.cajaAsedio) this.asMuere(u, killer); else this.vcMuere(u, killer); return; }
     const own = this.players.get(u.owner);
     if (!own || !matado) return;
     // Cosecha de almas (Nigromante)
@@ -18270,6 +18273,7 @@ class Game {
           p.x = lado * CONFIG.RADIO_ARENA * (MAPA_ACTUAL === 'volcan' ? CONFIG.VOLCAN.reaparecer : 0.68); p.y = (Math.random() - 0.5) * 120;
           if (this.mapa === 'cumbre') { const b = this.cmBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 50; p.y = b.y + (Math.random() - 0.5) * 80; }
           if (this.mapa === 'santuario') { const b = this.saBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 50; p.y = b.y + (Math.random() - 0.5) * 70; }
+          if (this.mapa === 'fortaleza') { const b = this.asBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 80; p.y = b.y + (Math.random() - 0.5) * 40; }
           this.clampWall(p);
           if (p.bp) { p.st = statsDe(p.build); p.bp = null; this.metaDirty = true; }   // Bipper: reaparece con el robot
           if (this.esArgus(p)) p.argusMana = HABILIDADES.bolaArgus.mana;   // Argus: reaparece con el maná lleno
@@ -19060,6 +19064,7 @@ class Game {
     if (this.modo === 'equipos' && this.objetivos) this.updateObjetivos(dt);
     if (this.cm) this.updateCumbre(dt);
     if (this.sa) this.updateSantuario(dt);
+    if (this.as) this.updateAsedio(dt);
     if (this.portalesH && this.portalesH.length) this.updatePortalesHenrik(dt);   // Henrik: portales
     if (this.vc) this.updateVolcan(dt);
     // Avisos y bombas en el aire (en PvE los maneja updateEnemigos)
@@ -19094,7 +19099,7 @@ class Game {
     for (const u of this.units) this.vaciarNumeros(u, dt);
 
     if (this.modo === 'equipos') {
-      if (this.objGanador || (this.combatTime >= this.tiempoRonda() && !this.sa)) this.endRoundEquipos();   // Santuario: el tope lo resuelve updateSantuario (muerte súbita)
+      if (this.objGanador || (this.combatTime >= this.tiempoRonda() && !this.sa && !this.as)) this.endRoundEquipos();   // Santuario: el tope lo resuelve updateSantuario (muerte súbita)
       return;
     }
     if (this.modo === 'entreno') return;   // la arena no termina sola
@@ -19227,7 +19232,7 @@ class Game {
     }
   }
 
-  tiempoRonda() { return this.modo === 'entreno' ? 99999 : this.mapa === 'cumbre' ? CONFIG.CUMBRE.duracion : this.mapa === 'santuario' ? CONFIG.SANTUARIO.duracion : this.modo === 'equipos' ? CONFIG.OBJETIVOS.duracionRonda : CONFIG.TIEMPO_COMBATE; }
+  tiempoRonda() { return this.modo === 'entreno' ? 99999 : this.mapa === 'cumbre' ? CONFIG.CUMBRE.duracion : this.mapa === 'santuario' ? CONFIG.SANTUARIO.duracion : this.mapa === 'fortaleza' ? CONFIG.ASEDIO.duracion : this.modo === 'equipos' ? CONFIG.OBJETIVOS.duracionRonda : CONFIG.TIEMPO_COMBATE; }
 
   colorDeEquipo(eq) {
     if (eq === null || eq === undefined) return -1;
@@ -19244,7 +19249,7 @@ class Game {
     this.objAbiertos = false;
     const list = [...this.players.values()].sort((p, q) => (this.teamOf(p.id) === ganador ? -1 : 0) - (this.teamOf(q.id) === ganador ? -1 : 0) || (q.dmgRound || 0) - (p.dmgRound || 0))
       .map((p, i) => ({ id: p.id, place: i + 1, equipo: this.teamOf(p.id), kills: p.killsRound || 0, muertes: p.muertes || 0, dmg: Math.round(p.dmgRound || 0), cura: Math.round(p.curaHecha || 0), lost: 0 }));
-    this.results = { round: this.round, list, ganador, marcador: { ...this.marcador }, meta: this.killsMeta(), porObjetivos: !!this.objGanador, motivo: this.sa ? this.sa.motivo : null };
+    this.results = { round: this.round, list, ganador, marcador: { ...this.marcador }, meta: this.killsMeta(), porObjetivos: !!this.objGanador, motivo: this.sa ? this.sa.motivo : this.as ? this.as.motivo : null };
     this.resumenFinal = list;
     for (const p of this.players.values()) { p.alive = false; p.hidden = false; }
     this.projectiles = []; this.units = []; this.gotasAnn = []; this.zones = []; this.cucko = null;
@@ -19403,6 +19408,7 @@ class Game {
       vc: this.vc ? this.vcSnap() : null,
       bd: this.cm ? this.cmSnap() : null,
       sa: this.sa ? this.saSnap() : null,
+      as: this.as ? this.asSnap() : null,
       hpt: this.snapPortalesHenrik ? this.snapPortalesHenrik() : null,
       zo: this.objetivos ? { ab: Math.max(0, Math.ceil(CONFIG.OBJETIVOS.apertura - this.combatTime)), o: this.objetivos.map(o => [o.x, o.y, this.colorDeEquipo(o.dueno), this.colorDeEquipo(o.equipo), +(o.prog / CONFIG.OBJETIVOS.captura).toFixed(2), o.disputado ? 1 : 0, o.dueno, o.lado]), ck: !CONFIG.CUCKO.activo ? 0 : this.cucko ? -1 : Math.max(0, Math.ceil(this.cuckoT || 0)) } : null,
       ev: events,
@@ -20806,7 +20812,8 @@ function botThink(game, p, dt) {
 
   if (!(game.cm && game.cm.portador === p) && botFrutaBuki(game, p, vida, target)) return;   // Seba (14-12): aprovechar manzanas y hojas de Buki
   if (game.mapa === 'cumbre') { if (botCumbre(game, p, target, vida)) return; }   // Seba (05-12): Cumbre
-  else if (game.mapa === 'santuario') { if (botSantuario(game, p, target, vida)) return; }   // Seba (13-12): Santuario
+  else if (game.mapa === 'santuario') { if (botSantuario(game, p, target, vida)) return; }
+  else if (game.mapa === 'fortaleza') { if (botAsedio(game, p, target, vida)) return; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
   else if (distCentro > game.arenaR - 40) {
     inp.mx = -p.x / distCentro; inp.my = -p.y / distCentro;
     inp.atk = !!target;
@@ -21115,17 +21122,17 @@ const MAPA_CLARO = { radio: CONFIG.RADIO_ARENA, arboles: CONFIG.ARBOLES, puntos:
 const VC_ARBOLES = VC.arboles.flatMap(a => [a, vcEsp(a)]);
 const VC_ROCAS = VC.rocas.flatMap(r => [r, vcEsp(r)]);
 const VC_LAVA = VC.lava.flatMap(l => [l, [-l[0], -l[1], -l[2], -l[3], l[4]]]);
-const NOMBRE_MAPA = { claro: 'Claro', volcan: 'Volcán', cumbre: 'Cumbre', santuario: 'Santuario' };
+const NOMBRE_MAPA = { claro: 'Claro', volcan: 'Volcán', cumbre: 'Cumbre', santuario: 'Santuario', fortaleza: 'Fortaleza' };
 let MAPA_ACTUAL = null, ROCAS_MAPA = [], LAVA_MAPA = [];
 
 // El mapa activo cambia el radio de la arena, los árboles, los círculos, las rocas y la lava (simulación, bots y dibujo)
 function usarMapa(m) {
-  MAPA_ACTUAL = m === 'volcan' || m === 'cumbre' || m === 'santuario' ? m : null;
-  const v = MAPA_ACTUAL === 'volcan', cu = MAPA_ACTUAL === 'cumbre', sa = MAPA_ACTUAL === 'santuario';   // Seba (13-12): Santuario
-  CONFIG.RADIO_ARENA = v ? VC.radio : cu ? CONFIG.CUMBRE.radio : sa ? CONFIG.SANTUARIO.radio : MAPA_CLARO.radio;
-  CONFIG.ARBOLES = v ? VC_ARBOLES : cu ? [] : sa ? CONFIG.SANTUARIO.arboles : MAPA_CLARO.arboles;   // Cumbre (Seba 05-12): sin árboles; la neblina hace de escondite
-  CONFIG.OBJETIVOS.puntos = v ? VC.puntos : cu || sa ? [] : MAPA_CLARO.puntos;
-  ROCAS_MAPA = v ? VC_ROCAS : cu ? (CM_PASO_ABIERTO = false, cmRocas(false)) : sa ? SA_ROCAS : [];
+  MAPA_ACTUAL = m === 'volcan' || m === 'cumbre' || m === 'santuario' || m === 'fortaleza' ? m : null;
+  const v = MAPA_ACTUAL === 'volcan', cu = MAPA_ACTUAL === 'cumbre', sa = MAPA_ACTUAL === 'santuario', fo = MAPA_ACTUAL === 'fortaleza';   // Seba (13-12): Santuario
+  CONFIG.RADIO_ARENA = v ? VC.radio : cu ? CONFIG.CUMBRE.radio : sa ? CONFIG.SANTUARIO.radio : fo ? CONFIG.ASEDIO.radio : MAPA_CLARO.radio;
+  CONFIG.ARBOLES = v ? VC_ARBOLES : cu ? [] : sa ? CONFIG.SANTUARIO.arboles : fo ? AS_ARBOLES : MAPA_CLARO.arboles;   // Cumbre (Seba 05-12): sin árboles; la neblina hace de escondite
+  CONFIG.OBJETIVOS.puntos = v ? VC.puntos : cu || sa || fo ? [] : MAPA_CLARO.puntos;
+  ROCAS_MAPA = v ? VC_ROCAS : cu ? (CM_PASO_ABIERTO = false, cmRocas(false)) : sa ? SA_ROCAS : fo ? AS_ROCAS : [];
   LAVA_MAPA = v ? VC_LAVA : [];
 }
 
@@ -21685,6 +21692,197 @@ function botSantuario(game, p, target, vida) {
   const ang = (k * 2.1) % TAU, r = meta.dueno === eq ? 30 : 18;
   ir(meta.x + Math.cos(ang) * r, meta.y + Math.sin(ang) * r);
   inp.atk = pega();
+  return true;
+}
+// ===== asedio.js =====
+// =====================================================================
+//  LOLA — MODO «ASEDIO» Y MAPA «FORTALEZA» (Seba 17-12): romper la caja
+//  del equipo rival. Reemplaza a Atraco. Fortaleza en ruinas: dos
+//  castillos derruidos, azul al norte y rojo al sur (espejo y → −y).
+//  Cada castillo tiene un patio con la caja (el cofre del tesoro) y la
+//  base detrás (reaparecer y curar). Al patio se entra por el portón,
+//  por dos brechas de la muralla o por los costados (bordeando las torres).
+//  A la caja solo le hacen daño los básicos (su daño normal) y las
+//  invocaciones. Tope 10:00: gana la caja con más vida; si están iguales,
+//  muerte súbita hasta sacar 1% de ventaja o barrer al rival.
+// =====================================================================
+
+CONFIG.ASEDIO = {
+  radio: 760,                                   // (C)
+  caja: { y: -520, r: 28, vida: 3000 },         // (C) A (azul) al norte; B es el espejo y → −y
+  base: { y: -645, r: 80, cura: 5 },            // (C) como en el Santuario: reaparecer y curar 5/s
+  duracion: 600,                                // (C) tope 10:00
+  // Muralla del castillo azul [x, y, r] (frena cuerpos y proyectiles, como las rocas). Las de x ≠ 0 se reflejan en x; todo se refleja en y para el rojo
+  muralla: [
+    [55, -398, 24],                                          // pilares del portón (hueco al medio)
+    [90, -392, 18], [122, -392, 18], [154, -392, 18], [186, -392, 18],   // lienzo de muralla
+    [272, -392, 18], [304, -392, 18],                        // (brecha entre 186 y 272)
+    [350, -400, 32],                                         // torre de la esquina, derrumbada
+    [392, -458, 22], [406, -485, 20], [420, -512, 20],                    // muralla de costado (se puede rodear por detrás)
+  ],
+  escombros: [[0, 0, 30], [250, -175, 24], [450, -130, 20], [150, -500, 16]],   // (C) estatua caída al medio, columnas rotas y escombros del patio
+  arboles: [[340, 0], [140, -235], [560, -265]],  // (C) se reflejan en x y en y
+};
+const AS = CONFIG.ASEDIO;
+const asEspX = (l) => l.flatMap(([x, y, r]) => x ? [[x, y, r], [-x, y, r]] : [[x, y, r]]);
+const asEspY = (l) => l.flatMap(([x, y, r]) => y ? [[x, y, r], [x, -y, r]] : [[x, y, r]]);
+// Dibujo de los lienzos de muralla [x1, y1, x2, y2, medio grosor] (del lado azul; se reflejan en x y en y). Los frenan los círculos de arriba
+const AS_LIENZOS = [[74, -392, 204, -392, 17], [256, -392, 322, -392, 17], [374, -430, 428, -524, 16]];
+const AS_ROCAS = asEspY(asEspX([...AS.muralla, ...AS.escombros]));
+const AS_ARBOLES = asEspY(asEspX(AS.arboles.map(([x, y]) => [x, y, 1]))).map(([x, y]) => [x, y]);
+// Nodos para que los bots rodeen murallas y escombros
+const AS_NODOS = asEspY(asEspX([[0, -350, 1], [0, -450, 1], [229, -350, 1], [229, -440, 1], [470, -440, 1], [470, -560, 1], [380, -600, 1], [200, -560, 1],
+  [130, -300, 1], [330, -300, 1], [120, 0, 1], [300, -60, 1], [560, -60, 1], [0, -130, 1], [0, -580, 1]])).map(([x, y]) => [x, y]);
+// Las invocaciones que sí le hacen daño a la caja
+const AS_INVOC = ['esqueleto', 'golem', 'dragon', 'clonSmok', 'clonAzka', 'clonPippin', 'rataIkik', 'butlerHenrik', 'yetiAnya'];
+UNIDADES.cajaAsedio = { vel: 0 };   // la mueve (y la deja quieta) este archivo
+
+Object.assign(Game.prototype, {
+  asBase(eq) { return { x: 0, y: eq === 'A' ? AS.base.y : -AS.base.y }; },
+  asCajaPos(eq) { return { x: 0, y: eq === 'A' ? AS.caja.y : -AS.caja.y }; },
+  iniciarAsedio() {
+    this.as = null;
+    if (this.mapa !== 'fortaleza') return;
+    this.objetivos = null;   // sin círculos: se gana rompiendo la caja
+    this.as = { cajas: {}, subita: false, motivo: null };
+    for (const eq of ['A', 'B']) {
+      const { x, y } = this.asCajaPos(eq);
+      const u = { id: this.nextId++, kind: 'cajaAsedio', esUnidad: true, mapaU: true, cajaAsedio: true, alive: true, owner: eq, x, y, x0: x, y0: y,
+        hp: AS.caja.vida, maxHp: AS.caja.vida, facing: eq === 'A' ? Math.PI / 2 : -Math.PI / 2, fx: {}, kbx: 0, kby: 0, t: 0, dur: 0, cd: 0 };
+      this.units.push(u);
+      this.as.cajas[eq] = u;
+    }
+  },
+  // Lo llama damage(): a la caja solo le hacen daño los básicos (sin extras de habilidades) y las invocaciones
+  asDanoCaja(u, amt, src, o) {
+    if (!src || o.tick) return 0;
+    const eqSrc = this.teamOf(src.esUnidad ? src.owner : src.id);
+    if (eqSrc === u.owner) return 0;
+    if (src.esUnidad) return AS_INVOC.includes(src.kind) ? amt : 0;
+    if (!o.basico) return 0;
+    const base = src.st ? src.st.dano : amt;
+    return Math.min(amt, base);
+  },
+  asMuere(u, killer) {
+    const S = this.as;
+    if (!S || this.objGanador) return;
+    this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 70 });
+    this.asGana(u.owner === 'A' ? 'B' : 'A', 'caja');
+  },
+  asPct(eq) { const u = this.as.cajas[eq]; return u.alive ? u.hp / u.maxHp : 0; },
+  updateAsedio(dt) {
+    const S = this.as;
+    if (!S || this.objGanador) return;
+    const cuerpos = [];
+    for (const p of this.players.values()) {
+      if (!p.alive || p.capaRonin) continue;
+      cuerpos.push([p, CONFIG.RADIO_JUGADOR]);
+      const b = this.asBase(this.teamOf(p.id));   // parado en su base, cura 5 de vida por segundo
+      if (Math.hypot(p.x - b.x, p.y - b.y) <= AS.base.r) this.heal(p, AS.base.cura * dt);
+    }
+    for (const q of this.units) if (q.alive && !q.mapaU && UNIDADES[q.kind] && (UNIDADES[q.kind].vel > 0 || AS_INVOC.includes(q.kind))) cuerpos.push([q, 10]);
+    // Cajas: quietas y con cuerpo
+    for (const eq of ['A', 'B']) {
+      const u = S.cajas[eq];
+      if (!u.alive) continue;
+      u.x = u.x0; u.y = u.y0; u.kbx = u.kby = 0; u.fx = {};
+      for (const [e, rad] of cuerpos) {
+        const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
+        if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (eq === 'A' ? R : -R); }
+      }
+    }
+    // Tope de tiempo: gana la caja con más vida; si se ven iguales, muerte súbita
+    if (this.combatTime < AS.duracion) return;
+    const pa = Math.floor(this.asPct('A') * 100 + 1e-6), pb = Math.floor(this.asPct('B') * 100 + 1e-6);
+    if (pa !== pb) { this.asGana(pa > pb ? 'A' : 'B', S.subita ? 'subita' : 'tiempo'); return; }
+    if (!S.subita) { S.subita = true; this.emit({ k: 'anuncio', s: '¡MUERTE SÚBITA! GANA QUIEN SAQUE 1% DE VENTAJA' }); }
+    const vivos = { A: 0, B: 0 }, hay = { A: 0, B: 0 };
+    for (const p of this.players.values()) { const e = this.teamOf(p.id); if (!(e in hay)) continue; hay[e]++; if (p.alive) vivos[e]++; }
+    for (const eq of ['A', 'B']) { const o = eq === 'A' ? 'B' : 'A'; if (hay[o] && !vivos[o] && vivos[eq]) { this.asGana(eq, 'barrida'); return; } }
+  },
+  asGana(eq, motivo) {
+    this.as.motivo = motivo; this.objGanador = eq;
+    const t = { caja: 'ROMPE LA CAJA RIVAL', tiempo: 'TIENE MÁS CAJA', subita: 'SACA LA VENTAJA', barrida: 'BARRE AL RIVAL' }[motivo];
+    this.emit({ k: 'anuncio', s: `¡EL EQUIPO ${eq === 'A' ? 'AZUL' : 'ROJO'} ${t}!` });
+  },
+  asSnap() {
+    const S = this.as;
+    return { m: [+this.asPct('A').toFixed(3), +this.asPct('B').toFixed(3)], ms: S.subita ? 1 : 0 };
+  },
+});
+
+// ---------------------------------------------------------------- bots
+function asLibre(ax, ay, bx, by, m) {
+  const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 14));
+  for (let i = 1; i <= n; i++) {
+    const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
+    for (const [cx, cy, r] of AS_ROCAS) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
+  }
+  return true;
+}
+function asRuta(p, gx, gy) {   // directo si no hay muralla en medio; si no, por los nodos (Dijkstra con visibilidad)
+  if (asLibre(p.x, p.y, gx, gy, 16)) return [gx, gy];
+  const N = AS_NODOS, n = N.length, dd = new Array(n).fill(1e9), prev = new Array(n).fill(-1), hecho = new Array(n).fill(false);
+  for (let i = 0; i < n; i++) if (asLibre(p.x, p.y, N[i][0], N[i][1], 16)) dd[i] = Math.hypot(N[i][0] - p.x, N[i][1] - p.y);
+  const llega = N.map(([x, y]) => asLibre(x, y, gx, gy, 16));
+  let mejor = -1, mejorD = 1e9;
+  for (let k = 0; k < n; k++) {
+    let u = -1; for (let i = 0; i < n; i++) if (!hecho[i] && (u < 0 || dd[i] < dd[u])) u = i;
+    if (u < 0 || dd[u] >= 1e9) break;
+    hecho[u] = true;
+    if (llega[u]) { const t = dd[u] + Math.hypot(gx - N[u][0], gy - N[u][1]); if (t < mejorD) { mejorD = t; mejor = u; } }
+    for (let v = 0; v < n; v++) {
+      if (hecho[v]) continue;
+      const w = Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]);
+      if (dd[u] + w < dd[v] && asLibre(N[u][0], N[u][1], N[v][0], N[v][1], 16)) { dd[v] = dd[u] + w; prev[v] = u; }
+    }
+  }
+  if (mejor < 0) return [gx, gy];
+  let u = mejor; while (prev[u] >= 0) u = prev[u];
+  return N[u];
+}
+function botAsedio(game, p, target, vida) {
+  const S = game.as, inp = p.input, eq = game.teamOf(p.id), rival = eq === 'A' ? 'B' : 'A';
+  if (!S) return false;
+  inp.a = null;
+  const alcance = p.st.ataque.alcance || (p.st.ataque.rango + 40);
+  p.asT = (p.asT || 0) - 1 / 30;
+  const ir = (gx, gy) => {
+    if (p.asT <= 0 || !p.asWp || Math.hypot(p.asMeta[0] - gx, p.asMeta[1] - gy) > 60) { p.asWp = asRuta(p, gx, gy); p.asMeta = [gx, gy]; p.asT = 0.4; }
+    const [wx, wy] = Math.hypot(p.asWp[0] - p.x, p.asWp[1] - p.y) < 20 ? [gx, gy] : p.asWp, d = Math.hypot(wx - p.x, wy - p.y);
+    if (d > 8) { inp.mx = (wx - p.x) / d; inp.my = (wy - p.y) / d; } else inp.mx = inp.my = 0;
+  };
+  const veo = (q) => q && asLibre(p.x, p.y, q.x, q.y, 4);
+  const pega = () => !!target && dist(target, p) < alcance && veo(target);
+  if (vida < 0.3) { const b = game.asBase(eq); ir(b.x, b.y); inp.atk = pega(); return true; }   // poca vida: a la base
+  // Defender: si hay rivales cerca de nuestra caja, la mitad del equipo vuelve
+  const mia = S.cajas[eq], suya = S.cajas[rival];
+  const mios = [...game.players.values()].filter(q => q.bot && game.teamOf(q.id) === eq).map(q => q.id).sort(), k = Math.max(0, mios.indexOf(p.id));
+  const invasores = [...game.players.values()].filter(q => q.alive && game.teamOf(q.id) === rival && dist(q, mia) < 330);
+  if (invasores.length && k % 2 === 0) {
+    const t = invasores.sort((a, b) => dist(a, p) - dist(b, p))[0];
+    if (veo(t) && dist(t, p) < alcance + 120) return false;   // pelea como siempre
+    ir(t.x, t.y); inp.atk = pega(); return true;
+  }
+  // Junto a la caja rival: le pega a la caja (apunta a ella) salvo que un rival lo tenga encima
+  const dc = dist(suya, p);
+  if (suya.alive && dc < alcance + CONFIG.RADIO_JUGADOR + 30 && vida > 0.4 && asLibre(p.x, p.y, suya.x, suya.y, 4)) {
+    const encima = [...game.players.values()].some(q => q.alive && game.teamOf(q.id) === rival && dist(q, p) < 110);
+    if (!encima) {
+      inp.mx = inp.my = 0;
+      if (dc > alcance + CONFIG.RADIO_JUGADOR - 6) { inp.mx = (suya.x - p.x) / dc; inp.my = (suya.y - p.y) / dc; }
+      inp.a = Math.atan2(suya.y - p.y, suya.x - p.x); inp.atk = true; return true;
+    }
+  }
+  const libre = botLibre(game, p);
+  if (target && !target.esUnidad && vida > 0.4 && botPelea(p, target, libre ? 600 : 260, libre ? 700 : 360)) {
+    if (veo(target)) return false;
+    ir(target.x, target.y); inp.atk = false; return true;
+  }
+  // Al ataque: a la caja rival (cada bot se para en su propio lado de la caja)
+  const ang = (eq === 'A' ? -Math.PI / 2 : Math.PI / 2) + ((k % 3) - 1) * 0.7, r = Math.min(alcance - 10, 90) + AS.caja.r;
+  ir(suya.x + Math.cos(ang) * r, suya.y + Math.sin(ang) * r);
+  inp.atk = dist(suya, p) < alcance + CONFIG.RADIO_JUGADOR || pega();
   return true;
 }
 // ===== net.js =====
@@ -22532,7 +22730,7 @@ class StateBuffer {
     // Seba (05-12): lo que viaja como zona (orbe de Hamsa, botellas, barriles…) se interpola entre cuadros, igual que los jugadores: se mueve fluido
     const za = new Map((a.s.z || []).map(z => [z[0], z])), zl = (z, i) => { const q = za.get(z[0]); return q && Math.abs(q[1] - z[1]) + Math.abs(q[2] - z[2]) < 90 ? lerp(q[i], z[i], k) : z[i]; };
     const zones = (b.s.z || []).map(z => ({ id: z[0], x: zl(z, 1), y: zl(z, 2), r: z[3], kind: z[4], prog: z[5], a: z[6], w: z[7], ox: z[8], oy: z[9], owner: z[10] || 0, rev: z[12] || 0, oculto: z[11] || 0 }));
-    return { players, units, projs, zones, ar: lerp(a.s.ar, b.s.ar, k), vc: b.s.vc || null, bd: b.s.bd || null, sa: b.s.sa || null, hpt: b.s.hpt || null, zo: b.s.zo || null };
+    return { players, units, projs, zones, ar: lerp(a.s.ar, b.s.ar, k), vc: b.s.vc || null, bd: b.s.bd || null, sa: b.s.sa || null, as: b.s.as || null, hpt: b.s.hpt || null, zo: b.s.zo || null };
   }
 }
 
@@ -22765,7 +22963,7 @@ class Renderer {
     const mapa = this.mapa || 'bosque';
     if (this.arena && this.arenaMapa === mapa) return;
     this.arenaMapa = mapa;
-    this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
+    this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : mapa === 'fortaleza' ? generarFortaleza() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
     if (mapa === 'cumbre' && typeof cmPrecargar === 'function') cmPrecargar();   // Seba (05-12, rendimiento): neblina y rocas del paso se arman antes, de a una, y no de golpe cuando aparecen en la partida
     this.copa = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i));
     this.copaDither = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i, true));
@@ -23502,6 +23700,7 @@ class Renderer {
     if (this.mapa === 'volcan') this.drawVolcan(view);
     if (this.mapa === 'cumbre') this.drawCumbre(view);
     if (view.hpt) this.drawPortalesHenrik(view);   // Henrik: portales (cualquier mapa)
+    if (this.mapa === 'fortaleza') this.drawFortaleza(view);   // Seba (17-12): Asedio — bases
     if (this.mapa === 'santuario') this.drawSantuario(view);   // Seba (13-12): bases y altares   // Seba (05-12): Cumbre — bases, Heleo, bandera   // Seba (13-11): lava viva y guarida del jefe
 
     // Llamas de las casas quemadas
@@ -28352,7 +28551,8 @@ class Renderer {
     if (u.kind === 'muro') { this.drawMuro(u); return; }
     if (u.kind === 'muroRoca') { this.drawMuroRoca(u); return; }
     if (u.kind === 'enemigo') { this.drawEnemigo(u); return; }
-    if (u.kind === 'jefeVolcan') { this.drawJefeVolcan(u); return; }   // Seba (13-11)
+    if (u.kind === 'jefeVolcan') { this.drawJefeVolcan(u); return; }
+    if (u.kind === 'cajaAsedio') { this.drawCajaAsedio(u); return; }   // Seba (17-12): Asedio   // Seba (13-11)
     if (u.kind === 'cucko') { this.drawCucko(u); return; }
     if (u.kind === 'nubeTormenta') { this.drawNubeTormenta(u); return; }
     if (u.kind === 'arenaEstepa') {
@@ -31259,6 +31459,194 @@ Object.assign(Renderer.prototype, {
     }
   },
 });
+// ===== render-asedio.js =====
+// =====================================================================
+//  LOLA — DIBUJO DE LA FORTALEZA (Seba 17-12): mapa del Asedio.
+//  Fortaleza en ruinas de día: campo de pasto con un camino viejo de
+//  adoquines entre los dos portones, patios de losas, murallas y torres
+//  derrumbadas, estandartes azul y rojo, y la caja (cofre del tesoro)
+//  de cada equipo con su barra de vida.
+//  El piso y las murallas se pintan una vez; estandartes y cajas son
+//  imágenes en caché (en cada cuadro solo se pegan).
+// =====================================================================
+
+// Píxel de un trozo de muralla visto desde arriba (null = fuera). dx, dy en mundo desde su centro.
+function asPixelMuro(x, y, dx, dy, r, torre) {
+  const P = CM_COLS, dd = Math.hypot(dx, dy) + (vnoise(x, y, 4, 31) - 0.5) * 3, n = hash(x, y, 23);
+  if (dd > r) { const ds = Math.hypot(dx - 7, (dy - 9) * 1.2); return ds < r ? (((x + y) & 1) ? P.tinta : null) : null; }   // sombra
+  if (dd > r - 2.5) return P.tinta;
+  if (torre && dd > r - 8) {   // almenas de la torre: dientes alrededor
+    const a = Math.atan2(dy, dx), d = Math.floor((a + Math.PI) / (TAU / 14));
+    return d % 2 ? (dy < 0 ? P.piedra3 : P.piedra2) : P.piedra1;
+  }
+  if (vnoise(x, y, 6, 59) > 0.8) return n > 0.5 ? P.bosque1 : P.bosque0;   // hiedra
+  const fila = Math.floor((y + 100) / 4), col = Math.floor((x + (fila & 1) * 3 + 100) / 6);
+  if ((y + 100) % 4 === 0 || (x + (fila & 1) * 3 + 100) % 6 === 0) return P.piedra0;   // juntas de los bloques
+  const luz = (-dx - dy) / (r * 1.4) + (hash(col, fila, 7) - 0.5) * 0.5;
+  return luz > 0.45 ? P.piedra3 : luz > -0.1 ? P.piedra2 : P.piedra1;
+}
+function generarFortaleza() {
+  const R = CONFIG.RADIO_ARENA, M = 360, S = Math.ceil((R * ESC + M) * 2), C = S / 2, P = CM_COLS;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data;
+  const yM = -AS.muralla[1][1];   // la muralla (en |y|)
+  // Caminos de tierra [x1, y1, x2, y2, ancho] (del lado azul; se reflejan): por las brechas y por detrás de las torres
+  const sendas = [[229, -360, 150, -120, 13], [150, -120, 34, -40, 12], [470, -440, 440, -250, 12]];
+  const enSenda = (wx, wy) => {
+    for (const [x1, y1, x2, y2, w] of sendas) for (const sx of [1, -1]) for (const sy of [1, -1]) {
+      const ax = x1 * sx, ay = y1 * sy, bx = x2 * sx, by = y2 * sy, vx = bx - ax, vy = by - ay, L = vx * vx + vy * vy;
+      const t = Math.max(0, Math.min(1, ((wx - ax) * vx + (wy - ay) * vy) / L));
+      if (Math.hypot(wx - ax - vx * t, wy - ay - vy * t) < w) return true;
+    }
+    return false;
+  };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const wx = (x - C) / ESC, wy = (y - C) / ESC, n = hash(x, y, 3);
+    const borde = Math.hypot(wx, wy) - R + (vnoise(x, y, 12, 17) - 0.5) * 22;   // > 0: bosque
+    let col;
+    if (borde > 0) {
+      const m = vnoise(x, y, 14, 41);
+      col = borde < 4 ? P.tinta : m > 0.6 ? (((x + y) & 1) ? P.bosque1 : P.bosque0) : m > 0.3 ? P.bosque0 : P.tinta;
+    } else {
+      const m = vnoise(x, y, 20, 5), t = vnoise(x, y, 34, 71);
+      col = m > 0.66 ? (((x + y) & 1) ? P.bosque2 : P.bosque1) : m > 0.28 ? P.bosque1 : (((x + y) & 1) ? P.bosque1 : P.bosque0);   // pasto
+      if (t > 0.76 && ((x + y) & 1)) col = P.pergamino0;   // pasto seco
+      if (n > 0.994) col = P.pergamino1; else if (n < 0.003) col = P.oro2;   // florcitas
+      const patio = Math.abs(wy) > yM && Math.abs(wx) < 400;
+      if (patio) {   // patio de losas, con pasto entre las juntas
+        const ax = Math.floor((x + 1) / 7), ay = Math.floor((y + (ax & 1) * 3) / 6);
+        col = (x + 1) % 7 === 0 || (y + (ax & 1) * 3) % 6 === 0 ? P.piedra0 : hash(ax, ay, 5) > 0.88 ? P.bosque1 : hash(ax, ay, 9) > 0.5 ? P.piedra2 : P.piedra1;
+        if (vnoise(x, y, 8, 19) > 0.76) col = ((x + y) & 1) ? P.bosque1 : P.piedra0;   // losas que faltan
+      } else if (Math.abs(wx) < 34 + (vnoise(x, y, 6, 3) - 0.5) * 6) {   // camino viejo de adoquines entre los portones
+        const ax = Math.floor(x / 4), ay = Math.floor((y + (ax & 1) * 2) / 4);
+        col = x % 4 === 0 || (y + (ax & 1) * 2) % 4 === 0 ? P.piedra0 : hash(ax, ay, 13) > 0.5 ? P.piedra2 : P.piedra1;
+        if (vnoise(x, y, 7, 29) > 0.72) col = ((x + y) & 1) ? P.madera1 : P.bosque0;   // adoquines que faltan
+      } else if (enSenda(wx, wy) && n > 0.25) col = ((x + y) & 1) ? P.madera1 : P.pergamino0;   // senda de tierra, con pasto
+      if (borde > -12 && ((x + y) & 1) && n > 0.4) col = P.tinta;   // sombra del bosque
+    }
+    const i = (y * S + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const pintar = (x0, y0, x1, y1, fn) => {
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(S, Math.ceil(x1)); y1 = Math.min(S, Math.ceil(y1));
+    if (x1 <= x0 || y1 <= y0) return;
+    const im = g.getImageData(x0, y0, x1 - x0, y1 - y0), dd = im.data, W = x1 - x0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const cc = fn(x, y, (x - C) / ESC, (y - C) / ESC);
+      if (!cc) continue;
+      const k = ((y - y0) * W + (x - x0)) * 4; dd[k] = cc[0]; dd[k + 1] = cc[1]; dd[k + 2] = cc[2];
+    }
+    g.putImageData(im, x0, y0);
+  };
+  // Bases: losas en círculo
+  for (const s of [1, -1]) {
+    const bx = 0, by = AS.base.y * s, r = AS.base.r;
+    pintar(C + (bx - r - 4) * ESC, C + (by - r - 4) * ESC, C + (bx + r + 4) * ESC, C + (by + r + 4) * ESC, (x, y, wx, wy) => {
+      const dd = Math.hypot(wx - bx, wy - by);
+      if (dd > r + 2) return null;
+      if (dd > r - 3) return P.tinta;
+      const a = Math.atan2(wy - by, wx - bx), anillo = Math.floor(dd / 18), seg = Math.floor((a + Math.PI) / (TAU / (6 + anillo * 4)));
+      if (Math.abs(dd - anillo * 18) < 1.1) return P.piedra0;
+      return hash(seg, anillo, 17) > 0.6 ? P.piedra3 : P.piedra2;
+    });
+  }
+  // Escombros (redondos)
+  for (const [rx, ry, r] of asEspY(asEspX(AS.escombros))) {
+    const Mg = r + 10;
+    pintar(C + (rx - Mg) * ESC, C + (ry - Mg) * ESC, C + (rx + Mg + 6) * ESC, C + (ry + Mg + 8) * ESC, (x, y, wx, wy) => asPixelMuro(x, y, wx - rx, wy - ry, r, false));
+  }
+  // Lienzos de muralla: bloques rectos con almenas hacia afuera
+  const lienzos = [];
+  for (const [x1, y1, x2, y2, w] of AS_LIENZOS) for (const sx of [1, -1]) for (const sy of [1, -1]) lienzos.push([x1 * sx, y1 * sy, x2 * sx, y2 * sy, w, sy]);
+  for (const [x1, y1, x2, y2, w, sy] of lienzos) {
+    const vx = x2 - x1, vy = y2 - y1, L = Math.hypot(vx, vy), ux = vx / L, uy = vy / L, Mg = w + 12;
+    const fn = (sombra) => (x, y, wx, wy) => {
+      const px = wx - x1 - (sombra ? 7 : 0), py = wy - y1 - (sombra ? 9 : 0), t = px * ux + py * uy, q = -px * uy + py * ux;   // a lo largo / a lo ancho
+      if (t < -2 || t > L + 2 || Math.abs(q) > w) return null;
+      if (sombra) return ((x + y) & 1) ? P.tinta : null;
+      if (Math.abs(q) > w - 2.5 || t < 0.5 || t > L - 0.5) return P.tinta;
+      const afuera = q * sy * Math.sign(ux || 1) < 0;   // lado hacia el campo
+      if (Math.abs(q) > w - 7 && afuera) return Math.floor(t / 7) % 2 ? P.piedra3 : P.piedra1;   // almenas
+      if (vnoise(x, y, 6, 61) > 0.82) return hash(x, y, 2) > 0.5 ? P.bosque1 : P.bosque0;   // hiedra
+      const fila = Math.floor((q + 100) / 4), col = Math.floor((t + (fila & 1) * 4) / 8);
+      if (Math.abs(((q + 100) % 4)) < 0.6 || ((t + (fila & 1) * 4) % 8) < 1) return P.piedra0;
+      return hash(col, fila, 7) > 0.55 ? P.piedra2 : hash(col, fila, 9) > 0.3 ? P.piedra3 : P.piedra1;
+    };
+    const bx0 = Math.min(x1, x2) - Mg, bx1 = Math.max(x1, x2) + Mg + 8, by0 = Math.min(y1, y2) - Mg, by1 = Math.max(y1, y2) + Mg + 10;
+    pintar(C + bx0 * ESC, C + by0 * ESC, C + bx1 * ESC, C + by1 * ESC, fn(true));
+    pintar(C + bx0 * ESC, C + by0 * ESC, C + bx1 * ESC, C + by1 * ESC, fn(false));
+  }
+  // Pilares del portón (cuadrados) y torres de las esquinas (redondas, con almenas)
+  for (const [rx, ry, r] of asEspY(asEspX(AS.muralla.filter(m => m[2] >= 24)))) {
+    const torre = r >= 30, Mg = r + 12;
+    pintar(C + (rx - Mg) * ESC, C + (ry - Mg) * ESC, C + (rx + Mg + 8) * ESC, C + (ry + Mg + 10) * ESC, torre ? (x, y, wx, wy) => asPixelMuro(x, y, wx - rx, wy - ry, r, true) : (x, y, wx, wy) => {
+      const dx = wx - rx, dy = wy - ry, h = r - 4;
+      if (Math.abs(dx) > h || Math.abs(dy) > h) return Math.abs(dx - 7) <= h && Math.abs(dy - 9) <= h && ((x + y) & 1) ? P.tinta : null;
+      if (Math.abs(dx) > h - 2.5 || Math.abs(dy) > h - 2.5) return P.tinta;
+      if (Math.abs(dx) > h - 7 || Math.abs(dy) > h - 7) return (Math.floor((dx + dy + 100) / 6) & 1) ? P.piedra3 : P.piedra1;   // almenas
+      return Math.abs(dx) < 3 && Math.abs(dy) < 3 ? P.piedra0 : dx + dy < 0 ? P.piedra2 : P.piedra1;
+    });
+  }
+  return { canvas: c, C };
+}
+
+const asCache = new Map();
+// Estandarte del equipo en un mástil (2 cuadros: flamea)
+const AS_BANDERA = [
+  ['.k.......', 'kxxxxxk..', 'kxzzzxxk.', 'kxzXzxxxk', 'kxxzxxxk.', 'kxxxxxk..', 'kxxxxk...', 'k........', 'k........', 'k........', 'k........', '11.......'],
+  ['.k.......', 'kxxxxxxk.', 'kxzzzxxxk', 'kxzXzxxk.', 'kxxzxxxxk', 'kxxxxxk..', 'kxxxk....', 'k........', 'k........', 'k........', 'k........', '11.......'],
+];
+function asBandera(eq, f) {
+  const k = 'b' + eq + f;
+  if (asCache.has(k)) return asCache.get(k);
+  const cj = eq === 'A' ? { x: 'B', X: 'c', z: 'q' } : { x: 'R', X: 'y', z: 'q' }, o = spriteSimple(AS_BANDERA[f], cj, false);
+  asCache.set(k, o);
+  return o;
+}
+// Caja: cofre del tesoro con herrajes de oro y la gema del equipo. Cuadro 1: tapa entreabierta (bajo la mitad de vida)
+const AS_COFRE = [
+  ['..kkkkkkkkkkkkkkkkkk..', '.kmmmmmmmoyommmmmmmmk.', 'kmWWWWWWWoyoWWWWWWWWmk', 'kWWWWWWWWoyoWWWWWWWWWk', 'koooooooooyoooooooooOk', 'kyyyyyyyykzzkyyyyyyyyk', 'kWWWWWWWkzXXzkWWWWWWWk', 'kwWWWWWWkzXxzkWWWWWWwk', 'kwWWWWWWWkzzkWWWWWWWwk', 'kwwWWWWWWWkkWWWWWWWwwk', 'koooooooooyoooooooooOk', 'kwwwwwwwwoyowwwwwwwwwk', '.kkkkkkkkkkkkkkkkkkkk.'],
+  ['..kkkkkkkkkkkkkkkkkk..', '.kmmmmmmmoyommmmmmmmk.', 'kmWWWWWWWoyoWWWWWWWWmk', 'koooooooooyoooooooooOk', 'kyOyyOyyyyOyyOyyyOyyyk', 'kyyyyyyyykzzkyyyyyyyyk', 'kWWWWWWWkzXXzkWWWWWWWk', 'kwWWWWWWkzXxzkWWWWWWwk', 'kwWWWWWWWkzzkWWWWWWWwk', 'kwwWWWWWWWkkWWWWWWWwwk', 'koooooooooyoooooooooOk', 'kwwwwwwwwoyowwwwwwwwwk', '.kkkkkkkkkkkkkkkkkkkk.'],
+];
+function asCofre(eq, f) {
+  const k = 'c' + eq + f;
+  if (asCache.has(k)) return asCache.get(k);
+  const cj = eq === 'A' ? { z: 'b', X: 'c', x: 'B' } : { z: 'r', X: 'e', x: 'R' }, o = spriteSimple(AS_COFRE[f], cj);
+  asCache.set(k, o);
+  return o;
+}
+
+Object.assign(Renderer.prototype, {
+  drawFortaleza(view) {
+    const g = this.g, T = this.time;
+    for (const eq of ['A', 'B']) {   // bases y estandartes en el portón y en las torres
+      const s = eq === 'A' ? 1 : -1, cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0], cx = this.gx(0), cy = this.gy(AS.base.y * s), R = Math.round(AS.base.r * ESC);
+      this.discDither(cx, cy, R - 2, CHAR[cj.X], 3, 0);
+      this.ring(cx, cy, R, PALETA.tinta, 1, 3); this.ring(cx, cy, R, CHAR[cj.z], 1, 1);
+      for (const [bx, by] of [[-55, -398], [55, -398], [-350, -400], [350, -400]]) {
+        const f = Math.floor(T * 3 + bx * 0.01) & 1, b = asBandera(eq, f), w = b.width * 2, h = b.height * 2;
+        g.drawImage(b, this.gx(bx) - 2, this.gy(by * s) - h - 4, w, h);
+      }
+    }
+  },
+  drawCajaAsedio(u) {
+    const g = this.g, T = this.time, eq = u.owner === 'B' ? 'B' : 'A', cx = this.gx(u.x), cy = this.gy(u.y), pct = Math.max(0, u.hp / (u.mh || 1));
+    const prev = this.prevPos.get('c' + u.id), golpe = prev && u.hp < prev.hp - 0.5;
+    if (golpe) this.prevPos.set('c' + u.id, { hp: u.hp, t: T }); else if (!prev) this.prevPos.set('c' + u.id, { hp: u.hp, t: -9 });
+    const tiembla = prev && T - prev.t < 0.15 ? (Math.floor(T * 40) & 1 ? 1 : -1) : 0;
+    const cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0];
+    this.discDither(cx, cy + 3, 18, CHAR[cj.X], 3, Math.floor(T * 2));   // brillo del equipo bajo la caja
+    this.ring(cx, cy + 3, 19, CHAR[cj.z], 1, 1);
+    const s = asCofre(eq, pct < 0.5 ? 1 : 0), k = 1.5, w = Math.round(s.width * k), h = Math.round(s.height * k);
+    g.drawImage(s, cx - (w >> 1) + tiembla, cy - h + 8, w, h);
+    if (pct < 0.5 && Math.floor(T * 3) % 4 === 0) { g.fillStyle = PALETA.oro2; g.fillRect(cx - 6 + (Math.floor(T * 7) % 12), cy - h + 12, 1, 1); }   // destello del tesoro
+    const bw = 36, by = cy - h + 2;   // barra de vida
+    g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 5);
+    g.fillStyle = PALETA.noche; g.fillRect(cx - bw / 2, by, bw, 3);
+    g.fillStyle = CHAR[cj.z]; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 3);
+    g.fillStyle = PALETA.pergamino2; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 1);
+  },
+});
 // ===== render-maya.js =====
 // =====================================================================
 //  LOLA — DIBUJO DE MAYA (Seba 10-12). Basado en su referencia: sombrero
@@ -33329,7 +33717,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin al
 function applyMeta(m) {
   S.meta = m;
   usarMapa(m.mapa);   // Seba (13-11): Claro o Volcán
-  renderer.mapa = m.modo === 'pve' && m.pve ? m.pve.mapa : m.mapa === 'volcan' || m.mapa === 'cumbre' || m.mapa === 'santuario' ? m.mapa : 'bosque';
+  renderer.mapa = m.modo === 'pve' && m.pve ? m.pve.mapa : m.mapa === 'volcan' || m.mapa === 'cumbre' || m.mapa === 'santuario' || m.mapa === 'fortaleza' ? m.mapa : 'bosque';
   renderer.equipos = m.modo === 'equipos' ? m.equipos : null;
   S.metaById = new Map(m.players.map(p => [p.id, p]));
   if (m.phase !== S.phase) onPhase(m.phase);
@@ -33459,7 +33847,7 @@ function ancho(id, v) { v = String(v); const k = id + '@w'; if (_hudCache.get(k)
 function actualizarMarcador(latest) {
   const K = S.meta.killsMeta || CONFIG.OBJETIVOS.killsParaGanar, mk = S.meta.marcador, miEq = S.meta.equipos ? S.meta.equipos[S.myId] : null;
   txt('mc-a', mk.A); txt('mc-b', mk.B);
-  const bd = latest.bd || latest.sa;   // Seba (05-12): Cumbre — las barras son los medidores de la bandera   // Seba (13-12): y en el Santuario, los de los altares
+  const bd = latest.bd || latest.sa || latest.as;   // Seba (17-12): y en el Asedio, la vida de las cajas   // Seba (05-12): Cumbre — las barras son los medidores de la bandera   // Seba (13-12): y en el Santuario, los de los altares
   ancho('mc-ab', (bd ? bd.m[0] * 100 : Math.min(100, mk.A / K * 100)) + '%');
   ancho('mc-bb', (bd ? bd.m[1] * 100 : Math.min(100, mk.B / K * 100)) + '%');
   $('mc-eqa').classList.toggle('mio', miEq === 'A'); $('mc-eqb').classList.toggle('mio', miEq === 'B');
@@ -33616,7 +34004,7 @@ function startEquipos(tam) {
   S.phase = null;
   S.game.draftModo = S.draftModo;   // Seba (29-10): draft libre o con baneos
   S.game.competitivo = S.compBots === 'comp'; S.game.rolesSala = null;   // Seba (12-12): Casual o Competitivo (salas y Jugar con bots)
-  S.game.startEquipos(eq, ['volcan', 'cumbre', 'santuario'].includes(S.mapaArena) ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
+  S.game.startEquipos(eq, ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(S.mapaArena) ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
   startAuthority();
 }
 
@@ -33720,8 +34108,8 @@ const MINIATURAS = {};
 function miniatura(m) {   // mapa en chico, hecho una sola vez con el mismo generador del juego
   if (!MINIATURAS[m]) {
     try {
-      usarMapa(['volcan', 'cumbre', 'santuario'].includes(m) ? m : null);
-      const A = m === 'volcan' ? generarVolcan() : m === 'cumbre' ? generarCumbre() : m === 'santuario' ? generarSantuario() : generarArena(), c = document.createElement('canvas'); c.width = c.height = 76;
+      usarMapa(['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(m) ? m : null);
+      const A = m === 'volcan' ? generarVolcan() : m === 'cumbre' ? generarCumbre() : m === 'santuario' ? generarSantuario() : m === 'fortaleza' ? generarFortaleza() : generarArena(), c = document.createElement('canvas'); c.width = c.height = 76;
       const R = (CONFIG.RADIO_ARENA * ESC + 30) * 2, cg = c.getContext('2d'); cg.imageSmoothingEnabled = true;
       cg.drawImage(A.canvas, A.C - R / 2, A.C - R / 2, R, R, 0, 0, 76, 76);
       MINIATURAS[m] = c;
@@ -33736,16 +34124,17 @@ function miniatura(m) {   // mapa en chico, hecho una sola vez con el mismo gene
 const JUEGOS = {
   duelo: { nom: 'Duelo', mapas: ['claro', 'volcan'], equipos: ['1v1', '2v2', '3v3', '5v5', 'ffa'] },
   bandera: { nom: 'Captura la bandera', mapas: ['cumbre', 'santuario'], equipos: ['3v3', '5v5'] },   // Seba (13-12): Santuario (altares) es otro mapa de este modo
+  asedio: { nom: 'Asedio', mapas: ['fortaleza'], equipos: ['3v3', '5v5'] },   // Seba (17-12): romper la caja rival (reemplaza a Atraco)
   entreno: { nom: 'Arena', mapas: [], equipos: [] },
 };
-const juegoDe = (st) => st.modo === 'entreno' ? 'entreno' : st.mapa === 'cumbre' || st.mapa === 'santuario' ? 'bandera' : 'duelo';
+const juegoDe = (st) => st.modo === 'entreno' ? 'entreno' : st.mapa === 'cumbre' || st.mapa === 'santuario' ? 'bandera' : st.mapa === 'fortaleza' ? 'asedio' : 'duelo';
 // Lleva un estado a uno válido (al cambiar de modo de juego o de mapa)
 function normalizarSel(st, juego) {
   const J = JUEGOS[juego];
   if (juego === 'entreno') return { ...st, modo: 'entreno' };
   let { modo, mapa, draft } = st;
   if (!J.mapas.includes(mapa)) mapa = J.mapas[0];
-  if (!J.equipos.includes(modo)) modo = juego === 'bandera' ? '3v3' : '2v2';
+  if (!J.equipos.includes(modo)) modo = juego === 'bandera' || juego === 'asedio' ? '3v3' : '2v2';
   if (modo === 'ffa' && mapa !== 'claro') modo = '2v2';   // todos contra todos se juega en el Claro
   return { modo, mapa, draft: draft || 'libre', ...(st.comp !== undefined ? { comp: st.comp } : {}) };
 }
@@ -33765,7 +34154,7 @@ function pintarSelector(cont, st, editable, conArena, cambiar) {
   cont.querySelectorAll('.sel-op').forEach(b => { b.onclick = () => {
     const [k, v] = b.dataset.k.split(':');
     let n = { ...st };
-    if (k === 'j') n = normalizarSel(v === 'entreno' ? n : { ...n, modo: n.modo === 'entreno' ? '' : n.modo, mapa: v === 'bandera' ? 'cumbre' : (n.mapa === 'cumbre' || n.mapa === 'santuario' ? 'claro' : n.mapa) }, v);
+    if (k === 'j') n = normalizarSel(v === 'entreno' ? n : { ...n, modo: n.modo === 'entreno' ? '' : n.modo, mapa: v === 'bandera' ? 'cumbre' : v === 'asedio' ? 'fortaleza' : (n.mapa === 'cumbre' || n.mapa === 'santuario' || n.mapa === 'fortaleza' ? 'claro' : n.mapa) }, v);
     if (k === 'm') n = normalizarSel({ ...n, mapa: v }, juegoDe({ ...n, mapa: v }));
     if (k === 'e') n.modo = v;
     if (k === 'd') n.draft = v;
@@ -33910,7 +34299,7 @@ function empezarSala() {
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
   g.rolesSala = g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
-  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario'].includes(g.sala.mapa) ? g.sala.mapa : null); }
+  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(g.sala.mapa) ? g.sala.mapa : null); }
 }
 
 async function share() {
@@ -34383,6 +34772,7 @@ function renderResults() {
     $('rs-title').textContent = r.ganador ? (r.ganador === miEq ? '¡Ganó tu equipo!' : 'Ganaron los rivales') : 'Empate';
     if (S.sonoFin !== r) { S.sonoFin = r; sonido.play(r.ganador === miEq ? 'victoria' : 'derrota'); }
     $('rs-mult').classList.remove('hidden');
+    if (S.meta && S.meta.mapa === 'fortaleza') { $('rs-mult').textContent = `${r.ganador ? ({ caja: 'Caja rota', tiempo: 'Se acabó el tiempo: más caja', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Caja rota') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (17-12): Asedio
     if (S.meta && S.meta.mapa === 'santuario') { $('rs-mult').textContent = `${r.ganador ? ({ lleno: 'Medidor lleno', tiempo: 'Se acabó el tiempo: más medidor', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Medidor lleno') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (13-12): Santuario
     $('rs-mult').textContent = S.meta && S.meta.mapa === 'cumbre' ? `${r.ganador ? (r.porObjetivos ? 'Medidor lleno' : 'Se acabó el tiempo: más medidor') : 'Tiempo agotado, igualados'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo` : `${r.ganador ? (r.porObjetivos ? `Los dos círculos y ${r.meta} kills` : 'Se acabó el tiempo: más kills') + ' · ' : 'Tiempo agotado, igualados · '}Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`;
     $('rs-list').innerHTML = '';
@@ -34743,10 +35133,10 @@ S.compBots = lsGet('lola-comp') === 'comp' ? 'comp' : 'casual';   // Seba (12-12
 const pintarDraftModo = () => { const b = $('b-draftmodo'); b.textContent = S.draftModo === 'ban' ? 'Draft: con baneos' : 'Draft: libre'; b.classList.toggle('gold', S.draftModo === 'ban'); b.setAttribute('aria-pressed', S.draftModo === 'ban'); };
 pintarDraftModo();
 // Seba (13-11): mapa de la arena para 1v1 / 2v2 / 3v3
-S.mapaArena = ['volcan', 'cumbre', 'santuario'].includes(lsGet('lola-mapa')) ? lsGet('lola-mapa') : 'claro';
+S.mapaArena = ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(lsGet('lola-mapa')) ? lsGet('lola-mapa') : 'claro';
 const pintarMapa = () => { const b = $('b-mapa'); b.textContent = 'Mapa: ' + NOMBRE_MAPA[S.mapaArena]; b.classList.toggle('gold', S.mapaArena !== 'claro'); };
 pintarMapa();
-$('b-mapa').onclick = () => { S.mapaArena = { claro: 'volcan', volcan: 'cumbre', cumbre: 'santuario', santuario: 'claro' }[S.mapaArena] || 'claro'; lsSet('lola-mapa', S.mapaArena); pintarMapa(); };
+$('b-mapa').onclick = () => { S.mapaArena = { claro: 'volcan', volcan: 'cumbre', cumbre: 'santuario', santuario: 'fortaleza', fortaleza: 'claro' }[S.mapaArena] || 'claro'; lsSet('lola-mapa', S.mapaArena); pintarMapa(); };
 
 $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre' : 'ban'; lsSet('lola-draft', S.draftModo); pintarDraftModo(); };
 // Seba (13-11, V7.2): menú inicial con puertas (online, bots, entrenamiento, aventura) y paneles con opciones
@@ -34761,7 +35151,7 @@ $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre'
   document.querySelectorAll('.sp-volver').forEach(b => { b.onclick = () => abrir(null); });
   $('b-entreno-h').onclick = () => $('b-entreno').click();
   const pintarBots = () => {   // Seba (05-12): selector por pasos (modo de juego → mapa → equipos → draft)
-    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, (S.mapaArena === 'cumbre' || S.mapaArena === 'santuario') && S.modoBots !== 'ffa' ? 'bandera' : 'duelo');
+    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, (S.mapaArena === 'cumbre' || S.mapaArena === 'santuario') && S.modoBots !== 'ffa' ? 'bandera' : S.mapaArena === 'fortaleza' && S.modoBots !== 'ffa' ? 'asedio' : 'duelo');
     pintarSelector($('sel-bots'), st, true, false, (n) => {
       S.modoBots = n.modo; S.mapaArena = n.mapa; S.draftModo = n.draft; S.compBots = n.comp || 'casual';
       lsSet('lola-modo', n.modo); lsSet('lola-mapa', n.mapa); lsSet('lola-draft', n.draft); lsSet('lola-comp', S.compBots);
@@ -34817,6 +35207,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V20.0', f: '17-12-2026', n: [
+    'Nuevo modo: Asedio, en el mapa Fortaleza (3v3 y 5v5). Rompe la caja del equipo rival.',
+    'A la caja solo le hacen daño los ataques básicos y las invocaciones.',
+    'Tope de 10 minutos: gana la caja con más vida. Si empatan, muerte súbita.',
+  ] },
   { v: 'V19.9', f: '16-12-2026', n: [
     'Arreglo: las partidas largas ya no se ponen lentas con el tiempo.',
     'Clare: sus espíritus son 5 (antes 6), canalizarlos dura 1,2 s (antes 1) y salen solo contra enemigos más cerca (radio 50% menor).',
