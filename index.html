@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V19.8</title>
+<title>LOLA V19.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1242,7 +1242,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V19.8</p>
+        <p class="sub version">LOLA V19.9</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -6758,10 +6758,11 @@ function armaRotada(key, idx) {
 // ------------------------------------------------------------------ sprites varios cacheados
 const cacheOtros = new Map();
 function otro(key, frame = 0, izq = false, color = null) {
+  const def = OTROS[key];
+  frame = Array.isArray(def[0]) ? frame % def.length : 0;   // (16-12) arreglo de lag: el cuadro iba en la clave sin acotar (crecía 8 veces por segundo y llenaba la memoria)
   const k = key + '|' + frame + '|' + izq + '|' + color;
   if (cacheOtros.has(k)) return cacheOtros.get(k);
-  const def = OTROS[key];
-  const rows = Array.isArray(def[0]) ? def[frame % def.length] : def;
+  const rows = Array.isArray(def[0]) ? def[frame] : def;
   const cj = color !== null ? COLOR_JUGADOR[color % 4] : COLOR_JUGADOR[0];
   let c = spriteSimple(rows, { x: cj.x, X: cj.X, z: cj.z });
   if (izq) c = espejo(c);
@@ -12030,7 +12031,7 @@ class Game {
     this.iniciarCumbre();   // Seba (05-12): Cumbre — captura la bandera
     this.iniciarSantuario();   // Seba (13-12): Santuario — altares
     this.portalesH = []; for (const q of this.players.values()) q.portalesH = null;   // Henrik: portales nuevos cada partida
-    for (const q of this.players.values()) { q.golpesAnya = 0; q.yetiCdAnya = 0; q.yetiIdAnya = null; q.espiritusClare = 0; q.grimorioCdClare = 0; q.hiloMop = null; if (q.armaMop) { q.armaMop = 'katana'; if (this.esMop(q)) this.aplicaArmaMop(q); } }   // Clare: sin espíritus al empezar   // Anya: cuenta del yeti desde cero
+    for (const q of this.players.values()) { q.golpesAnya = 0; q.yetiCdAnya = 0; q.yetiIdAnya = null; q.espiritusClare = 0; q.grimorioCdClare = 0; q.hiloMop = null; if (q.armaMop && this.esMop) { q.armaMop = 'katana'; if (this.esMop(q)) this.aplicaArmaMop(q); } }   // Clare: sin espíritus al empezar   // Anya: cuenta del yeti desde cero
     if (this.modo === 'equipos') { this.marcador = { A: 0, B: 0 }; this.cuckoT = CONFIG.CUCKO.aparece; this.cucko = null; }   // marcador = kills por equipo
     this.arenaR = CONFIG.RADIO_ARENA;
     this.combatTime = 0;
@@ -18579,7 +18580,7 @@ class Game {
       if (p.dardosBuki) this.tickBuki(p, dt);   // Buki: los dardos de sueño vencen
       if (p.yetiIdAnya || p.yetiCdAnya > 0) this.tickAnya(p, dt);
       if (p.espiritusClare > 0 || p.grimorioCdClare > 0) this.tickClare(p, dt);
-      if (p.alive && this.esMop(p)) this.tickMop(p, dt);   // Mop: arma y pasiva   // Clare: espíritus que salen solos   // Anya: muerte y recarga del yeti
+      if (p.alive && this.esMop && this.esMop(p)) this.tickMop(p, dt);   // Mop: arma y pasiva   // Clare: espíritus que salen solos   // Anya: muerte y recarga del yeti
       if (this.esHazak(p) && p.alive) this.hazakTick(p, dt);
       if (Number.isFinite(p.telaN) && p.telaN < (HABILIDADES.tejer.cargasTela || 2) && this.combatTime >= p.telaProx) {   // Arácnida: vuelve una tela
         p.telaN++; p.habCargas = p.habCargas || {}; p.habCargas.tejer = p.telaN;
@@ -19388,7 +19389,7 @@ class Game {
         (fx.avanceReuk ? 1 : 0) | (fx.dashReuk ? 2 : 0) | (fx.parryReuk ? 4 : 0) | (fx.canalCorteReuk ? 8 : 0) | (fx.conoReuk && fx.conoReuk.n === 1 ? 16 : 0) | (fx.conoReuk ? 32 : 0) | (fx.saltoReuk ? 64 : 0) | (fx.filoReuk ? 128 : 0) | (fx.impulsoReuk ? 256 : 0) | (fx.vulneraReuk ? 512 : 0),
         fx.avanceReuk ? +Math.min(1, fx.avanceReuk.e / (HABILIDADES.avanceReuk.golpes * HABILIDADES.avanceReuk.cada)).toFixed(2) : fx.canalCorteReuk ? +Math.min(1, 1 - fx.canalCorteReuk.resta / fx.canalCorteReuk.T).toFixed(2) : fx.saltoReuk ? +(fx.saltoReuk.fase === 'sube' ? Math.min(1, fx.saltoReuk.e / HABILIDADES.corteReuk.salto) : fx.saltoReuk.fase === 'cae' ? Math.max(0, 1 - fx.saltoReuk.e / HABILIDADES.corteReuk.cae) : 1).toFixed(2) : 0,
         fx.conoReuk ? +fx.conoReuk.a0.toFixed(2) : 0, fx.conoReuk ? +fx.conoReuk.a.toFixed(2) : 0,
-        (fx.impulsoHamsa ? 1 : 0) | (fx.prisaHamsa ? 2 : 0) | (p.orbeHamsa && this.zones.includes(p.orbeHamsa) ? 4 : 0) | (fx.lanzaHamsa ? 8 : 0), fx.lanzaHamsa ? +fx.lanzaHamsa.a.toFixed(2) : 0, fx.prisaHamsa ? fx.prisaHamsa.n : 0, this.snapMaya(p), ...this.snapRonin(p), this.snapAnya(p), this.snapHenrik(p), this.snapBuki(p), this.snapClare(p), this.snapMop(p)]);   // 109: Mop   // 108: Clare   // 105: Anya; 106: Henrik   // 100: Maya (cargas de la pasiva 0–10, 64 en recarga)   // 98: cuántas veces se sumó la prisa del rayo   // 97: ángulo del brazo al lanzar   // 96: Hamsa (1 ulti, 2 prisa del rayo, 4 orbe en vuelo)   // 92: Reuk (1 avanza, 2 dash, 4 parry, 8 carga el corte, 16 cono del 2.º en el piso, 32 con cono, 64 en el aire, 128 filo listo, 256 impulso, 512 vulnerable a un Reuk); 93: Reuk, avance (0–1) o altura del salto (0–1); 94: centro del cono; 95: apunte dentro del cono   // 90: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 16·n marcas que tiene); 91: Ikik, avance del salto o del alzado (0–1)   // 89: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai   // 93: Reuk (bits), 94: Reuk avance/altura, 95–96: Reuk cono (centro, apunte), 97: Hamsa (bits), 98: Hamsa brazo, 99: Hamsa prisa
+        (fx.impulsoHamsa ? 1 : 0) | (fx.prisaHamsa ? 2 : 0) | (p.orbeHamsa && this.zones.includes(p.orbeHamsa) ? 4 : 0) | (fx.lanzaHamsa ? 8 : 0), fx.lanzaHamsa ? +fx.lanzaHamsa.a.toFixed(2) : 0, fx.prisaHamsa ? fx.prisaHamsa.n : 0, this.snapMaya(p), ...this.snapRonin(p), this.snapAnya(p), this.snapHenrik(p), this.snapBuki(p), this.snapClare(p), this.snapMop ? this.snapMop(p) : 0]);   // 109: Mop   // 108: Clare   // 105: Anya; 106: Henrik   // 100: Maya (cargas de la pasiva 0–10, 64 en recarga)   // 98: cuántas veces se sumó la prisa del rayo   // 97: ángulo del brazo al lanzar   // 96: Hamsa (1 ulti, 2 prisa del rayo, 4 orbe en vuelo)   // 92: Reuk (1 avanza, 2 dash, 4 parry, 8 carga el corte, 16 cono del 2.º en el piso, 32 con cono, 64 en el aire, 128 filo listo, 256 impulso, 512 vulnerable a un Reuk); 93: Reuk, avance (0–1) o altura del salto (0–1); 94: centro del cono; 95: apunte dentro del cono   // 90: Ikik (1 ratas, 2 alza el bastón, 4 saltando, 8 bajo tierra, 16·n marcas que tiene); 91: Ikik, avance del salto o del alzado (0–1)   // 89: Arkion (1 escudo, 2 pesado, 4 zona, 8 ulti, 16 provocado por Arkion, 32 casteando, 64·n enemigos en la zona)   // 88: Miller, hacia dónde apunta (ya limitado al cono)   // 87: Miller, dirección fija del cono de la ulti   // 86: Ton (1 por eructar, 2 trago, 4 lanzando botellas, 8 borracho por Ton)   // 84: Nymora (1 unida, 2 con Nymora curando, 4 con Nymora dañando, 8 confundido por Nymora)   // 83: Zeek (petróleo 0–3, 4 rodando, 8 detenido, 16 respirando fuego)   // 82: Juice (1 envenenado por el dardo, 2 intoxicado por la pasiva, 4 Juice con la nube)   // 81: Azka (1 recast, 2 brillo de alcanzado, 4 canal, 8 desenvaine listo)   // 80: Pippin (1 de oro, 2 marcado, 4 canal de la ulti, monedas <<3; el de oro y la marca valen para cualquiera)   // 79: Hazak (1 furia, 2 giro, furia <<2)   // 78: Om (1 Sacrificio activo, 2 −10% de la pasiva)   // 77: Eliza (1 estrella lista, cuenta <<1) · 16 = buff del Manto (cualquiera)   // 74: distancia del punto del gancho K.O.   // 73: avance de la canalización K.O. / ángulo del gancho   // 70: ángulo del paraguas / avance del salto   // 68: habilidades que se pueden volver a apretar ahora (bit por slot) — el HUD no las muestra en recarga   // Zinro: 67 bits (visto por el halcón 1, atrapado 2, atado 4, halcón fuera 8, +10% de caza 16)   // Zizzer: 66 bits (golpe de sombra listo 1, confundido por Zizzer 2, vulnerable por espantapájaros 4)   // Rin: 65 bits (dash 1, canalizando 2, marcado por Rin 4, salto largo 8)   // Smok: 64 bits (hundido 1, en el ocaso 2, canalizando 4, ocaso activo 8, confundido por Smok 16)   // Athena: 61 bits (escudo volando 1, cargando 2, grito 4, 8×golpes potenciados), 62 carga del escudo ×10, 63 cortes hechos   // Bambaa: 60 bits (confundido por el muñeco 1, prisa 2, canalizando 4, maldito por el vudú 8)   // Golagore: 56 bits (embiste 1, salto 2, núcleo 4, coraza 8, siguiente habilidad quema 16), 57 progreso del salto ×100, 58 núcleo ×10, 59 daño guardado   // 51 tajos que quedan, 52 acumulaciones de Kiro, 53 bits (confuso 1, tornado 2, dash 4, arena 8×nivel), 54 golpes de tormenta que quedan, 55 progreso del ocultamiento   // 46–48: marca de la ola de Ora (x, y), 49: acelerado por la ola / levantado por un géiser, 50: gotas de la pasiva   // 36: Zel en el aire (1–101), 37: Arrasar activo; 38: Zeal canalizando el Festín (2), 39: Festín restante ×10, 40: gota de Zeal (nivel×100 + progreso), 41: escudo de sangre de Zeal   // 35: Aldor — medidor del Temple (−1 = activo o en recarga)   // 34: Lei — impactos que quedan (+10 canalizando) o abanicos que quedan   // 31: gotas de Vatrius; 32–33: punto de regreso de la Estocada   // 30: mecha de Jürgen 0–1   // 27: carga del Castigo 0–1; 28: proyectiles de Chaos que quedan; 29: daño extra del Pozo (Fatum)   // 25: (Seba 05-11) golpes del Vacío recibidos; 26: acumulaciones de Resonancia rúnica (Æthar)   // 23: (Seba 02-11) f3 — 1 encantado, 2 polvo (Vario), 4 en el polvo, 8 en el armario, 16 acumulaciones de Vario, 32 canalizando el armario; 24: acumulaciones de Vario   // 22: (Seba 31-10) timers del Mayhem por enemigo [id, golpe 0–1, aturdir 0–1]   // 20: puños del fénix que quedan; 21: carga de la patada (Ash)   // 19: hacia dónde salen las dagas de Shai   // 93: Reuk (bits), 94: Reuk avance/altura, 95–96: Reuk cono (centro, apunte), 97: Hamsa (bits), 98: Hamsa brazo, 99: Hamsa prisa
     }
     return {
       t: 's', ph: this.phase, tm: +Math.max(0, this.timer).toFixed(1), ar: Math.round(this.arenaR),
@@ -20534,7 +20535,7 @@ Object.assign(HEROES, {
 Object.assign(HABILIDADES, {
   // Seba: canaliza 1 s; del grimorio salen 6 espíritus que la acompañan. Si un enemigo (héroe o invocación) entra al radio, sale 1 espíritu
   // (con un poco de espera entre uno y otro) hacia él: 20 de daño. Si un espíritu mata, vuelve 1 a acompañarla. Quedan hasta usarse, tope 6.
-  espiritusClare: { nombre: 'Espíritus del grimorio', glifo: 'espiritusClare', cd: 12, cdFijo: true, canal: 1, n: 6, radio: 180, /* Seba (r5): −10% (200 → 180) */ cada: 0.385, /* Seba (r4): salen 10% más lento (0,35 → 0,385 s) */ dano: 20, vel: 380,   // (C) cd, espera entre espíritus y velocidad
+  espiritusClare: { nombre: 'Espíritus del grimorio', glifo: 'espiritusClare', cd: 12, cdFijo: true, canal: 1.2, n: 5, radio: 90, /* Seba (r6, 16-12): canal 1 → 1,2 s; 6 → 5 espíritus; radio −50% (180 → 90) */ cada: 0.385, /* Seba (r4): salen 10% más lento (0,35 → 0,385 s) */ dano: 20, vel: 380,   // (C) cd, espera entre espíritus y velocidad
     desc: () => { const h = HABILIDADES.espiritusClare; return `Canalizas ${h.canal} s quieta (se corta si te aturden o silencian) y salen ${h.n} espíritus que te acompañan hasta usarse. Cuando un enemigo entra a distancia ${DIST(h.radio)}, sale uno por vez hacia él: ${h.dano} de daño. Si un espíritu mata, vuelve uno.`; } },
   // Seba: en un radio medio apunta una zona chica. Al segundo cae un rayo mágico: 80 y 20% más lento por 2 s.
   rayoClare: { nombre: 'Rayo arcano', glifo: 'rayoClare', cd: 9, cdFijo: true, alcance: 260, radio: 50, espera: 1, dano: 95, /* Seba (r2): 80 → 95 */ lento: 0.2, lentoDur: 2,   // (C) cd, alcance y radio
@@ -20548,13 +20549,13 @@ Object.assign(HABILIDADES, {
 Object.assign(PASIVAS, {
   // Seba: recibir daño de habilidades le da 1 espíritu de su primera habilidad. Cada 15 s.
   grimorioClare: { nombre: 'Grimorio vivo', glifo: 'grimorioClare', cd: 15,
-    desc: `Cuando una habilidad enemiga te daña, ganas 1 espíritu (máximo 6). Una vez cada 15 s.` },
+    desc: `Cuando una habilidad enemiga te daña, ganas 1 espíritu (máximo 5). Una vez cada 15 s.` },
 });
 
 CATEGORIAS.clare = 'dano';   // Seba: Daño
 
 Object.assign(GUIAS, {
-  espiritusClare: { tipo: 'propio', r: 180 }, rayoClare: { tipo: 'punto', alcance: 260, r: 50 }, esferaClare: { tipo: 'linea', alcance: 420, ancho: 90 },
+  espiritusClare: { tipo: 'propio', r: 90 }, rayoClare: { tipo: 'punto', alcance: 260, r: 50 }, esferaClare: { tipo: 'linea', alcance: 420, ancho: 90 },
 });
 
 {
@@ -20711,183 +20712,6 @@ class ClareGame {   // métodos de Clare (se copian a Game.prototype)
   }
 }
 for (const k of Object.getOwnPropertyNames(ClareGame.prototype)) if (k !== 'constructor') Game.prototype[k] = ClareGame.prototype[k];
-// ===== mop.js =====
-// =====================================================================
-//  LOLA — MOP (Seba 16-12). Muñeco de cabeza blanca, ojos negros y cara
-//  neutra; chaleco, corbata y abrigo largo, solo en blanco y negro.
-//  Cambia entre katana y dos dagas. Números (C) = propuestos por Claude.
-// =====================================================================
-
-Object.assign(HEROES, {
-  mop: {
-    casa: 'errantes',   // Seba
-    nombre: 'Mop', rol: 'Asesino · dos armas', fondo: 'mop', arma: 'ninguna',
-    desc: 'Muñeco silencioso de cabeza cosida. Alterna su katana y dos dagas, corta a través de sus rivales o salta a su espalda, y como último recurso se deshace en un estallido.',
-    vida: 360, dano: 28, recarga: 1.52, ultiCarga: 300, velocidad: 150,   // Seba: vida 360; katana 28 · (C) recarga 1,52 base → 2,1 s en el juego; velocidad
-    ataque: { tipo: 'melee', rango: 58, arco: 100 },
-    habs: ['armaMop', 'tecnicaMop', 'finalMop'],
-    pasiva: 'hiloMop',
-  },
-});
-
-Object.assign(HABILIDADES, {
-  // Seba: cambia entre katana (28 de daño, recarga más lenta) y dos dagas (15 de daño, 2 cargas, recarga más rápida).
-  armaMop: { nombre: 'Katana o dagas', glifo: 'armaMop', cd: 3, cdFijo: true, katanaDano: 28, katanaRecarga: 2.1, dagasDano: 15, dagasRecarga: 1.1, dagasCargas: 2,   // Seba (16-12): katana 3 cargas de 2,1 s, dagas 2 de 1,1 s, 3 s para volver a cambiar
-    desc: () => { const h = HABILIDADES.armaMop; return `Cambias de arma. Katana: ${h.katanaDano} de daño por golpe, ${CONFIG.CARGAS} cargas que se recuperan en ${fmtN(h.katanaRecarga)} s. Dagas: ${h.dagasDano} de daño por golpe, ${h.dagasCargas} cargas que se recuperan en ${fmtN(h.dagasRecarga)} s.`; } },
-  // Seba: cambia según el arma. Las dos canalizan 1,25 s.
-  // Katana: un corte que cruza (como Azka o Takichi): 25% de la vida actual de los enemigos alcanzados y 20% más lentos por 2 s.
-  // Dagas: salta; al primer enemigo que alcanza, aparece a su espalda y lo apuñala con las dos: 50, 20% más lento 2 s y veneno de 60 en 2 s.
-  tecnicaMop: { nombre: 'Técnica del muñeco', glifo: 'tecnicaMop', cd: 9, cdFijo: true, canal: 1.25, alcanceCorte: 220, ancho: 30, pct: 0.25, alcanceSalto: 260, dano: 50, veneno: 60, venenoDur: 2, lento: 0.2, lentoDur: 2,   // (C) cd, alcances y ancho del corte
-    desc: () => { const h = HABILIDADES.tecnicaMop; return `Canalizas ${fmtN(h.canal)} s quieto (se corta si te aturden o silencian). Con la katana cruzas de un corte a distancia ${DIST(h.alcanceCorte)}: cada enemigo que atraviesas pierde el ${Math.round(h.pct * 100)}% de su vida actual y queda ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s. Con las dagas saltas a distancia ${DIST(h.alcanceSalto)}: al primer enemigo que alcanzas apareces a su espalda y lo apuñalas: ${h.dano} de daño, ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s y veneno de ${h.veneno} de daño en ${h.venenoDur} s.`; } },
-  // Seba: canaliza 1,5 s y se quita toda su vida actual para hacer el 75% de ella como daño en área. Su muerte no cuenta como kill del rival.
-  finalMop: { nombre: 'Descoser', glifo: 'finalMop', cd: 60, cdFijo: true, ulti: true, canal: 1.5, pct: 0.75, radio: 130,   // (C) cd y radio mediano
-    desc: () => { const h = HABILIDADES.finalMop; return `Canalizas ${fmtN(h.canal)} s quieto (se corta si te aturden o silencian) y te descoses: pierdes toda tu vida y los enemigos en un radio ${RADIO(h.radio)} reciben el ${Math.round(h.pct * 100)}% de ella como daño. Tu muerte no cuenta como baja para el rival.`; } },
-});
-
-Object.assign(PASIVAS, {
-  // Seba: los ataques básicos ralentizan 1% por golpe, hasta 10%. Decae con el tiempo.
-  hiloMop: { nombre: 'Hilos sueltos', glifo: 'hiloMop', por: 0.01, max: 10, aguanta: 2, baja: 1,   // (C) a los 2 s sin golpe pierde 1% por segundo
-    desc: `Cada ataque básico deja al enemigo 1% más lento, hasta 10%. Tras 2 s sin golpearlo, pierde 1% por segundo.` },
-});
-
-CATEGORIAS.mop = 'dano';   // Seba: Daño
-
-Object.assign(GUIAS, {
-  armaMop: { tipo: 'propio', r: 30 }, tecnicaMop: { tipo: 'linea', alcance: 240, ancho: 30 }, finalMop: { tipo: 'propio', r: 130 },
-});
-
-{
-  const h = HEROES.mop;
-  h.velocidad = Math.round(h.velocidad * RITMO.movimiento);
-  h.recarga = Math.round((Math.round(h.recarga * RITMO.recarga * 100) / 100 + 0.2) * 100) / 100;
-  h.ultiCarga = Math.round(h.ultiCarga * CONFIG.ULTI_REQUISITO);
-}
-
-class MopGame {   // métodos de Mop (se copian a Game.prototype)
-  esMop(p) { return !!(p && !p.esUnidad && p.build && p.build.heroe === 'mop'); }
-
-  // ---- Hab 1: cambia de arma (daño, recarga y cargas del básico)
-  armaMop(p, h) {
-    p.armaMop = p.armaMop === 'dagas' ? 'katana' : 'dagas';
-    this.aplicaArmaMop(p);
-    p.cargas = Math.min(p.cargas, cargasMax(p));
-    this.metaDirty = true;
-    this.emit({ k: 'cambiaArmaMop', id: p.id, x: p.x | 0, y: p.y | 0, d: p.armaMop === 'dagas' ? 1 : 0 });
-  }
-  aplicaArmaMop(p) {
-    const h = HABILIDADES.armaMop, d = p.armaMop === 'dagas';
-    p.st.dano = d ? h.dagasDano : h.katanaDano;
-    p.st.recarga = d ? h.dagasRecarga : h.katanaRecarga;
-  }
-
-  // ---- Hab 2: canaliza 1,25 s quieto; después, corte (katana) o salto a la espalda (dagas)
-  tecnicaMop(p, h) {
-    const own = p.id, a = this._apunte ? this._apunte.a : (p.facing || 0), dagas = p.armaMop === 'dagas';
-    p.facing = a;
-    const z = { id: this.nextId++, kind: 'canalMop', x: p.x, y: p.y, r: 0, t: h.canal, total: h.canal, owner: own, a: +a.toFixed(2), w: dagas ? 1 : 0,
-      tick: (z) => { const q = this.players.get(own); if (!q || !q.alive || !q.fx.canalMop || q.fx.aturdido || q.fx.silence) { z.t = 0; z.cancelado = true; return; } z.x = q.x; z.y = q.y; },
-      fin: () => {
-        const q = this.players.get(own);
-        if (q && q.fx) delete q.fx.canalMop;
-        if (z.cancelado || !q || !q.alive) return;
-        if (dagas) this.saltoMop(q, a, h); else this.corteMop(q, a, h);
-      } };
-    this.zones.push(z);
-    this.aplicarEfecto(p, 'canalMop', { t: h.canal + 0.1, zona: z });
-  }
-  // enemigos (héroes e invocaciones) cerca del segmento, ordenados por cuánto avanzan en él
-  enLineaMop(p, a, largo, ancho) {
-    const ca = Math.cos(a), sa = Math.sin(a), out = [];
-    for (const e of this.enemigos(p.id)) {
-      if (!e.alive || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || (e.capaRonin || 0) !== (p.capaRonin || 0)) continue;
-      const dx = e.x - p.x, dy = e.y - p.y, t = dx * ca + dy * sa;
-      if (t < -10 || t > largo + 10) continue;
-      if (Math.abs(-dx * sa + dy * ca) > ancho + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
-      out.push({ e, t });
-    }
-    return out.sort((u, v) => u.t - v.t);
-  }
-  corteMop(p, a, h) {   // Katana: cruza de un corte
-    const x0 = p.x, y0 = p.y, fin = { x: p.x + Math.cos(a) * h.alcanceCorte, y: p.y + Math.sin(a) * h.alcanceCorte };
-    this.clampWall(fin);
-    const largo = Math.hypot(fin.x - x0, fin.y - y0);
-    for (const { e } of this.enLineaMop(p, a, largo, h.ancho)) {
-      this.damage(e, Math.max(1, Math.round(e.hp * h.pct)), p, { tipo: 'fis', pct: true });
-      if (e.alive) this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'tecnicaMop' });
-    }
-    p.x = fin.x; p.y = fin.y; this.clampWall(p);
-    this.emit({ k: 'corteMop', id: p.id, x: x0 | 0, y: y0 | 0, x2: p.x | 0, y2: p.y | 0 });
-  }
-  saltoMop(p, a, h) {   // Dagas: salta y aparece a la espalda del primero que alcanza
-    const x0 = p.x, y0 = p.y, fin = { x: p.x + Math.cos(a) * h.alcanceSalto, y: p.y + Math.sin(a) * h.alcanceSalto };
-    this.clampWall(fin);
-    const largo = Math.hypot(fin.x - x0, fin.y - y0), primero = this.enLineaMop(p, a, largo, 14)[0];
-    if (!primero) { p.x = fin.x; p.y = fin.y; this.clampWall(p); this.emit({ k: 'saltoMop', id: p.id, x: x0 | 0, y: y0 | 0, x2: p.x | 0, y2: p.y | 0 }); return; }
-    const e = primero.e, d = (e.esUnidad ? 12 : CONFIG.RADIO_JUGADOR) + CONFIG.RADIO_JUGADOR + 4;
-    p.x = e.x + Math.cos(a) * d; p.y = e.y + Math.sin(a) * d; this.clampWall(p);
-    p.facing = a + Math.PI;   // mira al apuñalado
-    this.emit({ k: 'saltoMop', id: p.id, x: x0 | 0, y: y0 | 0, x2: p.x | 0, y2: p.y | 0 });
-    this.damage(e, h.dano, p, { tipo: 'fis' });
-    this.emit({ k: 'apunalaMop', id: p.id, x: e.x | 0, y: e.y | 0, a: +(a + Math.PI).toFixed(2) });
-    if (!e.alive) return;
-    this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'tecnicaMop' });
-    const own = p.id; let acum = 0;
-    this.zones.push({ id: this.nextId++, kind: 'venenoMop', x: e.x, y: e.y, r: 0, t: h.venenoDur, total: h.venenoDur, owner: own,
-      tick: (z, dt) => {
-        dt = dt || 1 / 30; acum += dt; z.x = e.x; z.y = e.y;
-        if (!e.alive) { z.t = 0; return; }
-        while (acum >= 0.25) { acum -= 0.25; this.damage(e, h.veneno / h.venenoDur * 0.25, this.players.get(own) || null, { tipo: 'mag', tick: true }); }
-      } });
-  }
-
-  // ---- Ulti: Descoser (canaliza 1,5 s quieto; se quita toda la vida y hace el 75% como daño en área)
-  finalMop(p, h) {
-    const own = p.id;
-    const z = { id: this.nextId++, kind: 'canalMop', x: p.x, y: p.y, r: 0, t: h.canal, total: h.canal, owner: own, a: 0, w: 2,
-      tick: (z) => { const q = this.players.get(own); if (!q || !q.alive || !q.fx.canalFinalMop || q.fx.aturdido || q.fx.silence) { z.t = 0; z.cancelado = true; return; } z.x = q.x; z.y = q.y; },
-      fin: () => {
-        const q = this.players.get(own);
-        if (q && q.fx) delete q.fx.canalFinalMop;
-        if (z.cancelado || !q || !q.alive) return;
-        const dano = Math.round(q.hp * h.pct);
-        for (const e of this.enemigos(own)) {
-          if (!e.alive || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || (e.capaRonin || 0) !== (q.capaRonin || 0) || Math.hypot(e.x - q.x, e.y - q.y) > h.radio + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
-          this.damage(e, dano, q, { tipo: 'mag', ulti: true });
-        }
-        this.emit({ k: 'descoseMop', x: q.x | 0, y: q.y | 0, r: h.radio });
-        q.hp = 0; this.kill(q, q);   // Seba: su muerte no cuenta como baja del rival
-      } };
-    this.zones.push(z);
-    this.aplicarEfecto(p, 'canalFinalMop', { t: h.canal + 0.1, zona: z });
-  }
-
-  // Gancho en damage(): pasiva — cada básico de Mop suma 1% de lentitud al enemigo (hasta 10%)
-  danoMop(target, amt, src, o) {
-    if (!o.basico || !src || src.esUnidad || !this.esMop(src) || target.esUnidad || this.teamOf(target.id) === this.teamOf(src.id)) return amt;
-    const P = PASIVAS.hiloMop, hm = target.hiloMop || (target.hiloMop = { n: 0, t: 0 });
-    hm.n = Math.min(P.max, hm.n + 1); hm.t = P.aguanta; hm.de = src.id;
-    return amt;
-  }
-  tickMop(p, dt) {   // arma y lentitud de la pasiva sobre los rivales
-    if (p.armaMop === 'dagas' && p.st.dano !== HABILIDADES.armaMop.dagasDano) this.aplicaArmaMop(p);
-    const P = PASIVAS.hiloMop;
-    for (const e of this.jugadoresEnemigos(p.id)) {
-      const hm = e.hiloMop;
-      if (!hm || hm.de !== p.id || hm.n <= 0) continue;
-      hm.t -= dt;
-      if (hm.t <= 0) { hm.n--; hm.t = P.baja; }
-      if (hm.n > 0 && e.alive) this.aplicarEfecto(e, 'slow', { t: 0.15, mult: 1 - hm.n * P.por, k: 'hiloMop' });
-    }
-  }
-
-  // Snapshot (índice 109): 1 dagas · 2 canaliza la técnica · 4 canaliza la ulti · 8·n avance del canal (0–31)
-  snapMop(p) {
-    if (!this.esMop(p)) return 0;
-    const fx = p.fx || {}, c = fx.canalMop || fx.canalFinalMop, zc = c && c.zona, prog = zc && zc.total ? Math.max(0, Math.min(1, 1 - zc.t / zc.total)) : 0;
-    return (p.armaMop === 'dagas' ? 1 : 0) | (fx.canalMop ? 2 : 0) | (fx.canalFinalMop ? 4 : 0) | (Math.round(prog * 31) << 3);
-  }
-}
-for (const k of Object.getOwnPropertyNames(MopGame.prototype)) if (k !== 'constructor') Game.prototype[k] = MopGame.prototype[k];
 // ===== bots.js =====
 // =====================================================================
 //  LOLA — BOTS: suben habilidades entre rondas y pelean solos.
@@ -23063,7 +22887,11 @@ class Renderer {
     const M = this._formas || (this._formas = new Map());
     let c = M.get(key);
     if (!c) {
-      if (M.size > 1500 || (this._formasPx || 0) > 24e6) { M.clear(); this._formasPx = 0; }
+      if (M.size > 1500 || (this._formasPx || 0) > 12e6) {   // (16-12) en vez de borrar todo de golpe (tirón), se van las más viejas
+        let quitar = Math.ceil(M.size / 3);
+        for (const [k2, c2] of M) { if (quitar-- <= 0) break; M.delete(k2); this._formasPx -= c2.width * c2.height; }
+        if (this._formasPx < 0) this._formasPx = 0;
+      }
       c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
       dibujar(c.getContext('2d'));
       M.set(key, c); this._formasPx = (this._formasPx || 0) + w * h;
@@ -24369,7 +24197,7 @@ class Renderer {
       if (this.zonaBuki(z, cx, cy)) continue;   // Buki
       if (this.zonaAnya(z, cx, cy)) continue;   // Anya
       if (this.zonaClare(z, cx, cy)) continue;   // Clare
-      if (this.zonaMop(z, cx, cy)) continue;   // Mop
+      if (this.zonaMop && this.zonaMop(z, cx, cy)) continue;   // Mop
       if (this.zonaMaya(z, cx, cy)) continue;   // Maya (Seba 10-12)
       if (z.kind === 'fuegoMurallaOm') continue;
       if (z.kind === 'totemOm') {   // Om (Seba 26-11 r4): una sola roca tallada que gira sobre dos maderas; las 4 caras están talladas en la roca y pasan por el frente al girar
@@ -25120,7 +24948,7 @@ class Renderer {
     const esBuki = meta.build.heroe === 'buki' && gigante === 1;
     const esAnya = meta.build.heroe === 'anya' && gigante === 1;   
     const esClare = meta.build.heroe === 'clare' && gigante === 1;
-    const esMop = meta.build.heroe === 'mop' && gigante === 1;   // Mop (Seba 16-12)   // Clare (Seba 14-12)   // Anya (Seba 14-12)   // Buki (Seba 13-12)   // Henrik (Seba 13-12, r2): dibujo grande
+    const esMop = meta.build.heroe === 'mop' && gigante === 1 && !!this.dibujaMop;   // Mop (Seba 16-12)   // Clare (Seba 14-12)   // Anya (Seba 14-12)   // Buki (Seba 13-12)   // Henrik (Seba 13-12, r2): dibujo grande
     const esAracnida = meta.build.heroe === 'aracnida' && gigante === 1;   // Aracnida (rework visual, Seba 12-12)
     const altReuk = esReuk && (p.rk & 64) ? Math.round((1 - (1 - (p.rkk || 0)) ** 2) * 70) : 0;   // Reuk (Seba r2/r5): sube muy alto, apunta arriba y cae 0,15 s después de la onda
     const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esHenrik ? 7 : esBuki ? 4 : esAnya ? 6 : esClare ? 6 : esMop ? 6 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
@@ -29110,7 +28938,7 @@ class Renderer {
       if (this.fxBuki(f, t, cx, cy)) continue;   // Buki
       if (this.fxAnya(f, t, cx, cy)) continue;   // Anya
       if (this.fxClare(f, t, cx, cy)) continue;   // Clare
-      if (this.fxMop(f, t, cx, cy)) continue;   // Mop
+      if (this.fxMop && this.fxMop(f, t, cx, cy)) continue;   // Mop
       if (this.fxRonin(f, t, cx, cy)) continue;   // Ronin
       if (this.fxAracnida(f, t, cx, cy)) continue;   // Aracnida: colmillos gigantes   // Maya (Seba 10-12)
       switch (f.k) {
@@ -33244,151 +33072,6 @@ class ClareRender {
   }
 }
 for (const k of Object.getOwnPropertyNames(ClareRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = ClareRender.prototype[k];
-// ===== render-mop.js =====
-// =====================================================================
-//  LOLA — DIBUJO DE MOP (Seba 16-12). Muñeco de cabeza blanca cosida, ojos
-//  negros y cara neutra; camisa, chaleco, corbata y abrigo largo, en blanco
-//  y negro. Katana o dos dagas. Todo se guarda como imagen.
-// =====================================================================
-
-const MOP_CUERPO = [   // 20×26 + pies; mira a la derecha
-  '.......kkkkkk.......',
-  '.....kkqqkqqkk......',
-  '....kqqqk4kqqqk.....',
-  '...kqqqqqkqqqqqk....',
-  '...kqqqqk4kqqqqk....',
-  '..kqqqqqqqqqqqqqk...',
-  '..kqqqqqqnnnqqnnk...',
-  '..kqqqqqnnnnnqnnk...',
-  '..k4qqqqnnnnnqnnk...',
-  '..k4qqqqqnnnqqq4k...',
-  '...k4qqqqqqqq34k....',
-  '....k44qqqqqq44k....',
-  '.....kk444444kk.....',
-  '......kqqkkqqk......',
-  '.....k1nqqkqqn1k....',
-  '....k11nnqkqnn1qk...',
-  '....k1nnnqkqnnkqqk..',
-  '....k1nn1qkqnnkq4k..',
-  '....k1nn1nknnkkk4k..',
-  '....k1kn1n1nnk.kk...',
-  '...k11k1n1n1kk......',
-  '...k11k1nnnn1k......',
-  '..k111k.k1k.11k.....',
-  '..k11k..k1k..1k.....',
-  '..kkk...k1k..kk.....',
-  '........k1k.k1k.....',
-];
-const MOP_PARPADEO = MOP_CUERPO.map((r, i) => i === 7 ? '..kqqqqqqqqqqqqqk...' : i === 8 ? '..k4qqqqnnnnnqnnk...' : r);   // los ojos «se cierran» (cambia la forma del hueco)
-const MOP_PIES = [
-  ['.......kn3k.kn3k....', '.......kkkk.kkkk....'],
-  ['......kn3k...kn3k...', '......kkkk...kkkk...'],
-  ['.........kn3kn3k....', '.........kkkkkkk....'],
-];
-const MOP_KATANA = ['..k..............', 'nnnk4qqqqqqqqqqq4', '..k..............'];
-const MOP_DAGA = ['.k.....', 'nk4qqq4', '.k.....'];
-const MOP_PUNTADA = ['k.k', '.k.', 'k.k'];
-
-function mopCuerpo(fr, parp) { return grandeDe('mop1' + fr + (parp ? 'p' : ''), 20, 28, [...(parp ? MOP_PARPADEO : MOP_CUERPO), ...MOP_PIES[fr]]); }
-function mopImg(F, k) { return grandeDe('mopI_' + k, F[0].length, F.length, F).der; }
-Object.assign(CAPAS, { cuerpoMop: L(Object.fromEntries([...MOP_CUERPO].slice(0, 24).map((r, i) => [i, r.slice(0, 20)]))) });
-Object.assign(APARIENCIA, { mop: { piel: OCULTO, back: [[], []], cuerpo: [['cuerpoMop'], ['cuerpoMop']], cabeza: [[], []] } });
-Object.assign(FONDOS, { mop: ['k', '4'] });
-Object.assign(GLIFOS, {
-  armaMop:    ['q.......4', '.q.....4.', '..q...4..', '...q.4...', '....k....', '...n.n...', '..n...k..', '.n.....k.', 'n.......k'],
-  tecnicaMop: ['........q', '.......q4', '......q4.', '.....q4..', '..k.q4...', '..kq4....', '.kn4.....', 'nk.......', 'k........'],
-  finalMop:   ['..kkkkk..', '.kqqkqqk.', 'kqqk4kqqk', 'kqnnqnnqk', 'kqnnqnnqk', 'k.qqqqq.k', '.k.k.k.k.', 'k.k...k.k', '.........'],
-  hiloMop:    ['......k..', '.....k4k.', '....k4k..', '...k4k...', '..q4k....', '.q.k.....', 'q.q......', '.q.q.....', '..q.q....'],
-});
-
-class MopRender {
-  dibujaMop(p, cx, cy, izq, moviendo, sw, sube) {   // el cuerpo no se mueve: solo los pies, los ojos y el arma
-    const g = this.g, T = this.time, b = p.mop || 0, dagas = !!(b & 1), canal = !!(b & 6), fr = moviendo && !canal ? 1 + (Math.floor(T * 6) % 2) : 0;
-    const lx = Math.round(cx) - 10, ly = Math.round(cy) + 8 - 28 - sube, X = (x) => lx + (izq ? 19 - x : x), dir = izq ? -1 : 1;
-    const parp = !canal && (T + (p.x || 0) * 0.017) % 4.6 < 0.12;
-    if (b & 4) {   // ulti: se descose — aura oscura, hilos que se sueltan y puntadas que saltan
-      const k = ((b >> 3) & 31) / 31;
-      g.globalAlpha = 0.25 + 0.3 * k; this.bolaPixel(Math.round(cx), Math.round(cy) - 12, 14 + Math.round(k * 6), PALETA.tinta); g.globalAlpha = 1;
-      const pt = mopImg(MOP_PUNTADA, 'puntada');
-      for (let i = 0; i < 6; i++) { const q = (T * 1.3 + i / 6) % 1, a = i * 1.05 + T; g.globalAlpha = (1 - q) * (0.4 + k * 0.6); g.drawImage(pt, Math.round(cx + Math.cos(a) * (8 + q * 14)) - 2, Math.round(cy - 14 + Math.sin(a) * (6 + q * 10)) - 2); }
-      g.fillStyle = PALETA.pergamino2;
-      for (let i = 0; i < 5; i++) { const q = (T * 0.9 + i / 5) % 1; g.globalAlpha = (1 - q) * 0.8; g.fillRect(Math.round(cx - 8 + i * 4 + Math.sin(T * 3 + i) * 2), Math.round(ly + 10 - q * 16), 1, 3); }
-      g.globalAlpha = 1;
-    }
-    if (dagas) this.armaDeMop(p, X(4), ly + 18, izq, MOP_DAGA, 'daga', null, true);   // la daga de la mano de atrás va detrás del cuerpo
-    g.drawImage(mopCuerpo(fr, parp)[izq ? 'izq' : 'der'], lx, ly);
-    const corte = sw && sw.tipo === 'corteMop' && sw.t > 0 ? sw : null;
-    this.armaDeMop(p, X(15), ly + 17, izq, dagas ? MOP_DAGA : MOP_KATANA, dagas ? 'daga' : 'katana', corte, false, canal && (b & 2));
-    if (canal) {   // barra de canalización bajo los pies
-      const prog = ((b >> 3) & 31) / 31, bw = 22, bx = Math.round(cx) - (bw >> 1), by = Math.round(cy) + 12;
-      g.fillStyle = PALETA.tinta; g.fillRect(bx - 1, by - 1, bw + 2, 5);
-      g.fillStyle = PALETA.piedra1; g.fillRect(bx, by, bw, 3);
-      g.fillStyle = PALETA.pergamino2; g.fillRect(bx, by, Math.round(bw * prog), 3);
-    }
-  }
-  armaDeMop(p, hx, hy, izq, F, key, corte, atras, lista) {   // katana o daga en la mano, girada (imagen guardada)
-    const g = this.g, img = grandeDe('mopArma_' + key, F[0].length, F.length, F).der;
-    let a;
-    if (corte) {   // barre en arco hacia donde golpea
-      const k = 1 - corte.t / (corte.T || 0.25), lado = corte.lado ? -1 : 1;
-      a = (corte.a || 0) + lado * (-1.2 + 2.4 * k);
-    } else if (lista) a = izq ? Math.PI + 0.35 : -0.35;   // en guardia mientras canaliza
-    else a = izq ? Math.PI - (atras ? 2.2 : 1.1) : (atras ? 2.2 : 1.1);   // apunta hacia abajo, en reposo
-    g.save(); g.translate(hx, hy); g.rotate(a); g.drawImage(img, -3, -(img.height >> 1)); g.restore();
-    if (corte) { const k = 1 - corte.t / (corte.T || 0.25), L = key === 'katana' ? 18 : 9; g.globalAlpha = 0.5 * (1 - k); this.rayoImg(hx, hy, hx + Math.cos(a) * L, hy + Math.sin(a) * L, 0, null, PALETA.pergamino2, 1, 0); g.globalAlpha = 1; }
-  }
-  zonaMop(z, cx, cy) {
-    const g = this.g, T = this.time;
-    if (z.kind === 'canalMop') {   // al canalizar: anillo blanco y negro a sus pies (la ulti, más grande y oscuro)
-      const ul = Math.round(z.w || 0) === 2, R = ul ? 22 : 14, k = Math.min(1, (z.prog || 0) * 1.3 + 0.2);
-      g.globalAlpha = 0.35 * k; this.ring(cx, cy + 2, R, ul ? PALETA.tinta : PALETA.pergamino2, 1, 2); this.ring(cx, cy + 2, R - 4, PALETA.piedra2, 0.5, 1); g.globalAlpha = 1;
-      if (!ul) {   // hacia dónde va
-        const a = z.a || 0; g.fillStyle = PALETA.pergamino2;
-        for (let i = 0; i < 8; i++) { const d = 18 + i * 10 + ((T * 30) % 10); g.globalAlpha = 0.55 - i * 0.06; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy - 6 + Math.sin(a) * d), 2, 2); }
-        g.globalAlpha = 1;
-      }
-      return true;
-    }
-    if (z.kind === 'venenoMop') {   // veneno de las dagas: burbujitas sobre el apuñalado
-      g.fillStyle = PALETA.bosque2;
-      for (let i = 0; i < 4; i++) { const q = (T * 1.4 + i / 4) % 1; g.globalAlpha = 1 - q; g.fillRect(Math.round(cx - 6 + i * 4 + Math.sin(T * 4 + i) * 1.5), Math.round(cy - 18 - q * 10), 2, 2); }
-      g.globalAlpha = 1;
-      return true;
-    }
-    return false;
-  }
-  fxMop(f, t, cx, cy) {
-    const g = this.g;
-    switch (f.k) {
-      case 'corteMop': {   // corte que cruza: línea blanca con borde negro y sombras del muñeco
-        const x2 = this.gx(f.x2), y2 = this.gy(f.y2);
-        g.globalAlpha = 1 - t; this.rayoImg(cx, cy - 10, x2, y2 - 10, 0, PALETA.tinta, PALETA.pergamino2, 2, 0);
-        const img = mopCuerpo(0, false).der;
-        for (let i = 1; i <= 3; i++) { const q = i / 4; g.globalAlpha = (1 - t) * 0.25; g.drawImage(img, Math.round(cx + (x2 - cx) * q) - 10, Math.round(cy + (y2 - cy) * q) - 20); }
-        g.globalAlpha = 1; return true;
-      }
-      case 'saltoMop': { const x2 = this.gx(f.x2), y2 = this.gy(f.y2); g.globalAlpha = 0.6 * (1 - t); this.rayoImg(cx, cy - 8, x2, y2 - 8, 0, null, PALETA.piedra3, 1, 0); g.globalAlpha = 1; return true; }
-      case 'apunalaMop': {   // dos puñaladas cruzadas
-        g.globalAlpha = 1 - t; const L = 8 + Math.round(t * 4);
-        this.rayoImg(cx - L, cy - 8 - L, cx + L, cy - 8 + L, 0, PALETA.tinta, PALETA.pergamino2, 1, 0);
-        this.rayoImg(cx + L, cy - 8 - L, cx - L, cy - 8 + L, 0, PALETA.tinta, PALETA.pergamino2, 1, 0);
-        g.globalAlpha = 1; return true;
-      }
-      case 'cambiaArmaMop': { g.globalAlpha = 1 - t; this.ring(cx, cy - 10, 6 + Math.round(t * 10), PALETA.pergamino2, 1, 1); g.globalAlpha = 1; return true; }
-      case 'descoseMop': {   // se deshace: destello blanco, onda negra, hilos y puntadas que salen volando
-        const R = Math.round((f.r || 130) * ESC), oy = cy - 8, pt = mopImg(MOP_PUNTADA, 'puntada');
-        if (t < 0.15) { g.globalAlpha = 0.9 - t * 6; this.bolaPixel(cx, oy, Math.round(R * 0.9), PALETA.pergamino2); }
-        g.globalAlpha = Math.max(0, 0.6 - t * 0.7); this.bolaPixel(cx, oy, Math.round(R * (0.4 + t * 0.6)), PALETA.tinta);
-        g.globalAlpha = 1 - t; this.ring(cx, oy, Math.round(R * (0.5 + t * 0.55)), PALETA.pergamino2, 1, 2); this.ring(cx, oy, Math.round(R * (0.3 + t * 0.6)), PALETA.piedra2, 0.6, 1);
-        for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + 0.2, d = R * (0.2 + t * 1.1); g.drawImage(pt, Math.round(cx + Math.cos(a) * d) - 2, Math.round(oy + Math.sin(a) * d * 0.85) - 2); }
-        for (let i = 0; i < 8; i++) { const a = i * TAU / 8, d0 = R * 0.15, d1 = R * (0.35 + t * 0.7); this.rayoImg(cx + Math.cos(a) * d0, oy + Math.sin(a) * d0, cx + Math.cos(a) * d1, oy + Math.sin(a) * d1 * 0.85, i, null, PALETA.pergamino2, 1, 3); }
-        g.globalAlpha = 1; return true;
-      }
-    }
-    return false;
-  }
-}
-for (const k of Object.getOwnPropertyNames(MopRender.prototype)) if (k !== 'constructor') Renderer.prototype[k] = MopRender.prototype[k];
 // ===== render-aracnida.js =====
 // =====================================================================
 //  LOLA — ARACNIDA, rework visual (Seba 12-12). Viuda negra: pelo largo
@@ -35134,6 +34817,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V19.9', f: '16-12-2026', n: [
+    'Arreglo: las partidas largas ya no se ponen lentas con el tiempo.',
+    'Clare: sus espíritus son 5 (antes 6), canalizarlos dura 1,2 s (antes 1) y salen solo contra enemigos más cerca (radio 50% menor).',
+    'Mop deja de estar disponible por ahora.',
+  ] },
   { v: 'V19.8', f: '16-12-2026', n: [
     'Nuevo héroe: Mop (Errantes · Daño). Muñeco de cabeza cosida que alterna katana y dos dagas: con la katana cruza de un corte que quita un cuarto de la vida actual; con las dagas salta a la espalda del rival y lo envenena. Su ulti lo descose: pierde toda su vida y hace el 75% como daño a su alrededor. Sus básicos ralentizan un poco más con cada golpe.',
   ] },
