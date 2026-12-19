@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V20.0</title>
+<title>LOLA V20.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1242,7 +1242,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V20.0</p>
+        <p class="sub version">LOLA V20.1</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -12215,7 +12215,7 @@ class Game {
       }
     }
     let amt = amount;
-    if (target.cajaAsedio) { amt = this.asDanoCaja(target, amt, src, o); if (amt <= 0) return 0; }   // Seba (17-12): Asedio — a la caja solo básicos e invocaciones
+    if (target.asU) { amt = this.asDanoCaja(target, amt, src, o); if (amt <= 0) return 0; }   // Seba (19-12): Asedio — caja (−10% de habilidades) y tropas de los campamentos
     if (src && !src.esUnidad && target.fx && target.fx.vulneraReuk && target.fx.vulneraReuk.de === src.id) amt *= 1 + HABILIDADES.avanceReuk.vulnera;   // Reuk: vulnerable (+5% solo de Reuk)
     if ((o.basico || o.martilloIkik) && src && !src.esUnidad && target.fx && target.fx.marcaIkik && target.fx.marcaIkik.de === src.id) amt += HABILIDADES.marcasIkik.dano * target.fx.marcaIkik.n;   // Ikik: +3 por marca
     if (o.basico && src && !src.esUnidad && src.fx && src.fx.corrupcionArkion && this.esArkion(src)) amt += HABILIDADES.corrupcionArkion.dano * (src.fx.corrupcionArkion.n || 0);   // Arkion: +5 de básico por héroe enemigo en su zona
@@ -12430,6 +12430,7 @@ class Game {
 
   aplicarEfecto(t, key, val) {
     if (!t.fx) t.fx = {};
+    if (t.cajaAsedio && !AS_FX_CAJA.has(key)) return;   // Seba (19-12): la caja del Asedio toma daño en el tiempo y marcas, nada de control
     if ((t.fx.jetpack || t.fx.renacer) && NEGATIVOS.has(key)) return;
     if (t.fx.bolaArgus && NEGATIVOS.has(key)) return;
     if ((key === 'aturdido' || key === 'silence') && t.fx.giroHazak) delete t.fx.giroHazak;   // Hazak (C): aturdido o silenciado corta el giro   // Argus: la Bola rúnica es inmune al control
@@ -12598,7 +12599,7 @@ class Game {
     this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0, c: u.kind === 'muro' ? 'hielo' : undefined });
     if (u.enemigo) { this.alMatarEnemigo(u, killer); return; }
     if (u.kind === 'cucko') { this.alMatarCucko(u, killer); return; }
-    if (u.mapaU) { if (u.cajaAsedio) this.asMuere(u, killer); else this.vcMuere(u, killer); return; }
+    if (u.mapaU) { if (u.asU) this.asMuere(u, killer); else this.vcMuere(u, killer); return; }
     const own = this.players.get(u.owner);
     if (!own || !matado) return;
     // Cosecha de almas (Nigromante)
@@ -13063,10 +13064,10 @@ class Game {
     if (!(v && v.de === own)) this.zonaNubeJuice(own, e.id, H.dur, true);   // si el mismo Juice lo re-envenena, se renueva el veneno y su nube sigue
   }
   zonaNubeJuice(own, sigueId, dur, deVeneno) {   // nube tóxica que sigue a «sigueId» (Juice o el envenenado) y daña a los enemigos de Juice; cada nube con su clave: se suman entre sí
-    const h = HABILIDADES.nubeJuice, sigue = this.players.get(sigueId);
+    const h = HABILIDADES.nubeJuice, cuerpo = (id) => this.players.get(id) || (this.as ? Object.values(this.as.cajas).find(c => c.id === id) : null), sigue = cuerpo(sigueId);   // Seba (19-12): también la caja del Asedio
     const z = { id: this.nextId++, kind: 'nubeJuice', x: sigue.x, y: sigue.y, r: h.r0, t: dur, total: dur, owner: own, e: 0, prox: 0,
       tick: (z, dt) => {
-        const q = this.players.get(own), f = this.players.get(sigueId);
+        const q = this.players.get(own), f = cuerpo(sigueId);
         if (!q || !f || !f.alive || (deVeneno && !(f.fx.venenoJuice && f.fx.venenoJuice.de === own))) { z.t = 0; return; }
         if (deVeneno) z.t = Math.max(z.t, f.fx.venenoJuice.t || 0);   // dura lo que dura el veneno
         dt = dt || 1 / 30;
@@ -13962,6 +13963,10 @@ class Game {
           this.envenenaJuice(e, own);
           this.emit({ k: 'dardoJuiceGolpe', x: e.x | 0, y: e.y | 0 });
           z.t = 0; return;
+        }
+        if (this.as) for (const c of Object.values(this.as.cajas)) {   // Seba (19-12): la caja del Asedio recibe el dardo y le sale la nube
+          if (!c.alive || c.owner === this.teamOf(own) || dist(c, z) > h.radio + CONFIG.ASEDIO.caja.r) continue;
+          this.envenenaJuice(c, own); this.emit({ k: 'dardoJuiceGolpe', x: c.x | 0, y: c.y | 0 }); z.t = 0; return;
         }
       } });
     this.emit({ k: 'lanzaDardoJuice', id: own, x: p.x | 0, y: p.y | 0, a: +a.toFixed(2) });
@@ -17286,11 +17291,11 @@ class Game {
             const mitad = h.arco * Math.PI / 360;
             this.emit({ k: 'siega', x: p.x | 0, y: p.y | 0, a: +a.toFixed(2), r: h.rango });
             for (const e of this.enemigos(p.id, false)) {
-              if (e.esUnidad && !e.enemigo && !['esqueleto', 'golem', 'dragon'].includes(e.kind)) continue;
+              if (e.esUnidad && !e.enemigo && !e.cajaAsedio && !['esqueleto', 'golem', 'dragon'].includes(e.kind)) continue;
               const d = dist(e, p);
               if (d > h.rango + (e.esUnidad ? 10 : CONFIG.RADIO_JUGADOR)) continue;
               if (d > CONFIG.RADIO_JUGADOR && angDiff(Math.atan2(e.y - p.y, e.x - p.x), a) > mitad + 0.2) continue;
-              if (e.esUnidad) { this.damage(e, e.kind === 'esqueleto' ? e.hp + 1 : e.hp * n.pct, p, { tipo: 'puro', desde: p }); continue; }
+              if (e.esUnidad) { this.damage(e, e.kind === 'esqueleto' ? e.hp + 1 : e.hp * n.pct, p, { tipo: 'puro', desde: p, pct: !!e.cajaAsedio }); continue; }
               // rompe escudos y los silencia 1 s; después quita la mitad de la vida actual
               if (ESCUDOS.some(k => e.fx[k])) { for (const k of ESCUDOS) delete e.fx[k];   /* Seba (03-12): la Siega rompe todos los escudos (también la Coraza de Arkion), salvo que se diga lo contrario */ this.emit({ k: 'escudoRoto', x: e.x | 0, y: e.y | 0 }); }
               /* Seba (25-11, V10.7): ya no bloquea las habilidades de escudo */
@@ -21702,8 +21707,9 @@ function botSantuario(game, p, target, vida) {
 //  Cada castillo tiene un patio con la caja (el cofre del tesoro) y la
 //  base detrás (reaparecer y curar). Al patio se entra por el portón,
 //  por dos brechas de la muralla o por los costados (bordeando las torres).
-//  A la caja solo le hacen daño los básicos (su daño normal) y las
-//  invocaciones. Tope 10:00: gana la caja con más vida; si están iguales,
+//  r2 (Seba 19-12): la caja recibe daño de todo (10% menos de las
+//  habilidades); campamentos de bandidos al oeste y al este (1:30): quien
+//  los destruye se los gana y marchan contra la caja rival. Tope 10:00: gana la caja con más vida; si están iguales,
 //  muerte súbita hasta sacar 1% de ventaja o barrer al rival.
 // =====================================================================
 
@@ -21714,28 +21720,40 @@ CONFIG.ASEDIO = {
   duracion: 600,                                // (C) tope 10:00
   // Muralla del castillo azul [x, y, r] (frena cuerpos y proyectiles, como las rocas). Las de x ≠ 0 se reflejan en x; todo se refleja en y para el rojo
   muralla: [
-    [55, -398, 24],                                          // pilares del portón (hueco al medio)
-    [90, -392, 18], [122, -392, 18], [154, -392, 18], [186, -392, 18],   // lienzo de muralla
-    [272, -392, 18], [304, -392, 18],                        // (brecha entre 186 y 272)
-    [350, -400, 32],                                         // torre de la esquina, derrumbada
-    [392, -458, 22], [406, -485, 20], [420, -512, 20],                    // muralla de costado (se puede rodear por detrás)
+    [60, -398, 24],                                          // pilares del portón (hueco al medio; r2: +15%)
+    [94, -392, 18], [126, -392, 18], [158, -392, 18], [186, -392, 18],   // lienzo de muralla
+    [280, -392, 18], [312, -392, 18],                        // (brecha entre 186 y 280; r2: +15%)
+    [352, -400, 32],                                         // torre de la esquina, derrumbada
+    [392, -458, 22], [403, -480, 20], [413, -500, 20],       // muralla de costado (se rodea por detrás; r2: paso +15%)
   ],
-  escombros: [[0, 0, 30], [250, -175, 24], [450, -130, 20], [150, -500, 16]],   // (C) estatua caída al medio, columnas rotas y escombros del patio
-  arboles: [[340, 0], [140, -235], [560, -265]],  // (C) se reflejan en x y en y
+  escombros: [[250, -175, 24], [450, -130, 20]],   // (C) columnas rotas (r2: sin la estatua del centro ni escombros en el patio)
+  arboles: [[330, 40], [140, -235], [560, -265]],  // (C) se reflejan en x y en y
+  danoPct: 90,   // Seba (19-12): las habilidades de % de vida (o de ejecución) le hacen 90 a la caja
+  resHab: 0.1,   // Seba (19-12): la caja recibe 10% menos de daño de habilidades (de todo lo que no sea un básico)
+  // Seba (19-12): campamentos de bandidos al oeste y al este. Aparecen a 1:30; quien los destruye se los gana y salen hacia la caja rival (solo le pegan a la caja)
+  campo: { x: 560, aparece: 90, aviso: 15, vuelve: 120, correa: 230, regen: 0.1 },   // (C) posición, aviso, vuelve 2:00 después de destruido, correa y regeneración (% por s) mientras nadie lo ataca
+  bandido:   { vida: 125, dano: 10, cada: 1.6, alcance: 34,  vel: 80, r: 10 },   // alcance, velocidad y cuerpo (C)
+  arquero:   { vida: 100, dano: 14, cada: 1.4, alcance: 250, vel: 80, r: 10, tiro: 420 },
+  catapulta: { vida: 200, dano: 22, cada: 2.2, alcance: 360, vel: 55, r: 16, tiro: 300, resHab: 0.1 },
 };
 const AS = CONFIG.ASEDIO;
 const asEspX = (l) => l.flatMap(([x, y, r]) => x ? [[x, y, r], [-x, y, r]] : [[x, y, r]]);
 const asEspY = (l) => l.flatMap(([x, y, r]) => y ? [[x, y, r], [x, -y, r]] : [[x, y, r]]);
 // Dibujo de los lienzos de muralla [x1, y1, x2, y2, medio grosor] (del lado azul; se reflejan en x y en y). Los frenan los círculos de arriba
-const AS_LIENZOS = [[74, -392, 204, -392, 17], [256, -392, 322, -392, 17], [374, -430, 428, -524, 16]];
+const AS_LIENZOS = [[78, -392, 204, -392, 17], [264, -392, 330, -392, 17], [376, -430, 420, -514, 16]];
 const AS_ROCAS = asEspY(asEspX([...AS.muralla, ...AS.escombros]));
 const AS_ARBOLES = asEspY(asEspX(AS.arboles.map(([x, y]) => [x, y, 1]))).map(([x, y]) => [x, y]);
 // Nodos para que los bots rodeen murallas y escombros
-const AS_NODOS = asEspY(asEspX([[0, -350, 1], [0, -450, 1], [229, -350, 1], [229, -440, 1], [470, -440, 1], [470, -560, 1], [380, -600, 1], [200, -560, 1],
+const AS_NODOS = asEspY(asEspX([[0, -350, 1], [0, -450, 1], [233, -350, 1], [233, -440, 1], [470, -440, 1], [470, -560, 1], [380, -600, 1], [200, -560, 1],
   [130, -300, 1], [330, -300, 1], [120, 0, 1], [300, -60, 1], [560, -60, 1], [0, -130, 1], [0, -580, 1]])).map(([x, y]) => [x, y]);
-// Las invocaciones que sí le hacen daño a la caja
-const AS_INVOC = ['esqueleto', 'golem', 'dragon', 'clonSmok', 'clonAzka', 'clonPippin', 'rataIkik', 'butlerHenrik', 'yetiAnya'];
+// Efectos que sí toman la caja (daño en el tiempo y marcas); nada de control
+const AS_FX_CAJA = new Set(['burn', 'dot', 'veneno', 'fuegoAzul', 'dotsInst', 'vulneraReuk', 'marcaIkik', 'marcaMiller', 'marcaLire', 'marcaPippin', 'quemaZeek', 'petroleoZeek',
+  'venenoJuice', 'toxinaJuice', 'marcado', 'bombaPegada', 'vuln', 'vulnAntena', 'gotaZeal', 'olaMarca', 'corrupcionArkion', 'sentenciaReuk']);
+const AS_TROPA = { bandidoAs: 'bandido', arqueroAs: 'arquero', catapultaAs: 'catapulta' };
 UNIDADES.cajaAsedio = { vel: 0 };   // la mueve (y la deja quieta) este archivo
+for (const k in AS_TROPA) UNIDADES[k] = { vel: AS[AS_TROPA[k]].vel };
+// Lugar de cada tropa en su campamento (desde el centro, «hacia el medio» = −x en el del este)
+const AS_LUGARES = [['bandidoAs', -50, -30], ['bandidoAs', -50, 30], ['arqueroAs', 0, -18], ['catapultaAs', 40, 22]];
 
 Object.assign(Game.prototype, {
   asBase(eq) { return { x: 0, y: eq === 'A' ? AS.base.y : -AS.base.y }; },
@@ -21744,30 +21762,137 @@ Object.assign(Game.prototype, {
     this.as = null;
     if (this.mapa !== 'fortaleza') return;
     this.objetivos = null;   // sin círculos: se gana rompiendo la caja
-    this.as = { cajas: {}, subita: false, motivo: null };
+    this.as = { cajas: {}, subita: false, motivo: null, tiros: [],
+      campos: [-1, 1].map(s => ({ s, x: s * AS.campo.x, y: 0, sale: AS.campo.aparece, avisado: false, tropas: [], agroT: -9 })) };
     for (const eq of ['A', 'B']) {
       const { x, y } = this.asCajaPos(eq);
-      const u = { id: this.nextId++, kind: 'cajaAsedio', esUnidad: true, mapaU: true, cajaAsedio: true, alive: true, owner: eq, x, y, x0: x, y0: y,
+      const u = { id: this.nextId++, kind: 'cajaAsedio', esUnidad: true, mapaU: true, cajaAsedio: true, asU: true, alive: true, owner: eq, x, y, x0: x, y0: y,
         hp: AS.caja.vida, maxHp: AS.caja.vida, facing: eq === 'A' ? Math.PI / 2 : -Math.PI / 2, fx: {}, kbx: 0, kby: 0, t: 0, dur: 0, cd: 0 };
       this.units.push(u);
       this.as.cajas[eq] = u;
     }
   },
-  // Lo llama damage(): a la caja solo le hacen daño los básicos (sin extras de habilidades) y las invocaciones
+  // Lo llama damage() para la caja y las tropas de los campamentos.
+  // Seba (19-12): la caja recibe daño de todo; lo que no sea un básico de héroe (ni una tropa) le llega con 10% menos
   asDanoCaja(u, amt, src, o) {
-    if (!src || o.tick) return 0;
+    if (!src) return 0;
     const eqSrc = this.teamOf(src.esUnidad ? src.owner : src.id);
-    if (eqSrc === u.owner) return 0;
-    if (src.esUnidad) return AS_INVOC.includes(src.kind) ? amt : 0;
-    if (!o.basico) return 0;
-    const base = src.st ? src.st.dano : amt;
-    return Math.min(amt, base);
+    if (eqSrc === u.owner) return 0;   // nada de daño entre aliados
+    if (u.owner === 'N' && u.campo) { u.campo.agroT = this.combatTime; if (!src.esUnidad || !AS_TROPA[src.kind]) u.campo.ultimo = eqSrc; }   // el campamento se defiende
+    if (u.cajaAsedio && (o.pct || o.ejecucion)) return AS.danoPct;   // Seba (19-12): toda habilidad de porcentaje le hace 90 a la caja
+    const tropa = src.esUnidad && AS_TROPA[src.kind];
+    const basico = !src.esUnidad && o.basico && !o.tick;
+    const res = u.cajaAsedio ? AS.resHab : u.kind === 'catapultaAs' ? AS.catapulta.resHab : 0;
+    return basico || tropa ? amt : amt * (1 - res);
   },
   asMuere(u, killer) {
     const S = this.as;
     if (!S || this.objGanador) return;
-    this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 70 });
-    this.asGana(u.owner === 'A' ? 'B' : 'A', 'caja');
+    if (u.cajaAsedio) { this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 70 }); this.asGana(u.owner === 'A' ? 'B' : 'A', 'caja'); return; }
+    const C = u.campo;
+    if (!C || u.owner !== 'N') return;
+    const eqK = killer ? this.teamOf(killer.esUnidad ? killer.owner : killer.id) : C.ultimo;
+    if (eqK === 'A' || eqK === 'B') C.ultimo = eqK;
+    if (C.tropas.some(q => q.alive && q.owner === 'N')) return;
+    // Campamento destruido: se une al equipo que dio el último golpe y marcha contra la caja rival
+    C.tropas = []; C.sale = this.combatTime + AS.campo.vuelve; C.avisado = false;
+    const eq = C.ultimo;
+    if (eq !== 'A' && eq !== 'B') return;
+    for (const [kind, dx, dy] of AS_LUGARES) C.tropas.push(this.asTropa(kind, eq, C.x - C.s * dx, C.y + dy, null));
+    this.emit({ k: 'anuncio', s: `¡LOS BANDIDOS DEL ${C.s < 0 ? 'OESTE' : 'ESTE'} SE UNEN AL EQUIPO ${eq === 'A' ? 'AZUL' : 'ROJO'}!` });
+  },
+  asTropa(kind, owner, x, y, campo) {
+    const T = AS[AS_TROPA[kind]];
+    const u = { id: this.nextId++, kind, esUnidad: true, mapaU: true, asU: true, alive: true, owner, neutral: owner === 'N', campo, x, y, x0: x, y0: y,
+      hp: T.vida, maxHp: T.vida, facing: x > 0 ? Math.PI : 0, fx: {}, kbx: 0, kby: 0, t: 0, dur: 0, cd: 0.5 + Math.random() * 0.5, carga: 0, tipo: owner === 'N' ? 'neutral' : 'aliado' };
+    this.units.push(u);
+    return u;
+  },
+  // Tropas: los neutrales se quedan en su campamento y se defienden; los aliados van a la caja rival y solo le pegan a ella
+  asTropas(dt) {
+    const S = this.as, CF = AS.campo;
+    for (const C of S.campos) {
+      if (!C.tropas.length) {
+        const falta = C.sale - this.combatTime;
+        if (!C.avisado && falta <= CF.aviso && falta > 0) { C.avisado = true; if (C.s < 0) this.emit({ k: 'anuncio', s: `LOS BANDIDOS ACAMPAN EN ${CF.aviso} S`, chico: true }); }
+        if (falta <= 0) {
+          C.agroT = -9; C.ultimo = null;
+          C.tropas = AS_LUGARES.map(([kind, dx, dy]) => this.asTropa(kind, 'N', C.x - C.s * dx, C.y + dy, C));
+          if (C.s < 0) this.emit({ k: 'anuncio', s: '¡BANDIDOS EN EL OESTE Y EL ESTE! DESTRÚYELOS Y MARCHARÁN CONTIGO' });
+        }
+      }
+    }
+    for (const u of this.units) {
+      if (!u.alive || !AS_TROPA[u.kind]) continue;
+      this.tickEfectos(u, dt);
+      if (!u.alive) continue;
+      const T = AS[AS_TROPA[u.kind]], quieto = u.fx.aturdido || u.fx.encantado;
+      u.cd -= dt;
+      if (u.carga > 0) { u.carga -= dt; if (u.carga <= 0) this.asGolpe(u, T); continue; }
+      let obj = null, gx, gy;
+      if (u.owner === 'N') {
+        const C = u.campo, agro = this.combatTime - C.agroT < 4;
+        if (agro) {   // pelea con lo que tenga cerca dentro de la correa del campamento
+          let bd = 1e9;
+          for (const q of this.enemigos('N', false)) {
+            if (!q.alive || q.asU || q.kind === 'muro' || (q.esUnidad && UNIDADES[q.kind]?.invulnerable)) continue;
+            if (!q.esUnidad && q.fx && q.fx.invisible && !q.fx.expuesto) continue;
+            if (Math.hypot(q.x - C.x, q.y - C.y) > CF.correa + 60) continue;
+            const d = dist(q, u); if (d < bd) { bd = d; obj = q; }
+          }
+        }
+        if (!obj) { gx = u.x0; gy = u.y0; if (!agro && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * CF.regen * dt); }
+      } else {
+        const c = S.cajas[u.owner === 'A' ? 'B' : 'A'];
+        if (c.alive) obj = c;
+        else { gx = u.x; gy = u.y; }
+      }
+      const alc = obj ? T.alcance + (obj.cajaAsedio ? AS.caja.r : obj.esUnidad ? 10 : CONFIG.RADIO_JUGADOR) : 0;
+      if (obj && dist(obj, u) <= alc && asLibre(u.x, u.y, obj.x, obj.y, 2)) {
+        u.facing = Math.atan2(obj.y - u.y, obj.x - u.x);
+        if (u.cd <= 0 && !quieto) { u.cd = T.cada; u.carga = 0.3; u.obj = obj; }
+        continue;
+      }
+      if (obj) { gx = obj.x; gy = obj.y; }
+      if (quieto || !Number.isFinite(gx)) continue;
+      if (Math.hypot(gx - u.x, gy - u.y) < 4) continue;
+      u.asT = (u.asT || 0) - dt;
+      if (u.asT <= 0 || !u.asWp || Math.hypot(u.asMeta[0] - gx, u.asMeta[1] - gy) > 60) { u.asWp = asRuta(u, gx, gy); u.asMeta = [gx, gy]; u.asT = 0.5; }
+      const [wx, wy] = Math.hypot(u.asWp[0] - u.x, u.asWp[1] - u.y) < 20 ? [gx, gy] : u.asWp, d = Math.hypot(wx - u.x, wy - u.y);
+      const vel = T.vel * RITMO.movimiento * (u.fx.slow ? u.fx.slow.mult : 1);
+      if (d > 1) { u.x += (wx - u.x) / d * Math.min(d, vel * dt); u.y += (wy - u.y) / d * Math.min(d, vel * dt); u.facing = Math.atan2(wy - u.y, wx - u.x); }
+      asFueraRocas(u, T.r);
+      this.clampWall(u);
+    }
+    // Flechas y piedras en vuelo: el daño llega al caer
+    for (const t of S.tiros) { t.t -= dt; if (t.t <= 0 && t.obj.alive) { this.damage(t.obj, t.dmg, t.src, { tipo: 'fis' }); if (t.piedra) this.emit({ k: 'poof', x: t.obj.x | 0, y: t.obj.y | 0 }); } }
+    S.tiros = S.tiros.filter(t => t.t > 0);
+  },
+  asGolpe(u, T) {
+    const o = u.obj;
+    if (!o || !o.alive || !u.alive) return;
+    if (u.kind === 'bandidoAs') { this.damage(o, T.dano, u, { tipo: 'fis' }); return; }
+    const piedra = u.kind === 'catapultaAs', d = dist(o, u), dur = Math.max(0.15, d / T.tiro);
+    this.as.tiros.push({ t: dur, obj: o, src: u, dmg: T.dano, piedra });
+    // Solo dibujo: el tiro vuela como una zona (flecha recta o piedra en parábola)
+    this.zones.push({ id: this.nextId++, kind: 'tiroAs', x: u.x, y: u.y, ox: u.x, oy: u.y, r: 0, t: dur, total: dur, owner: u.owner, w: piedra ? 2 : 1,
+      a: Math.atan2(o.y - u.y, o.x - u.x), tx: o.x, ty: o.y,
+      tick: (z) => { const k = 1 - Math.max(0, z.t) / z.total; z.x = z.ox + (z.tx - z.ox) * k; z.y = z.oy + (z.ty - z.oy) * k; } });
+  },
+  // Juice (Seba 19-12): la caja recibe el dardo y su nube; contagia a los aliados de la caja que estén cerca (a ella no se le contagia)
+  asVenenoCaja(u, dt) {
+    const v = u.fx.venenoJuice;
+    if (v) {
+      const H = HABILIDADES.dardoJuice;
+      for (const q of this.players.values()) {
+        if (!q.alive || q.fx.venenoJuice || this.teamOf(q.id) !== u.owner) continue;
+        q.contagioJuice = q.contagioJuice || {};
+        if (dist(q, u) <= H.contagio + AS.caja.r) { q.contagioJuice[u.id] = (q.contagioJuice[u.id] || 0) + dt; if (q.contagioJuice[u.id] >= H.espera) { q.contagioJuice = {}; this.envenenaJuice(q, v.de); this.emit({ k: 'contagioJuice', x: q.x | 0, y: q.y | 0, x2: u.x | 0, y2: u.y | 0 }); } }
+        else delete q.contagioJuice[u.id];
+      }
+    }
+    const t = u.fx.toxinaJuice;
+    if (t) { const P = PASIVAS.toxinaJuice, ju = this.players.get(t.de); t.prox = (t.prox || 0) - dt; while (t.prox <= 0) { t.prox += P.cada; if (ju) this.damage(u, P.tick, ju, { tipo: 'mag', tick: true, silencioso: true }); } }
   },
   asPct(eq) { const u = this.as.cajas[eq]; return u.alive ? u.hp / u.maxHp : 0; },
   updateAsedio(dt) {
@@ -21780,12 +21905,16 @@ Object.assign(Game.prototype, {
       const b = this.asBase(this.teamOf(p.id));   // parado en su base, cura 5 de vida por segundo
       if (Math.hypot(p.x - b.x, p.y - b.y) <= AS.base.r) this.heal(p, AS.base.cura * dt);
     }
-    for (const q of this.units) if (q.alive && !q.mapaU && UNIDADES[q.kind] && (UNIDADES[q.kind].vel > 0 || AS_INVOC.includes(q.kind))) cuerpos.push([q, 10]);
+    for (const q of this.units) if (q.alive && (!q.mapaU || AS_TROPA[q.kind]) && UNIDADES[q.kind] && UNIDADES[q.kind].vel > 0) cuerpos.push([q, 10]);
+    this.asTropas(dt);
     // Cajas: quietas y con cuerpo
     for (const eq of ['A', 'B']) {
       const u = S.cajas[eq];
       if (!u.alive) continue;
-      u.x = u.x0; u.y = u.y0; u.kbx = u.kby = 0; u.fx = {};
+      u.x = u.x0; u.y = u.y0; u.kbx = u.kby = 0;
+      this.tickEfectos(u, dt);   // daño en el tiempo (el control no le entra: ver aplicarEfecto)
+      if (!u.alive) return;
+      this.asVenenoCaja(u, dt);
       for (const [e, rad] of cuerpos) {
         const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
         if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (eq === 'A' ? R : -R); }
@@ -21819,6 +21948,12 @@ function asLibre(ax, ay, bx, by, m) {
     for (const [cx, cy, r] of AS_ROCAS) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
   }
   return true;
+}
+function asFueraRocas(e, rad) {   // saca un cuerpo de las murallas
+  for (const [cx, cy, r] of AS_ROCAS) {
+    const dx = e.x - cx, dy = e.y - cy, d = Math.hypot(dx, dy), R = r + rad;
+    if (d < R) { if (d > 0.01) { e.x = cx + dx / d * R; e.y = cy + dy / d * R; } else e.y = cy + R; }
+  }
 }
 function asRuta(p, gx, gy) {   // directo si no hay muralla en medio; si no, por los nodos (Dijkstra con visibilidad)
   if (asLibre(p.x, p.y, gx, gy, 16)) return [gx, gy];
@@ -21872,6 +22007,20 @@ function botAsedio(game, p, target, vida) {
       inp.mx = inp.my = 0;
       if (dc > alcance + CONFIG.RADIO_JUGADOR - 6) { inp.mx = (suya.x - p.x) / dc; inp.my = (suya.y - p.y) / dc; }
       inp.a = Math.atan2(suya.y - p.y, suya.x - p.x); inp.atk = true; return true;
+    }
+  }
+  // Un bot por equipo va a limpiar el campamento de bandidos más cercano si hay neutrales
+  if (k === 1 && vida > 0.55) {
+    let C = null, bd = 1e9;
+    for (const c of S.campos) if (c.tropas.some(q => q.alive && q.owner === 'N')) { const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; C = c; } }
+    if (C) {
+      const t = C.tropas.filter(q => q.alive && q.owner === 'N').sort((a, b) => dist(a, p) - dist(b, p))[0];
+      const heroeCerca = target && !target.esUnidad && dist(target, p) < 200;
+      if (!heroeCerca) {
+        if (dist(t, p) > alcance - 10) ir(t.x, t.y); else inp.mx = inp.my = 0;
+        if (dist(t, p) < alcance + 10) { inp.a = Math.atan2(t.y - p.y, t.x - p.x); inp.atk = true; } else inp.atk = false;
+        return true;
+      }
     }
   }
   const libre = botLibre(game, p);
@@ -22962,12 +23111,15 @@ class Renderer {
   ensureAssets() {
     const mapa = this.mapa || 'bosque';
     if (this.arena && this.arenaMapa === mapa) return;
+    const cam = (this.arenaMapa === 'fortaleza') !== (mapa === 'fortaleza');
     this.arenaMapa = mapa;
+    if (cam) this.resize();
     this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : mapa === 'fortaleza' ? generarFortaleza() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
     if (mapa === 'cumbre' && typeof cmPrecargar === 'function') cmPrecargar();   // Seba (05-12, rendimiento): neblina y rocas del paso se arman antes, de a una, y no de golpe cuando aparecen en la partida
     this.copa = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i));
     this.copaDither = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i, true));
     if (mapa === 'santuario') { this.copa = this.copa.map(c => recolorear(c, ARBOL_NOCHE)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_NOCHE)); }   // Seba (13-12): árboles de noche
+    if (mapa === 'fortaleza') { this.copa = this.copa.map(c => recolorear(c, ARBOL_OTONO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_OTONO)); }   // Seba (19-12): Fortaleza en otoño
     if (mapa === 'volcan') { this.copa = this.copa.map(c => recolorear(c, ARBOL_QUEMADO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_QUEMADO)); }   // Seba (13-11): árboles en brasas
     this.sombraSpr = spriteSimple(['.nnnnnnnnnn.', 'nnnnnnnnnnnn', '.nnnnnnnnnn.'], {}, false);
   }
@@ -22976,7 +23128,7 @@ class Renderer {
     const cw = window.innerWidth, ch = window.innerHeight;
     // Escala entera: se ven ~250 píxeles de juego en el lado corto
     // Seba (28-10): cámara un poco más lejos: ~240 píxeles de juego en el lado corto (escala no entera, pixelado nítido igual)
-    this.S = Math.max(1, Math.min(cw, ch) / 240);
+    this.S = Math.max(1, Math.min(cw, ch) / (this.arenaMapa === 'fortaleza' ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
     this.W = Math.ceil(cw / this.S);
     this.H = Math.ceil(ch / this.S);
     this.c.width = this.W; this.c.height = this.H;
@@ -24396,6 +24548,7 @@ class Renderer {
       if (this.zonaBuki(z, cx, cy)) continue;   // Buki
       if (this.zonaAnya(z, cx, cy)) continue;   // Anya
       if (this.zonaClare(z, cx, cy)) continue;   // Clare
+      if (z.kind === 'tiroAs') { this.drawTiroAsedio(z, cx, cy); continue; }   // Asedio: flechas y piedras
       if (this.zonaMop && this.zonaMop(z, cx, cy)) continue;   // Mop
       if (this.zonaMaya(z, cx, cy)) continue;   // Maya (Seba 10-12)
       if (z.kind === 'fuegoMurallaOm') continue;
@@ -28552,7 +28705,8 @@ class Renderer {
     if (u.kind === 'muroRoca') { this.drawMuroRoca(u); return; }
     if (u.kind === 'enemigo') { this.drawEnemigo(u); return; }
     if (u.kind === 'jefeVolcan') { this.drawJefeVolcan(u); return; }
-    if (u.kind === 'cajaAsedio') { this.drawCajaAsedio(u); return; }   // Seba (17-12): Asedio   // Seba (13-11)
+    if (u.kind === 'cajaAsedio') { this.drawCajaAsedio(u); return; }   // Seba (17-12): Asedio
+    if (AS_TROPA[u.kind]) { this.drawTropaAsedio(u); return; }   // Seba (19-12): bandidos del Asedio   // Seba (13-11)
     if (u.kind === 'cucko') { this.drawCucko(u); return; }
     if (u.kind === 'nubeTormenta') { this.drawNubeTormenta(u); return; }
     if (u.kind === 'arenaEstepa') {
@@ -31490,6 +31644,7 @@ function generarFortaleza() {
   const c = document.createElement('canvas'); c.width = S; c.height = S;
   const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data;
   const yM = -AS.muralla[1][1];   // la muralla (en |y|)
+  const AS_CRATERES = asEspY(asEspX([[160, -40, 22], [420, -300, 16], [90, -230, 14], [300, 120, 18]]));
   // Caminos de tierra [x1, y1, x2, y2, ancho] (del lado azul; se reflejan): por las brechas y por detrás de las torres
   const sendas = [[229, -360, 150, -120, 13], [150, -120, 34, -40, 12], [470, -440, 440, -250, 12]];
   const enSenda = (wx, wy) => {
@@ -31508,20 +31663,35 @@ function generarFortaleza() {
       const m = vnoise(x, y, 14, 41);
       col = borde < 4 ? P.tinta : m > 0.6 ? (((x + y) & 1) ? P.bosque1 : P.bosque0) : m > 0.3 ? P.bosque0 : P.tinta;
     } else {
-      const m = vnoise(x, y, 20, 5), t = vnoise(x, y, 34, 71);
-      col = m > 0.66 ? (((x + y) & 1) ? P.bosque2 : P.bosque1) : m > 0.28 ? P.bosque1 : (((x + y) & 1) ? P.bosque1 : P.bosque0);   // pasto
-      if (t > 0.76 && ((x + y) & 1)) col = P.pergamino0;   // pasto seco
-      if (n > 0.994) col = P.pergamino1; else if (n < 0.003) col = P.oro2;   // florcitas
+      // Seba (19-12, r2): más identidad — campo de batalla en otoño: pasto dorado, hojas rojas, cráteres de catapulta
+      const m = vnoise(x, y, 20, 5), t = vnoise(x, y, 34, 71), ch = (x + y) & 1;
+      col = m > 0.68 ? (ch ? P.oro1 : P.pergamino0) : m > 0.4 ? (ch ? P.pergamino0 : P.oro0) : m > 0.18 ? P.oro0 : (ch ? P.oro0 : P.madera1);   // pasto seco dorado
+      if (t > 0.72) col = ch ? P.bosque1 : P.oro0;   // manchones que siguen verdes
+      if (n > 0.992) col = P.carmesi1; else if (n < 0.004) col = P.antorcha; else if (n > 0.986) col = P.madera2;   // hojas caídas
+      for (const [kx, ky, kr] of AS_CRATERES) {   // cráteres
+        const dd = Math.hypot(wx - kx, wy - ky) + (vnoise(x, y, 4, 9) - 0.5) * 5;
+        if (dd < kr) { col = dd > kr - 4 ? P.madera2 : dd > kr - 8 ? P.madera1 : ch ? P.madera0 : P.tinta; break; }
+        if (dd < kr + 6 && ch) { col = P.madera1; break; }
+      }
+      for (const sx of [-1, 1]) {   // claros de los campamentos de bandidos: tierra pisada
+        const dd = Math.hypot(wx - sx * AS.campo.x, wy) + (vnoise(x, y, 9, 13) - 0.5) * 18;
+        if (dd < 120) col = dd > 112 ? (ch ? P.madera1 : col) : n > 0.7 ? P.madera1 : ch ? P.madera2 : P.madera1;
+      }
       const patio = Math.abs(wy) > yM && Math.abs(wx) < 400;
       if (patio) {   // patio de losas, con pasto entre las juntas
         const ax = Math.floor((x + 1) / 7), ay = Math.floor((y + (ax & 1) * 3) / 6);
         col = (x + 1) % 7 === 0 || (y + (ax & 1) * 3) % 6 === 0 ? P.piedra0 : hash(ax, ay, 5) > 0.88 ? P.bosque1 : hash(ax, ay, 9) > 0.5 ? P.piedra2 : P.piedra1;
         if (vnoise(x, y, 8, 19) > 0.76) col = ((x + y) & 1) ? P.bosque1 : P.piedra0;   // losas que faltan
-      } else if (Math.abs(wx) < 34 + (vnoise(x, y, 6, 3) - 0.5) * 6) {   // camino viejo de adoquines entre los portones
-        const ax = Math.floor(x / 4), ay = Math.floor((y + (ax & 1) * 2) / 4);
-        col = x % 4 === 0 || (y + (ax & 1) * 2) % 4 === 0 ? P.piedra0 : hash(ax, ay, 13) > 0.5 ? P.piedra2 : P.piedra1;
-        if (vnoise(x, y, 7, 29) > 0.72) col = ((x + y) & 1) ? P.madera1 : P.bosque0;   // adoquines que faltan
-      } else if (enSenda(wx, wy) && n > 0.25) col = ((x + y) & 1) ? P.madera1 : P.pergamino0;   // senda de tierra, con pasto
+      } else if (Math.abs(wx) < 36) {   // Seba (19-12, r2): camino real de arena clara con bordillo, que no se confunda con los muros
+        const bx = Math.abs(wx);
+        if (bx > 32) col = P.madera0;   // bordillo
+        else if (bx > 29) col = P.madera2;
+        else {
+          const ax = Math.floor(x / 6), ay = Math.floor((y + (ax & 1) * 3) / 6);
+          col = x % 6 === 0 || (y + (ax & 1) * 3) % 6 === 0 ? P.pergamino0 : hash(ax, ay, 13) > 0.35 ? P.pergamino1 : P.pergamino2;
+          if (vnoise(x, y, 7, 29) > 0.8) col = ch ? P.pergamino0 : P.madera2;   // arena sobre las losas
+        }
+      } else if (enSenda(wx, wy) && n > 0.25) col = ch ? P.madera1 : P.madera2;   // senda de tierra
       if (borde > -12 && ((x + y) & 1) && n > 0.4) col = P.tinta;   // sombra del bosque
     }
     const i = (y * S + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
@@ -31587,6 +31757,14 @@ function generarFortaleza() {
       return Math.abs(dx) < 3 && Math.abs(dy) < 3 ? P.piedra0 : dx + dy < 0 ? P.piedra2 : P.piedra1;
     });
   }
+  // Campamentos: fogata de piedras, carpas y empalizada hacia el borde
+  const carpa = spriteSimple(AS_CARPA, {}, false), estaca = spriteSimple(AS_ESTACA, {}, false);
+  for (const sx of [-1, 1]) {
+    const kx = sx * AS.campo.x;
+    pintar(C + (kx - 14) * ESC, C - 14 * ESC, C + (kx + 14) * ESC, C + 14 * ESC, (x, y, wx, wy) => { const dd = Math.hypot(wx - kx, wy); return dd < 12 && dd > 7 ? (hash(x, y, 4) > 0.4 ? P.piedra2 : P.piedra1) : dd <= 7 ? P.tinta : null; });
+    for (const [dx, dy] of [[80, -60], [86, 52]]) g.drawImage(carpa, Math.round(C + (kx + sx * dx) * ESC - carpa.width), Math.round(C + dy * ESC - carpa.height), carpa.width * 2, carpa.height * 2);
+    for (let i = -6; i <= 6; i++) { const a = (sx > 0 ? 0 : Math.PI) + i * 0.17; g.drawImage(estaca, Math.round(C + (kx + Math.cos(a) * 130) * ESC - 3), Math.round(C + Math.sin(a) * 130 * ESC - 10), estaca.width * 2, estaca.height * 2); }
+  }
   return { canvas: c, C };
 }
 
@@ -31619,11 +31797,12 @@ function asCofre(eq, f) {
 Object.assign(Renderer.prototype, {
   drawFortaleza(view) {
     const g = this.g, T = this.time;
+    this.drawCampamentosAsedio();
     for (const eq of ['A', 'B']) {   // bases y estandartes en el portón y en las torres
       const s = eq === 'A' ? 1 : -1, cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0], cx = this.gx(0), cy = this.gy(AS.base.y * s), R = Math.round(AS.base.r * ESC);
       this.discDither(cx, cy, R - 2, CHAR[cj.X], 3, 0);
       this.ring(cx, cy, R, PALETA.tinta, 1, 3); this.ring(cx, cy, R, CHAR[cj.z], 1, 1);
-      for (const [bx, by] of [[-55, -398], [55, -398], [-350, -400], [350, -400]]) {
+      for (const [bx, by] of [[-60, -398], [60, -398], [-352, -400], [352, -400]]) {
         const f = Math.floor(T * 3 + bx * 0.01) & 1, b = asBandera(eq, f), w = b.width * 2, h = b.height * 2;
         g.drawImage(b, this.gx(bx) - 2, this.gy(by * s) - h - 4, w, h);
       }
@@ -31645,6 +31824,74 @@ Object.assign(Renderer.prototype, {
     g.fillStyle = PALETA.noche; g.fillRect(cx - bw / 2, by, bw, 3);
     g.fillStyle = CHAR[cj.z]; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 3);
     g.fillStyle = PALETA.pergamino2; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 1);
+  },
+});
+
+// ----------------------------------------------------------------- Seba (19-12, r2): campamentos de bandidos
+const ARBOL_OTONO = { bosque0: 'madera0', bosque1: 'antorcha', bosque2: 'oro1' };   // copas de otoño
+// Tropas (Z = pañuelo o banderín: gris si son neutrales, color del equipo si son aliados). Cuadro 0 y 1: paso
+const AS_SPR = {
+  bandidoAs: [
+    ['...wwww.....', '..wWWWWw....', '..WppppW....', '..WkpkpW..m.', '..wppppw..m.', '...ZZZZ...m.', '.pWWZZWWWpm.', '.pWWWWWW....', '..WWwwWW....', '..ww..ww....', '..k....k....'],
+    ['...wwww.....', '..wWWWWw....', '..WppppW....', '..WkpkpW..m.', '..wppppw..m.', '...ZZZZ...m.', '.pWWZZWWWpm.', '.pWWWWWW....', '..WWwwWW....', '...ww.ww....', '...k..k.....'],
+  ],
+  arqueroAs: [
+    ['...gggg..W..', '..gGGGGg..W.', '..GppppG...W', '..GkpkpG...W', '..gppppg...W', '...ZZZZ....W', '.pGGZZGGppkW', '.pGGGGGG...W', '..GGwwGG..W.', '..ww..ww.W..', '..k....k....'],
+    ['...gggg..W..', '..gGGGGg..W.', '..GppppG...W', '..GkpkpG...W', '..gppppg...W', '...ZZZZ....W', '.pGGZZGGppkW', '.pGGGGGG...W', '..GGwwGG..W.', '...ww.ww.W..', '...k..k.....'],
+  ],
+  catapultaAs: [
+    ['..............ZZ..', '..............Zk..', '..........kk..k...', '.........kmmk.k...', '........kmk..kk...', '.......kmk...kk...', '..mm..kmk....kk...', '..mmmmmmmmmmmmmm..', '..WWWWWWWWWWWWWW..', '.kkk..........kkk.', 'k343k........k343k', '.kkk..........kkk.'],
+    ['..............ZZ..', '..............Zk..', '...............k..', '..............kk..', '..mmmmmmmmm...kk..', '...........kmkk...', '..............k...', '..mmmmmmmmmmmmmm..', '..WWWWWWWWWWWWWW..', '.kkk..........kkk.', 'k434k........k434k', '.kkk..........kkk.'],
+  ],
+};
+// Carpa y estaca de la empalizada (se pintan en el piso)
+const AS_CARPA = ['......kk......', '.....kPPk.....', '....kPpPPk....', '...kPPpPPPk...', '..kPPPpPPPPk..', '.kPPPPpPPPPPk.', 'kPPPPkkkPPPPPk', 'kpPPkwwwkPPPpk', 'kkkkkwwwkkkkkk'];
+const AS_ESTACA = ['.k.', 'kmk', 'kmk', 'kWk', 'kWk', 'kwk'];
+Object.assign(Renderer.prototype, {
+  tropaAsedioImg(kind, eq, f, izq) {
+    const k = 't' + kind + eq + f + (izq ? 'i' : 'd');
+    if (asCache.has(k)) return asCache.get(k);
+    const z = eq === 'A' ? 'B' : eq === 'B' ? 'R' : '3';
+    let o = spriteSimple(AS_SPR[kind][f], { Z: z });
+    if (izq) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d'); g.translate(o.width, 0); g.scale(-1, 1); g.drawImage(o, 0, 0); o = c; }
+    asCache.set(k, o);
+    return o;
+  },
+  drawTropaAsedio(u) {
+    const g = this.g, T = this.time, cx = this.gx(u.x), cy = this.gy(u.y), eq = u.owner;
+    const prev = this.prevPos.get('t' + u.id), mueve = prev && Math.hypot(prev.x - u.x, prev.y - u.y) > 0.2;
+    this.prevPos.set('t' + u.id, { x: u.x, y: u.y });
+    const ataca = u.flags & 512, f = mueve ? Math.floor(T * 6 + u.id) & 1 : 0, izq = Math.cos(u.f || 0) < 0;
+    const col = eq === 'A' ? CHAR.B : eq === 'B' ? CHAR.R : PALETA.piedra2;
+    const cat = u.kind === 'catapultaAs';
+    this.ring(cx, cy + 1, cat ? 9 : 6, col, 1, 1);
+    const s = this.tropaAsedioImg(u.kind, eq === 'A' || eq === 'B' ? eq : 'N', cat && ataca ? 1 : f, izq);
+    const em = ataca && !cat ? (izq ? -1 : 1) : 0;
+    g.drawImage(s, cx - (s.width >> 1) + em, cy - s.height + 2);
+    const bw = cat ? 16 : 12, by = cy - s.height - 2, pct = Math.max(0, u.hp / (u.mh || 1));   // vida
+    g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 4);
+    g.fillStyle = PALETA.noche; g.fillRect(cx - bw / 2, by, bw, 2);
+    g.fillStyle = eq === 'A' || eq === 'B' ? col : PALETA.pergamino0; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 2);
+  },
+  drawTiroAsedio(z, cx, cy) {
+    const g = this.g, k = z.prog || 0;
+    if (z.w === 2) {   // piedra en parábola
+      const h = Math.round(Math.sin(Math.PI * k) * 16);
+      g.fillStyle = PALETA.tinta; g.fillRect(cx - 1, cy, 3, 1);   // sombra
+      g.fillRect(cx - 2, cy - h - 2, 5, 5); g.fillStyle = PALETA.piedra2; g.fillRect(cx - 1, cy - h - 1, 3, 3); g.fillStyle = PALETA.piedra3; g.fillRect(cx - 1, cy - h - 1, 1, 1);
+      return;
+    }
+    const a = z.a || 0, dx = Math.cos(a), dy = Math.sin(a), y = cy - 6;   // flecha
+    for (let i = 0; i < 6; i++) { g.fillStyle = i === 5 ? PALETA.piedra3 : i < 2 ? PALETA.pergamino2 : PALETA.madera2; g.fillRect(Math.round(cx - dx * (5 - i)), Math.round(y - dy * (5 - i)), 1, 1); }
+  },
+  drawCampamentosAsedio() {   // fogatas (las carpas y la empalizada están en el piso)
+    const g = this.g, T = this.time;
+    for (const sx of [-1, 1]) {
+      const cx = this.gx(sx * AS.campo.x), cy = this.gy(0), f = Math.floor(T * 8) % 3;
+      g.fillStyle = PALETA.carmesi1; g.fillRect(cx - 2, cy - 3 - f % 2, 5, 3);
+      g.fillStyle = PALETA.antorcha; g.fillRect(cx - 1, cy - 5 - f, 3, 3);
+      g.fillStyle = PALETA.oro2; g.fillRect(cx, cy - 4 - (f & 1), 1, 2);
+    }
   },
 });
 // ===== render-maya.js =====
@@ -35207,6 +35454,14 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V20.1', f: '19-12-2026', n: [
+    'Asedio: la caja recibe daño de todo. Las habilidades, invocaciones y torretas le hacen 10% menos. Las habilidades de % de vida le hacen 90.',
+    'Asedio: la caja toma quemaduras, venenos y marcas, pero no control.',
+    'Asedio: el dardo de Juice envenena la caja; su nube daña y contagia a los rivales cerca de ella.',
+    'Asedio: a la 1:30 aparecen campamentos de bandidos al oeste y al este (2 bandidos, 1 arquero y 1 catapulta). Quien los destruye se los gana y marchan contra la caja rival. Vuelven 2 minutos después.',
+    'Fortaleza: sin la estatua del centro ni piedras dentro del castillo; portón, brechas y pasos de los costados 15% más anchos.',
+    'Fortaleza: cámara 5% más lejos.',
+  ] },
   { v: 'V20.0', f: '17-12-2026', n: [
     'Nuevo modo: Asedio, en el mapa Fortaleza (3v3 y 5v5). Rompe la caja del equipo rival.',
     'A la caja solo le hacen daño los ataques básicos y las invocaciones.',
