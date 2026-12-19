@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V20.1</title>
+<title>LOLA V20.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1242,7 +1242,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V20.1</p>
+        <p class="sub version">LOLA V20.2</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -21715,8 +21715,8 @@ function botSantuario(game, p, target, vida) {
 
 CONFIG.ASEDIO = {
   radio: 760,                                   // (C)
-  caja: { y: -520, r: 28, vida: 3000 },         // (C) A (azul) al norte; B es el espejo y → −y
-  base: { y: -645, r: 80, cura: 5 },            // (C) como en el Santuario: reaparecer y curar 5/s
+  caja: { y: -536, r: 32, vida: 3000 },   // Seba (20-12): 3% más atrás; más grande (sobre su estrado)         // (C) A (azul) al norte; B es el espejo y → −y
+  base: { y: -662, r: 78, cura: 5 },              // (C) como en el Santuario: reaparecer y curar 5/s
   duracion: 600,                                // (C) tope 10:00
   // Muralla del castillo azul [x, y, r] (frena cuerpos y proyectiles, como las rocas). Las de x ≠ 0 se reflejan en x; todo se refleja en y para el rojo
   muralla: [
@@ -21898,10 +21898,9 @@ Object.assign(Game.prototype, {
   updateAsedio(dt) {
     const S = this.as;
     if (!S || this.objGanador) return;
-    const cuerpos = [];
+    const cuerpos = [];   // los héroes chocan con la caja en chocarRocas (así los que pasan muros —ulti de Argus, jetpack, túnel— también la pasan)
     for (const p of this.players.values()) {
-      if (!p.alive || p.capaRonin) continue;
-      cuerpos.push([p, CONFIG.RADIO_JUGADOR]);
+      if (!p.alive) continue;
       const b = this.asBase(this.teamOf(p.id));   // parado en su base, cura 5 de vida por segundo
       if (Math.hypot(p.x - b.x, p.y - b.y) <= AS.base.r) this.heal(p, AS.base.cura * dt);
     }
@@ -21948,6 +21947,19 @@ function asLibre(ax, ay, bx, by, m) {
     for (const [cx, cy, r] of AS_ROCAS) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
   }
   return true;
+}
+// Seba (20-12): la caja choca con los cuerpos igual que un muro: quien atraviesa muros (ulti de Argus, jetpack, túnel de Ikik, Rasho…) la atraviesa
+{
+  const P = Game.prototype, chocar = P.chocarRocas;
+  P.chocarRocas = function (e, rad) {
+    chocar.call(this, e, rad);
+    if (!this.as || e.capaRonin) return;
+    for (const u of Object.values(this.as.cajas)) {
+      if (!u.alive) continue;
+      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
+      if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (u.owner === 'A' ? R : -R); }
+    }
+  };
 }
 function asFueraRocas(e, rad) {   // saca un cuerpo de las murallas
   for (const [cx, cy, r] of AS_ROCAS) {
@@ -31720,6 +31732,23 @@ function generarFortaleza() {
       return hash(seg, anillo, 17) > 0.6 ? P.piedra3 : P.piedra2;
     });
   }
+  // Seba (20-12): estrado de la caja — octágono de piedra con escalón y runas del color del equipo
+  for (const sg of [1, -1]) {
+    const bx = 0, by = AS.caja.y * sg, r = 58, rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], run = rgb(sg > 0 ? CHAR.B : CHAR.R), run2 = rgb(sg > 0 ? CHAR.c : CHAR.e);
+    const oct = (dx, dy) => Math.max(Math.abs(dx), Math.abs(dy), (Math.abs(dx) + Math.abs(dy)) / 1.3);
+    pintar(C + (bx - r - 10) * ESC, C + (by - r - 10) * ESC, C + (bx + r + 14) * ESC, C + (by + r + 16) * ESC, (x, y, wx, wy) => {
+      const dx = wx - bx, dy = wy - by, o = oct(dx, dy), os = oct(dx - 6, dy - 8);
+      if (o > r) return os <= r && ((x + y) & 1) ? P.tinta : null;
+      if (o > r - 3) return P.tinta;
+      if (o > r - 10) return dy > 0 ? P.piedra1 : P.piedra2;   // escalón
+      if (o > r - 12) return P.piedra0;
+      const dd = Math.hypot(dx, dy);
+      if (Math.abs(dd - 38) < 2.4) { const a = Math.atan2(dy, dx); return Math.floor((a + Math.PI) / (TAU / 16)) & 1 ? run : run2; }   // anillo de runas
+      if (o > r - 14) return P.piedra3;
+      const ax = Math.floor(x / 5), ay = Math.floor(y / 5);
+      return x % 5 === 0 || y % 5 === 0 ? P.piedra1 : hash(ax, ay, 21) > 0.5 ? P.piedra3 : P.piedra2;
+    });
+  }
   // Escombros (redondos)
   for (const [rx, ry, r] of asEspY(asEspX(AS.escombros))) {
     const Mg = r + 10;
@@ -31808,22 +31837,38 @@ Object.assign(Renderer.prototype, {
       }
     }
   },
+  // Seba (20-12): la caja como objetivo central — cofre grande sobre su estrado, entre dos estandartes, con haz de luz del equipo
   drawCajaAsedio(u) {
     const g = this.g, T = this.time, eq = u.owner === 'B' ? 'B' : 'A', cx = this.gx(u.x), cy = this.gy(u.y), pct = Math.max(0, u.hp / (u.mh || 1));
     const prev = this.prevPos.get('c' + u.id), golpe = prev && u.hp < prev.hp - 0.5;
-    if (golpe) this.prevPos.set('c' + u.id, { hp: u.hp, t: T }); else if (!prev) this.prevPos.set('c' + u.id, { hp: u.hp, t: -9 });
-    const tiembla = prev && T - prev.t < 0.15 ? (Math.floor(T * 40) & 1 ? 1 : -1) : 0;
-    const cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0];
-    this.discDither(cx, cy + 3, 18, CHAR[cj.X], 3, Math.floor(T * 2));   // brillo del equipo bajo la caja
-    this.ring(cx, cy + 3, 19, CHAR[cj.z], 1, 1);
-    const s = asCofre(eq, pct < 0.5 ? 1 : 0), k = 1.5, w = Math.round(s.width * k), h = Math.round(s.height * k);
-    g.drawImage(s, cx - (w >> 1) + tiembla, cy - h + 8, w, h);
-    if (pct < 0.5 && Math.floor(T * 3) % 4 === 0) { g.fillStyle = PALETA.oro2; g.fillRect(cx - 6 + (Math.floor(T * 7) % 12), cy - h + 12, 1, 1); }   // destello del tesoro
-    const bw = 36, by = cy - h + 2;   // barra de vida
-    g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 5);
+    if (golpe || !prev) this.prevPos.set('c' + u.id, { hp: u.hp, t: golpe ? T : -9 });
+    const p2 = this.prevPos.get('c' + u.id), tiembla = T - p2.t < 0.15 ? (Math.floor(T * 40) & 1 ? 1 : -1) : 0, rojo = T - p2.t < 0.08;
+    const cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0], cX = CHAR[cj.X], cz = CHAR[cj.z];
+    // Aura que late sobre el estrado
+    const pulso = (T * 0.8) % 1, R = 22 + Math.round(pulso * 10);
+    this.ring(cx, cy, R, cz, 1, pulso < 0.6 ? 1 : 2);
+    this.discDither(cx, cy - 2, 9, cX, 3, Math.floor(T * 2));
+    // Haz de luz del equipo hacia arriba (se apaga con la vida)
+    const hz = Math.round(26 + 14 * pct), ah = 5 + Math.round(Math.sin(T * 3) * 1);
+    g.globalAlpha = 0.18 + 0.12 * pct; g.fillStyle = cz; g.fillRect(cx - ah, cy - 14 - hz, ah * 2, hz);
+    g.globalAlpha = 0.35 * pct + 0.1; g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 1, cy - 14 - hz, 2, hz); g.globalAlpha = 1;
+    // Estandartes a los lados
+    for (const lx of [-34, 28]) { const b = asBandera(eq, (Math.floor(T * 3) + (lx > 0 ? 1 : 0)) & 1); g.drawImage(b, cx + lx, cy - b.height * 2 + 4, b.width * 2, b.height * 2); }
+    // Cofre al doble, con brillo de oro que sale por la tapa
+    const sp = asCofre(eq, pct < 0.5 ? 1 : 0), k = 2, w = sp.width * k, h = sp.height * k;
+    g.drawImage(sp, cx - (w >> 1) + tiembla, cy - h + 6, w, h);
+    if (rojo) { g.globalAlpha = 0.45; g.fillStyle = PALETA.pergamino2; g.fillRect(cx - (w >> 1) + 2 + tiembla, cy - h + 8, w - 4, h - 4); g.globalAlpha = 1; }
+    for (let i = 0; i < 3; i++) {   // chispas de oro que suben
+      const f = (T * 0.9 + i / 3) % 1, sx = cx + Math.round(Math.sin(i * 2.4 + T) * 12), sy = cy - h + 4 - Math.round(f * 22);
+      g.fillStyle = f < 0.5 ? PALETA.oro2 : PALETA.oro1; g.fillRect(sx, sy, 1, 1);
+    }
+    // Barra de vida grande
+    const bw = 52, by = cy - h - 6;
+    g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 2, by - 2, bw + 4, 7);
     g.fillStyle = PALETA.noche; g.fillRect(cx - bw / 2, by, bw, 3);
-    g.fillStyle = CHAR[cj.z]; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 3);
+    g.fillStyle = pct < 0.3 && Math.floor(T * 4) & 1 ? PALETA.pergamino2 : cz; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 3);
     g.fillStyle = PALETA.pergamino2; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 1);
+    for (const q of [0.25, 0.5, 0.75]) { g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 + Math.round(bw * q), by, 1, 3); }
   },
 });
 
@@ -31848,27 +31893,41 @@ const AS_SPR = {
 const AS_CARPA = ['......kk......', '.....kPPk.....', '....kPpPPk....', '...kPPpPPPk...', '..kPPPpPPPPk..', '.kPPPPpPPPPPk.', 'kPPPPkkkPPPPPk', 'kpPPkwwwkPPPpk', 'kkkkkwwwkkkkkk'];
 const AS_ESTACA = ['.k.', 'kmk', 'kmk', 'kWk', 'kWk', 'kwk'];
 Object.assign(Renderer.prototype, {
-  tropaAsedioImg(kind, eq, f, izq) {
+  tropaAsedioImg(kind, eq, f, izq) {   // solo la catapulta usa este dibujo propio
     const k = 't' + kind + eq + f + (izq ? 'i' : 'd');
     if (asCache.has(k)) return asCache.get(k);
-    const z = eq === 'A' ? 'B' : eq === 'B' ? 'R' : '3';
+    const z = eq === 'A' ? 'B' : eq === 'B' ? 'R' : 'W';
     let o = spriteSimple(AS_SPR[kind][f], { Z: z });
     if (izq) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d'); g.translate(o.width, 0); g.scale(-1, 1); g.drawImage(o, 0, 0); o = c; }
     asCache.set(k, o);
     return o;
   },
+  // Seba (20-12): bandidos y arquero con los modelos del PvE (escuincle enmascarado con daga; ballestero), teñidos del equipo que los ganó
   drawTropaAsedio(u) {
     const g = this.g, T = this.time, cx = this.gx(u.x), cy = this.gy(u.y), eq = u.owner;
     const prev = this.prevPos.get('t' + u.id), mueve = prev && Math.hypot(prev.x - u.x, prev.y - u.y) > 0.2;
     this.prevPos.set('t' + u.id, { x: u.x, y: u.y });
-    const ataca = u.flags & 512, f = mueve ? Math.floor(T * 6 + u.id) & 1 : 0, izq = Math.cos(u.f || 0) < 0;
-    const col = eq === 'A' ? CHAR.B : eq === 'B' ? CHAR.R : PALETA.piedra2;
+    const ataca = u.flags & 512, izq = Math.cos(u.f || 0) < -0.05, f = mueve ? Math.floor(T * 9 + u.id) & 1 : 0;
+    const col = eq === 'A' ? CHAR.B : eq === 'B' ? CHAR.R : PALETA.madera2;
     const cat = u.kind === 'catapultaAs';
-    this.ring(cx, cy + 1, cat ? 9 : 6, col, 1, 1);
-    const s = this.tropaAsedioImg(u.kind, eq === 'A' || eq === 'B' ? eq : 'N', cat && ataca ? 1 : f, izq);
-    const em = ataca && !cat ? (izq ? -1 : 1) : 0;
-    g.drawImage(s, cx - (s.width >> 1) + em, cy - s.height + 2);
-    const bw = cat ? 16 : 12, by = cy - s.height - 2, pct = Math.max(0, u.hp / (u.mh || 1));   // vida
+    let top;
+    if (cat) {
+      this.ring(cx, cy + 1, 11, col, 1, 1);
+      const s = this.tropaAsedioImg(u.kind, eq === 'A' || eq === 'B' ? eq : 'N', ataca ? 1 : 0, izq), w = s.width * 1.5, h = s.height * 1.5;
+      g.drawImage(s, cx - w / 2, cy - h + 3, w, h);
+      top = cy - h;
+    } else {
+      this.ring(cx, cy + 6, 7, col, 1, 1);
+      const look = { clase: u.kind === 'arqueroAs' ? 'ballestero' : 'escuincle', ropa: 1, arbol: null, botas: false, color: eq === 'A' ? 1 : eq === 'B' ? 0 : 4 };
+      const spr = personaje(look, f)[izq ? 'izq' : 'der'], sw = spr.width, sh = spr.height, sx = cx - (sw >> 1), sy = cy + 6 - sh;
+      const arma = armaRotada(u.kind === 'arqueroAs' ? 'ballestaMano' : 'daga', idxAng((u.f || 0) + (ataca && u.kind === 'bandidoAs' ? 0.6 * Math.sin(T * 30) : 0)));
+      const hx = sx + (izq ? sw - (MANO.x + 1) : MANO.x + 1), hy = sy + MANO.y + 1, detras = Math.sin(u.f || 0) < -0.4;
+      if (detras) g.drawImage(arma, hx - 14, hy - 14);
+      g.drawImage(spr, sx, sy);
+      if (!detras) g.drawImage(arma, hx - 14, hy - 14);
+      top = sy;
+    }
+    const bw = cat ? 16 : 12, by = top - 3, pct = Math.max(0, u.hp / (u.mh || 1));   // vida
     g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 4);
     g.fillStyle = PALETA.noche; g.fillRect(cx - bw / 2, by, bw, 2);
     g.fillStyle = eq === 'A' || eq === 'B' ? col : PALETA.pergamino0; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 2);
@@ -35454,6 +35513,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V20.2', f: '20-12-2026', n: [
+    'Asedio: la caja está 3% más atrás.',
+    'Asedio: quienes atraviesan muros (ulti de Argus y otros) también atraviesan la caja.',
+  ] },
   { v: 'V20.1', f: '19-12-2026', n: [
     'Asedio: la caja recibe daño de todo. Las habilidades, invocaciones y torretas le hacen 10% menos. Las habilidades de % de vida le hacen 90.',
     'Asedio: la caja toma quemaduras, venenos y marcas, pero no control.',
