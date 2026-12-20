@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>LOLA V20.2</title>
+<title>LOLA V20.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -1242,7 +1242,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     <div class="home-wrap">
       <div class="logo">
         <h1>LOLA</h1>
-        <p class="sub version">LOLA V20.2</p>
+        <p class="sub version">LOLA V20.3</p>
         <button class="btn small actualizar" id="b-actualizar">Actualizar a la última versión</button>   <!-- Seba (28-11, V11.6) -->
       </div>
       <div class="panel">
@@ -21726,7 +21726,7 @@ CONFIG.ASEDIO = {
     [352, -400, 32],                                         // torre de la esquina, derrumbada
     [392, -458, 22], [403, -480, 20], [413, -500, 20],       // muralla de costado (se rodea por detrás; r2: paso +15%)
   ],
-  escombros: [[250, -175, 24], [450, -130, 20]],   // (C) columnas rotas (r2: sin la estatua del centro ni escombros en el patio)
+  escombros: [],   // Seba (20-12): sin piedras sueltas en el mapa (solo murallas y torres)   // (C) columnas rotas (r2: sin la estatua del centro ni escombros en el patio)
   arboles: [[330, 40], [140, -235], [560, -265]],  // (C) se reflejan en x y en y
   danoPct: 90,   // Seba (19-12): las habilidades de % de vida (o de ejecución) le hacen 90 a la caja
   resHab: 0.1,   // Seba (19-12): la caja recibe 10% menos de daño de habilidades (de todo lo que no sea un básico)
@@ -21790,6 +21790,7 @@ Object.assign(Game.prototype, {
     if (!S || this.objGanador) return;
     if (u.cajaAsedio) { this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 70 }); this.asGana(u.owner === 'A' ? 'B' : 'A', 'caja'); return; }
     const C = u.campo;
+    this.emit({ k: 'poof', x: u.x | 0, y: u.y | 0 });
     if (!C || u.owner !== 'N') return;
     const eqK = killer ? this.teamOf(killer.esUnidad ? killer.owner : killer.id) : C.ultimo;
     if (eqK === 'A' || eqK === 'B') C.ultimo = eqK;
@@ -21992,7 +21993,8 @@ function botAsedio(game, p, target, vida) {
   const S = game.as, inp = p.input, eq = game.teamOf(p.id), rival = eq === 'A' ? 'B' : 'A';
   if (!S) return false;
   inp.a = null;
-  const alcance = p.st.ataque.alcance || (p.st.ataque.rango + 40);
+  // Seba (20-12): alcance real del básico (antes los cuerpo a cuerpo se quedaban pegando sin llegar)
+  const at = p.st.ataque, alcance = at.tipo === 'melee' || !at.alcance ? (at.rango || 40) + CONFIG.RADIO_JUGADOR - 8 : at.alcance - 25;
   p.asT = (p.asT || 0) - 1 / 30;
   const ir = (gx, gy) => {
     if (p.asT <= 0 || !p.asWp || Math.hypot(p.asMeta[0] - gx, p.asMeta[1] - gy) > 60) { p.asWp = asRuta(p, gx, gy); p.asMeta = [gx, gy]; p.asT = 0.4; }
@@ -22013,11 +22015,11 @@ function botAsedio(game, p, target, vida) {
   }
   // Junto a la caja rival: le pega a la caja (apunta a ella) salvo que un rival lo tenga encima
   const dc = dist(suya, p);
-  if (suya.alive && dc < alcance + CONFIG.RADIO_JUGADOR + 30 && vida > 0.4 && asLibre(p.x, p.y, suya.x, suya.y, 4)) {
+  if (suya.alive && dc < alcance + 60 && vida > 0.4 && asLibre(p.x, p.y, suya.x, suya.y, 4)) {
     const encima = [...game.players.values()].some(q => q.alive && game.teamOf(q.id) === rival && dist(q, p) < 110);
     if (!encima) {
       inp.mx = inp.my = 0;
-      if (dc > alcance + CONFIG.RADIO_JUGADOR - 6) { inp.mx = (suya.x - p.x) / dc; inp.my = (suya.y - p.y) / dc; }
+      if (dc > alcance) { inp.mx = (suya.x - p.x) / dc; inp.my = (suya.y - p.y) / dc; }
       inp.a = Math.atan2(suya.y - p.y, suya.x - p.x); inp.atk = true; return true;
     }
   }
@@ -22029,8 +22031,9 @@ function botAsedio(game, p, target, vida) {
       const t = C.tropas.filter(q => q.alive && q.owner === 'N').sort((a, b) => dist(a, p) - dist(b, p))[0];
       const heroeCerca = target && !target.esUnidad && dist(target, p) < 200;
       if (!heroeCerca) {
-        if (dist(t, p) > alcance - 10) ir(t.x, t.y); else inp.mx = inp.my = 0;
-        if (dist(t, p) < alcance + 10) { inp.a = Math.atan2(t.y - p.y, t.x - p.x); inp.atk = true; } else inp.atk = false;
+        const ve = asLibre(p.x, p.y, t.x, t.y, 4), d = dist(t, p);
+        if (d > alcance || !ve) ir(t.x, t.y); else inp.mx = inp.my = 0;
+        if (d <= alcance + 6 && ve) { inp.a = Math.atan2(t.y - p.y, t.x - p.x); inp.atk = true; } else inp.atk = false;
         return true;
       }
     }
@@ -22043,7 +22046,7 @@ function botAsedio(game, p, target, vida) {
   // Al ataque: a la caja rival (cada bot se para en su propio lado de la caja)
   const ang = (eq === 'A' ? -Math.PI / 2 : Math.PI / 2) + ((k % 3) - 1) * 0.7, r = Math.min(alcance - 10, 90) + AS.caja.r;
   ir(suya.x + Math.cos(ang) * r, suya.y + Math.sin(ang) * r);
-  inp.atk = dist(suya, p) < alcance + CONFIG.RADIO_JUGADOR || pega();
+  inp.atk = dist(suya, p) < alcance + 6 || pega();
   return true;
 }
 // ===== net.js =====
@@ -31884,9 +31887,10 @@ const AS_SPR = {
     ['...gggg..W..', '..gGGGGg..W.', '..GppppG...W', '..GkpkpG...W', '..gppppg...W', '...ZZZZ....W', '.pGGZZGGppkW', '.pGGGGGG...W', '..GGwwGG..W.', '..ww..ww.W..', '..k....k....'],
     ['...gggg..W..', '..gGGGGg..W.', '..GppppG...W', '..GkpkpG...W', '..gppppg...W', '...ZZZZ....W', '.pGGZZGGppkW', '.pGGGGGG...W', '..GGwwGG..W.', '...ww.ww.W..', '...k..k.....'],
   ],
-  catapultaAs: [
-    ['..............ZZ..', '..............Zk..', '..........kk..k...', '.........kmmk.k...', '........kmk..kk...', '.......kmk...kk...', '..mm..kmk....kk...', '..mmmmmmmmmmmmmm..', '..WWWWWWWWWWWWWW..', '.kkk..........kkk.', 'k343k........k343k', '.kkk..........kkk.'],
-    ['..............ZZ..', '..............Zk..', '...............k..', '..............kk..', '..mmmmmmmmm...kk..', '...........kmkk...', '..............k...', '..mmmmmmmmmmmmmm..', '..WWWWWWWWWWWWWW..', '.kkk..........kkk.', 'k434k........k434k', '.kkk..........kkk.'],
+  catapultaAs: [   // Seba (20-12): catapulta nueva — ruedas con rayos, cuchara con piedra, cuerda y banderín. 0 cargada · 1 disparo · 2 vacía
+    ['...................kZZZk...', '...................kZZk....', '...................kk......', '...................k.......', '..kkkk.............k.......', '.kp43pk............k.......', '.kw34wkk...........k.......', '..kwwmWWk.........kmk......', '....kkWmWk.......kmWk......', '.......kWmWk....kmWk.......', '.........kWmWkkkmWk.p......', '..........kWmbbWk..p.......', '..........kmWkkWmkp........', '.kkkkkkkkkwWkkkkWwkkkkkkkk.', 'kWmWWWWWWWWWWWWWWWWWWWWWmWk', 'kwwwwbwwwwwwwwwwwwwwbwwwwwk', '.kkkkkk.kkkkkkkkkkk.kkkkkk.', 'k3w4w3k...........k3w4w3k..', 'kw434wk...........kw434wk..', 'k3w4w3k...........k3w4w3k..', '.kkkkk.............kkkkk...'],
+    ['..........kkkk.....kZZZk...', '.........kwwwwk.....kZZk...', '..........kmWk......kk.....', '..........kmWk......k......', '..........kmWk......k......', '..........kmWk......k......', '..........kmWk......k......', '..........kmWk....kmk......', '..........kmWk...kmWk......', '..........kmWk..kmWk.......', '..........kWmWkkmWk........', '..........kWmbbWk..........', '..........kmWkkWmk.........', '.kkkkkkkkkwWkkkkWwkkkkkkkk.', 'kWmWWWWWWWWWWWWWWWWWWWWWmWk', 'kwwwwbwwwwwwwwwwwwwwbwwwwwk', '.kkkkkk.kkkkkkkkkkk.kkkkkk.', 'k3w4w3k...........k3w4w3k..', 'kw434wk...........kw434wk..', 'k3w4w3k...........k3w4w3k..', '.kkkkk.............kkkkk...'],
+    ['...................kZZZk...', '...................kZZk....', '...................kk......', '...................k.......', '..kkkk.............k.......', '.kwwwwk............k.......', '.kwmWwkk...........k.......', '..kwwmWWk.........kmk......', '....kkWmWk.......kmWk......', '.......kWmWk....kmWk.......', '.........kWmWkkkmWk.p......', '..........kWmbbWk..p.......', '..........kmWkkWmkp........', '.kkkkkkkkkwWkkkkWwkkkkkkkk.', 'kWmWWWWWWWWWWWWWWWWWWWWWmWk', 'kwwwwbwwwwwwwwwwwwwwbwwwwwk', '.kkkkkk.kkkkkkkkkkk.kkkkkk.', 'k3w4w3k...........k3w4w3k..', 'kw434wk...........kw434wk..', 'k3w4w3k...........k3w4w3k..', '.kkkkk.............kkkkk...'],
   ],
 };
 // Carpa y estaca de la empalizada (se pintan en el piso)
@@ -31911,23 +31915,40 @@ Object.assign(Renderer.prototype, {
     const col = eq === 'A' ? CHAR.B : eq === 'B' ? CHAR.R : PALETA.madera2;
     const cat = u.kind === 'catapultaAs';
     let top;
-    if (cat) {
-      this.ring(cx, cy + 1, 11, col, 1, 1);
-      const s = this.tropaAsedioImg(u.kind, eq === 'A' || eq === 'B' ? eq : 'N', ataca ? 1 : 0, izq), w = s.width * 1.5, h = s.height * 1.5;
-      g.drawImage(s, cx - w / 2, cy - h + 3, w, h);
+    // Golpe recibido: tiembla y destella
+    const pv = this.prevPos.get('h' + u.id);
+    if (!pv || u.hp < pv.hp - 0.5) this.prevPos.set('h' + u.id, { hp: u.hp, t: pv ? T : -9 });
+    else pv.hp = u.hp;
+    const hit = T - this.prevPos.get('h' + u.id).t < 0.14, sh = hit ? (Math.floor(T * 50) & 1 ? 1 : -1) : 0;
+    if (cat) {   // catapulta con su artillero detrás
+      const pa = this.prevPos.get('a' + u.id) || { t: -9, on: false };
+      if (ataca && !pa.on) pa.t = T;
+      pa.on = !!ataca; this.prevPos.set('a' + u.id, pa);
+      const dt = T - pa.t, fr = dt < 0.45 && dt >= 0.28 ? 1 : dt < 0.28 ? 0 : dt < 1.4 ? 2 : 0;
+      this.ring(cx, cy + 2, 13, col, 1, 1);
+      const op = personaje({ clase: 'escuincle', ropa: 1, arbol: null, botas: false, color: eq === 'A' ? 1 : eq === 'B' ? 0 : 4 }, fr === 2 ? Math.floor(T * 6) & 1 : 0)[izq ? 'izq' : 'der'];
+      g.drawImage(op, cx + (izq ? 10 : -10) - (op.width >> 1), cy + 4 - op.height);
+      const s = this.tropaAsedioImg(u.kind, eq === 'A' || eq === 'B' ? eq : 'N', fr, izq), w = s.width * 1.4, h = s.height * 1.4;
+      g.drawImage(s, cx - w / 2 + sh, cy - h + 4, w, h);
+      if (fr === 1) { g.fillStyle = PALETA.pergamino2; g.fillRect(cx + (izq ? -4 : 2), cy - h + 2, 2, 1); }   // polvo del disparo
       top = cy - h;
     } else {
       this.ring(cx, cy + 6, 7, col, 1, 1);
       const look = { clase: u.kind === 'arqueroAs' ? 'ballestero' : 'escuincle', ropa: 1, arbol: null, botas: false, color: eq === 'A' ? 1 : eq === 'B' ? 0 : 4 };
-      const spr = personaje(look, f)[izq ? 'izq' : 'der'], sw = spr.width, sh = spr.height, sx = cx - (sw >> 1), sy = cy + 6 - sh;
-      const arma = armaRotada(u.kind === 'arqueroAs' ? 'ballestaMano' : 'daga', idxAng((u.f || 0) + (ataca && u.kind === 'bandidoAs' ? 0.6 * Math.sin(T * 30) : 0)));
+      const quieto = !mueve && !ataca ? (Math.floor(T * 1.5 + u.id) & 1) : f;   // respira aunque esté quieto
+      const spr = personaje(look, quieto)[izq ? 'izq' : 'der'], sw = spr.width, sh2 = spr.height;
+      const em = ataca && u.kind === 'bandidoAs' ? 3 : 0;   // estocada hacia adelante
+      const sx = cx - (sw >> 1) + Math.round(Math.cos(u.f || 0) * em) + sh, sy = cy + 6 - sh2 + Math.round(Math.sin(u.f || 0) * em);
+      const arma = armaRotada(u.kind === 'arqueroAs' ? 'ballestaMano' : 'daga', idxAng((u.f || 0) + (ataca && u.kind === 'bandidoAs' ? 0.7 : 0)));
       const hx = sx + (izq ? sw - (MANO.x + 1) : MANO.x + 1), hy = sy + MANO.y + 1, detras = Math.sin(u.f || 0) < -0.4;
       if (detras) g.drawImage(arma, hx - 14, hy - 14);
       g.drawImage(spr, sx, sy);
       if (!detras) g.drawImage(arma, hx - 14, hy - 14);
+      if (ataca && u.kind === 'arqueroAs') { g.fillStyle = PALETA.pergamino2; g.fillRect(hx + Math.round(Math.cos(u.f || 0) * 6), hy + Math.round(Math.sin(u.f || 0) * 6), 1, 1); }   // virote listo
       top = sy;
     }
-    const bw = cat ? 16 : 12, by = top - 3, pct = Math.max(0, u.hp / (u.mh || 1));   // vida
+    if (hit) { g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 3; i++) g.fillRect(cx - 4 + ((u.id * 7 + i * 5 + Math.floor(T * 30)) % 9), top + 6 + i * 4, 1, 1); }
+    const bw = cat ? 20 : 12, by = top - 3, pct = Math.max(0, u.hp / (u.mh || 1));   // vida
     g.fillStyle = PALETA.tinta; g.fillRect(cx - bw / 2 - 1, by - 1, bw + 2, 4);
     g.fillStyle = PALETA.noche; g.fillRect(cx - bw / 2, by, bw, 2);
     g.fillStyle = eq === 'A' || eq === 'B' ? col : PALETA.pergamino0; g.fillRect(cx - bw / 2, by, Math.round(bw * pct), 2);
@@ -35513,6 +35534,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V20.3', f: '20-12-2026', n: [
+    'Fortaleza: sin piedras sueltas en el mapa.',
+    'Asedio: los bots se acercan al alcance real de su básico para pegarle a los campamentos y a la caja.',
+  ] },
   { v: 'V20.2', f: '20-12-2026', n: [
     'Asedio: la caja está 3% más atrás.',
     'Asedio: quienes atraviesan muros (ulti de Argus y otros) también atraviesan la caja.',
