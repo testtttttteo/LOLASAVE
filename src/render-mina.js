@@ -133,6 +133,7 @@ function generarHongo(semilla, dither = false) {
 }
 function textoCarroMina(c) {
   if (c[4]) return `carro en ${c[4]}`;
+  if (c[6]) return 'carro sin freno';
   const pct = Math.round(Math.abs(c[0]) / MINA.carro.meta * 100);
   return c[3] ? 'carro frenado' : !pct ? 'carro al centro' : `carro a caja ${c[0] > 0 ? 'roja' : 'azul'} ${pct}%`;
 }
@@ -181,6 +182,11 @@ Object.assign(Renderer.prototype, {
     const mx = x0 + 20, my = y0 + 3, cerca = Math.abs(u.y) / MINA.carro.meta;   // mecha: chisporrotea más cerca de la caja
     if (c[1] || c[3] || cerca > 0.05) { const f = Math.floor(T * 14) % 3; g.globalAlpha = 0.3 + 0.3 * cerca; this.bolaPixel(mx, my, 5 + Math.round(cerca * 4), PALETA.antorcha); g.globalAlpha = 1; g.fillStyle = PALETA.oro2; g.fillRect(mx - 1, my - 1, 3, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(mx, my, 1, 1); g.fillRect(mx + [-3, 2, 0][f], my + [-1, -3, -4][f], 1, 1); g.fillRect(mx + [3, -2, 3][f], my + [-3, -2, 1][f], 1, 1); }
     if (anda) for (let i = 0; i < 4; i++) { const q = (T * 3 + i / 4) % 1; g.globalAlpha = 1 - q; g.fillStyle = PALETA.oro2; g.fillRect(cx + (i & 1 ? 12 : -12) + Math.round((i & 1 ? 1 : -1) * q * 5), cy + 9 - Math.round(q * 4), 1, 1); } g.globalAlpha = 1;   // chispas en los rieles
+    if (c[6]) {   // sin freno: estela de fuego detrás y mecha grande
+      const s = Math.sign(u.y) || 1;
+      for (let i = 0; i < 9; i++) { const q = (T * 2.4 + i / 9) % 1, x = cx + Math.round(Math.sin(i * 2.7 + T * 6) * (10 - q * 5)); g.globalAlpha = 1 - q; this.bolaPixel(x, cy - s * Math.round(6 + q * 20), Math.max(1, Math.round(4 - q * 3)), i % 3 ? PALETA.antorcha : PALETA.oro2); }
+      g.globalAlpha = 0.5 + 0.4 * Math.sin(T * 22); this.ring(cx, cy - 4, 20, PALETA.carmesi2, 0.6, 2); g.globalAlpha = 1;
+    }
     if (c[5] > 0) { const n = texto(String(c[5]), PALETA.pergamino2); g.drawImage(n, cx - (n.width >> 1), y0 - 8); }   // segundos que faltan para que vuelva
   },
   encimaMina() {

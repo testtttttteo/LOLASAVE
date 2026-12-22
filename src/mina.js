@@ -12,7 +12,7 @@
 const MINA = {
   radio: 684,                                  // Seba: 10% menos que la Fortaleza (760)
   cajaY: -482, baseY: -596, baseR: 70,         // (C) misma proporción
-  carro: { radio: 85, vel: [0, 20, 29, 38], espera: 5, vuelve: 24, dano: 0.3, meta: 436, reaparece: 20 },   // Seba: 5 s y 30% · (C) radio, velocidades y 20 s para el siguiente carro
+  carro: { radio: 85, vel: [0, 20, 29, 38], espera: 5, vuelve: 24, dano: 0.3, meta: 436, entrada: 345, lanzado: 40, reaparece: 20 },   // Seba: 5 s y 30% · (C) radio, velocidades y 20 s para el siguiente carro
   // [x, y, r]: puerta de vigas, pared de roca y peñones. Se reflejan en x y en y
   muralla: [[72, -345, 22], [112, -341, 20], [146, -343, 21], [178, -346, 20], [308, -352, 34], [350, -372, 24]],
   arboles: [[250, -150], [470, -225]],         // hongos gigantes: tapan como los árboles
@@ -47,7 +47,12 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
   G.asTropas = function (dt) { tropas.call(this, dt); if (this.as && this.as.carro && !this.objGanador) this.carroMina(dt); };
   G.carroMina = function (dt) {
     const C = this.as.carro, K = MINA.carro;
-    if (C.falta > 0) { C.falta -= dt; if (C.falta <= 0) { C.falta = 0; C.y = 0; C.solo = 0; this.emit({ k: 'poof', x: 0, y: 0 }); this.emit({ k: 'anuncio', s: '¡HAY OTRO CARRO CON DINAMITA!', chico: true }); } return; }
+    if (C.falta > 0) { C.falta -= dt; if (C.falta <= 0) { C.falta = 0; C.y = 0; C.solo = 0; C.lanzado = false; this.emit({ k: 'poof', x: 0, y: 0 }); this.emit({ k: 'anuncio', s: '¡HAY OTRO CARRO CON DINAMITA!', chico: true }); } return; }
+    if (C.lanzado) {   // Seba (22-12): ya entró a la base enemiga — nadie lo frena ni lo empuja, sigue solo hasta la caja
+      C.y += Math.sign(C.y) * K.lanzado * dt;
+      if (Math.abs(C.y) >= K.meta) this.explotaCarroMina(C.y > 0 ? 'B' : 'A');
+      return;
+    }
     const hay = { A: 0, B: 0 };
     for (const p of this.players.values()) if (p.alive && !p.capaRonin && !this.fueraDeJuego(p) && Math.hypot(p.x, p.y - C.y) <= K.radio + CONFIG.RADIO_JUGADOR * 0.5) hay[this.teamOf(p.id)]++;
     C.frena = hay.A > 0 && hay.B > 0;
@@ -56,7 +61,10 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
     if (eq !== C.eq) { C.eq = eq; if (eq && this.combatTime - (C.avisoT ?? -99) > 12) { C.avisoT = this.combatTime; this.emit({ k: 'anuncio', s: `EL ${eq === 'A' ? 'AZUL' : 'ROJO'} EMPUJA EL CARRO`, chico: true }); } }
     if (eq) {
       C.solo = 0; C.y += (eq === 'A' ? 1 : -1) * K.vel[C.n] * dt;   // el azul (norte) lo lleva al sur, y al revés
-      if (Math.abs(C.y) >= K.meta) this.explotaCarroMina(C.y > 0 ? 'B' : 'A');
+      if (Math.abs(C.y) >= K.entrada && Math.sign(C.y) === (eq === 'A' ? 1 : -1)) {
+        C.lanzado = true; C.eq = eq; C.n = 0; C.frena = false; C.solo = 0;
+        this.emit({ k: 'anuncio', s: `¡EL CARRO ENTRÓ A LA BASE ${eq === 'A' ? 'ROJA' : 'AZUL'}!` });
+      }
       return;
     }
     if (C.frena) { C.solo = 0; return; }   // disputado: quieto
@@ -65,7 +73,7 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
   };
   G.explotaCarroMina = function (victima) {
     const C = this.as.carro, K = MINA.carro, u = this.as.cajas[victima];
-    C.falta = K.reaparece; C.eq = null; C.n = 0;
+    C.falta = K.reaparece; C.lanzado = false; C.eq = null; C.n = 0;
     this.emit({ k: 'explotaCarro', x: 0, y: (C.y | 0), y2: u.y | 0 });
     this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 110 });
     if (!u.alive) return;
@@ -77,14 +85,14 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
   const snap = G.asSnap;
   G.asSnap = function () {
     const s = snap.call(this), C = this.as.carro;
-    if (C) s.ca = [Math.round(C.y), C.eq === 'A' ? 1 : C.eq === 'B' ? 2 : 0, C.n, C.frena ? 1 : 0, C.falta > 0 ? Math.ceil(C.falta) : 0, C.y && C.solo > 0 ? Math.max(1, Math.ceil(MINA.carro.espera - C.solo)) * (C.solo < MINA.carro.espera ? 1 : -1) : 0];
+    if (C) s.ca = [Math.round(C.y), C.eq === 'A' ? 1 : C.eq === 'B' ? 2 : 0, C.n, C.frena ? 1 : 0, C.falta > 0 ? Math.ceil(C.falta) : 0, C.y && C.solo > 0 ? Math.max(1, Math.ceil(MINA.carro.espera - C.solo)) * (C.solo < MINA.carro.espera ? 1 : -1) : 0, C.lanzado ? 1 : 0];
     return s;
   };
   // Bots: la mayoría empuja o frena el carro; uno queda libre para pelear y atacar la caja
   const bot = botAsedio;
   botAsedio = function (game, p, target, vida) {
     const S = game.as, C = S && S.carro;
-    if (!C || C.falta > 0 || vida < 0.3) return bot(game, p, target, vida);
+    if (!C || C.falta > 0 || C.lanzado || vida < 0.3) return bot(game, p, target, vida);
     const eq = game.teamOf(p.id), inp = p.input, suya = S.cajas[eq === 'A' ? 'B' : 'A'];
     const mios = [...game.players.values()].filter(q => q.bot && game.teamOf(q.id) === eq).map(q => q.id).sort(), k = Math.max(0, mios.indexOf(p.id));
     const malo = (eq === 'A' ? -C.y : C.y) > 120;   // el carro viene hacia nuestra caja: van todos

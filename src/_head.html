@@ -1216,6 +1216,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
     </div>
     <div id="hud-me"><div class="me-n" id="me-n"></div><div class="me-bar hp"><i id="me-hp"></i><span id="me-hpt"></span></div><div class="me-bar mn"><i id="me-mn"></i><span id="me-mnt"></span></div><div class="me-bar xp hidden" id="me-xpb"><i id="me-xp"></i><span id="me-xpt"></span></div></div>
     <div id="hud-status"></div>
+    <div id="hud-vida" class="hidden"><div class="me-bar hp"><i id="hv-hp"></i><span id="hv-t"></span></div><div id="hv-e"></div></div>
     <div id="feed"></div>
     <div id="banner" class="hidden"></div>
     <div id="countdown" class="hidden"></div>
@@ -1254,8 +1255,10 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
           <div class="aj"><span>Botones de ataque</span><div class="aj-lado"><button class="sel-op" data-l="izq">Izquierda</button><button class="sel-op" data-l="der">Derecha</button></div></div>
           <label class="aj"><span>Tamaño de los botones</span><b id="aj-v-botones"></b><input type="range" id="aj-botones" min="70" max="140" step="5"></label>
           <div class="aj-prev" id="aj-prev" aria-hidden="true"><i class="j"></i><div class="bs"><i class="a"></i><i class="h0"></i><i class="h1"></i><i class="h2"></i></div></div>
+          <div class="aj"><span>Vida y estados arriba</span><div class="aj-estado"><button class="sel-op" data-v="1">Sí</button><button class="sel-op" data-v="0">No</button></div></div>
         </div>
       </div>
+      <div class="aj-pc"><span>Teclas</span><div id="aj-teclas"></div></div>
       <button class="btn small" id="aj-reset">Volver a los valores de fábrica</button>
     </div>
   </section>
@@ -1309,7 +1312,7 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V21.6</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V21.7</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->

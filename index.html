@@ -1325,7 +1325,21 @@ input::placeholder { color: #8a87a0; }
 .aj input[type=range]::-moz-range-track { height: 10px; background: linear-gradient(to right, var(--antorcha) var(--v, 50%), var(--tinta) var(--v, 50%)); box-shadow: 0 0 0 2px var(--tinta); }
 .aj input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; margin-top: -9px; background: #fff4d6; border: 3px solid var(--tinta); border-radius: 0; box-shadow: inset 0 -4px 0 #c9a46a; }
 .aj input[type=range]::-moz-range-thumb { width: 14px; height: 24px; background: #fff4d6; border: 3px solid var(--tinta); border-radius: 0; }
-.aj-lado { grid-column: 1 / -1; display: flex; gap: 6px; }
+.aj-lado { grid-column: 1 / -1; display: flex; gap: 6px; } .aj-estado { display: flex; gap: 6px; } .aj-estado .sel-op { min-width: 48px; }
+.aj-pc { display: none; flex-direction: column; gap: 8px; font-size: 15px; color: #fff4d6; } @media (hover: hover) { .aj-pc { display: flex; } }
+#aj-teclas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+#aj-teclas button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 0; cursor: pointer; background: #2b2340; color: #c2bfd1; font: 12px var(--f-txt, inherit); box-shadow: 0 0 0 2px var(--tinta); }
+#aj-teclas b { font: 13px var(--f-num); color: var(--oro2); min-height: 15px; } #aj-teclas button:hover { background: #3d3a4f; } #aj-teclas button.on { box-shadow: 0 0 0 2px var(--antorcha); }
+@media (max-width: 560px) { #aj-teclas { grid-template-columns: repeat(2, 1fr); } }
+/* vida y estados arriba a la derecha (Seba 22-12) */
+#hud-vida { position: fixed; z-index: 5; pointer-events: none; top: calc(8px + var(--sat)); right: max(54px, calc(46px + var(--sar))); width: 190px; }
+#hud-vida.no { display: none; }
+#hud-vida .me-bar { height: 16px; }
+#hv-e { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; margin-top: 6px; }
+#hv-e b { font: 11px var(--f-num); text-transform: uppercase; color: #fff4d6; text-shadow: 1px 1px 0 var(--tinta), -1px 0 0 var(--tinta), 0 -1px 0 var(--tinta); }
+#hv-e b.ctl { font-size: 15px; color: var(--antorcha); }
+@media (hover: none) and (pointer: coarse) { #hud-vida { right: max(10px, var(--sar)); width: 120px; } #hud-vida .me-bar { height: 13px; } #hv-e b { font-size: 9px; } #hv-e b.ctl { font-size: 13px; } }
+@media (orientation: portrait) and (max-width: 620px) { #hud-vida { top: calc(46px + var(--sat)); right: max(10px, var(--sar)); } }
 #aj-reset { align-self: flex-start; background: transparent; box-shadow: none; color: #c2bfd1; text-shadow: none; padding: 0; margin: 0; font-size: 13px; text-decoration: underline; }
 .aj-prev { position: relative; height: 74px; background: #3f7a3a; box-shadow: 0 0 0 3px var(--tinta), inset 0 0 0 2px #1f3d2a; overflow: hidden; }
 .aj-prev i { position: absolute; display: block; background: #2b2340; box-shadow: 0 0 0 1px var(--tinta); }
@@ -1451,6 +1465,7 @@ input::placeholder { color: #8a87a0; }
     </div>
     <div id="hud-me"><div class="me-n" id="me-n"></div><div class="me-bar hp"><i id="me-hp"></i><span id="me-hpt"></span></div><div class="me-bar mn"><i id="me-mn"></i><span id="me-mnt"></span></div><div class="me-bar xp hidden" id="me-xpb"><i id="me-xp"></i><span id="me-xpt"></span></div></div>
     <div id="hud-status"></div>
+    <div id="hud-vida" class="hidden"><div class="me-bar hp"><i id="hv-hp"></i><span id="hv-t"></span></div><div id="hv-e"></div></div>
     <div id="feed"></div>
     <div id="banner" class="hidden"></div>
     <div id="countdown" class="hidden"></div>
@@ -1489,8 +1504,10 @@ input::placeholder { color: #8a87a0; }
           <div class="aj"><span>Botones de ataque</span><div class="aj-lado"><button class="sel-op" data-l="izq">Izquierda</button><button class="sel-op" data-l="der">Derecha</button></div></div>
           <label class="aj"><span>Tamaño de los botones</span><b id="aj-v-botones"></b><input type="range" id="aj-botones" min="70" max="140" step="5"></label>
           <div class="aj-prev" id="aj-prev" aria-hidden="true"><i class="j"></i><div class="bs"><i class="a"></i><i class="h0"></i><i class="h1"></i><i class="h2"></i></div></div>
+          <div class="aj"><span>Vida y estados arriba</span><div class="aj-estado"><button class="sel-op" data-v="1">Sí</button><button class="sel-op" data-v="0">No</button></div></div>
         </div>
       </div>
+      <div class="aj-pc"><span>Teclas</span><div id="aj-teclas"></div></div>
       <button class="btn small" id="aj-reset">Volver a los valores de fábrica</button>
     </div>
   </section>
@@ -1544,7 +1561,7 @@ input::placeholder { color: #8a87a0; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V21.6</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V21.7</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->
@@ -18562,8 +18579,8 @@ Object.assign(HABILIDADES, {
   escudosParts: { nombre: 'Doble remiendo', glifo: 'escudosParts', cd: 12, cdFijo: true, canal: 0.25, escudo: 75, dur: 5, radio: 95, dano: 75,   // (C) cd y radio
     desc: () => { const h = HABILIDADES.escudosParts; return `Canalizas ${fmtN(h.canal)} s y te cubres con 2 escudos de ${h.escudo} por ${h.dur} s: uno frena básicos e invocaciones y el otro, habilidades. Cada escudo que te rompen estalla: ${h.dano} de daño alrededor (radio ${RADIO(h.radio)}).`; } },
   // Seba: gancho hacia un enemigo, aliado, roca o árbol; Parts se arrastra hasta ahí. 45 de daño y 20% más lento 2 s a los enemigos (el enganchado y los que atraviesa).
-  ganchoParts: { nombre: 'Gancho', glifo: 'ganchoParts', cd: 10, cdFijo: true, alcance: 330, vel: 900, tira: 620, dano: 45, lento: 0.2, lentoDur: 2,   // (C) cd, alcance y velocidades
-    desc: () => { const h = HABILIDADES.ganchoParts; return `Lanzas un gancho a distancia ${DIST(h.alcance)}. Si engancha a un héroe, una invocación, una roca o un árbol, te arrastras hasta ahí. Los enemigos enganchados o que atraviesas reciben ${h.dano} de daño y van ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
+  ganchoParts: { nombre: 'Gancho', glifo: 'ganchoParts', cd: 10, cdFijo: true, alcance: 330, vel: 900, tira: 620, dano: 45, lento: 0.2, lentoDur: 2, aturde: 0.75, radio: 100,   // Seba (22-12): al llegar aturde 0,75 s alrededor; radio (C)   // (C) cd, alcance y velocidades
+    desc: () => { const h = HABILIDADES.ganchoParts; return `Lanzas un gancho a distancia ${DIST(h.alcance)}. Si engancha a un héroe, una invocación, una roca o un árbol, te arrastras hasta ahí. Los enemigos enganchados o que atraviesas reciben ${h.dano} de daño y van ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s. Al llegar, aturdes ${fmtN(h.aturde)} s a los enemigos en un radio ${RADIO(h.radio)}.`; } },
   // Seba: lengüetazo; al primer héroe (enemigo o aliado) lo engulle 4,5 s. Aliado: +15/s. Enemigo: −15/s y Parts se cura lo mismo.
   // Volver a apretar lo escupe. Al escupir: 100 en un radio chico donde cae y 100 al enemigo escupido, 20% más lento 2 s. Antes de 2,5 s: 60 y 10%.
   lenguaParts: { nombre: 'Engullir', glifo: 'lenguaParts', cd: 50, cdFijo: true, ulti: true, alcance: 250, vel: 900, dur: 4.5, cura: 15, drena: 15,   // (C) cd, alcance y velocidad
@@ -18690,7 +18707,8 @@ class PartsGame {   // métodos de Parts (se copian a Game.prototype)
         const e = ancla.ref;
         if (e) { if (!e.alive || (!e.esUnidad && !this.partsLibre(e))) { this.finGanchoParts(q, z); return; } z.x = e.x; z.y = e.y; }
         const dx = z.x - q.x, dy = z.y - q.y, d = Math.hypot(dx, dy), paso = h.tira * RITMO.movimiento * dt;
-        if (d <= ancla.para + 4 || tiempo > 1 || q.fx.aturdido || d > h.alcance + 80) { this.finGanchoParts(q, z); return; }
+        if (d <= ancla.para + 4 && !q.fx.aturdido) { this.finGanchoParts(q, z); this.llegaGanchoParts(q); return; }
+        if (tiempo > 1 || q.fx.aturdido || d > h.alcance + 80) { this.finGanchoParts(q, z); return; }
         if (q.fx.ganchoParts) q.fx.ganchoParts.t = 0.5;
         const m = Math.min(paso, d - ancla.para);
         q.x += dx / d * m; q.y += dy / d * m; q.kbx = q.kby = 0; q.facing = Math.atan2(dy, dx);
@@ -18709,6 +18727,15 @@ class PartsGame {   // métodos de Parts (se copian a Game.prototype)
     golpeados.add(e.id);
     this.damage(e, h.dano, q, { tipo: 'fis', desde: q });
     if (e.alive) this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'ganchoParts' });
+  }
+  llegaGanchoParts(q) {   // Seba (22-12): cae con todo su peso y aturde a los que están cerca
+    const h = HABILIDADES.ganchoParts;
+    this.emit({ k: 'caeParts', id: q.id, x: q.x | 0, y: q.y | 0, r: h.radio });
+    for (const e of this.enemigos(q.id)) {
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, q) > h.radio + (e.esUnidad ? 8 : CONFIG.RADIO_JUGADOR * 0.5)) continue;
+      this.aplicarEfecto(e, 'aturdido', { t: h.aturde });
+      if (!e.esUnidad) this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'ATURDIDO', id: e.id });
+    }
   }
   finGanchoParts(q, z) { z.t = 0; if (q && q.fx) delete q.fx.ganchoParts; }
 
@@ -20888,10 +20915,19 @@ const musica = new Musica();
 //      1/2/3 (o K/L/I, Q/E/R) lanzan hacia el mouse.
 // =====================================================================
 
-const TECLAS_HAB = [['k', 'q', '1'], ['l', 'e', '2'], ['i', 'r', '3'], ['o', '4']];
+// Teclas de PC (Seba 22-12): la que elige el jugador manda; las otras siguen sirviendo mientras no las use para otra cosa
+const TECLAS_OTRAS = { arriba: ['w', 'arrowup'], abajo: ['s', 'arrowdown'], izq: ['a', 'arrowleft'], der: ['d', 'arrowright'], atacar: [' ', 'j'], h0: ['1', 'k', 'q'], h1: ['2', 'l', 'e'], h2: ['3', 'i', 'r'], h3: ['4', 'o'], cancelar: ['x', 'escape'] };
+function accionTecla(k) {
+  const T = AJUSTES.teclas;
+  for (const a in T) if (T[a] === k) return a;
+  for (const a in TECLAS_OTRAS) if (TECLAS_OTRAS[a].includes(k)) return a;
+  return null;
+}
+const teclaPropia = (k) => Object.values(AJUSTES.teclas).includes(k);
+function nombreTecla(k) { return { ' ': 'Espacio', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', enter: 'Enter', tab: 'Tab', backspace: 'Borrar' }[k] || k.toUpperCase(); }
 const ARRASTRE_MIN = 14;      // px para que un toque cuente como apuntado manual
 const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo (con sensibilidad 100%)
-const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100 };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
+const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100, estado: 1, teclas: { arriba: 'w', abajo: 's', izq: 'a', der: 'd', atacar: ' ', h0: '1', h1: '2', h2: '3', h3: '4', cancelar: 'x' } };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
 
 class Controls {
   constructor(zone, joyBase, joyKnob, btnAtk, btnsHab) {
@@ -21049,10 +21085,10 @@ class Controls {
       this.keys.add(k);
       if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
       if (e.repeat) return;
-      if (k === 'x' || k === 'escape') this.cancelarCanal();   // Seba (05-11): cancelar canalización en PC
-      if (k === ' ' || k === 'j') { const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
-      TECLAS_HAB.forEach((ks, i) => { if (ks.includes(k)) this.lanzar(i, this.apunteMouse()); });
-      if (k === 'x') this.cancelarCanal();
+      const ac = accionTecla(k);
+      if (ac === 'cancelar') this.cancelarCanal();   // Seba (05-11): cancelar canalización en PC
+      if (ac === 'atacar') { const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
+      if (ac && ac[0] === 'h') this.lanzar(+ac[1], this.apunteMouse());
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener('blur', () => { this.keys.clear(); this.atkTouch = false; this.mouseAtk = false; });
@@ -21082,9 +21118,9 @@ class Controls {
   }
 
   read() {
-    const k = this.keys;
-    const kx = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
-    const ky = (k.has('s') || k.has('arrowdown') ? 1 : 0) - (k.has('w') || k.has('arrowup') ? 1 : 0);
+    const k = new Set(); for (const t of this.keys) k.add(accionTecla(t));
+    const kx = (k.has('der') ? 1 : 0) - (k.has('izq') ? 1 : 0);
+    const ky = (k.has('abajo') ? 1 : 0) - (k.has('arriba') ? 1 : 0);
     let mx = this.joy.mx + kx, my = this.joy.my + ky;
     const l = Math.hypot(mx, my);
     if (l > 1) { mx /= l; my /= l; }
@@ -21450,7 +21486,7 @@ class Renderer {
       if (quien != null && this.ocultosRivales.has(quien)) return;
       if (ev.k === 'heal' && quien == null) for (const q of this.ocultosRivales.values()) if (Math.abs(q.x - ev.x) < 4 && Math.abs(q.y - ev.y) < 4) return;   // Seba (05-11): invisible o en un árbol: el rival no ve tus curaciones ni el daño que recibes
     }
-    const dur = { escudosParts: 0.4, estallaEscudoParts: 0.45, engulleParts: 0.4, escupeParts: 0.6, divideParts: 0.5, vuelveParts: 0.6, llegaParteParts: 0.35, ganchoPega: 0.3, corteMop: 0.4, saltoMop: 0.3, apunalaMop: 0.35, cambiaArmaMop: 0.3, descoseMop: 0.9, espiritusClareSalen: 0.5, espirituClareVuelve: 0.4, espirituClarePega: 0.3, rayoClareCae: 0.6, esferaClareTira: 0.35, esferaClareEstalla: 1.8, descongelaAnya: 0.5, rompeMarcaAnya: 0.4, congelaAnya: 0.5, yetiAnyaSale: 0.6, zarpazoYeti: 0.25, hieloAnyaCrece: 0.35, ventiscaAnyaCorta: 0.5, hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
+    const dur = { caeParts: 0.5, escudosParts: 0.4, estallaEscudoParts: 0.45, engulleParts: 0.4, escupeParts: 0.6, divideParts: 0.5, vuelveParts: 0.6, llegaParteParts: 0.35, ganchoPega: 0.3, corteMop: 0.4, saltoMop: 0.3, apunalaMop: 0.35, cambiaArmaMop: 0.3, descoseMop: 0.9, espiritusClareSalen: 0.5, espirituClareVuelve: 0.4, espirituClarePega: 0.3, rayoClareCae: 0.6, esferaClareTira: 0.35, esferaClareEstalla: 1.8, descongelaAnya: 0.5, rompeMarcaAnya: 0.4, congelaAnya: 0.5, yetiAnyaSale: 0.6, zarpazoYeti: 0.25, hieloAnyaCrece: 0.35, ventiscaAnyaCorta: 0.5, hojaGiroBukiAliado: 0.5, hojaGiroBukiEnemigo: 0.45, vientoBukiSale: 0.9, arbolBukiSale: 0.4, tomaHojaBuki: 0.5, tomaManzanaBuki: 0.5, rompeManzanaBuki: 0.4, duermeBuki: 0.6, despiertaBuki: 0.5, suenoBukiCarga: 0.6, rayoHenrik: 0.22, cableHenrikCorta: 0.4, dronHenrikArma: 0.5, dronHenrikSale: 0.3, butlerHenrikSale: 0.4, tormentaHenrikIni: 0.5, gestoRonin: 0.35, puaRonin: 0.45, latigoRoninSale: 0.25, latigoRoninGolpe: 0.45, canalArenaRoninIni: 0.4, arenaRoninSeVa: 0.7, arenaRoninAbre: 0.8, arenaRoninCierra: 0.6, curaCopiaMaya: 0.5, copiaMayaSale: 0.45, rompeTeteraMaya: 0.55, pedazoMayaPega: 0.75, jarronesMayaSuben: 0.4, jarronMayaSale: 0.35, rompeJarronMaya: 0.75, fantasmaMayaCura: 0.6, fantasmaMayaPega: 0.5, salvaMaya: 1.1, reservaMayaLista: 0.6, sentenciaReukCierra: 0.5, sentenciaReukIni: 0.4, sentenciaReukSilencia: 0.5, saetaHamsaSale: 0.2, orbeHamsaSale: 0.3, orbeHamsaGolpe: 0.35, saltoHamsa: 0.45, rayoHamsaSale: 0.35, rayoHamsaGolpe: 0.35, impulsoHamsa: 0.6, botinHamsa: 0.8, caeReuk: 0.35, avanceReukIni: 0.3, avanceReuk: 0.32, vulneraReuk: 0.5, parryReukIni: 0.3, parryReuk: 0.4, filoReukGolpe: 0.45, corteReukIni: 0.45, corteReuk: 0.6, saltoReuk: 0.4, ondaReukSale: 0.7, impulsoReuk: 0.4, bajaIkik: 0.3, tierraIkik: 2.5, entraTunelIkik: 0.55, saleTunelIkik: 0.6, martilloIkik: 0.46, escarbaIkik: 0.3, coronaIkik: 0.6, saltaIkik: 0.3, caeIkik: 0.5, marcaIkik: 0.35, ratasIkik: 0.7, vuelveRataIkik: 0.4, vuelveIkik: 0.6, mordidaIkik: 0.25, alzaIkik: 0.2, rayoArkion: 0.4, ondaArkion: 0.875, escudoArkion: 0.4, escudoArkionRoto: 0.5, escudoArkionIni: 0.3, corrupcionArkionIni: 0.4, ondaArkionIni: 0.4, punoArkion: 0.3, rodadaZeekAturde: 0.4, rodadaZeekSale: 0.35, rodadaZeekGolpe: 0.55, rodadaZeekChoca: 0.5, columnaZeekSale: 0.4, alientoZeekIni: 0.5, dardoJuiceGolpe: 0.5, clonAzkaSeVa: 0.5, fogonazoMiller: 0.18, golpeTon: 0.3, recargaMiller: 0.6, tiroMiller: 0.2, rodadaMillerSale: 0.3, rodadaMillerFin: 0.3, granadaMillerLanza: 0.3, granadaMillerBum: 0.6, apuntaMillerIni: 0.4, disparoMiller: 0.25, resacaTon: 0.6, tragoTon: 0.6, eructoTon: 0.6, pisaVinoTon: 0.4, barrilTonLanza: 0.3, barrilTonBum: 0.6, canalTonIni: 0.4, tandaTon: 0.3, botellaTonRompe: 0.6, frenaMuroNymora: 0.4, curaNymora: 0.6, truequeNymora: 0.6, unionNymora: 0.5, finUnionNymora: 0.6, muroNymora: 0.5, lanzaTruequeNymora: 0.3, petroleoZeek: 0.5, columnasZeek: 0.3, toxinaJuice: 0.6, contagioJuice: 0.6, pozoJuice: 0.5, nubeJuice: 0.5, lanzaFrascosJuice: 0.3, lanzaDardoJuice: 0.3, canalAzka: 0.45, corteAzka: 0.55, desenvaineAzka: 0.35, clonesAzka: 0.5, selloAzka: 0.5, petalosAzka: 0.7, ilusionAzka: 0.5, tajoClonAzka: 0.25, clonPippinSeVa: 0.6, lanzaOrbePippin: 0.25, lanzaBolsaPippin: 0.3, bolsaPippinCae: 0.55, aturdeBolsaPippin: 0.6, sueltaMonedaPippin: 0.5, tomaMonedaPippin: 0.6, preparaClonPippin: 0.3, clonPippin: 0.6, castigoClonPippin: 0.8, canalPippin: 0.4, lanzaNuggetPippin: 0.35, nuggetPippinCae: 0.7, rompeOroPippin: 0.8, tajoHazak: 0.3, tajoGiroHazak: 0.35, giroHazakIni: 0.4, furiaHazak: 0.7, furiaListaHazak: 0.6, golpeCimitarraHazak: 0.4, ejecutaHazak: 0.8, lanzaCimitarrasHazak: 0.35, atrapaHazak: 0.35, estallidoHazak: 0.8, fisuraOmGolpe: 0.5, buffElizaGolpe: 0.5, saltoArgusSale: 0.45, saltoArgusLlega: 0.45, rayoArgusIni: 0.3, bolaArgusIni: 0.35, bolaArgusFin: 0.35, bocaMurallaOm: 0.35, sacrificioOm: 0.6, curaOm: 0.6, totemOm: 0.4, martillazoOm: 0.6, murallaOm: 0.7, caeEstrellaEliza: 0.5, golpeBumeranEliza: 0.45, lanzaBumeranEliza: 0.3, nocheEliza: 0.8, mantoEliza: 0.6, listaEliza: 0.45, trazoArgus: 0.28, chispaRayoArgus: 0.3, tomaManaArgus: 0.6, golpeBolaArgus: 0.4, ecoArgus: 0.5, montaBipper: 0.22, shockBipper: 0.35, choqueKaio: 0.45, rayoKaio: 0.3, estallaKaio: 0.55, aturdeKaio: 0.3, energiaKaio: 0.35, golpesKaio: 0.35, ganchoKaio: 0.85, koKaio: 0.8, misilesBipper: 0.4, antenaBipper: 0.45, boomRobot: 0.75, boomPieza: 0.45, robotRoto: 0.8, vuelveRobot: 0.6, saltaBipper: 0.4, estallidoAnn: 0.3, blastXerxius: 0.9, brotanRaices: 0.5, enreda: 0.5, raicesEstallan: 0.9, naturaToca: 0.6, naturaEscudo: 0.7, naturaSale: 0.5, saviaXerxius: 0.6, giroAnn: 0.3, abreParaguas: 0.4, paraguasBloquea: 0.35, saltaAnn: 0.4, gotaAnn: 0.55, aterrizaAnn: 0.5, annGolpeFuerte: 0.4, boleaToca: 0.5, boleaAta: 0.5, lazoEstalla: 0.6, picadaHalcon: 0.7, chillido: 0.6, trampaZinro: 0.5, trampaSalta: 0.6, sueltaHalcon: 0.7, tiraBolea: 0.2, rachaRin: 0.7, espadaRinDeja: 0.4, danzaRinAbre: 0.5, lanzaTrapRin: 0.3, estocadaRin: 0.3, saltoRin: 0.4, marcaRin: 0.4, marcaRinGasta: 0.5, espadaRinToca: 0.4, trapRin: 0.6, danzaRin: 0.5, danzaRinCerca: 0.6, recargaRin: 0.5, clonPasivaSmok: 0.5, hundeSmok: 0.6, emergeSmok: 0.8, esferaSmok: 0.5, nubeSmokFin: 0.6, clonSmokSeVa: 0.6, ecoSmok: 0.5, canalOcaso: 0.5, ocasoCae: 1.2, munecoSale: 0.4, munecoMaldice: 0.7, munecoPlanta: 0.6, munecoActiva: 1.0, munecoSeVa: 0.5, calacaSale: 0.45, calacaGolpe: 0.8, calacaSeVa: 0.5, canalAncestro: 0.5, totemSube: 1.0, rayoTotem: 0.4, saltaGolagore: 0.5, cargaGolagore: 0.45, impactoGolagore: 0.75, chocaGolagore: 0.5, alzaHachazo: 0.4, hachazoGolagore: 0.85, nucleoGolagore: 0.7, explotaGolagore: 1.1, corazaMagma: 0.7, tajoKiro: 0.4, cortaKiro: 0.35, chocaKiro: 0.4, aturdeKiro: 0.6, pozoArena: 0.6, kiroSeOculta: 0.5, tormentaArena: 0.8, golpeTormenta: 0.5, arenaGolpe: 0.8, emboscadaKiro: 0.5, tornadoSale: 0.5, tornadoFin: 0.7, esquivaKiro: 0.7, olaMarca: 0.4, olaSale: 0.5, mojado: 0.35, burbujaSale: 0.6, burbujaRevienta: 0.7, geiserCampo: 0.6, geiser: 0.94, gotasOra: 0.6, empujeAldor: 0.3, choqueAldor: 0.6, espadaRey: 0.6, cargaLegios: 0.5, etapaLegios: 0.45, golpeLegios: 0.55, escudoLegios: 0.5, juramentoLegios: 0.7, porElRey: 1.0, juicioLegios: 0.9, manoZeal: 0.5, garraZeal: 0.4, pozoZeal: 0.6, gotaZeal: 0.55, festinZeal: 0.8, sedZeal: 0.7, esqTurno: 0.18, ascension: 0.8, rafagaElfica: 0.3, giroMartillo: 0.4, pisoton: 0.45, muroAldor: 0.55, martillazo: 0.6, ecoAldor: 0.65, templeAldor: 0.7, abanicos: 0.35, vendaval: 0.7, impactoLei: 0.6, banoLuz: 0.9, estocada: 0.4, golpeSangre: 0.6, sedSangre: 0.7, danzaGolpe: 0.45, escopetazo: 0.3, dinamita: 0.8, torretaCae: 0.5, chispaT: 0.09, chaosSale: 0.35, chaosInicio: 0.9, levantamiento: 0.9, fuegoHit: 0.6, ondaNat: 0.45, siega: 0.5, aliento: 0.55, blinkFalla: 0.45, blink: 0.35, gancho: 0.3, backstab: 0.5, daga: 0.25, dagaVuelta: 0.4, sello: 0.5, portal: 0.55, fisura: 0.7, geiserMagma: 0.7, meteoro: 0.55, mazazo: 0.45, raiz: 0.9, escudoRoto: 0.5, cono: 0.35, slash: 0.18, hit: 0.8, cura: 0.9, boom: 0.4, ring: 0.45, heal: 0.8, death: 0.9, block: 0.7, poof: 0.4, bolt: 0.32, tajo: 0.45, humo: 0.8, seda: 0.4, mordida: 0.9, txt: 0.9, trampa: 0.5, spin: 0.3 }[ev.k] || 0.5;
     if (ev.k === 'tierraIkik') { (this.tierraIkik = this.tierraIkik || []).push({ x: ev.x, y: ev.y, t0: this.time }); return; }   // Ikik: camino del túnel (se dibuja en el piso)
     const f = { ...ev, age: 0, dur: ev.k === 'slash' && (ev.h === 'tenebris' || ev.h === 'driiar') ? 0.42 : ev.k === 'slash' && (ev.h === 'nephilim' || ev.h === 'ash') ? 0.3 : ev.k === 'slash' && ev.h === 'ashFenix' ? 0.38 : ev.k === 'slash' && ev.h === 'trelgon' ? 0.32 : (ev.k === 'daga' || ev.k === 'dagaVuelta') && ev.d ? ev.d : dur };
     if (ev.k === 'aliento') { const d = ev.x2 > ev.x1 ? 1 : -1; this.alientoDragon = { x: ev.x1 - d * 14, y: ev.y1 + 18, t: this.time }; f.x1 = ev.x1 + d * (25 / ESC - 14); f.y1 = ev.y1 + 18 - 36 / ESC; }   // el fuego sale de la boca del dragón nuevo
@@ -21467,7 +21503,7 @@ class Renderer {
     if (/Smok/.test(ev.k)) f.agua = this.esAguaSmok(ev.o !== undefined ? ev.o : ev.id);   // skin Marea: el humo de Smok sale de agua
     if (/Ton/.test(ev.k) || (ev.k === 'slash' && ev.h === 'ton')) f.simio = this.esSimioTon(ev.id !== undefined ? ev.id : ev.o);   // skin Simio: plátano en vez de vino
     if (ev.k === 'slash' && ev.h === 'mop' && ev.id !== undefined) { this.mopLado = !this.mopLado; this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'corteMop', lado: this.mopLado }); }   // Mop: el arma barre al golpear
-    if (ev.k === 'slash' && ev.h === 'parts') { f.k = 'punoParts'; f.dur = 0.3; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: 'punoParts' }); }   // Parts (r2): puñetazo con el guantelete
+    if (ev.k === 'slash' && ev.h === 'parts') { f.k = 'punoParts'; f.dur = 0.36; this.partsLado = this.partsLado ? 0 : 1; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.42, T: 0.42, a: ev.a, tipo: 'punoParts', lado: this.partsLado }); }   // Parts (r3): alterna guantelete y brazo cosido
     if (ev.k === 'lanzaGanchoParts' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: 'ganchoParts' });
     if (ev.k === 'lenguaParts' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.5, T: 0.5, a: ev.a, tipo: 'lenguaParts' });   // se agacha y estira la lengua
     if (ev.k === 'slash' && ev.h === 'ton') { f.k = 'golpeTon'; f.dur = 0.5; if (ev.id !== undefined) this.swing.set(ev.id, { t: 0.4, T: 0.4, a: ev.a, tipo: 'botellaTon' }); }   // Ton (Seba 02-12 r2): botellazo propio
@@ -21501,7 +21537,7 @@ class Renderer {
     if (ev.k === 'slash' && ev.h === 'arkion' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.28, T: 0.28, a: ev.a, tipo: 'punoArkion', lado: Math.cos(ev.a || 0) >= 0 ? 1 : 0 });   // Arkion (Seba r3): puñetazo con el brazo del lado del objetivo
     if (ev.k === 'slash' && ev.h === 'rin' && ev.id !== undefined) this.swing.set(ev.id, { t: 0.28, T: 0.28, a: ev.a });   // Rin: estocada rápida
     if (ev.k === 'slash' && ev.id !== undefined && ev.h === 'golagore') this.swing.set(ev.id, { t: 0.42, T: 0.42, a: ev.a });
-    else if (ev.k === 'slash' && ev.id !== undefined && ev.h !== 'ton' && ev.h !== 'arkion' && ev.h !== 'ikik' && ev.h !== 'reuk' && ev.h !== 'ronin') this.swing.set(ev.id, { t: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, T: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, a: ev.a });
+    else if (ev.k === 'slash' && ev.id !== undefined && ev.h !== 'ton' && ev.h !== 'arkion' && ev.h !== 'ikik' && ev.h !== 'reuk' && ev.h !== 'ronin' && ev.h !== 'parts' && ev.h !== 'zinro' && ev.h !== 'mop') this.swing.set(ev.id, { t: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, T: ev.h === 'tenebris' || ev.h === 'driiar' ? 0.3 : 0.18, a: ev.a });
     if ((ev.k === 'lanzaFrascosJuice' || ev.k === 'lanzaDardoJuice') && ev.id !== undefined) this.swing.set(ev.id, { t: 0.25, T: 0.25, a: ev.a, tipo: 'manoJuice' });   // Juice: brazo que lanza
     if (ev.k === 'slash' && ev.h === 'azka') { this.azkaCombo = (this.azkaCombo || 0) + 1; f.lado = this.azkaCombo % 2; f.dur = 0.24; if (ev.id !== undefined) { this.swing.set(ev.id, { t: 0.24, T: 0.24, a: ev.a, tipo: 'tajoAzka', lado: f.lado }); if (!this.desenvAzka) this.desenvAzka = new Map(); this.desenvAzka.set(ev.id, this.time + 0.9); } }   // Azka: desenvaina, corta y vuelve a envainar
     if ((ev.k === 'corteAzka' || ev.k === 'tajoClonAzka') && ev.id !== undefined) { this.swing.set(ev.id, { t: 0.3, T: 0.3, a: ev.a, tipo: 'tajoAzka', lado: 1 }); if (!this.desenvAzka) this.desenvAzka = new Map(); this.desenvAzka.set(ev.id, this.time + 0.9); }
@@ -32109,6 +32145,21 @@ const PARTS_FILAS = {"base0":["..........................................","....
 const PARTS_POSES = Object.fromEntries(Object.keys(PARTS_FILAS).map(k => [k, k === 'base0' ? PARTS_FILAS.base0 : PARTS_FILAS.base0.map((r, i) => PARTS_FILAS[k][i] || r)]));
 const PARTS_ANCLA = 18;   // x del centro del torso en el lienzo (para que no salte al girar)
 function partsCuerpo(k) { return grandeDe('parts3' + k, 42, 38, PARTS_POSES[k]); }
+// Golpe básico (Seba 22-12): cuerpo sin un brazo + el brazo en cada momento (atrás, estirado a un lado, arriba o abajo, y de vuelta).
+// El cuerpo se inclina con los pies clavados. Cada pose se arma una vez y queda guardada.
+const PARTS_BRAZOS = {"f":{"atras":[30,15,["....ccccccc....","..ccBBcBBcBB...",".cBcBBcBBcBBb..",".cBBBBBBBBBBb..",".BBbBBbBBbBBb..",".BbbBbbBbbBbb..",".BBbBBbBBbBbb..",".bBBbBBbBBbbb..","..bbbbbbbbbbb..","...bbObbybbOyb.",".....yOyOyOyObb","......BBBBBBBbb",".....cBBBBBbbbb",".....ccBBBBbbbb","....ccBBBBbbbbb","...cqqqqqBbbbb.","...qqqqqq4bbbb.","..cqkkqkk4bbb..",".ccqkyqky4bbb..",".cccqqkq4bbb...",".ccBkqkqkbbb...","cccBBBBBbbb....",".cBBBBBBbbb....",".BBBBBBBbb.....",".BBBBBBbbb.....","..BBBBBbb......",".....B........."]],"lado":[34,30,["..qqqqq...................",".qqqqqq4..................",".qkkqkk4..................",".qkyqky4BBbb.....ccccccc..","ccqqkq4BBBBBOybccBBcBBcBB.","cckqkqkBBBBByOcBcBBcBBcBBb","ccBBBBBBBBBBOycBBBBBBBBBBb","cBBBBBBBBBBByOBBbBBbBBbBBb","cBBBBBBBBBBBOyBbbBbbBbbBbb",".BBBBBBBBbbbyOBBbBBbBBbBbb","..BBbbBbbbbbOybBBbBBbBBbbb",".....bBbbbbbyObbbbbbbbbbb.","...........bbbb.bb.bb.bb.."]],"arriba":[23,1,["...ccccccc.........",".ccBBcBBcBB........","cBcBBcBBcBBb.......","cBBBBBBBBBBb.......","BBbBBbBBbBBb.......","BbbBbbBbbBbb.......","BBbBBbBBbBbb.......","bBBbBBbBBbbb.......",".bbbbbbbbbb........","..bb.bbbbb.........","..OyOyOyOy.........","..yOyOyOyO.........","..BBBBBBbbb........","..BBBBBBbbb........","..BBBBBBBbb........","...BBBBBBbbb.......","...BBBBBBBbb.......","...BBBBBBBbbb......","....BBBBBBbBb......","....BBBBBBbbb......","....BBBBBBBBbb.....",".....BBBBBBbbb.....",".....BBBBBBbBbb....",".....BBBBBBBBbb....",".....cBBBBBBBbb....","......BBBBBBBbbb...","......BBBBBBBBBb...","......BBBBBBBBBBb..",".......BBBBBBBBBb..",".......cBBBBBqqqqq.",".......cBBBBqqqqqq4","........BcBBqkkqkk4","........ccBBqkyqky4","........ccBBBqqkq4b",".........cBBBkqkqk.",".........cBBBBBbbb.",".........BBBBBBbbb.","..........BBBBBbb..",".............B....."]],"abajo":[23,30,[".............qqqqq.","............qqqqqq4","............qkkqkk4","..........ccqkyqky4",".........ccccqqkq4.",".........cccBkqkqk.","........ccccBBBBBb.","........cccBBBBBBbb","........ccBBBBBBBb.",".......cccBBBBBBbb.",".......ccBBBBBbbbb.","......cccBBBBBBbb..","......cBBBBBBBBbb..","......cBBBBBBbbb...",".....ccBBBBBBbbb...",".....ccBBBBBbbb....","....cBBBBBBbbbb....","....cBBBBBBbbb.....","...cBBBBBBBbb......","...BBBBBBBbbb......","...BBBBBBbbb.......","..cBBBBbbbbb.......","..OyOyOyOyb........","..yOyOyOyOb........","...ccccccc.........",".ccBBcBBcBB........","cBcBBcBBcBBb.......","cBBBBBBBBBBb.......","BBbBBbBBbBBb.......","BbbBbbBbbBbb.......","BBbBBbBBbBbb.......","bBBbBBbBBbbb.......",".bbbbbbbbbb........","..bb.bb.bb........."]],"fin":[33,30,["..qqqqq...........",".qqqqqq4..........",".qkkqkk4..........",".qkyqky4..........","ccqqkq4Bb.........","cckqkqkBBb........","ccBBBBBBBBb.......","cBBBBBBBBBBb......","BBBBBBBBBBBbb.....",".BBBBBBBBBbbb.....","..BBBBBBBbbbbb....","...BBBBBBbbbbb....","....BBBOyOyOyOy...",".....BByOyOyOyO...","......Bbbccccccc..",".......ccBBcBBcBB.","......cBcBBcBBcBBb","......cBBBBBBBBBBb","......BBbBBbBBbBBb","......BbbBbbBbbBbb","......BBbBBbBBbBbb","......bBBbBBbBBbbb",".......bbbbbbbbbb.","........bb.bb.bb.."]]},"b":{"atras":[1,29,["..PPPPPPP...........",".PpppPppPp..........","PppmppmppPpp........","pppmppmppmpppp......","ppmmpmmpmmpppppp....","pmppmppmpmpppppppp..","pmppmppmmmppppppppp.",".mmmmmmmmppppppppppp","..wmwwmwkkpppppppppp","........kmpppppppppm",".........mppppppppmm","..........pppppppmmm","............pppppmm.",".............pppmm.."]],"lado":[13,35,[".....P......................................","..PPPPpPPpPPPPpPPPpp................PPPPPPP.",".PPPPPpppppPppppppPpppppppppppppkkkPpppPppPp",".PPPPppppkpkpkpkpkpkpkpkpkpkpkpppkPppmppmppP",".PPPpppppkkkkkkkkkkkkkkkkkkkkkppkkpppmppmppm","PPPppppppkpkpkpkpkpkpkpkpkpkpkpppkppmmpmmpmm",".Ppppppppppppppppppppppppppppppmkkpmppmppmpm",".Ppppppppppppppppppppppmmpmppmpmpkpmppmppmmm",".ppppppppppppppppmpmmpmmmmmmmmmmkkkmmmmmmmm.","..ppppmmmmppmmmmmmmmmmmmmmmmmmmmmkmmwmwwmw..","..................................m........."]],"arriba":[12,5,["............PPPPPPP.","...........PpppPppPp","..........PppmppmppP","..........pppmppmppm","..........ppmmpmmpmm","..........pmppmppmpm","..........pmppmppmmm","...........mmmmmmmm.","...........Pwmwwmw..","...........pppppmm..","..........ppppmpmmw.","..........Pppppmmm..",".........Ppppppmww..",".........pppppmmww..","........Ppkkkpmmw...","........Pppkpmmww...",".......Ppkkkppmww...",".......PPpkpmpww....","......PPkkkpmmwm....","......PPpkpppmww....","......PPkkkpmmw.....",".....PpPkpppmmw.....",".....Ppkkkpmmm......","....PPpkpppmmm......","....PPkkkpmmmw......","...PPPpkppmmm.......","...Ppkkkppmmm.......","..PPPpkpppmmw.......","..PPkkkppmmm........",".PPPpkpppmmm........",".PPpkkkppmmm........",".PPpPppppmw.........","PPpPppppmmw.........",".PPppppppm..........",".ppppppmmm..........",".pppppmmmm..........","..ppppmmm...........",".....m.............."]],"abajo":[12,34,[".....P.............","..PPPPppp..........",".PPPPPPppp.........",".PPPPppppp.........",".PPPppppppp........","PPPpppppppp........",".Pppppkkkppp.......",".ppppppkpppp.......",".pPppppkkkppp......","..Ppppppkpppp......","...pppppkkkppp.....","...ppppppkpppm.....","....pppppkkkmmm....",".....pppppkpmmm....",".....pppppkkkmm....","......pppppkpmmp...",".......ppppkkkpp...",".......ppppppkpmm..","........pppppppmm..",".........ppppmmmww.",".........ppppmmww..","..........pPPPPPPP.","..........PpppPppPp",".........PppmppmppP",".........pppmppmppm",".........ppmmpmmpmm",".........pmppmppmpm",".........pmppmppmmm","..........mmmmmmmm.","...........wmwwmw.."]],"fin":[13,35,[".....P......................","..PPPPppp...................",".PPPPPppppp.................",".PPPPppppppppp..............",".PPPpppppkpppppp............","PPPppppppkkkpkppppp.........",".Ppppppppkpkkkpkppppp.......",".PpppppppppkpkkkkkppPPPPPPP.",".ppppppppppppppkpkpPpppPppPp","..pppppppppppppppkPppmppmppP",".....pppppppmpmmpmpppmppmppm",".........ppmmpmpmmppmmpmmpmm","............mmmmmmpmppmppmpm","................mmpmppmppmmm","...................mmmmmmmm.","....................wmwwmw.."]]}}, PARTS_SIN = {"basef":{"14":"....PPPPp4krr3rRRrr3rRR332qqkq4...........","15":"...PPPpp44PPPpk3k3333ReR32kqkqk...........","16":"...PPpp44PPpPppkkk3333Rr3322..............","17":"...PPpp4kPpPPpmkk3k33kr3k321..............","18":"..PPpp43PpPPppmkkk3DDDDD33311.............","19":"..PPpp4k4pPppmk3k3DDIyIDD2211.............","20":"..PPpp3333pmm33kkkDIyyyIDk211.............","21":"..Pppp333k33k333k3DyyOyyD2211.............","22":".PPppp333333333kkkDIyyyID2111.............","23":".Ppppp2323333332kkDDyIyDDk11..............","24":".pkpkpk22333333kkk2DDDDD2111..............","25":"kkkkkkkk22322222k22k111k111...............","26":".PkpkpkwR222222kkk221111111...............","27":"PpppppwwRR1112112qqq11111G................","28":"ppppppwrWWWWWWWWqkqkqWWWWWW...............","29":"pwpwpwprOwwwOwwwOq4qOwwwOww...............","30":"PwpwpwwRrW3wRR...kqk.lGGGGGG..............","31":".w.w.wrR.WmwR........GGGGGGG.............."},"baseb":{"13":".....RrRRRrRRrR4k4k4k3rrrqkyqky4..........","14":".....RrRR4krr3rRRrr3rRR3ccqqkq4Bb.........","15":".....rRR44PPPpk3k3333ReRcckqkqkBb.........","16":".....rR44PPpPppkkk3333RrcccBBBBBb.........","17":".....rR4kPpPPpmkk3k33kr3ccBBBBBBBb........","18":".....r43PpPPppmkkk3DDDDDccBBBBBBBb........","19":".....r4k4pPppmk3k3DDIyIDDBBBBBBBBb........","20":".....R3333pmm33kkkDIyyyIDBBBBBBBbb........","21":".....R333k33k333k3DyyOyyDBBBBBBbbBb.......","22":".....R333333333kkkDIyyyID2BBBBBbbbb.......","23":".....R2323333332kkDDyIyDDkBBBBBbbbb.......","24":".....RR22333333kkk2DDDDD21ByOyOyOyO.......","25":".....RRr22322222k22k111k111BcBBBBBb.......","26":".....RRrR222222kkk221111111cBcBBcBBb......","27":".....RRrRR1112112qqq11111G.BBBBBBBbb......","28":".....RRrWWWWWWWWqkqkqWWWWWWcBbBbBbBb......","29":".....rRrOwwwOwwwOq4qOwwwOwwBBbBbBbBb......","30":"......rRrW3wRR...kqk.lGGGGGbBbBbBbbb......","31":"......rR.WmwR........GGGGGGGb.b.b.b......."},"gordof":{"14":"....P444444rr3rRRrr3rRR333qqkq422.........","15":"...P4443kk33kk33kk33kReRkkkqkqk222........","16":"...P44kk33kk33kk33kk33Rr33kk33k121........","17":"...P433333333333333333r33332332211........","18":"..PP334333333333DDDDDDDDD332222211........","19":"..P3333333333333DDIIyIIDD2322222111.......","20":"..P33333PPp33333DIIyyyIID2222222111.......","21":"..Pp3333PpP33333DyyyOyyyD222222111........","22":".PPp2223ppm33333DIIyyyIID221221111........","23":".Ppp222333333332DIyyIyyID212221111........","24":".pkpk22333333332DDDDDDDDD22111111.........","25":"kkkkk2222332223232222222222111111.........","26":".Pkpkp22233232222222212121111111..........","27":"Ppppppw2212222222qqq21211111111...........","28":"ppppppwrWWWWWWWWqkqkqWWWWWWW11............","29":"pwpwpwprOwwwOwwwOq4qOwwwOwww..............","30":"PwpwpwwRrW3w11111kqk1111111G..............","31":".w.w.wrR.WmwR..111111111GGGG.............."},"gordob":{"14":".....444444rr3rRRrr3rRR3ccqqkq4Bb.........","15":"....4443kk33kk33kk33kReRcckqkqkBb2........","16":"....44kk33kk33kk33kk33RrcccBBBBBb1........","17":"....433333333333333333r3ccBBBBBBBb........","18":"....334333333333DDDDDDDDccBBBBBBBb........","19":"...3333333333333DDIIyIIDDBBBBBBBBb1.......","20":"...33333PPp33333DIIyyyIIDBBBBBBBbb1.......","21":"....3333PpP33333DyyyOyyyDBBBBBBbbBb.......","22":"....2223ppm33333DIIyyyIID2BBBBBbbbb.......","23":"....222333333332DIyyIyyID2BBBBBbbbb.......","24":".....22333333332DDDDDDDDD2ByOyOyOyO.......","25":".....2222332223232222222222BcBBBBBb.......","26":".....R222332322222222121211cBcBBcBBb......","27":".....RR2212222222qqq2121111BBBBBBBbb......","28":".....RRrWWWWWWWWqkqkqWWWWWWcBbBbBbBb......","29":".....rRrOwwwOwwwOq4qOwwwOwwBBbBbBbBb......","30":"......rRrW3w11111kqk1111111bBbBbBbbb......","31":"......rR.WmwR..111111111GGGGb.b.b.b......."}}, PARTS_INC = { atras: -3, lado: 4, arriba: 0, abajo: 1, fin: 1 };
+const partsGolpes = new Map();
+function partsGolpe(brazo, et, gordo) {   // lienzo 66×72; el cuerpo va en (8, 20)
+  const k = brazo + et + (gordo ? 'g' : '');
+  if (!partsGolpes.has(k)) {
+    const M = Array.from({ length: 72 }, () => Array(66).fill('.')), pon = (r, x, y) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.' && x + i >= 0 && x + i < 66 && y >= 0 && y < 72) M[y][x + i] = r[i]; };
+    const base = PARTS_POSES[gordo ? 'gordo0' : 'base0'], sin = PARTS_SIN[(gordo ? 'gordo' : 'base') + brazo], inc = PARTS_INC[et], [bx, by, br] = PARTS_BRAZOS[brazo][et];
+    base.forEach((r, y) => pon(sin[y] || r, 8 + (y < 28 ? Math.round(inc * (28 - y) / 28) : 0), 20 + y));
+    br.forEach((r, i) => pon(r, bx + inc, by + i));
+    partsGolpes.set(k, grandeDe('partsG_' + k, 66, 72, M.map(r => r.join(''))));
+  }
+  return partsGolpes.get(k);
+}
 // Partes sueltas del Rearmado: central (torso con la estrella), máscara, brazo de carne, guantelete y pata de palo
 const PARTS_PIEZAS = [["..qqqqqqq..",".qqqqqqqqq4","qqq4qqqqqq4","q4kkk4qkkk4","qqkyk4qkyk4","qqkkk4qkkk4","4qqqqkqqq43",".4qqkkqq43.",".4kqkqkqk3.","..4k4k4k3.."],["...PPPpp....","..PPPpppp...","..PPppppm...","..PPppppm...","..PPppppm...","..Ppppppm...","..Pkpkmkm...",".kkkkkkkk...","..Pkpkpkw...",".Ppppppww...",".ppppppw....",".pwpwpwp....",".Pwpwpww....","..w.w.w....."],["...cccBB....","..ccBBBBB...","..ccBBBBB...",".ccBBBBBbb..","..cBBBBbb...","..BBBBBbb...",".yOyOyOyO...","..cBBBBBb...",".cBcBBcBBb..",".BBBBBBBbb..",".cBbBbBbBb..",".BBbBbBbBb..",".bBbBbBbbb..","..b.b.b.b..."],["...lllGG....","..lllGGGG...","..llGGGGG...","..lGGGGGG...","..lGGGGGG...","..llGGGGG...","..llGGGGG...","..lGGGGGg...","..lGGGGGg...","..yOoOoOy...","..WmWWWWw...","..wWWWWWww..","..kwwwwwwk..","............"]];
 const PARTS_NUCLEO = ["........RRRRRRRRR........",".......ReRRReRRRRr.......","......rRrRRrRRrRRrr......",".....44444kkk3433333.....","....4444434k333333332....","...4PPPp34kkk333333322...","..4PPpPpp43k33333333322..","..PPpPPpm3kkk33DDDDD311..",".4PpPPppm33k33DDIyIDD211.",".43pPppm33kkk3DIyyyID211.",".333pmm3333k33DyyOyyD211.",".333333333kkk3DIyyyID211.","..333333333k22DDyIyDD11..","..32333333kkk22DDDDD111..","...22332322k2222211111...","...2223222kkk221211111...",".....112221qqq2111111....","....WWWWWWqkqkqWWWWWW....","........111q4q111........","........................."];
@@ -32127,16 +32178,17 @@ function partsImg(F, k) { return grandeDe('partsJ_' + k, F[0].length, F.length, 
 class PartsRender {
   dibujaParts(p, cx, cy, izq, moviendo, sw, sube) {
     const g = this.g, T = this.time, b = p.par || 0, carga = !!(b & 16), canal = !!(b & 4);
-    const swT = sw && sw.t > 0 ? sw.tipo : null;
+    const swT = sw && sw.t > 0 ? sw.tipo : null, pega = swT === 'punoParts' && !canal;
+    if (pega && Math.abs(Math.cos(sw.a || 0)) > 0.25) izq = Math.cos(sw.a) < 0;
     const lengua = swT === 'lenguaParts' || (this.vistaZonas || []).some(z => z.kind === 'lenguaParts' && z.owner === p.id);
     const paso = moviendo ? Math.floor(T * 5) % 3 : 0;
-    const pose = carga ? 'gordo' + paso : lengua ? 'agacha' : canal ? 'flex' : (swT === 'punoParts' || swT === 'ganchoParts' || (b & 8)) ? 'golpe' : 'base' + paso;
+    const pose = carga ? 'gordo' + paso : lengua ? 'agacha' : canal ? 'flex' : (swT === 'ganchoParts' || (b & 8)) ? 'golpe' : 'base' + paso;
     const img = partsCuerpo(pose)[izq ? 'izq' : 'der'], W = img.width;
     const lx = Math.round(cx) - (izq ? W - PARTS_ANCLA : PARTS_ANCLA), ly = Math.round(cy) + 8 - 36 - sube;   // el torso queda fijo al girar y al caminar
     if (canal) { g.globalAlpha = 0.5 + 0.3 * Math.sin(T * 20); this.ring(Math.round(cx), ly + 24, 18, PALETA.acero2, 1, 2); g.globalAlpha = 1; }
     if (carga) {   // gordo: la panza respira y lo de adentro patalea
       const k = 1 + 0.04 * Math.sin(T * 12), w2 = Math.round(W * k);
-      g.drawImage(img, lx - Math.round((w2 - W) / 2), ly, w2, img.height);
+      if (!pega) g.drawImage(img, lx - Math.round((w2 - W) / 2), ly, w2, img.height);
       const al = !!(b & 32), col = al ? PALETA.bosque2 : PALETA.carmesi1, bx = Math.round(cx) + (izq ? -1 : 1), by = ly + 24;
       g.globalAlpha = 0.3 + 0.2 * Math.sin(T * 9); this.bolaPixel(bx + Math.round(Math.sin(T * 7) * 3), by + Math.round(Math.cos(T * 5)), 4, col); g.globalAlpha = 1;
       const prog = ((b >> 6) & 31) / 31, bw = 24, x0 = Math.round(cx) - (bw >> 1), y0 = Math.round(cy) + 12;   // tiempo que le queda adentro
@@ -32146,10 +32198,11 @@ class PartsRender {
       const marca = Math.round(bw * (1 - HABILIDADES.lenguaParts.temprano / HABILIDADES.lenguaParts.dur));   // desde aquí el escupitajo pega completo
       g.fillStyle = PALETA.pergamino2; g.fillRect(x0 + marca, y0 - 1, 1, 5);
       this.retratoEngullidoParts(p, cx, ly, al, prog);
-    } else g.drawImage(img, lx, ly);
-    if (swT === 'punoParts' && sw.t > sw.T * 0.5) {   // destello del puñetazo
-      const fx = Math.round(cx) + (izq ? -22 : 22), fy = ly + 18;
-      g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 5; i++) { const a = i * 1.25; g.fillRect(Math.round(fx + Math.cos(a) * 4), Math.round(fy + Math.sin(a) * 3), 1, 1); }
+    } else if (!pega) g.drawImage(img, lx, ly);
+    if (pega) {
+      const u = 1 - sw.t / sw.T, s = Math.sin(sw.a || 0), et = u < 0.17 ? 'atras' : u < 0.66 ? (s < -0.72 ? 'arriba' : s > 0.72 ? 'abajo' : 'lado') : 'fin';
+      const im = partsGolpe(sw.lado ? 'f' : 'b', et, carga)[izq ? 'izq' : 'der'];
+      g.drawImage(im, Math.round(cx) - (izq ? im.width - PARTS_ANCLA - 8 : PARTS_ANCLA + 8), ly - 20);
     }
     if (b & 3) {   // escudos: verde contra básicos, morado contra habilidades
       const ex = Math.round(cx), ey = ly + 22;
@@ -32190,7 +32243,22 @@ class PartsRender {
   fxParts(f, t, cx, cy) {
     const g = this.g;
     switch (f.k) {
-      case 'punoParts': { g.globalAlpha = 1 - t; this.ring(cx, cy - 6, 4 + Math.round(t * 10), PALETA.pergamino2, 1, 1); g.globalAlpha = 1; return true; }
+      case 'punoParts': {   // Seba (22-12): el puño deja estela y revienta en estrella al final del alcance
+        if (t < 0.17) return true;
+        const k = (t - 0.17) / 0.83, a = f.a || 0, ca = Math.cos(a), sa = Math.sin(a), R = Math.round((f.r || 58) * ESC), oy = cy - 10, x = Math.round(cx + ca * (R + 3)), y = Math.round(oy + sa * (R + 3));
+        g.globalAlpha = 1 - k; g.fillStyle = PALETA.pergamino2;
+        for (let i = -2; i <= 2; i++) for (let q = 0; q < 5; q++) { const d = R * (0.45 + 0.1 * q + k * 0.25), l = i * 5; g.fillRect(Math.round(cx + ca * d - sa * l), Math.round(oy + sa * d + ca * l), 2, i ? 1 : 2); }   // líneas de velocidad
+        for (let i = 0; i < 8; i++) { const b = a + i * Math.PI / 4, L = (i & 1 ? 6 : 11) * Math.min(1, 0.45 + k * 1.4); g.fillStyle = i & 1 ? PALETA.antorcha : PALETA.oro2; for (let d = 3 + k * 5; d < L; d += 1.5) g.fillRect(Math.round(x + Math.cos(b) * d), Math.round(y + Math.sin(b) * d), 2, 2); }
+        if (k < 0.35) { this.bolaPixel(x, y, 5 - Math.round(k * 8), PALETA.pergamino2); }
+        this.ring(x, y, 5 + Math.round(k * 9), PALETA.pergamino2, 1, 1); g.globalAlpha = 1; return true;
+      }
+      case 'caeParts': {   // cae al final del gancho: onda y piedras
+        const R = Math.round((f.r || 100) * ESC), k = 1 - Math.pow(1 - t, 2);
+        g.globalAlpha = Math.max(0, 0.35 - t * 0.5); this.bolaPixel(cx, cy + 2, Math.round(R * (0.4 + k * 0.6)), PALETA.antorcha); g.globalAlpha = 1 - t;
+        this.ring(cx, cy + 2, Math.round(R * (0.35 + k * 0.65)), PALETA.oro2, 1, 2); this.ring(cx, cy + 2, R, PALETA.pergamino2, 1, 1);
+        for (let i = 0; i < 12; i++) { const a = i * 0.5236, d = R * (0.2 + k * 0.75); g.fillStyle = i % 3 ? PALETA.piedra3 : PALETA.madera1; g.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy + 2 + Math.sin(a) * d - Math.sin(t * Math.PI) * 9), i % 2 ? 2 : 3, i % 2 ? 2 : 3); }
+        g.globalAlpha = 1; return true;
+      }
       case 'escudosParts': { g.globalAlpha = 1 - t; this.ring(cx, cy - 12, 10 + Math.round(t * 12), PALETA.bosque2, 1, 1); this.ring(cx, cy - 12, 13 + Math.round(t * 14), PALETA.magia, 1, 1); g.globalAlpha = 1; return true; }
       case 'estallaEscudoParts': {   // estallan tornillos, tablas y trapos
         const R = Math.round((f.r || 95) * ESC), col = f.hab ? PALETA.magia : PALETA.bosque2;
@@ -32695,6 +32763,20 @@ function casillaPasiva(heroe, v) {
   const n = v % 1024, de = Math.floor(v / 1024) % 128, cd = Math.floor(v / 131072) % 64, on = v >= 8388608;
   return `<div class="est pas${cd > 0 ? ' cd' : on ? ' on' : ''}" title="${P.nombre}"><img alt="" src="${imgIcono(P.glifo, 'estBueno', 2)}"><span>${P.nombre}</span>${cd > 0 ? `<b class="seg">${cd}</b>` : de ? `<b>${de > 20 ? n : n + '/' + de}</b>` : n ? `<b>${n}</b>` : ''}</div>`;
 }
+// Vida y estados arriba a la derecha (Seba 22-12): qué te está pasando, en palabras; primero lo que te deja sin control
+const tieneEstado = (me, e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit);
+const ESTADO_PRIMERO = ['Tragado por Parts', 'Convertido en oro', 'Congelado', 'Dormido', 'Aturdido', 'Confundido', 'Encantado', 'Provocado por Arkion', 'Inmovilizado', 'Atado', 'Silenciado'];
+const ESTADO_ES_ATURDIDO = ['Tragado por Parts', 'Convertido en oro', 'Congelado', 'Dormido'];
+function vidaArriba(me) {
+  $('hv-hp').style.width = Math.max(0, Math.min(100, me[3] / me[4] * 100)) + '%';
+  const t = `${Math.ceil(Math.max(0, me[3]))} / ${me[4]}` + (me[15] > 0 ? ` +${me[15]}` : ''); if ($('hv-t').textContent !== t) $('hv-t').textContent = t;
+  const b = me[me.length - 2] || 0, orden = (n) => { const i = ESTADO_PRIMERO.indexOf(n); return i < 0 ? 99 : i; };
+  let n = [...ESTADOS_NUEVOS.filter((e, i) => Math.floor(b / 2 ** i) % 2), ...ESTADOS.filter((e) => !e.bueno && tieneEstado(me, e))].map((e) => e.nombre.split(':')[0]);
+  if (n.some((x) => ESTADO_ES_ATURDIDO.includes(x))) n = n.filter((x) => x !== 'Aturdido');
+  n = [...new Set(n)].sort((a, c) => orden(a) - orden(c)).slice(0, 4);
+  const h = n.map((x) => `<b${orden(x) < 99 ? ' class="ctl"' : ''}>${x}</b>`).join('');
+  if (S.ultHv !== h) { $('hv-e').innerHTML = h; S.ultHv = h; }
+}
 function estadosNuevosHtml(b) {
   return b ? ESTADOS_NUEVOS.filter((e, i) => Math.floor(b / 2 ** i) % 2).map(e => `<div class="est malo" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') : '';
 }
@@ -32713,7 +32795,7 @@ function estadosNuevosHtml(b) {
 const MINA = {
   radio: 684,                                  // Seba: 10% menos que la Fortaleza (760)
   cajaY: -482, baseY: -596, baseR: 70,         // (C) misma proporción
-  carro: { radio: 85, vel: [0, 20, 29, 38], espera: 5, vuelve: 24, dano: 0.3, meta: 436, reaparece: 20 },   // Seba: 5 s y 30% · (C) radio, velocidades y 20 s para el siguiente carro
+  carro: { radio: 85, vel: [0, 20, 29, 38], espera: 5, vuelve: 24, dano: 0.3, meta: 436, entrada: 345, lanzado: 40, reaparece: 20 },   // Seba: 5 s y 30% · (C) radio, velocidades y 20 s para el siguiente carro
   // [x, y, r]: puerta de vigas, pared de roca y peñones. Se reflejan en x y en y
   muralla: [[72, -345, 22], [112, -341, 20], [146, -343, 21], [178, -346, 20], [308, -352, 34], [350, -372, 24]],
   arboles: [[250, -150], [470, -225]],         // hongos gigantes: tapan como los árboles
@@ -32748,7 +32830,12 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
   G.asTropas = function (dt) { tropas.call(this, dt); if (this.as && this.as.carro && !this.objGanador) this.carroMina(dt); };
   G.carroMina = function (dt) {
     const C = this.as.carro, K = MINA.carro;
-    if (C.falta > 0) { C.falta -= dt; if (C.falta <= 0) { C.falta = 0; C.y = 0; C.solo = 0; this.emit({ k: 'poof', x: 0, y: 0 }); this.emit({ k: 'anuncio', s: '¡HAY OTRO CARRO CON DINAMITA!', chico: true }); } return; }
+    if (C.falta > 0) { C.falta -= dt; if (C.falta <= 0) { C.falta = 0; C.y = 0; C.solo = 0; C.lanzado = false; this.emit({ k: 'poof', x: 0, y: 0 }); this.emit({ k: 'anuncio', s: '¡HAY OTRO CARRO CON DINAMITA!', chico: true }); } return; }
+    if (C.lanzado) {   // Seba (22-12): ya entró a la base enemiga — nadie lo frena ni lo empuja, sigue solo hasta la caja
+      C.y += Math.sign(C.y) * K.lanzado * dt;
+      if (Math.abs(C.y) >= K.meta) this.explotaCarroMina(C.y > 0 ? 'B' : 'A');
+      return;
+    }
     const hay = { A: 0, B: 0 };
     for (const p of this.players.values()) if (p.alive && !p.capaRonin && !this.fueraDeJuego(p) && Math.hypot(p.x, p.y - C.y) <= K.radio + CONFIG.RADIO_JUGADOR * 0.5) hay[this.teamOf(p.id)]++;
     C.frena = hay.A > 0 && hay.B > 0;
@@ -32757,7 +32844,10 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
     if (eq !== C.eq) { C.eq = eq; if (eq && this.combatTime - (C.avisoT ?? -99) > 12) { C.avisoT = this.combatTime; this.emit({ k: 'anuncio', s: `EL ${eq === 'A' ? 'AZUL' : 'ROJO'} EMPUJA EL CARRO`, chico: true }); } }
     if (eq) {
       C.solo = 0; C.y += (eq === 'A' ? 1 : -1) * K.vel[C.n] * dt;   // el azul (norte) lo lleva al sur, y al revés
-      if (Math.abs(C.y) >= K.meta) this.explotaCarroMina(C.y > 0 ? 'B' : 'A');
+      if (Math.abs(C.y) >= K.entrada && Math.sign(C.y) === (eq === 'A' ? 1 : -1)) {
+        C.lanzado = true; C.eq = eq; C.n = 0; C.frena = false; C.solo = 0;
+        this.emit({ k: 'anuncio', s: `¡EL CARRO ENTRÓ A LA BASE ${eq === 'A' ? 'ROJA' : 'AZUL'}!` });
+      }
       return;
     }
     if (C.frena) { C.solo = 0; return; }   // disputado: quieto
@@ -32766,7 +32856,7 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
   };
   G.explotaCarroMina = function (victima) {
     const C = this.as.carro, K = MINA.carro, u = this.as.cajas[victima];
-    C.falta = K.reaparece; C.eq = null; C.n = 0;
+    C.falta = K.reaparece; C.lanzado = false; C.eq = null; C.n = 0;
     this.emit({ k: 'explotaCarro', x: 0, y: (C.y | 0), y2: u.y | 0 });
     this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 110 });
     if (!u.alive) return;
@@ -32778,14 +32868,14 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
   const snap = G.asSnap;
   G.asSnap = function () {
     const s = snap.call(this), C = this.as.carro;
-    if (C) s.ca = [Math.round(C.y), C.eq === 'A' ? 1 : C.eq === 'B' ? 2 : 0, C.n, C.frena ? 1 : 0, C.falta > 0 ? Math.ceil(C.falta) : 0, C.y && C.solo > 0 ? Math.max(1, Math.ceil(MINA.carro.espera - C.solo)) * (C.solo < MINA.carro.espera ? 1 : -1) : 0];
+    if (C) s.ca = [Math.round(C.y), C.eq === 'A' ? 1 : C.eq === 'B' ? 2 : 0, C.n, C.frena ? 1 : 0, C.falta > 0 ? Math.ceil(C.falta) : 0, C.y && C.solo > 0 ? Math.max(1, Math.ceil(MINA.carro.espera - C.solo)) * (C.solo < MINA.carro.espera ? 1 : -1) : 0, C.lanzado ? 1 : 0];
     return s;
   };
   // Bots: la mayoría empuja o frena el carro; uno queda libre para pelear y atacar la caja
   const bot = botAsedio;
   botAsedio = function (game, p, target, vida) {
     const S = game.as, C = S && S.carro;
-    if (!C || C.falta > 0 || vida < 0.3) return bot(game, p, target, vida);
+    if (!C || C.falta > 0 || C.lanzado || vida < 0.3) return bot(game, p, target, vida);
     const eq = game.teamOf(p.id), inp = p.input, suya = S.cajas[eq === 'A' ? 'B' : 'A'];
     const mios = [...game.players.values()].filter(q => q.bot && game.teamOf(q.id) === eq).map(q => q.id).sort(), k = Math.max(0, mios.indexOf(p.id));
     const malo = (eq === 'A' ? -C.y : C.y) > 120;   // el carro viene hacia nuestra caja: van todos
@@ -32939,6 +33029,7 @@ function generarHongo(semilla, dither = false) {
 }
 function textoCarroMina(c) {
   if (c[4]) return `carro en ${c[4]}`;
+  if (c[6]) return 'carro sin freno';
   const pct = Math.round(Math.abs(c[0]) / MINA.carro.meta * 100);
   return c[3] ? 'carro frenado' : !pct ? 'carro al centro' : `carro a caja ${c[0] > 0 ? 'roja' : 'azul'} ${pct}%`;
 }
@@ -32987,6 +33078,11 @@ Object.assign(Renderer.prototype, {
     const mx = x0 + 20, my = y0 + 3, cerca = Math.abs(u.y) / MINA.carro.meta;   // mecha: chisporrotea más cerca de la caja
     if (c[1] || c[3] || cerca > 0.05) { const f = Math.floor(T * 14) % 3; g.globalAlpha = 0.3 + 0.3 * cerca; this.bolaPixel(mx, my, 5 + Math.round(cerca * 4), PALETA.antorcha); g.globalAlpha = 1; g.fillStyle = PALETA.oro2; g.fillRect(mx - 1, my - 1, 3, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(mx, my, 1, 1); g.fillRect(mx + [-3, 2, 0][f], my + [-1, -3, -4][f], 1, 1); g.fillRect(mx + [3, -2, 3][f], my + [-3, -2, 1][f], 1, 1); }
     if (anda) for (let i = 0; i < 4; i++) { const q = (T * 3 + i / 4) % 1; g.globalAlpha = 1 - q; g.fillStyle = PALETA.oro2; g.fillRect(cx + (i & 1 ? 12 : -12) + Math.round((i & 1 ? 1 : -1) * q * 5), cy + 9 - Math.round(q * 4), 1, 1); } g.globalAlpha = 1;   // chispas en los rieles
+    if (c[6]) {   // sin freno: estela de fuego detrás y mecha grande
+      const s = Math.sign(u.y) || 1;
+      for (let i = 0; i < 9; i++) { const q = (T * 2.4 + i / 9) % 1, x = cx + Math.round(Math.sin(i * 2.7 + T * 6) * (10 - q * 5)); g.globalAlpha = 1 - q; this.bolaPixel(x, cy - s * Math.round(6 + q * 20), Math.max(1, Math.round(4 - q * 3)), i % 3 ? PALETA.antorcha : PALETA.oro2); }
+      g.globalAlpha = 0.5 + 0.4 * Math.sin(T * 22); this.ring(cx, cy - 4, 20, PALETA.carmesi2, 0.6, 2); g.globalAlpha = 1;
+    }
     if (c[5] > 0) { const n = texto(String(c[5]), PALETA.pergamino2); g.drawImage(n, cx - (n.width >> 1), y0 - 8); }   // segundos que faltan para que vuelva
   },
   encimaMina() {
@@ -33138,7 +33234,6 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NOMBRES_BOT = ['Bot Hierro', 'Bot Brasa', 'Bot Niebla', 'Bot Trueno'];
 const fmt = (v) => Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10).replace('.', ',');
-const TECLA = ['1', '2', '3'];
 
 const S = {
   mode: null, myId: null, meta: null, metaById: new Map(),
@@ -34245,7 +34340,7 @@ function renderMejoras() {
     el.className = 'mej' + (niv >= 2 ? ' n2' : niv === 0 ? ' n0' : '');
     el.innerHTML = `<img alt="" src="${imgIcono(niv === 0 ? 'candado' : H.glifo, niv === 0 ? 'bloqueado' : me.build.heroe, 3)}">
       <div><div class="nm">${i + 1}. ${esc(H.nombre)}${H.ulti ? ' · ULTI' : ''}</div>
-      <div class="lv">${H.ulti ? `recarga ${H.cd} s y ${h.ultiCarga} de daño` : `recarga ${H.cd} s`} · tecla ${TECLA[i]}</div>
+      <div class="lv">${H.ulti ? `recarga ${H.cd} s y ${h.ultiCarga} de daño` : `recarga ${H.cd} s`} · tecla ${nombreTecla(AJUSTES.teclas['h' + i])}</div>
       <div class="ds">${esc(H.desc(niv >= 2 ? H.n2 : H.n1))}</div>
 
       ${ultiBloq ? '<div class="req">Se aprende cuando ya tienes las habilidades 1 y 2.</div>' : ''}</div>`;
@@ -34343,7 +34438,7 @@ function setupActionButtons() {
   BTN_HAB[3].classList.add('hidden');
   if (me.build.heroe === 'henrik') {   // Henrik: 4.º botón, los portales (una vez por partida)
     const b3 = BTN_HAB[3]; b3.classList.remove('hidden', 'ulti', 'bloq', 'auto');
-    b3.querySelector('.key').textContent = '4'; b3.querySelector('.ic').src = imgIcono('portalHenrik', 'henrik', 3);
+    b3.querySelector('.key').textContent = nombreTecla(AJUSTES.teclas.h3); b3.querySelector('.ic').src = imgIcono('portalHenrik', 'henrik', 3);
   }
   habilidadesDe(me.build).forEach((k, i) => {
     const btn = BTN_HAB[i];
@@ -34352,7 +34447,7 @@ function setupActionButtons() {
     btn.classList.remove('hidden', 'auto');
     btn.classList.toggle('ulti', !!H.ulti);
     btn.classList.toggle('bloq', !aprendida);
-    btn.querySelector('.key').textContent = TECLA[i];
+    btn.querySelector('.key').textContent = nombreTecla(AJUSTES.teclas['h' + i]);
     btn.querySelector('.ic').src = aprendida ? imgIcono(H.glifo, me.build.heroe, 3) : imgIcono('candado', 'bloqueado', 3);
     if (!btn.querySelector('.cdn')) { const s = document.createElement('span'); s.className = 'cdn'; btn.appendChild(s); }
     if (!btn.querySelector('.mn')) { const s = document.createElement('span'); s.className = 'mn'; btn.appendChild(s); }
@@ -34454,10 +34549,11 @@ function updateHud(latest, now) {
   $('hud-spect').textContent = pv ? 'Caído · un aliado puede revivirte quedándose a tu lado 3 s'
     : me && me[11] < 0 ? `Reapareces en ${Math.ceil(-me[11])}` : 'Eliminado · mirando la pelea';
   $('actions').classList.toggle('hidden', !vivo);
-  $('hud-me').classList.toggle('hidden', !vivo);
+  $('hud-me').classList.toggle('hidden', !vivo); $('hud-vida').classList.toggle('hidden', !vivo);
   if (!me) return;
   $('me-hp').style.width = Math.max(0, Math.min(100, me[3] / me[4] * 100)) + '%';
   $('me-hpt').textContent = `${Math.ceil(Math.max(0, me[3]))} / ${me[4]}` + (me[15] > 0 ? ` +${me[15]}` : '');
+  if (AJUSTES.estado) vidaArriba(me);
   // Barra de ulti y cargas del ataque
   $('me-mn').style.width = Math.max(0, Math.min(100, me[14] * 100)) + '%';
   const ultiCd = me[10] || 0, ultiOk = me[14] >= 1 && ultiCd <= 0;   // ulti: carga Y recarga
@@ -34465,7 +34561,7 @@ function updateHud(latest, now) {
   $('hud-me').classList.toggle('ulti-lista', ultiOk);
   // Status activos: cuadritos con ícono a la izquierda (Seba 28-10: menos recuadros, más combate)
   const miH = S.metaById.get(S.myId)?.build?.heroe, gp = PASIVAS[HEROES[miH]?.pasiva]?.glifo;
-  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') + estadosNuevosHtml(me[me.length - 2] || 0);
+  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => tieneEstado(me, e)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') + estadosNuevosHtml(me[me.length - 2] || 0);
   if (S.ultSt !== st) { $('hud-status').innerHTML = st; S.ultSt = st; }
   { const cn = !!((me[23] || 0) & 8388608); if (S.canalUI !== cn) { S.canalUI = cn; $('b-cancel').classList.toggle('canal', cn); } }   // Seba (05-11): X para cancelar la canalización
   // Driiar (Seba 31-10): en forma Nephilim la 1ra habilidad muestra el Orbe y el Tótem queda sellado
@@ -34714,6 +34810,13 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.7', f: '22-12-2026', n: [
+    'La mina: cuando el carro entra a la base enemiga ya nadie lo frena ni lo empuja; sigue solo hasta la caja.',
+    'Parts, Gancho: al llegar aturde 0,75 s a los enemigos cercanos.',
+    'Parts tiene una animación nueva de ataque básico.',
+    'Ajustes: vida y estados de tu héroe arriba a la derecha.',
+    'Ajustes: en PC puedes cambiar las teclas.',
+  ] },
   { v: 'V21.6', f: '22-12-2026', n: [
     'Asedio: mapa nuevo, Mina. Un barranco la parte en dos: se cruza por el puente del centro o por el del este; el del oeste está cortado. Las balas pasan por encima.',
     'Mina: empuja el carro con dinamita hasta la caja rival y le quitarás 30% de su vida. Mientras más héroes lo empujan, más rápido va; un rival a su lado lo frena. Si nadie lo empuja por 5 segundos, vuelve al medio.',
@@ -35467,7 +35570,7 @@ $('b-col-codigo').onclick = () => {
 $('b-col-volver').onclick = () => showScreen('scr-home');
 $('col-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) abrirFicha(b.dataset.h); });
 window.addEventListener('keydown', (e) => {
-  if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && e.target.tagName !== 'INPUT' && S.game && isAuth()) pausar(!S.game.pausa);
+  if ((e.key === 'Escape' || ((e.key === 'p' || e.key === 'P') && !teclaPropia('p'))) && e.target.tagName !== 'INPUT' && S.game && isAuth()) pausar(!S.game.pausa);
 });
 $('b-create').onclick = createRoom;
 $('b-join').onclick = joinRoom;
@@ -35510,7 +35613,7 @@ window.__lola = S;
   if (btn) btn.onclick = () => { sonido.setOn(!sonido.on); pintar(); };
   pintar();
   window.addEventListener('keydown', (e) => {
-    if ((e.key === 'm' || e.key === 'M') && !e.shiftKey && e.target.tagName !== 'INPUT') { sonido.setOn(!sonido.on); pintar(); }
+    if ((e.key === 'm' || e.key === 'M') && !teclaPropia('m') && !e.shiftKey && e.target.tagName !== 'INPUT') { sonido.setOn(!sonido.on); pintar(); }
   });
 })();
 
@@ -35540,10 +35643,10 @@ window.__lola = S;
 //  su tamaño. Se guardan en el teléfono.
 // =====================================================================
 (() => {
-  const BASE = { ...AJUSTES }, NUM = { musica: [0, 100], efectos: [0, 100], sens: [50, 200], botones: [70, 140] };
+  const BASE = { ...AJUSTES, teclas: { ...AJUSTES.teclas } }, NUM = { musica: [0, 100], efectos: [0, 100], sens: [50, 200], botones: [70, 140] };
   try {
     const g = JSON.parse(localStorage.getItem('treeline-ajustes') || 'null');
-    if (g) { for (const k in NUM) if (Number.isFinite(g[k])) AJUSTES[k] = Math.max(NUM[k][0], Math.min(NUM[k][1], g[k])); if (g.lado === 'izq') AJUSTES.lado = 'izq'; }
+    if (g) { for (const k in NUM) if (Number.isFinite(g[k])) AJUSTES[k] = Math.max(NUM[k][0], Math.min(NUM[k][1], g[k])); if (g.lado === 'izq') AJUSTES.lado = 'izq'; if (g.estado === 0) AJUSTES.estado = 0; if (g.teclas) { const T = AJUSTES.teclas; for (const a in T) if (typeof g.teclas[a] === 'string' && g.teclas[a]) T[a] = g.teclas[a]; } }
     else { if (!musica.on) AJUSTES.musica = 0; if (!sonido.on) AJUSTES.efectos = 0; }   // venía con el botón antiguo apagado
   } catch (e) { /* sin storage */ }
   const curva = (v) => Math.pow(v / 70, 1.6);   // 70 = como sonaba antes; el oído no es lineal
@@ -35552,26 +35655,44 @@ window.__lola = S;
     musica.setNivel(curva(AJUSTES.musica));
     sonido.vol = 0.55 * curva(AJUSTES.efectos); sonido.setOn(AJUSTES.efectos > 0);
     document.body.classList.toggle('zurdo', AJUSTES.lado === 'izq');
+    $('hud-vida').classList.toggle('no', !AJUSTES.estado);
+    for (let i = 0; i < 4; i++) $('b-h' + i).querySelector('.key').textContent = nombreTecla(AJUSTES.teclas['h' + i]);
     document.documentElement.style.setProperty('--tam-bot', AJUSTES.botones / 100);
   };
   const pinta = () => {
     for (const k in NUM) { const i = $('aj-' + k); i.value = AJUSTES[k]; i.style.setProperty('--v', (AJUSTES[k] - NUM[k][0]) / (NUM[k][1] - NUM[k][0]) * 100 + '%'); $('aj-v-' + k).textContent = AJUSTES[k] + '%'; }
     document.querySelectorAll('.aj-lado .sel-op').forEach(b => { b.classList.toggle('on', b.dataset.l === AJUSTES.lado); b.setAttribute('aria-pressed', b.dataset.l === AJUSTES.lado); });
+    document.querySelectorAll('.aj-estado .sel-op').forEach(b => { b.classList.toggle('on', +b.dataset.v === AJUSTES.estado); b.setAttribute('aria-pressed', +b.dataset.v === AJUSTES.estado); });
+    document.querySelectorAll('#aj-teclas button').forEach(b => { const a = b.dataset.a; b.classList.toggle('on', a === espera); b.querySelector('b').textContent = a === espera ? '...' : nombreTecla(AJUSTES.teclas[a]); });
     $('aj-prev').classList.toggle('zurdo', AJUSTES.lado === 'izq');
   };
+  // Teclas (PC): se toca la acción y luego la tecla; si ya la usaba otra acción, se intercambian
+  let espera = null;
+  const NOMBRES = { arriba: 'Arriba', abajo: 'Abajo', izq: 'Izquierda', der: 'Derecha', atacar: 'Atacar', cancelar: 'Cancelar', h0: 'Habilidad 1', h1: 'Habilidad 2', h2: 'Ulti', h3: 'Habilidad 4' };
+  $('aj-teclas').innerHTML = Object.keys(NOMBRES).map(a => `<button data-a="${a}"><span>${NOMBRES[a]}</span><b></b></button>`).join('');
+  document.querySelectorAll('#aj-teclas button').forEach(b => { b.onclick = () => { espera = espera === b.dataset.a ? null : b.dataset.a; pinta(); }; });
+  window.addEventListener('keydown', (e) => {
+    if (!espera || $('scr-ajustes').classList.contains('hidden')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const k = e.key.toLowerCase(), T = AJUSTES.teclas;
+    if (['shift', 'control', 'alt', 'altgraph', 'meta', 'capslock', 'dead'].includes(k)) return;
+    if (k !== 'escape') { for (const a in T) if (T[a] === k) T[a] = T[espera]; T[espera] = k; }
+    espera = null; guarda();
+  }, true);
   const guarda = () => { try { localStorage.setItem('treeline-ajustes', JSON.stringify(AJUSTES)); } catch (e) { /* sin storage */ } aplica(); pinta(); };
   for (const k in NUM) {
     $('aj-' + k).addEventListener('input', (e) => { AJUSTES[k] = +e.target.value; guarda(); });
     if (k === 'efectos') $('aj-' + k).addEventListener('change', () => sonido.play('golpe', {}));
   }
   document.querySelectorAll('.aj-lado .sel-op').forEach(b => { b.onclick = () => { AJUSTES.lado = b.dataset.l; guarda(); }; });
-  $('aj-reset').onclick = () => { Object.assign(AJUSTES, BASE); guarda(); };
-  const abre = (v) => { $('scr-ajustes').classList.toggle('hidden', !v); if (v) pinta(); };
+  document.querySelectorAll('.aj-estado .sel-op').forEach(b => { b.onclick = () => { AJUSTES.estado = +b.dataset.v; guarda(); }; });
+  $('aj-reset').onclick = () => { Object.assign(AJUSTES, BASE); AJUSTES.teclas = { ...BASE.teclas }; espera = null; guarda(); };
+  const abre = (v) => { $('scr-ajustes').classList.toggle('hidden', !v); espera = null; if (v) pinta(); };
   $('b-ajustes').onclick = $('b-ajustes-p').onclick = $('b-ajustes-j').onclick = () => abre(true);
   $('aj-ok').onclick = () => abre(false);
   $('scr-ajustes').addEventListener('click', (e) => { if (e.target === $('scr-ajustes')) abre(false); });
   $('b-ajustes-j').addEventListener('pointerdown', (e) => e.stopPropagation());
-  window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && e.target.tagName !== 'INPUT') { AJUSTES.efectos = sonido.on ? AJUSTES.efectos || BASE.efectos : 0; guarda(); } });
+  window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !teclaPropia('m') && e.target.tagName !== 'INPUT') { AJUSTES.efectos = sonido.on ? AJUSTES.efectos || BASE.efectos : 0; guarda(); } });
   const cog = aURL(spriteSimple(['....qq....', '.q.qqqq.q.', '.qqqqqqqq.', '..qqppqq..', 'qqqp..pqqq', 'qqqp..pqqq', '..qqppqq..', '.qqqqqqqq.', '.q.qqqq.q.', '....qq....']), 2);
   document.querySelectorAll('img.cog').forEach(i => { i.src = cog; });
   aplica();
@@ -35759,6 +35880,7 @@ const Escena = {
 // Los textos de héroes (habilidades, pasivas) y las notas del parche quedan en español por ahora.
 const IDIOMA = (() => { try { return localStorage.getItem('lola-idioma') || 'es'; } catch (e) { return 'es'; } })();
 const TXT_EN = {
+  'Vida y estados arriba': 'Health and status on top', 'Sí': 'Yes', 'No': 'No', 'Teclas': 'Keys', 'Arriba': 'Up', 'Abajo': 'Down', 'Atacar': 'Attack', 'Cancelar': 'Cancel', 'Habilidad 1': 'Ability 1', 'Habilidad 2': 'Ability 2', 'Habilidad 4': 'Ability 4', 'Espacio': 'Space',
   'Ajustes': 'Settings', 'Música': 'Music', 'Efectos': 'Effects', 'Sensibilidad al apuntar': 'Aim sensitivity', 'Botones de ataque': 'Attack buttons', 'Izquierda': 'Left', 'Derecha': 'Right', 'Tamaño de los botones': 'Button size', 'Volver a los valores de fábrica': 'Restore defaults', 'Listo': 'Done',
   'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Música: sí': 'Music: on', 'Música: no': 'Music: off', 'Actualizar': 'Update', 'Hay versión nueva': 'New version', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',

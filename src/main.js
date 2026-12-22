@@ -6,7 +6,6 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NOMBRES_BOT = ['Bot Hierro', 'Bot Brasa', 'Bot Niebla', 'Bot Trueno'];
 const fmt = (v) => Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10).replace('.', ',');
-const TECLA = ['1', '2', '3'];
 
 const S = {
   mode: null, myId: null, meta: null, metaById: new Map(),
@@ -1113,7 +1112,7 @@ function renderMejoras() {
     el.className = 'mej' + (niv >= 2 ? ' n2' : niv === 0 ? ' n0' : '');
     el.innerHTML = `<img alt="" src="${imgIcono(niv === 0 ? 'candado' : H.glifo, niv === 0 ? 'bloqueado' : me.build.heroe, 3)}">
       <div><div class="nm">${i + 1}. ${esc(H.nombre)}${H.ulti ? ' · ULTI' : ''}</div>
-      <div class="lv">${H.ulti ? `recarga ${H.cd} s y ${h.ultiCarga} de daño` : `recarga ${H.cd} s`} · tecla ${TECLA[i]}</div>
+      <div class="lv">${H.ulti ? `recarga ${H.cd} s y ${h.ultiCarga} de daño` : `recarga ${H.cd} s`} · tecla ${nombreTecla(AJUSTES.teclas['h' + i])}</div>
       <div class="ds">${esc(H.desc(niv >= 2 ? H.n2 : H.n1))}</div>
 
       ${ultiBloq ? '<div class="req">Se aprende cuando ya tienes las habilidades 1 y 2.</div>' : ''}</div>`;
@@ -1211,7 +1210,7 @@ function setupActionButtons() {
   BTN_HAB[3].classList.add('hidden');
   if (me.build.heroe === 'henrik') {   // Henrik: 4.º botón, los portales (una vez por partida)
     const b3 = BTN_HAB[3]; b3.classList.remove('hidden', 'ulti', 'bloq', 'auto');
-    b3.querySelector('.key').textContent = '4'; b3.querySelector('.ic').src = imgIcono('portalHenrik', 'henrik', 3);
+    b3.querySelector('.key').textContent = nombreTecla(AJUSTES.teclas.h3); b3.querySelector('.ic').src = imgIcono('portalHenrik', 'henrik', 3);
   }
   habilidadesDe(me.build).forEach((k, i) => {
     const btn = BTN_HAB[i];
@@ -1220,7 +1219,7 @@ function setupActionButtons() {
     btn.classList.remove('hidden', 'auto');
     btn.classList.toggle('ulti', !!H.ulti);
     btn.classList.toggle('bloq', !aprendida);
-    btn.querySelector('.key').textContent = TECLA[i];
+    btn.querySelector('.key').textContent = nombreTecla(AJUSTES.teclas['h' + i]);
     btn.querySelector('.ic').src = aprendida ? imgIcono(H.glifo, me.build.heroe, 3) : imgIcono('candado', 'bloqueado', 3);
     if (!btn.querySelector('.cdn')) { const s = document.createElement('span'); s.className = 'cdn'; btn.appendChild(s); }
     if (!btn.querySelector('.mn')) { const s = document.createElement('span'); s.className = 'mn'; btn.appendChild(s); }
@@ -1322,10 +1321,11 @@ function updateHud(latest, now) {
   $('hud-spect').textContent = pv ? 'Caído · un aliado puede revivirte quedándose a tu lado 3 s'
     : me && me[11] < 0 ? `Reapareces en ${Math.ceil(-me[11])}` : 'Eliminado · mirando la pelea';
   $('actions').classList.toggle('hidden', !vivo);
-  $('hud-me').classList.toggle('hidden', !vivo);
+  $('hud-me').classList.toggle('hidden', !vivo); $('hud-vida').classList.toggle('hidden', !vivo);
   if (!me) return;
   $('me-hp').style.width = Math.max(0, Math.min(100, me[3] / me[4] * 100)) + '%';
   $('me-hpt').textContent = `${Math.ceil(Math.max(0, me[3]))} / ${me[4]}` + (me[15] > 0 ? ` +${me[15]}` : '');
+  if (AJUSTES.estado) vidaArriba(me);
   // Barra de ulti y cargas del ataque
   $('me-mn').style.width = Math.max(0, Math.min(100, me[14] * 100)) + '%';
   const ultiCd = me[10] || 0, ultiOk = me[14] >= 1 && ultiCd <= 0;   // ulti: carga Y recarga
@@ -1333,7 +1333,7 @@ function updateHud(latest, now) {
   $('hud-me').classList.toggle('ulti-lista', ultiOk);
   // Status activos: cuadritos con ícono a la izquierda (Seba 28-10: menos recuadros, más combate)
   const miH = S.metaById.get(S.myId)?.build?.heroe, gp = PASIVAS[HEROES[miH]?.pasiva]?.glifo;
-  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') + estadosNuevosHtml(me[me.length - 2] || 0);
+  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => tieneEstado(me, e)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') + estadosNuevosHtml(me[me.length - 2] || 0);
   if (S.ultSt !== st) { $('hud-status').innerHTML = st; S.ultSt = st; }
   { const cn = !!((me[23] || 0) & 8388608); if (S.canalUI !== cn) { S.canalUI = cn; $('b-cancel').classList.toggle('canal', cn); } }   // Seba (05-11): X para cancelar la canalización
   // Driiar (Seba 31-10): en forma Nephilim la 1ra habilidad muestra el Orbe y el Tótem queda sellado
@@ -1582,6 +1582,13 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.7', f: '22-12-2026', n: [
+    'La mina: cuando el carro entra a la base enemiga ya nadie lo frena ni lo empuja; sigue solo hasta la caja.',
+    'Parts, Gancho: al llegar aturde 0,75 s a los enemigos cercanos.',
+    'Parts tiene una animación nueva de ataque básico.',
+    'Ajustes: vida y estados de tu héroe arriba a la derecha.',
+    'Ajustes: en PC puedes cambiar las teclas.',
+  ] },
   { v: 'V21.6', f: '22-12-2026', n: [
     'Asedio: mapa nuevo, Mina. Un barranco la parte en dos: se cruza por el puente del centro o por el del este; el del oeste está cortado. Las balas pasan por encima.',
     'Mina: empuja el carro con dinamita hasta la caja rival y le quitarás 30% de su vida. Mientras más héroes lo empujan, más rápido va; un rival a su lado lo frena. Si nadie lo empuja por 5 segundos, vuelve al medio.',
@@ -2335,7 +2342,7 @@ $('b-col-codigo').onclick = () => {
 $('b-col-volver').onclick = () => showScreen('scr-home');
 $('col-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) abrirFicha(b.dataset.h); });
 window.addEventListener('keydown', (e) => {
-  if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && e.target.tagName !== 'INPUT' && S.game && isAuth()) pausar(!S.game.pausa);
+  if ((e.key === 'Escape' || ((e.key === 'p' || e.key === 'P') && !teclaPropia('p'))) && e.target.tagName !== 'INPUT' && S.game && isAuth()) pausar(!S.game.pausa);
 });
 $('b-create').onclick = createRoom;
 $('b-join').onclick = joinRoom;
@@ -2378,7 +2385,7 @@ window.__lola = S;
   if (btn) btn.onclick = () => { sonido.setOn(!sonido.on); pintar(); };
   pintar();
   window.addEventListener('keydown', (e) => {
-    if ((e.key === 'm' || e.key === 'M') && !e.shiftKey && e.target.tagName !== 'INPUT') { sonido.setOn(!sonido.on); pintar(); }
+    if ((e.key === 'm' || e.key === 'M') && !teclaPropia('m') && !e.shiftKey && e.target.tagName !== 'INPUT') { sonido.setOn(!sonido.on); pintar(); }
   });
 })();
 
@@ -2408,6 +2415,7 @@ window.__lola = S;
 // Los textos de héroes (habilidades, pasivas) y las notas del parche quedan en español por ahora.
 const IDIOMA = (() => { try { return localStorage.getItem('lola-idioma') || 'es'; } catch (e) { return 'es'; } })();
 const TXT_EN = {
+  'Vida y estados arriba': 'Health and status on top', 'Sí': 'Yes', 'No': 'No', 'Teclas': 'Keys', 'Arriba': 'Up', 'Abajo': 'Down', 'Atacar': 'Attack', 'Cancelar': 'Cancel', 'Habilidad 1': 'Ability 1', 'Habilidad 2': 'Ability 2', 'Habilidad 4': 'Ability 4', 'Espacio': 'Space',
   'Ajustes': 'Settings', 'Música': 'Music', 'Efectos': 'Effects', 'Sensibilidad al apuntar': 'Aim sensitivity', 'Botones de ataque': 'Attack buttons', 'Izquierda': 'Left', 'Derecha': 'Right', 'Tamaño de los botones': 'Button size', 'Volver a los valores de fábrica': 'Restore defaults', 'Listo': 'Done',
   'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Música: sí': 'Music: on', 'Música: no': 'Music: off', 'Actualizar': 'Update', 'Hay versión nueva': 'New version', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',

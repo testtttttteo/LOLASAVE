@@ -6,10 +6,19 @@
 //      1/2/3 (o K/L/I, Q/E/R) lanzan hacia el mouse.
 // =====================================================================
 
-const TECLAS_HAB = [['k', 'q', '1'], ['l', 'e', '2'], ['i', 'r', '3'], ['o', '4']];
+// Teclas de PC (Seba 22-12): la que elige el jugador manda; las otras siguen sirviendo mientras no las use para otra cosa
+const TECLAS_OTRAS = { arriba: ['w', 'arrowup'], abajo: ['s', 'arrowdown'], izq: ['a', 'arrowleft'], der: ['d', 'arrowright'], atacar: [' ', 'j'], h0: ['1', 'k', 'q'], h1: ['2', 'l', 'e'], h2: ['3', 'i', 'r'], h3: ['4', 'o'], cancelar: ['x', 'escape'] };
+function accionTecla(k) {
+  const T = AJUSTES.teclas;
+  for (const a in T) if (T[a] === k) return a;
+  for (const a in TECLAS_OTRAS) if (TECLAS_OTRAS[a].includes(k)) return a;
+  return null;
+}
+const teclaPropia = (k) => Object.values(AJUSTES.teclas).includes(k);
+function nombreTecla(k) { return { ' ': 'Espacio', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', enter: 'Enter', tab: 'Tab', backspace: 'Borrar' }[k] || k.toUpperCase(); }
 const ARRASTRE_MIN = 14;      // px para que un toque cuente como apuntado manual
 const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo (con sensibilidad 100%)
-const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100 };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
+const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100, estado: 1, teclas: { arriba: 'w', abajo: 's', izq: 'a', der: 'd', atacar: ' ', h0: '1', h1: '2', h2: '3', h3: '4', cancelar: 'x' } };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
 
 class Controls {
   constructor(zone, joyBase, joyKnob, btnAtk, btnsHab) {
@@ -167,10 +176,10 @@ class Controls {
       this.keys.add(k);
       if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
       if (e.repeat) return;
-      if (k === 'x' || k === 'escape') this.cancelarCanal();   // Seba (05-11): cancelar canalización en PC
-      if (k === ' ' || k === 'j') { const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
-      TECLAS_HAB.forEach((ks, i) => { if (ks.includes(k)) this.lanzar(i, this.apunteMouse()); });
-      if (k === 'x') this.cancelarCanal();
+      const ac = accionTecla(k);
+      if (ac === 'cancelar') this.cancelarCanal();   // Seba (05-11): cancelar canalización en PC
+      if (ac === 'atacar') { const am = this.apunteMouse(); this.disparar(am ? am.a : null, am ? am.d : null); }
+      if (ac && ac[0] === 'h') this.lanzar(+ac[1], this.apunteMouse());
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener('blur', () => { this.keys.clear(); this.atkTouch = false; this.mouseAtk = false; });
@@ -200,9 +209,9 @@ class Controls {
   }
 
   read() {
-    const k = this.keys;
-    const kx = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
-    const ky = (k.has('s') || k.has('arrowdown') ? 1 : 0) - (k.has('w') || k.has('arrowup') ? 1 : 0);
+    const k = new Set(); for (const t of this.keys) k.add(accionTecla(t));
+    const kx = (k.has('der') ? 1 : 0) - (k.has('izq') ? 1 : 0);
+    const ky = (k.has('abajo') ? 1 : 0) - (k.has('arriba') ? 1 : 0);
     let mx = this.joy.mx + kx, my = this.joy.my + ky;
     const l = Math.hypot(mx, my);
     if (l > 1) { mx /= l; my /= l; }

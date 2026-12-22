@@ -131,6 +131,20 @@ function casillaPasiva(heroe, v) {
   const n = v % 1024, de = Math.floor(v / 1024) % 128, cd = Math.floor(v / 131072) % 64, on = v >= 8388608;
   return `<div class="est pas${cd > 0 ? ' cd' : on ? ' on' : ''}" title="${P.nombre}"><img alt="" src="${imgIcono(P.glifo, 'estBueno', 2)}"><span>${P.nombre}</span>${cd > 0 ? `<b class="seg">${cd}</b>` : de ? `<b>${de > 20 ? n : n + '/' + de}</b>` : n ? `<b>${n}</b>` : ''}</div>`;
 }
+// Vida y estados arriba a la derecha (Seba 22-12): qué te está pasando, en palabras; primero lo que te deja sin control
+const tieneEstado = (me, e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit);
+const ESTADO_PRIMERO = ['Tragado por Parts', 'Convertido en oro', 'Congelado', 'Dormido', 'Aturdido', 'Confundido', 'Encantado', 'Provocado por Arkion', 'Inmovilizado', 'Atado', 'Silenciado'];
+const ESTADO_ES_ATURDIDO = ['Tragado por Parts', 'Convertido en oro', 'Congelado', 'Dormido'];
+function vidaArriba(me) {
+  $('hv-hp').style.width = Math.max(0, Math.min(100, me[3] / me[4] * 100)) + '%';
+  const t = `${Math.ceil(Math.max(0, me[3]))} / ${me[4]}` + (me[15] > 0 ? ` +${me[15]}` : ''); if ($('hv-t').textContent !== t) $('hv-t').textContent = t;
+  const b = me[me.length - 2] || 0, orden = (n) => { const i = ESTADO_PRIMERO.indexOf(n); return i < 0 ? 99 : i; };
+  let n = [...ESTADOS_NUEVOS.filter((e, i) => Math.floor(b / 2 ** i) % 2), ...ESTADOS.filter((e) => !e.bueno && tieneEstado(me, e))].map((e) => e.nombre.split(':')[0]);
+  if (n.some((x) => ESTADO_ES_ATURDIDO.includes(x))) n = n.filter((x) => x !== 'Aturdido');
+  n = [...new Set(n)].sort((a, c) => orden(a) - orden(c)).slice(0, 4);
+  const h = n.map((x) => `<b${orden(x) < 99 ? ' class="ctl"' : ''}>${x}</b>`).join('');
+  if (S.ultHv !== h) { $('hv-e').innerHTML = h; S.ultHv = h; }
+}
 function estadosNuevosHtml(b) {
   return b ? ESTADOS_NUEVOS.filter((e, i) => Math.floor(b / 2 ** i) % 2).map(e => `<div class="est malo" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') : '';
 }

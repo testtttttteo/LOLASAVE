@@ -24,8 +24,8 @@ Object.assign(HABILIDADES, {
   escudosParts: { nombre: 'Doble remiendo', glifo: 'escudosParts', cd: 12, cdFijo: true, canal: 0.25, escudo: 75, dur: 5, radio: 95, dano: 75,   // (C) cd y radio
     desc: () => { const h = HABILIDADES.escudosParts; return `Canalizas ${fmtN(h.canal)} s y te cubres con 2 escudos de ${h.escudo} por ${h.dur} s: uno frena básicos e invocaciones y el otro, habilidades. Cada escudo que te rompen estalla: ${h.dano} de daño alrededor (radio ${RADIO(h.radio)}).`; } },
   // Seba: gancho hacia un enemigo, aliado, roca o árbol; Parts se arrastra hasta ahí. 45 de daño y 20% más lento 2 s a los enemigos (el enganchado y los que atraviesa).
-  ganchoParts: { nombre: 'Gancho', glifo: 'ganchoParts', cd: 10, cdFijo: true, alcance: 330, vel: 900, tira: 620, dano: 45, lento: 0.2, lentoDur: 2,   // (C) cd, alcance y velocidades
-    desc: () => { const h = HABILIDADES.ganchoParts; return `Lanzas un gancho a distancia ${DIST(h.alcance)}. Si engancha a un héroe, una invocación, una roca o un árbol, te arrastras hasta ahí. Los enemigos enganchados o que atraviesas reciben ${h.dano} de daño y van ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s.`; } },
+  ganchoParts: { nombre: 'Gancho', glifo: 'ganchoParts', cd: 10, cdFijo: true, alcance: 330, vel: 900, tira: 620, dano: 45, lento: 0.2, lentoDur: 2, aturde: 0.75, radio: 100,   // Seba (22-12): al llegar aturde 0,75 s alrededor; radio (C)   // (C) cd, alcance y velocidades
+    desc: () => { const h = HABILIDADES.ganchoParts; return `Lanzas un gancho a distancia ${DIST(h.alcance)}. Si engancha a un héroe, una invocación, una roca o un árbol, te arrastras hasta ahí. Los enemigos enganchados o que atraviesas reciben ${h.dano} de daño y van ${Math.round(h.lento * 100)}% más lento por ${h.lentoDur} s. Al llegar, aturdes ${fmtN(h.aturde)} s a los enemigos en un radio ${RADIO(h.radio)}.`; } },
   // Seba: lengüetazo; al primer héroe (enemigo o aliado) lo engulle 4,5 s. Aliado: +15/s. Enemigo: −15/s y Parts se cura lo mismo.
   // Volver a apretar lo escupe. Al escupir: 100 en un radio chico donde cae y 100 al enemigo escupido, 20% más lento 2 s. Antes de 2,5 s: 60 y 10%.
   lenguaParts: { nombre: 'Engullir', glifo: 'lenguaParts', cd: 50, cdFijo: true, ulti: true, alcance: 250, vel: 900, dur: 4.5, cura: 15, drena: 15,   // (C) cd, alcance y velocidad
@@ -152,7 +152,8 @@ class PartsGame {   // métodos de Parts (se copian a Game.prototype)
         const e = ancla.ref;
         if (e) { if (!e.alive || (!e.esUnidad && !this.partsLibre(e))) { this.finGanchoParts(q, z); return; } z.x = e.x; z.y = e.y; }
         const dx = z.x - q.x, dy = z.y - q.y, d = Math.hypot(dx, dy), paso = h.tira * RITMO.movimiento * dt;
-        if (d <= ancla.para + 4 || tiempo > 1 || q.fx.aturdido || d > h.alcance + 80) { this.finGanchoParts(q, z); return; }
+        if (d <= ancla.para + 4 && !q.fx.aturdido) { this.finGanchoParts(q, z); this.llegaGanchoParts(q); return; }
+        if (tiempo > 1 || q.fx.aturdido || d > h.alcance + 80) { this.finGanchoParts(q, z); return; }
         if (q.fx.ganchoParts) q.fx.ganchoParts.t = 0.5;
         const m = Math.min(paso, d - ancla.para);
         q.x += dx / d * m; q.y += dy / d * m; q.kbx = q.kby = 0; q.facing = Math.atan2(dy, dx);
@@ -171,6 +172,15 @@ class PartsGame {   // métodos de Parts (se copian a Game.prototype)
     golpeados.add(e.id);
     this.damage(e, h.dano, q, { tipo: 'fis', desde: q });
     if (e.alive) this.aplicarEfecto(e, 'slow', { t: h.lentoDur, mult: 1 - h.lento, k: 'ganchoParts' });
+  }
+  llegaGanchoParts(q) {   // Seba (22-12): cae con todo su peso y aturde a los que están cerca
+    const h = HABILIDADES.ganchoParts;
+    this.emit({ k: 'caeParts', id: q.id, x: q.x | 0, y: q.y | 0, r: h.radio });
+    for (const e of this.enemigos(q.id)) {
+      if (!e.alive || e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable) || dist(e, q) > h.radio + (e.esUnidad ? 8 : CONFIG.RADIO_JUGADOR * 0.5)) continue;
+      this.aplicarEfecto(e, 'aturdido', { t: h.aturde });
+      if (!e.esUnidad) this.emit({ k: 'txt', x: e.x | 0, y: e.y | 0, s: 'ATURDIDO', id: e.id });
+    }
   }
   finGanchoParts(q, z) { z.t = 0; if (q && q.fx) delete q.fx.ganchoParts; }
 
