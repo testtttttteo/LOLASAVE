@@ -17,13 +17,14 @@ const MINA = {
   muralla: [[72, -345, 22], [112, -341, 20], [146, -343, 21], [178, -346, 20], [308, -352, 34], [350, -372, 24]],
   arboles: [[250, -150], [470, -225]],         // hongos gigantes: tapan como los árboles
   // Barranco [x1, y1, x2, y2, medio ancho]: solo frena cuerpos; las balas pasan por encima
-  barranco: [[-760, 0, -100, 0, 44], [100, 0, 262, 0, 44], [412, 0, 760, 0, 44]],
-  puentes: { centro: 56, este: [306, 368], oeste: [-370, -308] },
+  barranco: [[-760, 0, -412, 0, 44], [-262, 0, -100, 0, 44], [100, 0, 262, 0, 44], [412, 0, 760, 0, 44]],
+  puentes: { centro: 56, lado: [306, 368] },
 };
+function empujaBarranco(e, rad) { const R = ROCAS_MAPA; ROCAS_MAPA = []; vcEmpujar(e, rad); ROCAS_MAPA = R; }
 const esAsedio = (m) => m === 'fortaleza' || m === 'mina';
 const MINA_ROCAS = asEspY(asEspX(MINA.muralla)), MINA_HONGOS = asEspY(asEspX(MINA.arboles.map(([x, y]) => [x, y, 1]))).map(([x, y]) => [x, y]);
-const MINA_NODOS = [...asEspY(asEspX([[0, -290, 1], [0, -400, 1], [240, -300, 1], [240, -410, 1], [430, -330, 1], [420, -440, 1], [150, -230, 1], [130, -470, 1], [0, -90, 1], [130, -90, 1], [-330, -90, 1]])).map(([x, y]) => [x, y]),
-  [0, 0], [337, 0], [337, -80], [337, 80], [337, -190], [337, 190]];
+const MINA_NODOS = [...asEspY(asEspX([[0, -290, 1], [0, -400, 1], [240, -300, 1], [240, -410, 1], [430, -330, 1], [420, -440, 1], [150, -230, 1], [130, -470, 1], [0, -90, 1], [130, -90, 1], [337, -80, 1], [337, -190, 1]])).map(([x, y]) => [x, y]),
+  [0, 0], [337, 0], [-337, 0]];
 const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, baseR: AS.base.r };
 {
   NOMBRE_MAPA.mina = 'Mina';
@@ -36,7 +37,14 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
     if (!mina) return;
     MAPA_ACTUAL = 'mina'; CONFIG.ARBOLES = MINA_HONGOS; ROCAS_MAPA = MINA_ROCAS; LAVA_MAPA = MINA.barranco;
   };
-  const G = Game.prototype, ini = G.iniciarAsedio;
+  const G = Game.prototype, ini = G.iniciarAsedio, choque = G.chocarRocas;
+  // Seba (22-12): el barranco — Parts lo cruza mientras lo arrastra el gancho; el túnel de Ikik no pasa por debajo
+  G.chocarRocas = function (e, rad) {
+    if (this.mapa !== 'mina' || !e.fx || !e.fx.ganchoParts) return choque.call(this, e, rad);
+    LAVA_MAPA = []; choque.call(this, e, rad); LAVA_MAPA = MINA.barranco;
+  };
+  const tunel = G.tunelIkikTick;
+  G.tunelIkikTick = function (p, dt) { if (this.mapa === 'mina') empujaBarranco(p, CONFIG.RADIO_JUGADOR); return tunel.call(this, p, dt); };
   G.iniciarAsedio = function () {
     ini.call(this);
     if (!this.as || this.mapa !== 'mina') return;

@@ -1161,6 +1161,10 @@ const FUENTE = {
 const ACENTOS = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ü': 'U', '¿': '?' };
 
 const cacheTexto = new Map();
+function guardaTexto(k, c) {   // Seba (22-12): tope de 400 números y textos; se va el tercio más viejo (en partidas largas crecía sin parar)
+  if (cacheTexto.size >= 400) { let n = 133; for (const q of cacheTexto.keys()) { if (n-- <= 0) break; cacheTexto.delete(q); } }
+  cacheTexto.set(k, c);
+}
 function texto(str, color = PALETA.pergamino2) {
   const k = str + '|' + color;
   if (cacheTexto.has(k)) return cacheTexto.get(k);
@@ -1174,7 +1178,7 @@ function texto(str, color = PALETA.pergamino2) {
     x += anchos[i] + 1;
   });
   const c = aCanvas(contornear(m));
-  cacheTexto.set(k, c);
+  guardaTexto(k, c);
   return c;
 }
 
@@ -1207,7 +1211,7 @@ function etiqueta(str, color, mini, colorMini) {
     x += anchos[i] + 1;
   });
   const c = aCanvas(contornear(m));
-  cacheTexto.set(k, c);
+  guardaTexto(k, c);
   return c;
 }
 

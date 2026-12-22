@@ -936,6 +936,7 @@ class Game {
     if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' || esAsedio(this.mapa) ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
     if (p.respawn > 0 && this.esNymora(p)) p.respawn *= 1 - PASIVAS.savianNymora.respawn;   // Nymora: reaparece 10% más rápido (Seba)
     p.input.atk = false; p.disparo = null; p.seen = p.input.s.slice(); p.seenD = p.input.d;   // Bug (Seba 29-10): lo que se apretó antes de morir no sale al reaparecer
+    { const i = this.deathOrder.indexOf(p.id); if (i >= 0) this.deathOrder.splice(i, 1); }   // una por jugador: en partidas con reaparición crecía sin parar
     this.deathOrder.push(p.id);
     this.emit({ k: 'death', x: p.x | 0, y: p.y | 0, c: p.colorIdx });
     if (p.racha >= 2) this.emit({ k: 'anuncio', s: `Cortaron la racha de ${p.name}`, chico: true });

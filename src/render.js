@@ -1083,11 +1083,14 @@ class Renderer {
           this.ring(cx, y, 9, PALETA.oro1, 0.5, 1);
           for (let i = 0; i < 4; i++) { const b = T * 2.5 + i * TAU / 4; g.fillStyle = i % 2 ? PALETA.oro2 : PALETA.pergamino2; g.fillRect(Math.round(cx + Math.cos(b) * 9), Math.round(y + Math.sin(b) * 9), 1, 1); }
           // gota-cristal: punta arriba, panza redonda abajo, facetas celestes y azules
-          const rows = [[0, 0], [-1, 1], [-1, 1], [-2, 2], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-2, 2], [-1, 1]], y0 = y - 6;
-          g.fillStyle = PALETA.tinta; rows.forEach(([l, r], i) => g.fillRect(cx + l - 1, y0 + i - 1, r - l + 3, 3));
-          rows.forEach(([l, r], i) => { for (let x = l; x <= r; x++) { g.fillStyle = x < 0 ? (i > 6 ? PALETA.marea1 : PALETA.acero1) : x === 0 ? PALETA.acero2 : (i > 6 ? PALETA.marea0 : PALETA.marea1); g.fillRect(cx + x, y0 + i, 1, 1); } });
-          g.fillStyle = PALETA.pergamino2; g.fillRect(cx - 1, y0 + 3, 1, 2); g.fillRect(cx - 2, y0 + 6, 1, 1);   // brillo
-          g.fillStyle = PALETA.oro2; g.fillRect(cx, y0 + 6, 1, 1); g.fillRect(cx - 1, y0 + 7, 3, 1); g.fillRect(cx, y0 + 8, 1, 1);   // runa dorada adentro
+          const y0 = y - 6;
+          this.formaEn('1v:orbeHamsa', 9, 13, (cg) => {
+          const rows = [[0, 0], [-1, 1], [-1, 1], [-2, 2], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-3, 3], [-2, 2], [-1, 1]], y0 = 1, cx = 4;
+          cg.fillStyle = PALETA.tinta; rows.forEach(([l, r], i) => cg.fillRect(cx + l - 1, y0 + i - 1, r - l + 3, 3));
+          rows.forEach(([l, r], i) => { for (let x = l; x <= r; x++) { cg.fillStyle = x < 0 ? (i > 6 ? PALETA.marea1 : PALETA.acero1) : x === 0 ? PALETA.acero2 : (i > 6 ? PALETA.marea0 : PALETA.marea1); cg.fillRect(cx + x, y0 + i, 1, 1); } });
+          cg.fillStyle = PALETA.pergamino2; cg.fillRect(cx - 1, y0 + 3, 1, 2); cg.fillRect(cx - 2, y0 + 6, 1, 1);   // brillo
+          cg.fillStyle = PALETA.oro2; cg.fillRect(cx, y0 + 6, 1, 1); cg.fillRect(cx - 1, y0 + 7, 3, 1); cg.fillRect(cx, y0 + 8, 1, 1);   // runa dorada adentro
+          }, cx - 4, y - 7);
           if (Math.floor(T * 3 + z.id) % 4 === 0) { g.fillStyle = PALETA.pergamino2; g.fillRect(cx + 3, y0 - 1, 1, 3); g.fillRect(cx + 2, y0, 3, 1); }   // destello
         }
         continue;
@@ -2425,10 +2428,9 @@ class Renderer {
     const eq = this.equipos ? this.equipos[p.id] : null;
     if (eq) {
       const col = eq === 'A' ? PALETA.acero2 : PALETA.carmesi2, osc = eq === 'A' ? PALETA.acero0 : PALETA.carmesi0;
-      for (let a = 0; a < TAU; a += 0.12) {
-        const x = Math.round(cx + Math.cos(a) * 10), y = Math.round(cy + 7 + Math.sin(a) * 4);
-        g.fillStyle = Math.sin(a) > 0 ? col : osc; g.fillRect(x, y, 1, 1);
-      }
+      this.formaEn('aroEq' + eq, 21, 9, (cg) => {   // Seba (22-12): se dibuja una vez por equipo
+        for (let a = 0; a < TAU; a += 0.12) { cg.fillStyle = Math.sin(a) > 0 ? col : osc; cg.fillRect(Math.round(10 + Math.cos(a) * 10), Math.round(4 + Math.sin(a) * 4), 1, 1); }
+      }, Math.round(cx) - 10, Math.round(cy) + 3);
     }
     // ¿se está moviendo?
     const prev = this.prevPos.get(p.id);
@@ -3406,8 +3408,7 @@ class Renderer {
       for (const [v, c] of [[eB, PALETA.bosque2], [eH, PALETA.magia]]) { if (!v) continue; const w = Math.max(1, Math.round(bw * v / totalB)), ww = Math.min(w, bx + bw - x0); if (ww > 0) { g.fillStyle = c; g.fillRect(x0, by - 4, ww, bh); g.fillStyle = PALETA.pergamino2; g.fillRect(x0, by - 4, ww, 1); } x0 += w; }
     }
     const escT = (p.esc || 0) + eB + eH;
-    const num = texto(String(Math.max(0, Math.ceil(p.hp))) + (escT > 0 ? '+' + escT : ''), PALETA.pergamino2);
-    if (!meta.muneco) g.drawImage(num, Math.round(cx - num.width / 2), by - 5);
+    if (!meta.muneco) this.cifra(String(Math.max(0, Math.ceil(p.hp))) + (escT > 0 ? '+' + escT : ''), PALETA.pergamino2, cx, by - 5);
     else {   // Seba (09-11): conteo de daño de 10 s desde el primer golpe; al terminar muestra el total unos segundos
       g.fillStyle = PALETA.noche; g.fillRect(bx, by - 4, bw, bh);
       const fin = p.mfin >= 0, txt = fin ? 'TOTAL ' + p.mfin : p.mseg > 0 ? p.mcuenta + ' / ' + p.mseg + 's' : 'DANO 10s';
@@ -3513,7 +3514,7 @@ class Renderer {
     const C = this._llamas || (this._llamas = new Map()), key = color + kq + '|' + fi;
     let cv = C.get(key);
     if (!cv) {
-      if (C.size > 2500) C.clear();
+      if (C.size > 1400) { let n = 460; for (const q of C.keys()) { if (n-- <= 0) break; C.delete(q); } }   // Seba (22-12): se va el tercio más viejo; borrar todo daba un tirón
       const w = x1 - x0 + 1, h = y1 - y0 + 1;
       cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
       const P = color === 'espectro' ? [PALETA.espectro0, PALETA.espectro1, PALETA.espectro2, PALETA.pergamino2] : color === 'rojo' ? [PALETA.carmesi0, PALETA.carmesi1, PALETA.carmesi2, PALETA.oro2] : color === 'verde' ? [PALETA.bosque0, PALETA.bosque1, PALETA.bosque2, PALETA.pergamino2] : color === 'magma' ? [PALETA.carmesi0, PALETA.carmesi1, PALETA.antorcha, PALETA.oro2] : color === 'magia' ? [PALETA.noche, PALETA.magia, PALETA.carmesi2, PALETA.pergamino2] : [PALETA.acero0, PALETA.acero1, PALETA.acero2, PALETA.pergamino2];

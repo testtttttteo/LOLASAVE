@@ -246,13 +246,8 @@ function actualizarMarcador(latest) {
   txt('mc-t', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
   const zo = latest.zo;
   let html = '';
-  const vc = latest.vc;   // Seba (13-11): Volcán — jefe del centro y su bendición
-  if (vc) {
-    let t = vc.t > 0 ? `jefe ${Math.floor(vc.t / 60)}:${String(vc.t % 60).padStart(2, '0')}` : 'jefe vivo';
-    if (vc.bf[0]) t += ` · bendición azul ${vc.bf[0]}`;
-    if (vc.bf[1]) t += ` · bendición roja ${vc.bf[1]}`;
-    html += `<span class="mc-txt">${t}</span>`;
-  }
+  // Seba (22-12): sin mensajes bajo el reloj; los contadores van en el piso de cada mapa. En muerte súbita el reloj se pone rojo
+  $('marcador').classList.toggle('subita', !!((latest.sa && latest.sa.ms) || (latest.as && latest.as.ms)));
   $('marcador').classList.toggle('cm', !!bd);   // Seba (05-12): Cumbre — el avance de la bandera manda; las kills van chicas
   if (bd) {
     txt('mc-pa', Math.floor(bd.m[0] * 100) + '%'); txt('mc-pb', Math.floor(bd.m[1] * 100) + '%');
@@ -262,15 +257,11 @@ function actualizarMarcador(latest) {
   $('marcador').classList.toggle('sa', !!latest.sa);
   if (latest.sa) {   // Seba (13-12): Santuario — un cuadrito por altar con el color del dueño; muerte súbita al tope
     const sa = latest.sa;
-    if (sa.ms) html += '<span class="mc-txt">muerte súbita</span>';
-    else if (sa.ab > 0) html += `<span class="mc-txt">altares ${sa.ab}</span>`;
-    else for (const a of sa.a) html += `<span class="mc-c ${a[0] ? 'tomado ' + (a[0] === 'A' ? 'a' : 'b') : 'libre'}${a[1] && a[2] > 0 ? ' flash' : ''}"></span>`;   // Seba (13-12): el borde flashea en dorado mientras alguien lo captura
+    if (!sa.ms && !(sa.ab > 0)) for (const a of sa.a) html += `<span class="mc-c ${a[0] ? 'tomado ' + (a[0] === 'A' ? 'a' : 'b') : 'libre'}${a[1] && a[2] > 0 ? ' flash' : ''}"></span>`;   // Seba (13-12): el borde flashea en dorado mientras alguien lo captura
   }
   $('marcador').classList.toggle('fo', !!latest.as);
-  if (latest.as) { const a = latest.as, l = a.cp && (a.cp[0] < 0 ? 'oeste' : 'este'); html += a.ms ? '<span class="mc-txt">muerte súbita</span>' : a.ca ? `<span class="mc-aviso">${textoCarroMina(a.ca)}</span>` : a.cp ? `<span class="mc-aviso">bandidos ${l}${a.cp[1] ? ' ' + a.cp[1] : ''}</span>` : ''; }   // overhaul: dónde y cuándo sale el campamento
   if (zo) {
-    if (zo.ab > 0) html += `<span class="mc-txt">círculos ${zo.ab}</span>`;
-    else for (const o of zo.o) {
+    if (!(zo.ab > 0)) for (const o of zo.o) {
       // o = [x, y, colDueño, colCaptura, progreso, disputado, dueño, lado]
       const cls = o[6] ? 'tomado ' + (o[6] === 'A' ? 'a' : 'b') : (o[4] > 0 ? 'capt' : 'libre');
       html += `<span class="mc-c ${cls}" title="Círculo ${o[7] === 'N' ? 'norte' : 'sur'}"></span>`;
@@ -1440,6 +1431,7 @@ function updateHud(latest, now) {
 // ------------------------------------------------------------ bucle de dibujo
 let lastFrame = performance.now();
 function frame(now) {
+  requestAnimationFrame(frame);   // primero: si un dibujo falla, se pierde ese cuadro y no la partida entera (Seba 22-12)
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   const latest = S.buf.latest();
@@ -1472,7 +1464,6 @@ function frame(now) {
   }
   if (latest && S.phase === 'draft' && latest.ph === 'draft') $('dr-timer').textContent = Math.max(0, Math.ceil(latest.tm));
   if (latest && S.phase === 'results' && latest.ph === 'results') $('rs-next').textContent = (S.meta && S.meta.modo === 'equipos' ? `Resumen final en ${Math.ceil(latest.tm)}…` : `Siguiente fase en ${Math.ceil(latest.tm)}…`);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -1582,6 +1573,13 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.8', f: '22-12-2026', n: [
+    'Mina: ahora están los dos puentes colgantes, el del este y el del oeste.',
+    'Mina: un contador en el piso, al centro, muestra cuánto falta para el siguiente carro.',
+    'Mina: Parts cruza el barranco con el Gancho. El túnel de Ikik ya no lo cruza.',
+    'Sin mensajes bajo el reloj de la partida.',
+    'El juego dibuja con menos trabajo y no se pone más pesado en partidas largas.',
+  ] },
   { v: 'V21.7', f: '22-12-2026', n: [
     'La mina: cuando el carro entra a la base enemiga ya nadie lo frena ni lo empuja; sigue solo hasta la caja.',
     'Parts, Gancho: al llegar aturde 0,75 s a los enemigos cercanos.',
@@ -1590,7 +1588,7 @@ const PATCH_NOTES = [
     'Ajustes: en PC puedes cambiar las teclas.',
   ] },
   { v: 'V21.6', f: '22-12-2026', n: [
-    'Asedio: mapa nuevo, Mina. Un barranco la parte en dos: se cruza por el puente del centro o por el del este; el del oeste está cortado. Las balas pasan por encima.',
+    'Asedio: mapa nuevo, Mina. Un barranco la parte en dos: se cruza por el puente del centro o por los de los lados. Las balas pasan por encima.',
     'Mina: empuja el carro con dinamita hasta la caja rival y le quitarás 30% de su vida. Mientras más héroes lo empujan, más rápido va; un rival a su lado lo frena. Si nadie lo empuja por 5 segundos, vuelve al medio.',
   ] },
   { v: 'V21.5', f: '22-12-2026', n: [

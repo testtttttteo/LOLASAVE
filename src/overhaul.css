@@ -109,7 +109,7 @@ input::placeholder { color: #8a87a0; }
 #marcador .mc-eq { min-width: 84px; } #marcador .mc-eq.az { background: #2c4766; } #marcador .mc-eq.ro { background: #5e1424; }
 #marcador .mc-t { color: #fff4d6; }
 #marcador.cm.fo .mc-mid .mc-obj { display: flex; }
-#marcador .mc-aviso { font: 8px var(--f-num); color: var(--antorcha); text-transform: uppercase; white-space: nowrap; }
+#marcador.subita .mc-t { color: var(--carm2); }
 .hp-row { background: rgba(26, 20, 36, .6); border: 0; padding: 1px 5px; font-size: 10px; } .hp-row .bar { height: 4px; border: 0; }
 .hp-row .bar { background: rgba(255, 244, 214, .15); }
 #hud-me { background: rgba(26, 20, 36, .7); border: 0; }

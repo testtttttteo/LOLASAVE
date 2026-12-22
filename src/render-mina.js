@@ -50,7 +50,7 @@ function generarMina() {
       }
       // Barranco
       const mb = enB(wx) ? medio(wx) + (vnoise(x, 7, 5, 19) - 0.5) * 7 : 0;
-      const este = wx > PU.este[0] && wx < PU.este[1], oeste = wx > PU.oeste[0] && wx < PU.oeste[1], centro = ax < PU.centro + 50;
+      const este = ax > PU.lado[0] && ax < PU.lado[1], centro = ax < PU.centro + 50;
       const sima = ay < Math.max(mb, (centro && ax < PU.centro) || este ? 44 : 0);
       if (sima) {   // se ve la pared del lado norte en capas y el fondo con niebla
         const h = wy + Math.max(mb, 44), capa = h + (vnoise(x, y, 5, 23) - 0.5) * 7;
@@ -64,14 +64,10 @@ function generarMina() {
         if (ax > PU.centro - 4) col = (Math.floor(y / 2) & 1) ? P.pergamino1 : P.pergamino0; else if (ax > PU.centro - 8) col = y % 5 === 0 ? P.pergamino0 : P.tinta;   // sogas a los lados
       }
       if (este && ay < 52) {   // puente colgante: tablones separados y sogas
-        const t = tabla(x, y + 1, wx, wy, PU.este[0] + 6, PU.este[1] - 6, true), so = Math.min(wx - PU.este[0], PU.este[1] - wx);
+        const t = tabla(x, y + 1, ax, wy, PU.lado[0] + 6, PU.lado[1] - 6, true), so = Math.min(ax - PU.lado[0], PU.lado[1] - ax);
         if (so > 7) { if (t !== 'hueco') col = hash(Math.floor((y + 1) / 5), 9, 73) > 0.9 && ay < 36 ? col : t; }
         else if (so < 4) col = (Math.floor(y / 2) & 1) ? P.pergamino1 : P.pergamino0;
         else if (y % 5 === 0) col = P.pergamino0;
-      }
-      if (oeste && ay < 52 && ay > 22 + hash(Math.floor(x / 4), wy > 0 ? 1 : 2, 74) * 16) {   // puente cortado: solo los extremos, astillados
-        const t = tabla(x, y, wx, wy, PU.oeste[0] + 6, PU.oeste[1] - 6, true), so = Math.min(wx - PU.oeste[0], PU.oeste[1] - wx);
-        if (so > 7 && t !== 'hueco') col = t; else if (so < 4) col = P.pergamino0;
       }
       if (ay < 446 && Math.abs(ax - 14) < 2.2) col = ax < 14 ? P.piedra3 : P.piedra1;   // rieles
       if (ax < 26 && ay > 440 && ay < 450) col = ay > 447 ? P.tinta : (Math.floor(x / 3) & 1) ? P.oro2 : P.tinta;   // tope de los rieles
@@ -131,19 +127,13 @@ function generarHongo(semilla, dither = false) {
   }
   return c;
 }
-function textoCarroMina(c) {
-  if (c[4]) return `carro en ${c[4]}`;
-  if (c[6]) return 'carro sin freno';
-  const pct = Math.round(Math.abs(c[0]) / MINA.carro.meta * 100);
-  return c[3] ? 'carro frenado' : !pct ? 'carro al centro' : `carro a caja ${c[0] > 0 ? 'roja' : 'azul'} ${pct}%`;
-}
-const MINA_FAROLES = [[-72, -345], [72, -345], [-72, 345], [72, 345], [-64, -58], [64, -58], [-64, 58], [64, 58], [300, -60], [374, -60], [300, 60], [374, 60], [-302, -60], [-376, 60]];
+const MINA_FAROLES = [[-72, -345], [72, -345], [-72, 345], [72, 345], [-64, -58], [64, -58], [-64, 58], [64, 58], [300, -60], [374, -60], [300, 60], [374, 60], [-300, -60], [-374, -60], [-300, 60], [-374, 60]];
 Object.assign(Renderer.prototype, {
   drawMina(view) {
     const g = this.g, T = this.time; this.vistaAsOV = view.as || null;
     for (let i = 0; i < 9; i++) {   // niebla que corre por el fondo del barranco
       const w = 46 + (i * 17) % 40, wx = ((i * 163 + T * (9 + i % 4 * 3)) % 1360) - 680;
-      if (Math.abs(wx) < 150 || (wx > 240 && wx < 400)) continue;
+      if (Math.abs(wx) < 150 || (Math.abs(wx) > 240 && Math.abs(wx) < 400)) continue;
       g.globalAlpha = 0.13; g.fillStyle = PALETA.espectro1; g.fillRect(this.gx(wx), this.gy(8 + (i % 3) * 8), w >> 1, 2);
     }
     g.globalAlpha = 1;
@@ -156,14 +146,24 @@ Object.assign(Renderer.prototype, {
       const x = this.gx(wx), y = this.gy(wy); if (x < -40 || y < -40 || x > this.W + 40 || y > this.H + 40) return;
       const f = 0.5 + 0.5 * Math.sin(T * 5 + i * 1.7) * 0.4;
       g.globalAlpha = 0.1 + 0.05 * f; this.bolaPixel(x, y, 24, PALETA.antorcha); g.globalAlpha = 0.16 + 0.08 * f; this.bolaPixel(x, y, 12, PALETA.oro2); g.globalAlpha = 1;
-      if (i > 3) { g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 12, 5, 14); g.fillStyle = PALETA.madera2; g.fillRect(x - 1, y - 6, 2, 7); }
-      g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 13, 7, 8); g.fillStyle = PALETA.antorcha; g.fillRect(x - 2, y - 12, 5, 6); g.fillStyle = PALETA.oro2; g.fillRect(x - 1, y - 11, 3, 4); g.fillStyle = PALETA.pergamino2; g.fillRect(x, y - 10, 1, 2);
+      this.formaEn('minaFarol' + (i > 3 ? 1 : 0), 7, 15, (cg) => {
+        const R = (c, ...q) => { cg.fillStyle = c; cg.fillRect(...q); };
+        if (i > 3) { R(PALETA.tinta, 1, 1, 5, 14); R(PALETA.madera2, 2, 7, 2, 7); }
+        R(PALETA.tinta, 0, 0, 7, 8); R(PALETA.antorcha, 1, 1, 5, 6); R(PALETA.oro2, 2, 2, 3, 4); R(PALETA.pergamino2, 3, 3, 1, 2);
+      }, x - 3, y - 13);
     });
     const c = view.as && view.as.ca; if (!c) return;
     // Explosión en la caja cuando llega (el contador pasa de 0 a 20)
     if (c[4] && this._carroF === 0 && this._carroY) this._expMina = { t: T, y: Math.sign(this._carroY) * -MINA.cajaY };
     this._carroF = c[4];
-    if (c[4]) { this._carroY = 0; return; }
+    if (c[4]) {   // Seba (22-12): en el centro, en el piso, cuánto falta para el siguiente carro
+      if (this._carroS !== c[4]) { this._carroS = c[4]; this._carroT = T; }
+      const x = this.gx(0), y = this.gy(0), falta = Math.max(0, c[4] - Math.min(1, T - this._carroT)) / MINA.carro.reaparece, n = texto(String(c[4]), PALETA.pergamino2);
+      g.globalAlpha = 0.55; this.bolaPixel(x, y, 23, PALETA.tinta); g.globalAlpha = 1; this.ring(x, y, 24, PALETA.tinta, 1, 3);
+      for (let i = 0; i < 40; i++) { const a = i / 40 * TAU - Math.PI / 2; if (i / 40 < 1 - falta) { g.fillStyle = PALETA.antorcha; g.fillRect(Math.round(x + Math.cos(a) * 24) - 1, Math.round(y + Math.sin(a) * 24) - 1, 2, 2); } }
+      g.drawImage(n, x - n.width, y - n.height, n.width * 2, n.height * 2);
+      this._carroY = 0; return;
+    }
     if (this._carroY === undefined || Math.abs(this._carroY - c[0]) > 60) this._carroY = c[0];
     this._carroY += (c[0] - this._carroY) * 0.2;
     // Radio de empuje
