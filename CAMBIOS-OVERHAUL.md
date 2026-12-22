@@ -1,4 +1,4 @@
-# Rama «overhaul» — TREELINE V21.8 (22-12-2026) · EN LIVE
+# Rama «overhaul» — TREELINE V21.9 (22-12-2026) · EN LIVE
 
 Seba (22-12): «crear una nueva rama en LOLASAVE y hacerle un overhaul al juego completo, incluso una canción 8 bit al menú inicial, tomando todo lo que existe hasta ahora». Sale de V20.5 (main `1cefea4`). (C) = propuesta de Claude.
 
@@ -8,10 +8,15 @@ Seba (22-12): «crear una nueva rama en LOLASAVE y hacerle un overhaul al juego 
 - **Para volver atrás:** en `main`, traer `index.html` y `manifest.webmanifest` desde `respaldo-live-v20.5` y subir ese commit (no se borra historia).
 - Este documento es la lista de diferencias entre V20.5 y el overhaul.
 
+## V21.9 — Seba (22-12), directo en `main`
+- **Salas en Competitivo:** sin elegir roles (`ROLES_EN_SALA = false` en config.js; el código queda guardado). El draft bloquea las categorías que ya tomaron tus aliados.
+- **Mina, quién cruza el barranco (decidido por Seba):** cruzan los que vuelan, saltan o se teletransportan. No cruzan Takichi (Sablazo), Vatrius (Estocada, ida y vuelta), Azka (Iai) ni Reuk (Juicio errante): se frenan en el borde y su daño también llega solo hasta ahí (C) (`frenaSuelo`). Tampoco el túnel de Ikik.
+- **Inicio:** los botones de abajo son tablas de madera con veta e ícono (textura dibujada una vez, `--tabla`).
+
 ## V21.8 — Seba (22-12)
 - **Mina:** dos puentes colgantes, este y oeste (en espejo), además del central de los rieles. Contador en el piso, al centro, para el siguiente carro. Parts cruza el barranco con el Gancho si se engancha a algo del otro lado. El túnel de Ikik no lo cruza.
 - **Sin mensajes bajo el reloj**, en todos los mapas; quedan los cuadritos de círculos y altares. En muerte súbita el reloj se pone rojo (C). En la Fortaleza ya no se anuncia de qué lado sale el campamento.
-- **Cruzan hoy el barranco (medido, ov/cruza.js), por confirmar con Seba:** Rasho siempre; Biteroi Jetpack; Argus Salto y Bola; Ikik Cetro; Takichi Sablazo; Kazaro Lanza; Gaia Paso celestial; Vatrius Estocada; Golagore Hachazo; Ann Tormenta de seda; Hamsa Orbe; Reuk Juicio errante; Azka Iai; Tenebris Pozo y Alma; Shai Salto del juicio; Nymora Trueque y Unión; Aracnida Mordida.
+- Quién cruza el barranco: ver V21.9.
 - **Rendimiento** (pedido fijo de Seba: revisarlo siempre):
   - `render-guardado.js`: armas y adornos que se pintaban punto por punto ahora se dibujan una vez (aro de equipo, espada de Reuk, lanza de Legios, revólver de Miller, tonel y botella de Ton, estrellas, huesos, rombos, calavera, íconos de estado, orbe de Hamsa, faroles). La vida sobre la cabeza se arma cifra por cifra.
   - Rectángulos por cuadro en 5v5: de unos 1.900 a entre 700 y 1.100. Tiempo de dibujo: de 2,0 a 1,45 ms.

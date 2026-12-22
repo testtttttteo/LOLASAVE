@@ -1782,6 +1782,7 @@ function reglaCompetitiva(acc, heroe, picksEq, bansEq, picksRival) {
   return picksEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya tiene ${NOM_CATEGORIA[c]}` : null;
 }
 // Seba (12-12): roles de la sala competitiva — cada jugador define rol principal y secundario
+const ROLES_EN_SALA = false;   // Seba (22-12): apagado — en competitivo basta con no repetir una categoría que ya tomó un aliado. true = vuelve el botón de roles
 const ROLES_CAT = ['dano', 'tanque', 'soporte', 'zona', 'combate'];
 // ¿Se le puede dar a cada jugador pendiente uno de sus roles, todos distintos y sin las categorías ya usadas?
 function hayAsignacionRoles(listas, usadas) {

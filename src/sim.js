@@ -1157,8 +1157,9 @@ class Game {
     target.gotas = { n: Math.min(4, n + 1), t: this.combatTime, src: at.id, prox: n ? target.gotas.prox : this.combatTime + 1 };   // cada golpe renueva todas
   }
   // Vatrius: estocada en línea hasta (x, y); daña una vez a cada enemigo que atraviesa
+  frenaSuelo() {}   // la Mina la cambia: las embestidas por el suelo se frenan en el borde del barranco
   lanzarEstocada(p, x, y, dano, lentoN) {
-    const H = HABILIDADES.estocada;
+    const H = HABILIDADES.estocada; { const f = { x, y }; this.frenaSuelo(p, f); x = f.x; y = f.y; }
     p.facing = Math.atan2(y - p.y, x - p.x);
     this.aplicarEfecto(p, 'estocadaV', { t: H.vuela + 0.1, x0: p.x, y0: p.y, x1: x, y1: y, el: 0, golpes: new Set(), dano, lento: lentoN });
     this.emit({ k: 'estocada', x: p.x | 0, y: p.y | 0, x2: x | 0, y2: y | 0, v: lentoN ? 1 : 0 });
@@ -1558,7 +1559,7 @@ class Game {
     delete p.fx.canalCorteReuk; this.corteReuk(p, v.a, v.n);
   }
   corteReuk(p, a, n) {   // cruza de un corte: 80 / 95 (+15 por corte encadenado); si alcanza a alguien, puede seguir
-    const H = HABILIDADES.corteReuk, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * H.largo, y: y0 + Math.sin(a) * H.largo }; this.clampWall(fin);
+    const H = HABILIDADES.corteReuk, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * H.largo, y: y0 + Math.sin(a) * H.largo }; this.clampWall(fin); this.frenaSuelo(p, fin);
     if (this.hayMuroNymora()) { const c = this.cortaMuroNymora ? this.cortaMuroNymora(x0, y0, fin.x, fin.y) : null; if (c) { fin.x = c.x; fin.y = c.y; } }
     const dx = fin.x - x0, dy = fin.y - y0, L2 = dx * dx + dy * dy || 1;
     let alguno = false;
@@ -2345,7 +2346,7 @@ class Game {
     return p.facing || 0;
   }
   corteAzka(p, a, primero) {
-    const h = HABILIDADES.iaiAzka, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin);
+    const h = HABILIDADES.iaiAzka, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin); this.frenaSuelo(p, fin);
     const dx = fin.x - x0, dy = fin.y - y0, L2 = dx * dx + dy * dy || 1;
     this.desenvaineAzka(p); p.facing = a;
     let heroe = false;
@@ -5835,7 +5836,7 @@ class Game {
             if (z.cancelado || !p.alive || !p.fx.canalSablazo) return;
             delete p.fx.canalSablazo;
             const x0 = p.x, y0 = p.y;
-            const fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin);
+            const fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin); this.frenaSuelo(p, fin);
             const dx = fin.x - x0, dy = fin.y - y0, L2 = dx * dx + dy * dy || 1;
             let mato = false;
             for (const e of this.enemigos(p.id, false)) {

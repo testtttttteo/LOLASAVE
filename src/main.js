@@ -556,7 +556,7 @@ function faltaParaEmpezar(m) {
   if (n < tam * 2) return `Faltan ${tam * 2 - n} jugador${tam * 2 - n > 1 ? 'es' : ''} o bots`;
   if (n > tam * 2) return `Sobran ${n - tam * 2} para ${sala.modo}`;
   if (a !== tam || b !== tam) return 'Equipos disparejos: toca a un jugador para cambiarlo de equipo';
-  if (sala.comp === 'comp') {   // Seba (12-12): en competitivo cada uno define sus roles y el equipo tiene que poder cubrir uno distinto por jugador
+  if (ROLES_EN_SALA && sala.comp === 'comp') {   // Seba (12-12): en competitivo cada uno define sus roles y el equipo tiene que poder cubrir uno distinto por jugador
     const roles = sala.roles || {}, sin = m.players.find(p => !p.bot && !(roles[p.id] && roles[p.id].length === 2));
     if (sin) return `Falta que ${sin.id === S.myId ? 'elijas tus roles' : sin.name + ' elija sus roles'}`;
     for (const eq of ['A', 'B']) {
@@ -640,7 +640,7 @@ function renderLobby() {
       li.title = 'Cambiar de equipo';
       li.onclick = () => { S.game.sala.equipos[p.id] = eq === 'A' ? 'B' : 'A'; S.game.metaDirty = true; };
     }
-    if (sala.comp === 'comp' && conEquipos) {   // Seba (12-12): botón café de roles a la derecha del nombre
+    if (ROLES_EN_SALA && sala.comp === 'comp' && conEquipos) {   // Seba (12-12): botón café de roles a la derecha del nombre
       const r = (sala.roles || {})[p.id], b = document.createElement('button');
       b.className = 'rolbtn' + (r ? '' : ' falta');
       b.innerHTML = r ? `<img alt="" src="${iconoRol(r[0])}"><img class="sec" alt="" src="${iconoRol(r[1])}">` : '?';
@@ -669,7 +669,7 @@ function renderLobby() {
   $('lobby-host').classList.toggle('hidden', !isAuth());
   $('lobby-wait').classList.toggle('hidden', isAuth());
   $('b-addbot').disabled = m.players.length >= CONFIG.MAX_JUGADORES;
-  if (isAuth()) rolesBots();
+  if (ROLES_EN_SALA && isAuth()) rolesBots();
   const falta = faltaParaEmpezar(m);
   $('b-start').disabled = !!falta;
   $('b-start').textContent = falta || 'Empezar partida';
@@ -684,7 +684,7 @@ function empezarSala() {
   if (g.sala.modo === 'entreno') { g.modo = 'entreno'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
-  g.rolesSala = g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
+  g.rolesSala = ROLES_EN_SALA && g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
   if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(g.sala.mapa) ? g.sala.mapa : null); }
 }
 
@@ -1573,6 +1573,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.9', f: '22-12-2026', n: [
+    'Salas en Competitivo: ya no se eligen roles. En el draft no puedes tomar una categoría que ya eligió un aliado.',
+    'Mina: Takichi, Vatrius, Azka y Reuk ya no cruzan el barranco con sus embestidas; se frenan en el borde.',
+  ] },
   { v: 'V21.8', f: '22-12-2026', n: [
     'Mina: ahora están los dos puentes colgantes, el del este y el del oeste.',
     'Mina: un contador en el piso, al centro, muestra cuánto falta para el siguiente carro.',

@@ -43,6 +43,15 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
     if (this.mapa !== 'mina' || !e.fx || !e.fx.ganchoParts) return choque.call(this, e, rad);
     LAVA_MAPA = []; choque.call(this, e, rad); LAVA_MAPA = MINA.barranco;
   };
+  // Seba (22-12): Takichi, Vatrius, Azka y Reuk van por el suelo: su corte llega hasta el borde del barranco. Acorta `fin` ahí
+  G.frenaSuelo = function (p, fin) {
+    if (this.mapa !== 'mina') return;
+    const R = CONFIG.RADIO_JUGADOR - 2, x0 = p.x, y0 = p.y, dx = fin.x - x0, dy = fin.y - y0, n = Math.ceil(Math.hypot(dx, dy) / 4);
+    for (let i = 1; i <= n; i++) {
+      const x = x0 + dx * i / n, y = y0 + dy * i / n;
+      if (MINA.barranco.some(([x1, , x2, , r]) => Math.hypot(x - Math.max(x1, Math.min(x2, x)), y) < r + R)) { fin.x = x0 + dx * (i - 1) / n; fin.y = y0 + dy * (i - 1) / n; return; }
+    }
+  };
   const tunel = G.tunelIkikTick;
   G.tunelIkikTick = function (p, dt) { if (this.mapa === 'mina') empujaBarranco(p, CONFIG.RADIO_JUGADOR); return tunel.call(this, p, dt); };
   G.iniciarAsedio = function () {

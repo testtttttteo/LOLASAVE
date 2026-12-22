@@ -1231,8 +1231,10 @@ input::placeholder { color: #8a87a0; }
 .sub-panel { background: rgba(31, 26, 48, .94); padding: 10px; gap: 8px; box-shadow: 0 0 0 3px var(--tinta); margin: 3px; }
 .sp-head span { font-size: 18px; }
 .menu-pie { border-top: 0; padding: 2px 0 0; gap: 2px; justify-content: flex-start; }
-#scr-home .menu-pie .btn.small { background: rgba(26, 20, 36, .82); box-shadow: none; margin: 2px; padding: 6px 8px; font-size: 13px; color: #ead7a4; text-shadow: none; }
-#scr-home .menu-pie .btn.small:hover { color: var(--oro2); background: var(--tinta); }
+#scr-home .menu-pie .btn.small { display: inline-flex; align-items: center; gap: 6px; margin: 3px; padding: 7px 10px 8px; font-size: 14px; color: #fff4d6; text-shadow: 1px 1px 0 var(--tinta), -1px 0 0 var(--tinta), 0 -1px 0 var(--tinta), 1px 0 0 var(--tinta); background: var(--tabla) 0 0 / 96px 40px; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--tinta), inset 0 2px 0 #c9a46a, inset 0 -3px 0 #3e2416, 0 4px 0 2px var(--tinta); }
+#scr-home .menu-pie .btn.small:nth-child(even) { background-position: 37px 0; }
+#scr-home .menu-pie .btn.small:hover { color: var(--oro2); filter: brightness(1.15); } #scr-home .menu-pie .btn.small:active { transform: translateY(3px); box-shadow: 0 0 0 2px var(--tinta), inset 0 2px 0 #c9a46a, inset 0 -3px 0 #3e2416; }
+.menu-pie .mi, .menu-pie .cog { width: 18px; height: 18px; margin: 0; object-fit: contain; image-rendering: pixelated; }
 .version-fila { position: absolute; right: max(10px, var(--sar)); bottom: calc(6px + var(--sab)); display: flex; align-items: center; gap: 8px; font: 9px var(--f-num); color: #c2bfd1; }
 .version-fila .btn.actualizar { margin: 0; padding: 5px 8px; font: 9px var(--f-num); background: rgba(26, 20, 36, .8); box-shadow: none; color: #c2bfd1; }
 .version-fila .btn.actualizar.nueva { background: var(--antorcha); color: var(--tinta); }
@@ -1548,9 +1550,9 @@ input::placeholder { color: #8a87a0; }
         </div>
 
         <div class="menu-pie">
-          <button class="btn small" id="b-coleccion">Héroes</button>
-          <button class="btn small" id="b-col-codigo">Redimir código</button>
-          <button class="btn small" id="b-patch">Parche</button>
+          <button class="btn small" id="b-coleccion"><img class="mi" data-i="heroes" alt="">Héroes</button>
+          <button class="btn small" id="b-col-codigo"><img class="mi" data-i="codigo" alt="">Redimir código</button>
+          <button class="btn small" id="b-patch"><img class="mi" data-i="parche" alt="">Parche</button>
           <button class="btn small" id="b-ajustes"><img class="cog" alt="">Ajustes</button>
         </div>
         <!-- botones viejos: siguen existiendo (ocultos) porque el menú nuevo los usa por dentro -->
@@ -1561,7 +1563,7 @@ input::placeholder { color: #8a87a0; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V21.8</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V21.9</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->
@@ -3514,6 +3516,7 @@ function reglaCompetitiva(acc, heroe, picksEq, bansEq, picksRival) {
   return picksEq.some(k => CATEGORIAS[k] === c) ? `Tu equipo ya tiene ${NOM_CATEGORIA[c]}` : null;
 }
 // Seba (12-12): roles de la sala competitiva — cada jugador define rol principal y secundario
+const ROLES_EN_SALA = false;   // Seba (22-12): apagado — en competitivo basta con no repetir una categoría que ya tomó un aliado. true = vuelve el botón de roles
 const ROLES_CAT = ['dano', 'tanque', 'soporte', 'zona', 'combate'];
 // ¿Se le puede dar a cada jugador pendiente uno de sus roles, todos distintos y sin las categorías ya usadas?
 function hayAsignacionRoles(listas, usadas) {
@@ -10622,8 +10625,9 @@ class Game {
     target.gotas = { n: Math.min(4, n + 1), t: this.combatTime, src: at.id, prox: n ? target.gotas.prox : this.combatTime + 1 };   // cada golpe renueva todas
   }
   // Vatrius: estocada en línea hasta (x, y); daña una vez a cada enemigo que atraviesa
+  frenaSuelo() {}   // la Mina la cambia: las embestidas por el suelo se frenan en el borde del barranco
   lanzarEstocada(p, x, y, dano, lentoN) {
-    const H = HABILIDADES.estocada;
+    const H = HABILIDADES.estocada; { const f = { x, y }; this.frenaSuelo(p, f); x = f.x; y = f.y; }
     p.facing = Math.atan2(y - p.y, x - p.x);
     this.aplicarEfecto(p, 'estocadaV', { t: H.vuela + 0.1, x0: p.x, y0: p.y, x1: x, y1: y, el: 0, golpes: new Set(), dano, lento: lentoN });
     this.emit({ k: 'estocada', x: p.x | 0, y: p.y | 0, x2: x | 0, y2: y | 0, v: lentoN ? 1 : 0 });
@@ -11023,7 +11027,7 @@ class Game {
     delete p.fx.canalCorteReuk; this.corteReuk(p, v.a, v.n);
   }
   corteReuk(p, a, n) {   // cruza de un corte: 80 / 95 (+15 por corte encadenado); si alcanza a alguien, puede seguir
-    const H = HABILIDADES.corteReuk, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * H.largo, y: y0 + Math.sin(a) * H.largo }; this.clampWall(fin);
+    const H = HABILIDADES.corteReuk, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * H.largo, y: y0 + Math.sin(a) * H.largo }; this.clampWall(fin); this.frenaSuelo(p, fin);
     if (this.hayMuroNymora()) { const c = this.cortaMuroNymora ? this.cortaMuroNymora(x0, y0, fin.x, fin.y) : null; if (c) { fin.x = c.x; fin.y = c.y; } }
     const dx = fin.x - x0, dy = fin.y - y0, L2 = dx * dx + dy * dy || 1;
     let alguno = false;
@@ -11810,7 +11814,7 @@ class Game {
     return p.facing || 0;
   }
   corteAzka(p, a, primero) {
-    const h = HABILIDADES.iaiAzka, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin);
+    const h = HABILIDADES.iaiAzka, x0 = p.x, y0 = p.y, fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin); this.frenaSuelo(p, fin);
     const dx = fin.x - x0, dy = fin.y - y0, L2 = dx * dx + dy * dy || 1;
     this.desenvaineAzka(p); p.facing = a;
     let heroe = false;
@@ -15300,7 +15304,7 @@ class Game {
             if (z.cancelado || !p.alive || !p.fx.canalSablazo) return;
             delete p.fx.canalSablazo;
             const x0 = p.x, y0 = p.y;
-            const fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin);
+            const fin = { x: x0 + Math.cos(a) * h.largo, y: y0 + Math.sin(a) * h.largo }; this.clampWall(fin); this.frenaSuelo(p, fin);
             const dx = fin.x - x0, dy = fin.y - y0, L2 = dx * dx + dy * dy || 1;
             let mato = false;
             for (const e of this.enemigos(p.id, false)) {
@@ -32832,6 +32836,15 @@ const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, base
     if (this.mapa !== 'mina' || !e.fx || !e.fx.ganchoParts) return choque.call(this, e, rad);
     LAVA_MAPA = []; choque.call(this, e, rad); LAVA_MAPA = MINA.barranco;
   };
+  // Seba (22-12): Takichi, Vatrius, Azka y Reuk van por el suelo: su corte llega hasta el borde del barranco. Acorta `fin` ahí
+  G.frenaSuelo = function (p, fin) {
+    if (this.mapa !== 'mina') return;
+    const R = CONFIG.RADIO_JUGADOR - 2, x0 = p.x, y0 = p.y, dx = fin.x - x0, dy = fin.y - y0, n = Math.ceil(Math.hypot(dx, dy) / 4);
+    for (let i = 1; i <= n; i++) {
+      const x = x0 + dx * i / n, y = y0 + dy * i / n;
+      if (MINA.barranco.some(([x1, , x2, , r]) => Math.hypot(x - Math.max(x1, Math.min(x2, x)), y) < r + R)) { fin.x = x0 + dx * (i - 1) / n; fin.y = y0 + dy * (i - 1) / n; return; }
+    }
+  };
   const tunel = G.tunelIkikTick;
   G.tunelIkikTick = function (p, dt) { if (this.mapa === 'mina') empujaBarranco(p, CONFIG.RADIO_JUGADOR); return tunel.call(this, p, dt); };
   G.iniciarAsedio = function () {
@@ -33862,7 +33875,7 @@ function faltaParaEmpezar(m) {
   if (n < tam * 2) return `Faltan ${tam * 2 - n} jugador${tam * 2 - n > 1 ? 'es' : ''} o bots`;
   if (n > tam * 2) return `Sobran ${n - tam * 2} para ${sala.modo}`;
   if (a !== tam || b !== tam) return 'Equipos disparejos: toca a un jugador para cambiarlo de equipo';
-  if (sala.comp === 'comp') {   // Seba (12-12): en competitivo cada uno define sus roles y el equipo tiene que poder cubrir uno distinto por jugador
+  if (ROLES_EN_SALA && sala.comp === 'comp') {   // Seba (12-12): en competitivo cada uno define sus roles y el equipo tiene que poder cubrir uno distinto por jugador
     const roles = sala.roles || {}, sin = m.players.find(p => !p.bot && !(roles[p.id] && roles[p.id].length === 2));
     if (sin) return `Falta que ${sin.id === S.myId ? 'elijas tus roles' : sin.name + ' elija sus roles'}`;
     for (const eq of ['A', 'B']) {
@@ -33946,7 +33959,7 @@ function renderLobby() {
       li.title = 'Cambiar de equipo';
       li.onclick = () => { S.game.sala.equipos[p.id] = eq === 'A' ? 'B' : 'A'; S.game.metaDirty = true; };
     }
-    if (sala.comp === 'comp' && conEquipos) {   // Seba (12-12): botón café de roles a la derecha del nombre
+    if (ROLES_EN_SALA && sala.comp === 'comp' && conEquipos) {   // Seba (12-12): botón café de roles a la derecha del nombre
       const r = (sala.roles || {})[p.id], b = document.createElement('button');
       b.className = 'rolbtn' + (r ? '' : ' falta');
       b.innerHTML = r ? `<img alt="" src="${iconoRol(r[0])}"><img class="sec" alt="" src="${iconoRol(r[1])}">` : '?';
@@ -33975,7 +33988,7 @@ function renderLobby() {
   $('lobby-host').classList.toggle('hidden', !isAuth());
   $('lobby-wait').classList.toggle('hidden', isAuth());
   $('b-addbot').disabled = m.players.length >= CONFIG.MAX_JUGADORES;
-  if (isAuth()) rolesBots();
+  if (ROLES_EN_SALA && isAuth()) rolesBots();
   const falta = faltaParaEmpezar(m);
   $('b-start').disabled = !!falta;
   $('b-start').textContent = falta || 'Empezar partida';
@@ -33990,7 +34003,7 @@ function empezarSala() {
   if (g.sala.modo === 'entreno') { g.modo = 'entreno'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
-  g.rolesSala = g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
+  g.rolesSala = ROLES_EN_SALA && g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
   if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(g.sala.mapa) ? g.sala.mapa : null); }
 }
 
@@ -34879,6 +34892,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.9', f: '22-12-2026', n: [
+    'Salas en Competitivo: ya no se eligen roles. En el draft no puedes tomar una categoría que ya eligió un aliado.',
+    'Mina: Takichi, Vatrius, Azka y Reuk ya no cruzan el barranco con sus embestidas; se frenan en el borde.',
+  ] },
   { v: 'V21.8', f: '22-12-2026', n: [
     'Mina: ahora están los dos puentes colgantes, el del este y el del oeste.',
     'Mina: un contador en el piso, al centro, muestra cuánto falta para el siguiente carro.',
@@ -35771,6 +35788,22 @@ window.__lola = S;
   window.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !teclaPropia('m') && e.target.tagName !== 'INPUT') { AJUSTES.efectos = sonido.on ? AJUSTES.efectos || BASE.efectos : 0; guarda(); } });
   const cog = aURL(spriteSimple(['....qq....', '.q.qqqq.q.', '.qqqqqqqq.', '..qqppqq..', 'qqqp..pqqq', 'qqqp..pqqq', '..qqppqq..', '.qqqqqqqq.', '.q.qqqq.q.', '....qq....']), 2);
   document.querySelectorAll('img.cog').forEach(i => { i.src = cog; });
+  // Botones de abajo del inicio (Seba 22-12): tabla de madera con veta, dibujada una vez, y un ícono por botón
+  const tabla = document.createElement('canvas'); tabla.width = 48; tabla.height = 20;
+  { const g = tabla.getContext('2d'), C = [PALETA.madera1, PALETA.madera2, PALETA.madera0];
+    for (let y = 0; y < 20; y++) for (let x = 0; x < 48; x++) {
+      const v = Math.sin((y + Math.sin(x / 48 * Math.PI * 2 + y * 0.35) * 1.6) * 1.25), n = hash(x, y, 77), corte = y % 10 === 9;
+      g.fillStyle = corte ? PALETA.tinta : y % 10 === 0 ? PALETA.madera2 : v > 0.72 ? C[2] : v < -0.55 && n > 0.25 ? C[1] : n > 0.965 ? C[2] : C[0]; g.fillRect(x, y, 1, 1);
+    }
+    for (const [x, y] of [[13, 4], [35, 14]]) { g.fillStyle = PALETA.madera0; g.fillRect(x - 2, y - 1, 5, 3); g.fillStyle = PALETA.madera2; g.fillRect(x - 1, y, 3, 1); }   // nudos
+  }
+  document.documentElement.style.setProperty('--tabla', `url(${tabla.toDataURL()})`);
+  const MI = {
+    heroes: ['...33333..', '..3444443.', '..3444443.', '..3kkkkk3.', '..34k4k43.', '..3344433.', '...33433..', '..RR333RR.', '.RRRRRRRRR', '.RRReeeRRR'],
+    codigo: ['..yyy.....', '.yy.yy....', '.y...y....', '.yy.yy....', '..yyy.....', '...y......', '...y......', '...yyy....', '...y......', '...yy.....'],
+    parche: ['.qqqqqqqq.', 'pqqqqqqqqp', '.qkkkkkqq.', '.qqqqqqqq.', '.qkkkkkkq.', '.qqqqqqqq.', '.qkkkkqqq.', '.qqqqqRRq.', 'pqqqqqRRqp', '.pppppppp.'],
+  };
+  document.querySelectorAll('img.mi').forEach(i => { i.src = aURL(spriteSimple(MI[i.dataset.i]), 2); });
   aplica();
 })();
 // ===== escena.js =====
