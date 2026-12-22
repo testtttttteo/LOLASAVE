@@ -1603,6 +1603,11 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.2', f: '22-12-2026', n: [
+    'Maidas, Monh, Ash, Biteroi y Driiar vuelven al tamaño de los demás héroes.',
+    'Maidas: ahora es un mago viejo, de barba y pelo blancos.',
+    'Maidas: nuevo dragón, más grande.',
+  ] },
   { v: 'V21.1', f: '22-12-2026', n: [
     'Asedio: la caja ya no tiene escudos. Con 33% de vida o menos resiste 25% del daño; si las dos cajas están así, ninguna resiste.',
     'El equipo que va perdiendo ya no reaparece antes.',
