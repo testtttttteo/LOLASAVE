@@ -1459,7 +1459,7 @@ const ESTADOS = [
   { f3: 16384, nombre: 'Pozo maldito: más daño de ataque', glifo: 'pozoMaldito', bueno: true },
   { f3: 32768, nombre: 'Quemadura verde: −10% de velocidad', glifo: 'chaos', bueno: false },
   { f3: 262144, nombre: 'Estocada: puedes volver al punto de partida', glifo: 'estocada', bueno: true },
-  { f3: 524288, nombre: 'Sed de sangre: +5% de la vida actual del enemigo; el 3.º golpe cura', glifo: 'sedSangre', bueno: true },
+  { f3: 524288, nombre: 'Sed de sangre: +6% de la vida máxima del enemigo; el 3.º golpe cura', glifo: 'sedSangre', bueno: true },
   { f3: 2097152, nombre: 'Danza carmesí: imparable, −30% de daño recibido', glifo: 'danzaCarmesi', bueno: true },
   { f3: 4194304, nombre: 'Gotas de sangre', glifo: 'gotasSangre', bueno: false },
   { f3: 65536, nombre: 'Mecha corta: escudo que explota a los 3 s', glifo: 'mechaCorta', bueno: true },
@@ -1471,11 +1471,11 @@ const ESTADOS = [
   { f3: 268435456, nombre: 'Frenado por los abanicos de Lei', glifo: 'abanicosViento', bueno: false },
   { f4: 2, nombre: 'Cartucho doble: el próximo escopetazo sale con 8 perdigones', glifo: 'cartuchoDoble', bueno: true },   // Seba (09-11)
   { f4: 1, nombre: 'Ascensión élfica: +40% de velocidad de ataque y +20% de velocidad', glifo: 'ascensionElfica', bueno: true },   // f3 está lleno: los estados nuevos van en f4 (índice 36)
-  { f3: 131072, nombre: 'Lámpara de mina: +20% de velocidad y −20% de daño recibido', glifo: 'lamparaMina', bueno: true },
+  { f3: 131072, nombre: 'Lámpara de mina: +25% de velocidad y −25% de daño recibido', glifo: 'lamparaMina', bueno: true },
   { f2: 536870912, nombre: 'Espíritu del fénix: +40% de velocidad', glifo: 'espirituFenix', bueno: true },
   { f2: 262144,  nombre: 'Duelo del bosque: +5 de vida/s por aliado caído', glifo: 'dueloBosque', bueno: true },
   { f2: 524288,  nombre: 'Manto de sombras: −10% de daño recibido', glifo: 'mantoSombras', bueno: true },
-  { f2: 1048576, nombre: 'Regeneración bestial: +10 de vida/s', glifo: 'corazonVerde', bueno: true },
+  { f2: 1048576, nombre: 'Regeneración bestial: +7 de vida/s', glifo: 'corazonVerde', bueno: true },
   { f2: 2097152, nombre: 'Savia del bosque: +5 de vida/s', glifo: 'nube', bueno: true },
   { f2: 4194304, nombre: 'Paso sigiloso: +10% de velocidad', glifo: 'bota', bueno: true },
   { f2: 8388608, nombre: 'Furia del bosque: más velocidad', glifo: 'huellaTroll', bueno: true },

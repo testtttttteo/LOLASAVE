@@ -702,8 +702,8 @@ async function share() {
   const q = new URLSearchParams(location.search);
   q.set('sala', S.code);
   const link = location.origin + location.pathname + '?' + q.toString();
-  const text = `¡Únete a mi sala de LOLA! Código: ${S.code}`;
-  try { if (navigator.share) { await navigator.share({ title: 'LOLA', text, url: link }); return; } }
+  const text = `¡Únete a mi sala de TREELINE! Código: ${S.code}`;
+  try { if (navigator.share) { await navigator.share({ title: 'TREELINE', text, url: link }); return; } }
   catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(link); toast('Enlace copiado', true); }
   catch (e) { toast('Código: ' + S.code, true); }
@@ -1354,7 +1354,8 @@ function updateHud(latest, now) {
   $('me-mnt').textContent = ultiOk ? '¡ULTI LISTA!' : `Ulti ${Math.floor(Math.min(1, me[14]) * 100)}%` + (ultiCd > 0 ? ` · ${Math.ceil(ultiCd)} s` : '');
   $('hud-me').classList.toggle('ulti-lista', ultiOk);
   // Status activos: cuadritos con ícono a la izquierda (Seba 28-10: menos recuadros, más combate)
-  const st = ESTADOS.filter((e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('');
+  const miH = S.metaById.get(S.myId)?.build?.heroe, gp = PASIVAS[HEROES[miH]?.pasiva]?.glifo;
+  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('');
   if (S.ultSt !== st) { $('hud-status').innerHTML = st; S.ultSt = st; }
   { const cn = !!((me[23] || 0) & 8388608); if (S.canalUI !== cn) { S.canalUI = cn; $('b-cancel').classList.toggle('canal', cn); } }   // Seba (05-11): X para cancelar la canalización
   // Driiar (Seba 31-10): en forma Nephilim la 1ra habilidad muestra el Orbe y el Tótem queda sellado
@@ -1603,6 +1604,14 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.3', f: '22-12-2026', n: [
+    'Todos los héroes muestran su pasiva a un costado: cuánto llevas, si está lista o cuánto le falta.',
+    'Parts: arreglado que corría muy rápido al llevar a alguien adentro.',
+    'Parts: arreglado que la X cancelaba su Rearmado y que el héroe tragado podía salir con ella.',
+    'Parts: modelo nuevo.',
+    'Driiar: el Nephilim es más grande y tiene aura.',
+    'Colección, fichas y sala online aprovechan toda la pantalla en horizontal.',
+  ] },
   { v: 'V21.2', f: '22-12-2026', n: [
     'Maidas, Monh, Ash, Biteroi y Driiar vuelven al tamaño de los demás héroes.',
     'Maidas: ahora es un mago viejo, de barba y pelo blancos.',
@@ -2307,7 +2316,7 @@ const PATCH_NOTES = [
     'Guías de apuntado más transparentes y botón para cancelar el apuntado en el celular.' ] },
 ];
 function abrirPatch() {
-  $('patch-lista').innerHTML = PATCH_NOTES.map((p, i) => `<div class="pn${i === 0 ? ' nuevo' : ''}"><div class="pn-t"><b>LOLA ${esc(p.v)}</b><small>${esc(p.f)}</small></div><ul>${p.n.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  $('patch-lista').innerHTML = PATCH_NOTES.map((p, i) => `<div class="pn${i === 0 ? ' nuevo' : ''}"><div class="pn-t"><b>${esc(p.v)}</b><small>${esc(p.f)}</small></div><ul>${p.n.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
   showScreen('scr-patch');
 }
 $('b-patch').onclick = abrirPatch;

@@ -196,3 +196,33 @@ input::placeholder { color: #8a87a0; }
 @media (max-height: 400px) { .panel.lobby { padding: 8px 10px; } #lobby-list li, #lobby-list li.empty { min-height: 34px; } #sel-sala { gap: 5px 10px; } #sel-sala .sel-op { padding: 5px 2px; } }
 @media (orientation: landscape) { #sp-bots { position: relative; } #sp-bots .sp-acciones { position: absolute; right: 12px; top: 8px; bottom: auto; width: 38%; } #sp-bots .sp-acciones .btn { padding: 6px 12px 9px; } }
 @media (max-height: 340px) { #sp-bots .sel-op.chico { padding: 5px 2px; } #sel-sala .sel-op.juego { font-size: 11px; padding: 3px 1px; } #sel-sala .sel-op.chico { font-size: 11px; padding: 4px 0; } #sel-sala .sel-op.mapa canvas { width: 34px; height: 34px; } #lobby-list li, #lobby-list li.empty { min-height: 30px; font-size: 12px; } #lobby-list .rolbtn { width: 28px; height: 28px; } .lobby-head .btn { font-size: 12px; } #aj-reset { position: absolute; left: 130px; top: 24px; } .panel.ajustes { position: relative; } }
+
+/* ---------------- pasiva en el marcador lateral (Seba 22-12) ---------------- */
+#hud-status .est.pas { width: 34px; height: 34px; margin-bottom: 4px; box-shadow: 0 0 0 2px #5b5872; } #hud-status .est.pas img { opacity: .75; }
+#hud-status .est.pas.on { box-shadow: 0 0 0 2px var(--oro2); } #hud-status .est.pas.on img { opacity: 1; }
+#hud-status .est.pas.cd img { filter: grayscale(1) brightness(.45); opacity: 1; }
+#hud-status .est.pas b { position: absolute; right: -4px; bottom: -4px; font: 10px var(--f-num); color: #fff4d6; background: var(--tinta); padding: 1px 3px; }
+#hud-status .est.pas b.seg { inset: 0; display: grid; place-items: center; background: none; font-size: 14px; padding: 0; text-shadow: 1px 1px 0 var(--tinta); }
+#hud-status .est.pas span { left: 44px !important; top: 10px !important; }
+
+/* ---------------- secciones del menú en horizontal (Seba 22-12) ---------------- */
+.col-head h2 { flex: 1; }
+.col-head .btn { white-space: nowrap; }
+@media (orientation: portrait) { .col-head { flex-wrap: wrap; } .col-fila { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 5px; } .col-h img { width: 51px; height: 45px; } .col-h span { font-size: 7.5px; } .col-wrap { padding-left: 8px; padding-right: 8px; } }
+@media (orientation: landscape) {
+  #scr-home .home-wrap.en-sub { left: 0; right: 0; width: auto; align-items: center; justify-content: center; }
+  #scr-home .en-sub .logo { display: none; }
+  #scr-home .en-sub:not(.en-bots) .panel.menu { width: min(520px, calc(100% - 32px)); }
+  .col-wrap { max-width: none; height: 100%; box-sizing: border-box; padding: calc(6px + var(--sat)) max(10px, var(--sar)) calc(6px + var(--sab)) max(10px, var(--sal)); gap: 6px; }
+  #col-grid { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; overflow-y: auto; align-items: start; }
+  .col-casa { padding: 5px; gap: 4px; } .col-t { font-size: 10px; }
+  .col-fila { grid-template-columns: repeat(auto-fill, minmax(33px, 1fr)); gap: 3px; }
+  .col-h { padding: 2px 0 4px; border-width: 1px; min-width: 0; } .col-h img { width: 34px; height: 30px; } .col-h span { font-size: 6.5px; max-width: 100%; overflow: hidden; white-space: nowrap; }
+  #ficha .ficha { width: min(1000px, 100%); padding: 10px 12px; gap: 6px; }
+  #ficha .fi-cerrar { margin-bottom: -34px; }
+  #ficha .fi-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 12px; align-items: start; } #ficha .fi-der { padding-right: 44px; }
+  #ficha .fi-izq, #ficha .fi-der { gap: 5px; } #ficha .fi-top { padding-right: 0; gap: 8px; } #ficha .fi-top img { width: 68px; height: 60px; } #ficha h3 { font-size: 20px; } #ficha .fi-desc { font-size: 12px; margin: 0; }
+  #ficha .fi-stats { padding: 0; } #ficha .fi-at, #ficha .fi-hab p { font-size: 12px; line-height: 1.25; } #ficha .fi-hab { grid-template-columns: 30px 1fr; gap: 6px; padding: 4px; } #ficha .fi-hab img { width: 30px; height: 30px; } #ficha .fi-hn { font-size: 13px; } #ficha .fi-meta { font-size: 8px; } #ficha .fi-sec { font-size: 9px; }
+}
+@media (orientation: landscape) and (min-height: 560px) { .col-fila { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .col-h img { width: 68px; height: 60px; } .col-h span { font-size: 9px; } #col-grid { align-content: start; } }
+@media (max-height: 320px) and (orientation: landscape) { #scr-home .home-wrap:not(.en-sub) { gap: 4px; padding-top: 4px; } #scr-home .home-wrap:not(.en-sub) #logo { max-width: 200px; } #scr-home .panel.menu { gap: 5px; } .puertas { gap: 5px; } }
