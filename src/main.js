@@ -1582,6 +1582,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.5', f: '22-12-2026', n: [
+    'Aturdir, silenciar o encantar varias veces seguidas al mismo héroe vuelve a durar completo.',
+  ] },
   { v: 'V21.4', f: '22-12-2026', n: [
     'Biteroi tiene pasiva: cada 4.ª bomba de su ataque básico deja fuego por 2 s que quema 20 de daño.',
     'Parts desarmado e Ikik hecho ratas no capturan ni disputan, y si llevaban la bandera la botan.',

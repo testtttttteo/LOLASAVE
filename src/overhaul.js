@@ -2,15 +2,12 @@
 //  TREELINE — REGLAS DEL OVERHAUL (22-12, rama «overhaul»). Todo (C):
 //  propuesto por Claude para que Seba lo pruebe. Un número por línea.
 //  · Más aire para pelear: 10% más de vida para todos los héroes.
-//  · Control repetido: aturdir, silenciar o encantar otra vez al mismo
-//    héroe dentro de 5 s dura la mitad.
 //  · Asedio: un solo campamento a la vez, alternando de lado. Seba
 //    (22-12): desde el 33% la caja resiste 25% del daño; si las dos
 //    están en 33% o menos, la resistencia se quita.
 // =====================================================================
 CONFIG.OVERHAUL = {
   vida: 1.1,
-  control: { ventana: 5, factor: 0.5 },
   asedio: { vida: 4500, aparece: 45, ciclo: 75, critica: 0.33, resiste: 0.25 },
 };
 const OV = CONFIG.OVERHAUL;
@@ -18,20 +15,10 @@ for (const h of Object.values(HEROES)) h.vida = Math.round(h.vida * OV.vida / 5)
 AS.caja.vida = OV.asedio.vida;
 
 {
-  const G = Game.prototype, DUROS = new Set(['aturdido', 'silence', 'encantado']);
-  // ---- control repetido (cuenta desde que termina el anterior)
-  const aplica = G.aplicarEfecto;
-  G.aplicarEfecto = function (t, key, val) {
-    if (!DUROS.has(key) || !t || t.esUnidad || !t.build || !val || !Number.isFinite(val.t)) return aplica.call(this, t, key, val);
-    const m = t._ctrlOV || (t._ctrlOV = {}), ahora = this.combatTime || 0, rep = m[key] !== undefined && ahora < m[key] && ahora > (m[key + 'I'] || 0) + 0.12;
-    const v = rep ? { ...val, t: val.t * OV.control.factor } : val, r = aplica.call(this, t, key, v);
-    if (t.fx && t.fx[key]) { if (!rep) m[key + 'I'] = ahora; m[key] = ahora + (t.fx[key].t || 0) + OV.control.ventana; }
-    return r;
-  };
+  const G = Game.prototype;
   const ronda = G.iniciarAsedio;
   G.iniciarAsedio = function () {
     ronda.call(this);
-    for (const p of this.players.values()) p._ctrlOV = null;
     if (!this.as) return;
     // Un campamento a la vez: parte por un lado al azar y va alternando
     this.as.turno = Math.random() < 0.5 ? 0 : 1; this.as.prox = OV.asedio.aparece;
