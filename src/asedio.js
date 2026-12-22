@@ -58,7 +58,7 @@ Object.assign(Game.prototype, {
   asCajaPos(eq) { return { x: 0, y: eq === 'A' ? AS.caja.y : -AS.caja.y }; },
   iniciarAsedio() {
     this.as = null;
-    if (this.mapa !== 'fortaleza') return;
+    if (!esAsedio(this.mapa)) return;
     this.objetivos = null;   // sin círculos: se gana rompiendo la caja
     this.as = { cajas: {}, subita: false, motivo: null, tiros: [],
       campos: [-1, 1].map(s => ({ s, x: s * AS.campo.x, y: 0, sale: AS.campo.aparece, avisado: false, tropas: [], agroT: -9 })) };
@@ -238,12 +238,14 @@ Object.assign(Game.prototype, {
   },
 });
 
+let AS_ROCAS_ACT = AS_ROCAS, AS_NODOS_ACT = AS_NODOS, AS_BARRANCO = [];   // los cambia usarMapa (Fortaleza o Mina)
 // ---------------------------------------------------------------- bots
 function asLibre(ax, ay, bx, by, m) {
   const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 14));
   for (let i = 1; i <= n; i++) {
     const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
-    for (const [cx, cy, r] of AS_ROCAS) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
+    if (m > 10) for (const [x1, , x2, , r] of AS_BARRANCO) if (Math.abs(y) < r + m - 4 && x > x1 - r - m + 4 && x < x2 + r + m - 4) return false;   // barranco: solo para caminar
+    for (const [cx, cy, r] of AS_ROCAS_ACT) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
   }
   return true;
 }
@@ -261,14 +263,14 @@ function asLibre(ax, ay, bx, by, m) {
   };
 }
 function asFueraRocas(e, rad) {   // saca un cuerpo de las murallas
-  for (const [cx, cy, r] of AS_ROCAS) {
+  for (const [cx, cy, r] of AS_ROCAS_ACT) {
     const dx = e.x - cx, dy = e.y - cy, d = Math.hypot(dx, dy), R = r + rad;
     if (d < R) { if (d > 0.01) { e.x = cx + dx / d * R; e.y = cy + dy / d * R; } else e.y = cy + R; }
   }
 }
 function asRuta(p, gx, gy) {   // directo si no hay muralla en medio; si no, por los nodos (Dijkstra con visibilidad)
   if (asLibre(p.x, p.y, gx, gy, 16)) return [gx, gy];
-  const N = AS_NODOS, n = N.length, dd = new Array(n).fill(1e9), prev = new Array(n).fill(-1), hecho = new Array(n).fill(false);
+  const N = AS_NODOS_ACT, n = N.length, dd = new Array(n).fill(1e9), prev = new Array(n).fill(-1), hecho = new Array(n).fill(false);
   for (let i = 0; i < n; i++) if (asLibre(p.x, p.y, N[i][0], N[i][1], 16)) dd[i] = Math.hypot(N[i][0] - p.x, N[i][1] - p.y);
   const llega = N.map(([x, y]) => asLibre(x, y, gx, gy, 16));
   let mejor = -1, mejorD = 1e9;

@@ -21,11 +21,13 @@ AS.caja.vida = OV.asedio.vida;
     ronda.call(this);
     if (!this.as) return;
     // Un campamento a la vez: parte por un lado al azar y va alternando
+    if (this.mapa === 'mina') return;   // sin campamentos
     this.as.turno = Math.random() < 0.5 ? 0 : 1; this.as.prox = OV.asedio.aparece;
     for (const C of this.as.campos) C.sale = Infinity;
   };
   const tropas = G.asTropas;
   G.asTropas = function (dt) {
+    if (!this.as.campos.length) { tropas.call(this, dt); return; }
     const S = this.as, neutral = S.campos.some(C => C.tropas.some(u => u.alive && u.owner === 'N'));
     for (const C of S.campos) if (C.tropas.length && !C.tropas.some(u => u.alive)) C.tropas = [];
     if (!neutral && this.combatTime >= S.prox) {
@@ -50,7 +52,7 @@ AS.caja.vida = OV.asedio.vida;
   const snap = G.asSnap;
   G.asSnap = function () {
     const S = this.as, s = snap.call(this), C = S.campos.find(c => c.tropas.some(u => u.alive && u.owner === 'N'));
-    s.cp = C ? [C.s, 0] : [S.campos[S.turno].s, Number.isFinite(S.prox) ? Math.max(1, Math.ceil(S.prox - this.combatTime)) : 0];
+    if (S.campos.length) s.cp = C ? [C.s, 0] : [S.campos[S.turno].s, Number.isFinite(S.prox) ? Math.max(1, Math.ceil(S.prox - this.combatTime)) : 0];
     s.es = ['A', 'B'].map(e => this.resisteCaja(e) ? 1 : 0);
     return s;
   };

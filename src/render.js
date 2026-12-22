@@ -303,14 +303,15 @@ class Renderer {
   ensureAssets() {
     const mapa = this.mapa || 'bosque';
     if (this.arena && this.arenaMapa === mapa) return;
-    const cam = (this.arenaMapa === 'fortaleza') !== (mapa === 'fortaleza');
+    const cam = esAsedio(this.arenaMapa) !== esAsedio(mapa);
     this.arenaMapa = mapa;
     if (cam) this.resize();
-    this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : mapa === 'fortaleza' ? generarFortaleza() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
+    this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : mapa === 'fortaleza' ? generarFortaleza() : mapa === 'mina' ? generarMina() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
     if (mapa === 'cumbre' && typeof cmPrecargar === 'function') cmPrecargar();   // Seba (05-12, rendimiento): neblina y rocas del paso se arman antes, de a una, y no de golpe cuando aparecen en la partida
     this.copa = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i));
     this.copaDither = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i, true));
     if (mapa === 'santuario') { this.copa = this.copa.map(c => recolorear(c, ARBOL_NOCHE)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_NOCHE)); }   // Seba (13-12): árboles de noche
+    if (mapa === 'mina') { this.copa = CONFIG.ARBOLES.map((_, i) => generarHongo(100 + i)); this.copaDither = CONFIG.ARBOLES.map((_, i) => generarHongo(100 + i, true)); }   // Seba (22-12): hongos gigantes de la Mina
     if (mapa === 'fortaleza') { this.copa = this.copa.map(c => recolorear(c, ARBOL_OTONO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_OTONO)); }   // Seba (19-12): Fortaleza en otoño
     if (mapa === 'volcan') { this.copa = this.copa.map(c => recolorear(c, ARBOL_QUEMADO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_QUEMADO)); }   // Seba (13-11): árboles en brasas
     this.sombraSpr = spriteSimple(['.nnnnnnnnnn.', 'nnnnnnnnnnnn', '.nnnnnnnnnn.'], {}, false);
@@ -320,7 +321,7 @@ class Renderer {
     const cw = window.innerWidth, ch = window.innerHeight;
     // Escala entera: se ven ~250 píxeles de juego en el lado corto
     // Seba (28-10): cámara un poco más lejos: ~240 píxeles de juego en el lado corto (escala no entera, pixelado nítido igual)
-    this.S = Math.max(1, Math.min(cw, ch) / (this.arenaMapa === 'fortaleza' ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
+    this.S = Math.max(1, Math.min(cw, ch) / (esAsedio(this.arenaMapa) ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
     this.W = Math.ceil(cw / this.S);
     this.H = Math.ceil(ch / this.S);
     this.c.width = this.W; this.c.height = this.H;
@@ -1049,7 +1050,8 @@ class Renderer {
     if (this.mapa === 'volcan') this.drawVolcan(view);
     if (this.mapa === 'cumbre') this.drawCumbre(view);
     if (view.hpt) this.drawPortalesHenrik(view);   // Henrik: portales (cualquier mapa)
-    if (this.mapa === 'fortaleza') this.drawFortaleza(view);   // Seba (17-12): Asedio — bases
+    if (this.mapa === 'fortaleza') this.drawFortaleza(view);
+    if (this.mapa === 'mina') this.drawMina(view);   // Seba (17-12): Asedio — bases
     if (this.mapa === 'santuario') this.drawSantuario(view);   // Seba (13-12): bases y altares   // Seba (05-12): Cumbre — bases, Heleo, bandera   // Seba (13-11): lava viva y guarida del jefe
 
     // Llamas de las casas quemadas
@@ -5908,6 +5910,7 @@ class Renderer {
   }
 
   drawUnit(u, metaById) {
+    if (u.kind === 'carroMina') { this.drawCarroMina(u); return; }
     if ((u.kind === 'butlerHenrik' || u.kind === 'dronHenrik') && this.dibujaUnidadHenrik(u)) return;
     if (u.kind === 'yetiAnya' && this.dibujaUnidadAnya(u)) return;   // Anya: Mini Yeti   // Henrik: Butler y el dron
     if (u.kind === 'muro') { this.drawMuro(u); return; }

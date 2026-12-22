@@ -92,7 +92,7 @@ function botThink(game, p, dt) {
   if (!(game.cm && game.cm.portador === p) && botFrutaBuki(game, p, vida, target)) return;   // Seba (14-12): aprovechar manzanas y hojas de Buki
   if (game.mapa === 'cumbre') { if (botCumbre(game, p, target, vida)) return; }   // Seba (05-12): Cumbre
   else if (game.mapa === 'santuario') { if (botSantuario(game, p, target, vida)) return; }
-  else if (game.mapa === 'fortaleza') { if (botAsedio(game, p, target, vida)) return; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
+  else if (esAsedio(game.mapa)) { if (botAsedio(game, p, target, vida)) return; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
   else if (distCentro > game.arenaR - 40) {
     inp.mx = -p.x / distCentro; inp.my = -p.y / distCentro;
     inp.atk = !!target;

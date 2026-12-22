@@ -108,7 +108,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin al
 function applyMeta(m) {
   S.meta = m;
   usarMapa(m.mapa);   // Seba (13-11): Claro o Volcán
-  renderer.mapa = m.modo === 'pve' && m.pve ? m.pve.mapa : m.mapa === 'volcan' || m.mapa === 'cumbre' || m.mapa === 'santuario' || m.mapa === 'fortaleza' ? m.mapa : 'bosque';
+  renderer.mapa = m.modo === 'pve' && m.pve ? m.pve.mapa : m.mapa === 'volcan' || m.mapa === 'cumbre' || m.mapa === 'santuario' || esAsedio(m.mapa) ? m.mapa : 'bosque';
   renderer.equipos = m.modo === 'equipos' ? m.equipos : null;
   S.metaById = new Map(m.players.map(p => [p.id, p]));
   if (m.phase !== S.phase) onPhase(m.phase);
@@ -268,7 +268,7 @@ function actualizarMarcador(latest) {
     else for (const a of sa.a) html += `<span class="mc-c ${a[0] ? 'tomado ' + (a[0] === 'A' ? 'a' : 'b') : 'libre'}${a[1] && a[2] > 0 ? ' flash' : ''}"></span>`;   // Seba (13-12): el borde flashea en dorado mientras alguien lo captura
   }
   $('marcador').classList.toggle('fo', !!latest.as);
-  if (latest.as) { const a = latest.as, l = a.cp && (a.cp[0] < 0 ? 'oeste' : 'este'); html += a.ms ? '<span class="mc-txt">muerte súbita</span>' : a.cp ? `<span class="mc-aviso">bandidos ${l}${a.cp[1] ? ' ' + a.cp[1] : ''}</span>` : ''; }   // overhaul: dónde y cuándo sale el campamento
+  if (latest.as) { const a = latest.as, l = a.cp && (a.cp[0] < 0 ? 'oeste' : 'este'); html += a.ms ? '<span class="mc-txt">muerte súbita</span>' : a.ca ? `<span class="mc-aviso">${textoCarroMina(a.ca)}</span>` : a.cp ? `<span class="mc-aviso">bandidos ${l}${a.cp[1] ? ' ' + a.cp[1] : ''}</span>` : ''; }   // overhaul: dónde y cuándo sale el campamento
   if (zo) {
     if (zo.ab > 0) html += `<span class="mc-txt">círculos ${zo.ab}</span>`;
     else for (const o of zo.o) {
@@ -398,7 +398,7 @@ function startEquipos(tam) {
   S.phase = null;
   S.game.draftModo = S.draftModo;   // Seba (29-10): draft libre o con baneos
   S.game.competitivo = S.compBots === 'comp'; S.game.rolesSala = null;   // Seba (12-12): Casual o Competitivo (salas y Jugar con bots)
-  S.game.startEquipos(eq, ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(S.mapaArena) ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
+  S.game.startEquipos(eq, ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(S.mapaArena) ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
   startAuthority();
 }
 
@@ -502,8 +502,8 @@ const MINIATURAS = {};
 function miniatura(m) {   // mapa en chico, hecho una sola vez con el mismo generador del juego
   if (!MINIATURAS[m]) {
     try {
-      usarMapa(['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(m) ? m : null);
-      const A = m === 'volcan' ? generarVolcan() : m === 'cumbre' ? generarCumbre() : m === 'santuario' ? generarSantuario() : m === 'fortaleza' ? generarFortaleza() : generarArena(), c = document.createElement('canvas'); c.width = c.height = 76;
+      usarMapa(['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(m) ? m : null);
+      const A = m === 'volcan' ? generarVolcan() : m === 'cumbre' ? generarCumbre() : m === 'santuario' ? generarSantuario() : m === 'fortaleza' ? generarFortaleza() : m === 'mina' ? generarMina() : generarArena(), c = document.createElement('canvas'); c.width = c.height = 76;
       const R = (CONFIG.RADIO_ARENA * ESC + 30) * 2, cg = c.getContext('2d'); cg.imageSmoothingEnabled = true;
       cg.drawImage(A.canvas, A.C - R / 2, A.C - R / 2, R, R, 0, 0, 76, 76);
       MINIATURAS[m] = c;
@@ -518,10 +518,10 @@ function miniatura(m) {   // mapa en chico, hecho una sola vez con el mismo gene
 const JUEGOS = {
   duelo: { nom: 'Duelo', mapas: ['claro', 'volcan'], equipos: ['1v1', '2v2', '3v3', '5v5', 'ffa'] },
   bandera: { nom: 'Captura la bandera', mapas: ['cumbre', 'santuario'], equipos: ['3v3', '5v5'] },   // Seba (13-12): Santuario (altares) es otro mapa de este modo
-  asedio: { nom: 'Asedio', mapas: ['fortaleza'], equipos: ['3v3', '5v5'] },   // Seba (17-12): romper la caja rival (reemplaza a Atraco)
+  asedio: { nom: 'Asedio', mapas: ['fortaleza', 'mina'], equipos: ['3v3', '5v5'] },   // Seba (17-12): romper la caja rival (reemplaza a Atraco)
   entreno: { nom: 'Arena', mapas: [], equipos: [] },
 };
-const juegoDe = (st) => st.modo === 'entreno' ? 'entreno' : st.mapa === 'cumbre' || st.mapa === 'santuario' ? 'bandera' : st.mapa === 'fortaleza' ? 'asedio' : 'duelo';
+const juegoDe = (st) => st.modo === 'entreno' ? 'entreno' : st.mapa === 'cumbre' || st.mapa === 'santuario' ? 'bandera' : esAsedio(st.mapa) ? 'asedio' : 'duelo';
 // Lleva un estado a uno válido (al cambiar de modo de juego o de mapa)
 function normalizarSel(st, juego) {
   const J = JUEGOS[juego];
@@ -548,7 +548,7 @@ function pintarSelector(cont, st, editable, conArena, cambiar) {
   cont.querySelectorAll('.sel-op').forEach(b => { b.onclick = () => {
     const [k, v] = b.dataset.k.split(':');
     let n = { ...st };
-    if (k === 'j') n = normalizarSel(v === 'entreno' ? n : { ...n, modo: n.modo === 'entreno' ? '' : n.modo, mapa: v === 'bandera' ? 'cumbre' : v === 'asedio' ? 'fortaleza' : (n.mapa === 'cumbre' || n.mapa === 'santuario' || n.mapa === 'fortaleza' ? 'claro' : n.mapa) }, v);
+    if (k === 'j') n = normalizarSel(v === 'entreno' ? n : { ...n, modo: n.modo === 'entreno' ? '' : n.modo, mapa: v === 'bandera' ? 'cumbre' : v === 'asedio' ? 'fortaleza' : (n.mapa === 'cumbre' || n.mapa === 'santuario' || esAsedio(n.mapa) ? 'claro' : n.mapa) }, v);
     if (k === 'm') n = normalizarSel({ ...n, mapa: v }, juegoDe({ ...n, mapa: v }));
     if (k === 'e') n.modo = v;
     if (k === 'd') n.draft = v;
@@ -695,7 +695,7 @@ function empezarSala() {
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
   g.rolesSala = g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
-  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(g.sala.mapa) ? g.sala.mapa : null); }
+  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(g.sala.mapa) ? g.sala.mapa : null); }
 }
 
 async function share() {
@@ -1146,7 +1146,7 @@ function renderResults() {
     $('rs-title').textContent = r.ganador ? (r.ganador === miEq ? '¡Ganó tu equipo!' : 'Ganaron los rivales') : 'Empate';
     if (S.sonoFin !== r) { S.sonoFin = r; sonido.play(r.ganador === miEq ? 'victoria' : 'derrota'); }
     $('rs-mult').classList.remove('hidden');
-    if (S.meta && S.meta.mapa === 'fortaleza') { $('rs-mult').textContent = `${r.ganador ? ({ caja: 'Caja rota', tiempo: 'Se acabó el tiempo: más caja', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Caja rota') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (17-12): Asedio
+    if (S.meta && esAsedio(S.meta.mapa)) { $('rs-mult').textContent = `${r.ganador ? ({ caja: 'Caja rota', tiempo: 'Se acabó el tiempo: más caja', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Caja rota') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (17-12): Asedio
     if (S.meta && S.meta.mapa === 'santuario') { $('rs-mult').textContent = `${r.ganador ? ({ lleno: 'Medidor lleno', tiempo: 'Se acabó el tiempo: más medidor', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Medidor lleno') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (13-12): Santuario
     $('rs-mult').textContent = S.meta && S.meta.mapa === 'cumbre' ? `${r.ganador ? (r.porObjetivos ? 'Medidor lleno' : 'Se acabó el tiempo: más medidor') : 'Tiempo agotado, igualados'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo` : `${r.ganador ? (r.porObjetivos ? `Los dos círculos y ${r.meta} kills` : 'Se acabó el tiempo: más kills') + ' · ' : 'Tiempo agotado, igualados · '}Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`;
     $('rs-list').innerHTML = '';
@@ -1508,10 +1508,10 @@ S.compBots = lsGet('lola-comp') === 'comp' ? 'comp' : 'casual';   // Seba (12-12
 const pintarDraftModo = () => { const b = $('b-draftmodo'); b.textContent = S.draftModo === 'ban' ? 'Draft: con baneos' : 'Draft: libre'; b.classList.toggle('gold', S.draftModo === 'ban'); b.setAttribute('aria-pressed', S.draftModo === 'ban'); };
 pintarDraftModo();
 // Seba (13-11): mapa de la arena para 1v1 / 2v2 / 3v3
-S.mapaArena = ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(lsGet('lola-mapa')) ? lsGet('lola-mapa') : 'claro';
+S.mapaArena = ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(lsGet('lola-mapa')) ? lsGet('lola-mapa') : 'claro';
 const pintarMapa = () => { const b = $('b-mapa'); b.textContent = 'Mapa: ' + NOMBRE_MAPA[S.mapaArena]; b.classList.toggle('gold', S.mapaArena !== 'claro'); };
 pintarMapa();
-$('b-mapa').onclick = () => { S.mapaArena = { claro: 'volcan', volcan: 'cumbre', cumbre: 'santuario', santuario: 'fortaleza', fortaleza: 'claro' }[S.mapaArena] || 'claro'; lsSet('lola-mapa', S.mapaArena); pintarMapa(); };
+$('b-mapa').onclick = () => { S.mapaArena = { claro: 'volcan', volcan: 'cumbre', cumbre: 'santuario', santuario: 'fortaleza', fortaleza: 'mina', mina: 'claro' }[S.mapaArena] || 'claro'; lsSet('lola-mapa', S.mapaArena); pintarMapa(); };
 
 $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre' : 'ban'; lsSet('lola-draft', S.draftModo); pintarDraftModo(); };
 // Seba (13-11, V7.2): menú inicial con puertas (online, bots, entrenamiento, aventura) y paneles con opciones
@@ -1526,7 +1526,7 @@ $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre'
   document.querySelectorAll('.sp-volver').forEach(b => { b.onclick = () => abrir(null); });
   $('b-entreno-h').onclick = () => $('b-entreno').click();
   const pintarBots = () => {   // Seba (05-12): selector por pasos (modo de juego → mapa → equipos → draft)
-    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, (S.mapaArena === 'cumbre' || S.mapaArena === 'santuario') && S.modoBots !== 'ffa' ? 'bandera' : S.mapaArena === 'fortaleza' && S.modoBots !== 'ffa' ? 'asedio' : 'duelo');
+    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, (S.mapaArena === 'cumbre' || S.mapaArena === 'santuario') && S.modoBots !== 'ffa' ? 'bandera' : esAsedio(S.mapaArena) && S.modoBots !== 'ffa' ? 'asedio' : 'duelo');
     pintarSelector($('sel-bots'), st, true, false, (n) => {
       S.modoBots = n.modo; S.mapaArena = n.mapa; S.draftModo = n.draft; S.compBots = n.comp || 'casual';
       lsSet('lola-modo', n.modo); lsSet('lola-mapa', n.mapa); lsSet('lola-draft', n.draft); lsSet('lola-comp', S.compBots);
@@ -1582,6 +1582,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.6', f: '22-12-2026', n: [
+    'Asedio: mapa nuevo, Mina. Un barranco la parte en dos: se cruza por el puente del centro o por el del este; el del oeste está cortado. Las balas pasan por encima.',
+    'Mina: empuja el carro con dinamita hasta la caja rival y le quitarás 30% de su vida. Mientras más héroes lo empujan, más rápido va; un rival a su lado lo frena. Si nadie lo empuja por 5 segundos, vuelve al medio.',
+  ] },
   { v: 'V21.5', f: '22-12-2026', n: [
     'Aturdir, silenciar o encantar varias veces seguidas al mismo héroe vuelve a durar completo.',
   ] },

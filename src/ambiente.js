@@ -12,6 +12,7 @@ const AMB = {
   volcan:    { b: '60,8,16', a: 0.46, c: ['#ff8a2b', '#ffd34d', '#e3485a'], n: 34, vx: 5, vy: -20, k: 'brasa', luz: '255,120,40' },
   cumbre:    { b: '44,71,102', a: 0.34, c: ['#ffffff', '#fff4d6', '#9cc8e8'], n: 40, vx: -46, vy: 16, k: 'nieve', luz: '156,200,232' },
   santuario: { b: '18,10,40', a: 0.52, c: ['#b66cff', '#9cc8e8', '#7fbf4f'], n: 26, vx: 3, vy: -5, k: 'luz', luz: '182,108,255' },
+  mina:      { b: '12,8,26', a: 0.55, c: ['#9cf2c8', '#c9a46a', '#8a87a0'], n: 24, vx: 3, vy: -3, k: 'luz', luz: '255,170,70' },
   fortaleza: { b: '58,20,16', a: 0.42, c: ['#e3485a', '#a8233a', '#ff8a2b'], n: 26, vx: -13, vy: 9, k: 'hoja', luz: '255,165,60' },
 };
 {

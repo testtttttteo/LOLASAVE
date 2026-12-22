@@ -97,7 +97,7 @@ class Game {
   startEquipos(equipos, mapa = null) {
     if (this.players.size < 2) return false;
     this.modo = 'equipos';
-    this.mapa = mapa === 'volcan' || mapa === 'cumbre' || mapa === 'santuario' || mapa === 'fortaleza' ? mapa : null;   // Seba (13-11): mapa de la arena (Claro o Volcán)
+    this.mapa = mapa === 'volcan' || mapa === 'cumbre' || mapa === 'santuario' || esAsedio(mapa) ? mapa : null;   // Seba (13-11): mapa de la arena (Claro o Volcán)
     this.equipos = equipos;
     this.marcador = { A: 0, B: 0 };
     for (const p of this.players.values()) p.colorIdx = equipos[p.id] === 'A' ? 1 : 0;   // azul vs rojo
@@ -355,7 +355,7 @@ class Game {
         p.x = lado * R * 0.95; p.y = (k - (m - 1) / 2) * 110;   // 1, 2 o 3 por lado
         if (this.mapa === 'cumbre') { const b = this.cmBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 34; }
         if (this.mapa === 'santuario') { const b = this.saBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 30; }
-        if (this.mapa === 'fortaleza') { const b = this.asBase(eq); p.x = b.x + (k - (m - 1) / 2) * 30; p.y = b.y; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
+        if (esAsedio(this.mapa)) { const b = this.asBase(eq); p.x = b.x + (k - (m - 1) / 2) * 30; p.y = b.y; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
         p.facing = eq === 'A' ? 0 : Math.PI;
       }
       p.moveX = Math.cos(p.facing); p.moveY = Math.sin(p.facing);
@@ -933,7 +933,7 @@ class Game {
     if (this.modo === 'pve') { this.caer(p); return; }
     p.hp = 0; p.alive = false; p.hidden = false;
     p.muertes = (p.muertes || 0) + 1;
-    if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' || this.mapa === 'fortaleza' ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
+    if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' || esAsedio(this.mapa) ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
     if (p.respawn > 0 && this.esNymora(p)) p.respawn *= 1 - PASIVAS.savianNymora.respawn;   // Nymora: reaparece 10% más rápido (Seba)
     p.input.atk = false; p.disparo = null; p.seen = p.input.s.slice(); p.seenD = p.input.d;   // Bug (Seba 29-10): lo que se apretó antes de morir no sale al reaparecer
     this.deathOrder.push(p.id);
@@ -6644,7 +6644,7 @@ class Game {
           p.x = lado * CONFIG.RADIO_ARENA * (MAPA_ACTUAL === 'volcan' ? CONFIG.VOLCAN.reaparecer : 0.68); p.y = (Math.random() - 0.5) * 120;
           if (this.mapa === 'cumbre') { const b = this.cmBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 50; p.y = b.y + (Math.random() - 0.5) * 80; }
           if (this.mapa === 'santuario') { const b = this.saBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 50; p.y = b.y + (Math.random() - 0.5) * 70; }
-          if (this.mapa === 'fortaleza') { const b = this.asBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 80; p.y = b.y + (Math.random() - 0.5) * 40; }
+          if (esAsedio(this.mapa)) { const b = this.asBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 80; p.y = b.y + (Math.random() - 0.5) * 40; }
           this.clampWall(p);
           if (p.bp) { p.st = statsDe(p.build); p.bp = null; this.metaDirty = true; }   // Bipper: reaparece con el robot
           if (this.esArgus(p)) p.argusMana = HABILIDADES.bolaArgus.mana;   // Argus: reaparece con el maná lleno
@@ -7605,7 +7605,7 @@ class Game {
     }
   }
 
-  tiempoRonda() { return this.modo === 'entreno' ? 99999 : this.mapa === 'cumbre' ? CONFIG.CUMBRE.duracion : this.mapa === 'santuario' ? CONFIG.SANTUARIO.duracion : this.mapa === 'fortaleza' ? CONFIG.ASEDIO.duracion : this.modo === 'equipos' ? CONFIG.OBJETIVOS.duracionRonda : CONFIG.TIEMPO_COMBATE; }
+  tiempoRonda() { return this.modo === 'entreno' ? 99999 : this.mapa === 'cumbre' ? CONFIG.CUMBRE.duracion : this.mapa === 'santuario' ? CONFIG.SANTUARIO.duracion : esAsedio(this.mapa) ? CONFIG.ASEDIO.duracion : this.modo === 'equipos' ? CONFIG.OBJETIVOS.duracionRonda : CONFIG.TIEMPO_COMBATE; }
 
   colorDeEquipo(eq) {
     if (eq === null || eq === undefined) return -1;

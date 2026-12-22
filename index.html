@@ -1544,7 +1544,7 @@ input::placeholder { color: #8a87a0; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V21.5</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V21.6</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->
@@ -9541,7 +9541,7 @@ class Game {
   startEquipos(equipos, mapa = null) {
     if (this.players.size < 2) return false;
     this.modo = 'equipos';
-    this.mapa = mapa === 'volcan' || mapa === 'cumbre' || mapa === 'santuario' || mapa === 'fortaleza' ? mapa : null;   // Seba (13-11): mapa de la arena (Claro o Volcán)
+    this.mapa = mapa === 'volcan' || mapa === 'cumbre' || mapa === 'santuario' || esAsedio(mapa) ? mapa : null;   // Seba (13-11): mapa de la arena (Claro o Volcán)
     this.equipos = equipos;
     this.marcador = { A: 0, B: 0 };
     for (const p of this.players.values()) p.colorIdx = equipos[p.id] === 'A' ? 1 : 0;   // azul vs rojo
@@ -9799,7 +9799,7 @@ class Game {
         p.x = lado * R * 0.95; p.y = (k - (m - 1) / 2) * 110;   // 1, 2 o 3 por lado
         if (this.mapa === 'cumbre') { const b = this.cmBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 34; }
         if (this.mapa === 'santuario') { const b = this.saBase(eq); p.x = b.x; p.y = b.y + (k - (m - 1) / 2) * 30; }
-        if (this.mapa === 'fortaleza') { const b = this.asBase(eq); p.x = b.x + (k - (m - 1) / 2) * 30; p.y = b.y; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
+        if (esAsedio(this.mapa)) { const b = this.asBase(eq); p.x = b.x + (k - (m - 1) / 2) * 30; p.y = b.y; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
         p.facing = eq === 'A' ? 0 : Math.PI;
       }
       p.moveX = Math.cos(p.facing); p.moveY = Math.sin(p.facing);
@@ -10377,7 +10377,7 @@ class Game {
     if (this.modo === 'pve') { this.caer(p); return; }
     p.hp = 0; p.alive = false; p.hidden = false;
     p.muertes = (p.muertes || 0) + 1;
-    if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' || this.mapa === 'fortaleza' ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
+    if (this.modo === 'equipos') { p.respawn = this.mapa === 'cumbre' || this.mapa === 'santuario' || esAsedio(this.mapa) ? this.cmReaparecer() : CONFIG.REAPARECER_PASO * p.muertes; p.fx = {}; }   // 3, 6, 9... s
     if (p.respawn > 0 && this.esNymora(p)) p.respawn *= 1 - PASIVAS.savianNymora.respawn;   // Nymora: reaparece 10% más rápido (Seba)
     p.input.atk = false; p.disparo = null; p.seen = p.input.s.slice(); p.seenD = p.input.d;   // Bug (Seba 29-10): lo que se apretó antes de morir no sale al reaparecer
     this.deathOrder.push(p.id);
@@ -16088,7 +16088,7 @@ class Game {
           p.x = lado * CONFIG.RADIO_ARENA * (MAPA_ACTUAL === 'volcan' ? CONFIG.VOLCAN.reaparecer : 0.68); p.y = (Math.random() - 0.5) * 120;
           if (this.mapa === 'cumbre') { const b = this.cmBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 50; p.y = b.y + (Math.random() - 0.5) * 80; }
           if (this.mapa === 'santuario') { const b = this.saBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 50; p.y = b.y + (Math.random() - 0.5) * 70; }
-          if (this.mapa === 'fortaleza') { const b = this.asBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 80; p.y = b.y + (Math.random() - 0.5) * 40; }
+          if (esAsedio(this.mapa)) { const b = this.asBase(this.teamOf(p.id)); p.x = b.x + (Math.random() - 0.5) * 80; p.y = b.y + (Math.random() - 0.5) * 40; }
           this.clampWall(p);
           if (p.bp) { p.st = statsDe(p.build); p.bp = null; this.metaDirty = true; }   // Bipper: reaparece con el robot
           if (this.esArgus(p)) p.argusMana = HABILIDADES.bolaArgus.mana;   // Argus: reaparece con el maná lleno
@@ -17049,7 +17049,7 @@ class Game {
     }
   }
 
-  tiempoRonda() { return this.modo === 'entreno' ? 99999 : this.mapa === 'cumbre' ? CONFIG.CUMBRE.duracion : this.mapa === 'santuario' ? CONFIG.SANTUARIO.duracion : this.mapa === 'fortaleza' ? CONFIG.ASEDIO.duracion : this.modo === 'equipos' ? CONFIG.OBJETIVOS.duracionRonda : CONFIG.TIEMPO_COMBATE; }
+  tiempoRonda() { return this.modo === 'entreno' ? 99999 : this.mapa === 'cumbre' ? CONFIG.CUMBRE.duracion : this.mapa === 'santuario' ? CONFIG.SANTUARIO.duracion : esAsedio(this.mapa) ? CONFIG.ASEDIO.duracion : this.modo === 'equipos' ? CONFIG.OBJETIVOS.duracionRonda : CONFIG.TIEMPO_COMBATE; }
 
   colorDeEquipo(eq) {
     if (eq === null || eq === undefined) return -1;
@@ -18953,7 +18953,7 @@ function botThink(game, p, dt) {
   if (!(game.cm && game.cm.portador === p) && botFrutaBuki(game, p, vida, target)) return;   // Seba (14-12): aprovechar manzanas y hojas de Buki
   if (game.mapa === 'cumbre') { if (botCumbre(game, p, target, vida)) return; }   // Seba (05-12): Cumbre
   else if (game.mapa === 'santuario') { if (botSantuario(game, p, target, vida)) return; }
-  else if (game.mapa === 'fortaleza') { if (botAsedio(game, p, target, vida)) return; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
+  else if (esAsedio(game.mapa)) { if (botAsedio(game, p, target, vida)) return; }   // Seba (17-12): Asedio   // Seba (13-12): Santuario
   else if (distCentro > game.arenaR - 40) {
     inp.mx = -p.x / distCentro; inp.my = -p.y / distCentro;
     inp.atk = !!target;
@@ -19899,7 +19899,7 @@ Object.assign(Game.prototype, {
   asCajaPos(eq) { return { x: 0, y: eq === 'A' ? AS.caja.y : -AS.caja.y }; },
   iniciarAsedio() {
     this.as = null;
-    if (this.mapa !== 'fortaleza') return;
+    if (!esAsedio(this.mapa)) return;
     this.objetivos = null;   // sin círculos: se gana rompiendo la caja
     this.as = { cajas: {}, subita: false, motivo: null, tiros: [],
       campos: [-1, 1].map(s => ({ s, x: s * AS.campo.x, y: 0, sale: AS.campo.aparece, avisado: false, tropas: [], agroT: -9 })) };
@@ -20079,12 +20079,14 @@ Object.assign(Game.prototype, {
   },
 });
 
+let AS_ROCAS_ACT = AS_ROCAS, AS_NODOS_ACT = AS_NODOS, AS_BARRANCO = [];   // los cambia usarMapa (Fortaleza o Mina)
 // ---------------------------------------------------------------- bots
 function asLibre(ax, ay, bx, by, m) {
   const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 14));
   for (let i = 1; i <= n; i++) {
     const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
-    for (const [cx, cy, r] of AS_ROCAS) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
+    if (m > 10) for (const [x1, , x2, , r] of AS_BARRANCO) if (Math.abs(y) < r + m - 4 && x > x1 - r - m + 4 && x < x2 + r + m - 4) return false;   // barranco: solo para caminar
+    for (const [cx, cy, r] of AS_ROCAS_ACT) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < (r + m) * (r + m)) return false;
   }
   return true;
 }
@@ -20102,14 +20104,14 @@ function asLibre(ax, ay, bx, by, m) {
   };
 }
 function asFueraRocas(e, rad) {   // saca un cuerpo de las murallas
-  for (const [cx, cy, r] of AS_ROCAS) {
+  for (const [cx, cy, r] of AS_ROCAS_ACT) {
     const dx = e.x - cx, dy = e.y - cy, d = Math.hypot(dx, dy), R = r + rad;
     if (d < R) { if (d > 0.01) { e.x = cx + dx / d * R; e.y = cy + dy / d * R; } else e.y = cy + R; }
   }
 }
 function asRuta(p, gx, gy) {   // directo si no hay muralla en medio; si no, por los nodos (Dijkstra con visibilidad)
   if (asLibre(p.x, p.y, gx, gy, 16)) return [gx, gy];
-  const N = AS_NODOS, n = N.length, dd = new Array(n).fill(1e9), prev = new Array(n).fill(-1), hecho = new Array(n).fill(false);
+  const N = AS_NODOS_ACT, n = N.length, dd = new Array(n).fill(1e9), prev = new Array(n).fill(-1), hecho = new Array(n).fill(false);
   for (let i = 0; i < n; i++) if (asLibre(p.x, p.y, N[i][0], N[i][1], 16)) dd[i] = Math.hypot(N[i][0] - p.x, N[i][1] - p.y);
   const llega = N.map(([x, y]) => asLibre(x, y, gx, gy, 16));
   let mejor = -1, mejorD = 1e9;
@@ -21410,14 +21412,15 @@ class Renderer {
   ensureAssets() {
     const mapa = this.mapa || 'bosque';
     if (this.arena && this.arenaMapa === mapa) return;
-    const cam = (this.arenaMapa === 'fortaleza') !== (mapa === 'fortaleza');
+    const cam = esAsedio(this.arenaMapa) !== esAsedio(mapa);
     this.arenaMapa = mapa;
     if (cam) this.resize();
-    this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : mapa === 'fortaleza' ? generarFortaleza() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
+    this.arena = mapa === 'pueblo' ? generarPueblo() : mapa === 'volcan' ? generarVolcan() : mapa === 'cumbre' ? generarCumbre() : mapa === 'santuario' ? generarSantuario() : mapa === 'fortaleza' ? generarFortaleza() : mapa === 'mina' ? generarMina() : generarArena();   // Seba (05-12): Cumbre   // Seba (13-11): Volcán
     if (mapa === 'cumbre' && typeof cmPrecargar === 'function') cmPrecargar();   // Seba (05-12, rendimiento): neblina y rocas del paso se arman antes, de a una, y no de golpe cuando aparecen en la partida
     this.copa = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i));
     this.copaDither = CONFIG.ARBOLES.map((_, i) => generarArbol(100 + i, true));
     if (mapa === 'santuario') { this.copa = this.copa.map(c => recolorear(c, ARBOL_NOCHE)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_NOCHE)); }   // Seba (13-12): árboles de noche
+    if (mapa === 'mina') { this.copa = CONFIG.ARBOLES.map((_, i) => generarHongo(100 + i)); this.copaDither = CONFIG.ARBOLES.map((_, i) => generarHongo(100 + i, true)); }   // Seba (22-12): hongos gigantes de la Mina
     if (mapa === 'fortaleza') { this.copa = this.copa.map(c => recolorear(c, ARBOL_OTONO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_OTONO)); }   // Seba (19-12): Fortaleza en otoño
     if (mapa === 'volcan') { this.copa = this.copa.map(c => recolorear(c, ARBOL_QUEMADO)); this.copaDither = this.copaDither.map(c => recolorear(c, ARBOL_QUEMADO)); }   // Seba (13-11): árboles en brasas
     this.sombraSpr = spriteSimple(['.nnnnnnnnnn.', 'nnnnnnnnnnnn', '.nnnnnnnnnn.'], {}, false);
@@ -21427,7 +21430,7 @@ class Renderer {
     const cw = window.innerWidth, ch = window.innerHeight;
     // Escala entera: se ven ~250 píxeles de juego en el lado corto
     // Seba (28-10): cámara un poco más lejos: ~240 píxeles de juego en el lado corto (escala no entera, pixelado nítido igual)
-    this.S = Math.max(1, Math.min(cw, ch) / (this.arenaMapa === 'fortaleza' ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
+    this.S = Math.max(1, Math.min(cw, ch) / (esAsedio(this.arenaMapa) ? 252 : 240));   // Seba (19-12): en el Asedio la cámara va 5% más lejos
     this.W = Math.ceil(cw / this.S);
     this.H = Math.ceil(ch / this.S);
     this.c.width = this.W; this.c.height = this.H;
@@ -22156,7 +22159,8 @@ class Renderer {
     if (this.mapa === 'volcan') this.drawVolcan(view);
     if (this.mapa === 'cumbre') this.drawCumbre(view);
     if (view.hpt) this.drawPortalesHenrik(view);   // Henrik: portales (cualquier mapa)
-    if (this.mapa === 'fortaleza') this.drawFortaleza(view);   // Seba (17-12): Asedio — bases
+    if (this.mapa === 'fortaleza') this.drawFortaleza(view);
+    if (this.mapa === 'mina') this.drawMina(view);   // Seba (17-12): Asedio — bases
     if (this.mapa === 'santuario') this.drawSantuario(view);   // Seba (13-12): bases y altares   // Seba (05-12): Cumbre — bases, Heleo, bandera   // Seba (13-11): lava viva y guarida del jefe
 
     // Llamas de las casas quemadas
@@ -27015,6 +27019,7 @@ class Renderer {
   }
 
   drawUnit(u, metaById) {
+    if (u.kind === 'carroMina') { this.drawCarroMina(u); return; }
     if ((u.kind === 'butlerHenrik' || u.kind === 'dronHenrik') && this.dibujaUnidadHenrik(u)) return;
     if (u.kind === 'yetiAnya' && this.dibujaUnidadAnya(u)) return;   // Anya: Mini Yeti   // Henrik: Butler y el dron
     if (u.kind === 'muro') { this.drawMuro(u); return; }
@@ -32520,11 +32525,13 @@ AS.caja.vida = OV.asedio.vida;
     ronda.call(this);
     if (!this.as) return;
     // Un campamento a la vez: parte por un lado al azar y va alternando
+    if (this.mapa === 'mina') return;   // sin campamentos
     this.as.turno = Math.random() < 0.5 ? 0 : 1; this.as.prox = OV.asedio.aparece;
     for (const C of this.as.campos) C.sale = Infinity;
   };
   const tropas = G.asTropas;
   G.asTropas = function (dt) {
+    if (!this.as.campos.length) { tropas.call(this, dt); return; }
     const S = this.as, neutral = S.campos.some(C => C.tropas.some(u => u.alive && u.owner === 'N'));
     for (const C of S.campos) if (C.tropas.length && !C.tropas.some(u => u.alive)) C.tropas = [];
     if (!neutral && this.combatTime >= S.prox) {
@@ -32549,7 +32556,7 @@ AS.caja.vida = OV.asedio.vida;
   const snap = G.asSnap;
   G.asSnap = function () {
     const S = this.as, s = snap.call(this), C = S.campos.find(c => c.tropas.some(u => u.alive && u.owner === 'N'));
-    s.cp = C ? [C.s, 0] : [S.campos[S.turno].s, Number.isFinite(S.prox) ? Math.max(1, Math.ceil(S.prox - this.combatTime)) : 0];
+    if (S.campos.length) s.cp = C ? [C.s, 0] : [S.campos[S.turno].s, Number.isFinite(S.prox) ? Math.max(1, Math.ceil(S.prox - this.combatTime)) : 0];
     s.es = ['A', 'B'].map(e => this.resisteCaja(e) ? 1 : 0);
     return s;
   };
@@ -32691,6 +32698,315 @@ function casillaPasiva(heroe, v) {
 function estadosNuevosHtml(b) {
   return b ? ESTADOS_NUEVOS.filter((e, i) => Math.floor(b / 2 ** i) % 2).map(e => `<div class="est malo" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') : '';
 }
+// ===== mina.js =====
+// =====================================================================
+//  TREELINE — MAPA «MINA» PARA ASEDIO (Seba 22-12). 10% más chico que la
+//  Fortaleza. Un barranco parte la mina de lado a lado: se cruza por el
+//  puente de los rieles (centro) o por el puente colgante (este); el
+//  puente del oeste está cortado. Sin campamentos.
+//  Objetivo: un carro con dinamita sobre los rieles. Avanza hacia la caja
+//  rival si hay héroes de un solo equipo a su lado (1 lento, 2 más, 3 o
+//  más rápido). Un rival en el radio lo frena. Si nadie lo empuja en 5 s,
+//  vuelve al punto medio. Si llega a la caja, le quita 30% de su vida
+//  total, sin importar la resistencia.
+// =====================================================================
+const MINA = {
+  radio: 684,                                  // Seba: 10% menos que la Fortaleza (760)
+  cajaY: -482, baseY: -596, baseR: 70,         // (C) misma proporción
+  carro: { radio: 85, vel: [0, 20, 29, 38], espera: 5, vuelve: 24, dano: 0.3, meta: 436, reaparece: 20 },   // Seba: 5 s y 30% · (C) radio, velocidades y 20 s para el siguiente carro
+  // [x, y, r]: puerta de vigas, pared de roca y peñones. Se reflejan en x y en y
+  muralla: [[72, -345, 22], [112, -341, 20], [146, -343, 21], [178, -346, 20], [308, -352, 34], [350, -372, 24]],
+  arboles: [[250, -150], [470, -225]],         // hongos gigantes: tapan como los árboles
+  // Barranco [x1, y1, x2, y2, medio ancho]: solo frena cuerpos; las balas pasan por encima
+  barranco: [[-760, 0, -100, 0, 44], [100, 0, 262, 0, 44], [412, 0, 760, 0, 44]],
+  puentes: { centro: 56, este: [306, 368], oeste: [-370, -308] },
+};
+const esAsedio = (m) => m === 'fortaleza' || m === 'mina';
+const MINA_ROCAS = asEspY(asEspX(MINA.muralla)), MINA_HONGOS = asEspY(asEspX(MINA.arboles.map(([x, y]) => [x, y, 1]))).map(([x, y]) => [x, y]);
+const MINA_NODOS = [...asEspY(asEspX([[0, -290, 1], [0, -400, 1], [240, -300, 1], [240, -410, 1], [430, -330, 1], [420, -440, 1], [150, -230, 1], [130, -470, 1], [0, -90, 1], [130, -90, 1], [-330, -90, 1]])).map(([x, y]) => [x, y]),
+  [0, 0], [337, 0], [337, -80], [337, 80], [337, -190], [337, 190]];
+const AS_FORTALEZA = { radio: AS.radio, cajaY: AS.caja.y, baseY: AS.base.y, baseR: AS.base.r };
+{
+  NOMBRE_MAPA.mina = 'Mina';
+  const usa = usarMapa;
+  usarMapa = function (m) {
+    const mina = m === 'mina', D = mina ? MINA : AS_FORTALEZA;
+    AS.radio = D.radio; AS.caja.y = D.cajaY; AS.base.y = D.baseY; AS.base.r = D.baseR;
+    usa(mina ? 'fortaleza' : m);
+    AS_ROCAS_ACT = mina ? MINA_ROCAS : AS_ROCAS; AS_NODOS_ACT = mina ? MINA_NODOS : AS_NODOS; AS_BARRANCO = mina ? MINA.barranco : [];
+    if (!mina) return;
+    MAPA_ACTUAL = 'mina'; CONFIG.ARBOLES = MINA_HONGOS; ROCAS_MAPA = MINA_ROCAS; LAVA_MAPA = MINA.barranco;
+  };
+  const G = Game.prototype, ini = G.iniciarAsedio;
+  G.iniciarAsedio = function () {
+    ini.call(this);
+    if (!this.as || this.mapa !== 'mina') return;
+    this.as.campos = [];
+    this.as.carro = { y: 0, eq: null, n: 0, frena: false, solo: 0, falta: 0 };
+  };
+  const tropas = G.asTropas;
+  G.asTropas = function (dt) { tropas.call(this, dt); if (this.as && this.as.carro && !this.objGanador) this.carroMina(dt); };
+  G.carroMina = function (dt) {
+    const C = this.as.carro, K = MINA.carro;
+    if (C.falta > 0) { C.falta -= dt; if (C.falta <= 0) { C.falta = 0; C.y = 0; C.solo = 0; this.emit({ k: 'poof', x: 0, y: 0 }); this.emit({ k: 'anuncio', s: '¡HAY OTRO CARRO CON DINAMITA!', chico: true }); } return; }
+    const hay = { A: 0, B: 0 };
+    for (const p of this.players.values()) if (p.alive && !p.capaRonin && !this.fueraDeJuego(p) && Math.hypot(p.x, p.y - C.y) <= K.radio + CONFIG.RADIO_JUGADOR * 0.5) hay[this.teamOf(p.id)]++;
+    C.frena = hay.A > 0 && hay.B > 0;
+    const eq = C.frena ? null : hay.A ? 'A' : hay.B ? 'B' : null;
+    C.n = eq ? Math.min(3, hay[eq]) : 0;
+    if (eq !== C.eq) { C.eq = eq; if (eq && this.combatTime - (C.avisoT ?? -99) > 12) { C.avisoT = this.combatTime; this.emit({ k: 'anuncio', s: `EL ${eq === 'A' ? 'AZUL' : 'ROJO'} EMPUJA EL CARRO`, chico: true }); } }
+    if (eq) {
+      C.solo = 0; C.y += (eq === 'A' ? 1 : -1) * K.vel[C.n] * dt;   // el azul (norte) lo lleva al sur, y al revés
+      if (Math.abs(C.y) >= K.meta) this.explotaCarroMina(C.y > 0 ? 'B' : 'A');
+      return;
+    }
+    if (C.frena) { C.solo = 0; return; }   // disputado: quieto
+    C.solo += dt;
+    if (C.solo >= K.espera && C.y) { const paso = K.vuelve * dt; C.y = Math.abs(C.y) <= paso ? 0 : C.y - Math.sign(C.y) * paso; }
+  };
+  G.explotaCarroMina = function (victima) {
+    const C = this.as.carro, K = MINA.carro, u = this.as.cajas[victima];
+    C.falta = K.reaparece; C.eq = null; C.n = 0;
+    this.emit({ k: 'explotaCarro', x: 0, y: (C.y | 0), y2: u.y | 0 });
+    this.emit({ k: 'boom', x: u.x | 0, y: u.y | 0, r: 110 });
+    if (!u.alive) return;
+    const quita = Math.min(u.hp, u.maxHp * K.dano);   // directo: ni resistencia de caja crítica ni de habilidades
+    u.hp -= quita; this.numero && this.numero(u, quita, null, false, false);
+    this.emit({ k: 'anuncio', s: `¡EL CARRO REVIENTA LA CAJA ${victima === 'A' ? 'AZUL' : 'ROJA'}!` });
+    if (u.hp <= 0.01) { u.hp = 0; this.killUnit(u, null, true); }
+  };
+  const snap = G.asSnap;
+  G.asSnap = function () {
+    const s = snap.call(this), C = this.as.carro;
+    if (C) s.ca = [Math.round(C.y), C.eq === 'A' ? 1 : C.eq === 'B' ? 2 : 0, C.n, C.frena ? 1 : 0, C.falta > 0 ? Math.ceil(C.falta) : 0, C.y && C.solo > 0 ? Math.max(1, Math.ceil(MINA.carro.espera - C.solo)) * (C.solo < MINA.carro.espera ? 1 : -1) : 0];
+    return s;
+  };
+  // Bots: la mayoría empuja o frena el carro; uno queda libre para pelear y atacar la caja
+  const bot = botAsedio;
+  botAsedio = function (game, p, target, vida) {
+    const S = game.as, C = S && S.carro;
+    if (!C || C.falta > 0 || vida < 0.3) return bot(game, p, target, vida);
+    const eq = game.teamOf(p.id), inp = p.input, suya = S.cajas[eq === 'A' ? 'B' : 'A'];
+    const mios = [...game.players.values()].filter(q => q.bot && game.teamOf(q.id) === eq).map(q => q.id).sort(), k = Math.max(0, mios.indexOf(p.id));
+    const malo = (eq === 'A' ? -C.y : C.y) > 120;   // el carro viene hacia nuestra caja: van todos
+    if (!malo && (k % 3 === 2 || (dist(suya, p) < 200 && vida > 0.5))) return bot(game, p, target, vida);
+    const at = p.st.ataque, alcance = at.tipo === 'melee' || !at.alcance ? (at.rango || 40) + CONFIG.RADIO_JUGADOR - 8 : at.alcance - 25;
+    const d = Math.hypot(p.x, p.y - C.y), ve = target && asLibre(p.x, p.y, target.x, target.y, 4), dt = target ? dist(target, p) : 1e9;
+    inp.a = null;
+    if (target && !target.esUnidad && ve && dt < 170 && d < 160) return false;   // rival encima, cerca del carro: pelea
+    const lado = (k % 2 ? 1 : -1) * 34, gx = lado, gy = C.y + (eq === 'A' ? -22 : 22);
+    p.asT = (p.asT || 0) - 1 / 30;
+    if (p.asT <= 0 || !p.asWp || Math.hypot(p.asMeta[0] - gx, p.asMeta[1] - gy) > 60) { p.asWp = asRuta(p, gx, gy); p.asMeta = [gx, gy]; p.asT = 0.4; }
+    const [wx, wy] = Math.hypot(p.asWp[0] - p.x, p.asWp[1] - p.y) < 20 ? [gx, gy] : p.asWp, dd = Math.hypot(wx - p.x, wy - p.y);
+    if (dd > 10) { inp.mx = (wx - p.x) / dd; inp.my = (wy - p.y) / dd; } else inp.mx = inp.my = 0;
+    inp.atk = !!target && dt < alcance && !!ve;
+    return true;
+  };
+}
+// ===== render-mina.js =====
+// =====================================================================
+//  TREELINE — DIBUJO DE LA MINA (Seba 22-12). Caverna de tierra ocre con
+//  vetas y cristales, rieles de caja a caja, un barranco con puentes
+//  (vigas al centro, colgante al este, cortado al oeste), puertas de
+//  vigas con faroles y hongos gigantes que brillan. El piso se pinta una
+//  vez; en cada cuadro solo se pegan imágenes, luces y el carro.
+// =====================================================================
+const CARRO_ROWS = [["..................................","..................................","...................P..............","..................P...............","...............W..PW..............","...........W..PPpPPPp..W..........","..........PPp.eRrPeRr.PPp.........",".......W..eRr.eRrWeRr.eRr..W......","......PPp.eRrWeRPPpRrWeRr.PPp.....","......eRrWeRPPpRfeRRPPpRrWeRr.....","......eRPPpRfeRRfeRRfeRRPPpRr.....","......eRfeRRfeRRfeRRfeRRfeRRr.....","......eRfeRRfeRRfeRRfeRRfeRRr.....","......eRfeRRfeRRfeRRfeRRfeRRr.....","......mpmpmpmpm.mpm.mpmpmpmpm.....","......eRfeR.feR.feR.feR.feRRr.....","..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..","..43343333333433333334333333432k..","..k2222222222222222222222222221k..","...k3W3WmWmWmW33WmWmWmW33WmW21k...","...k3wmWwWwWwmqqqqwWwWw32wWw21k...","...k3WmWmWmWmWqkkqmWmWm32mWm21k...","....k2wWwWwWw3qqqqwWwW322wW21k....","....k3mWmWmWm32kkWmWmW322mW21k....",".....k22222222222222222222211k....",".....k11111111111111111111111k....","......1331..............1331......",".....13k43111111111111113k431.....",".....134k31............134k31.....","......1331..............1331......",".......11................11......."],["..................................","..................................","...................P..............","..................P...............","...............W..PW..............","...........W..PPpPPPp..W..........","..........PPp.eRrPeRr.PPp.........",".......W..eRr.eRrWeRr.eRr..W......","......PPp.eRrWeRPPpRrWeRr.PPp.....","......eRrWeRPPpRfeRRPPpRrWeRr.....","......eRPPpRfeRRfeRRfeRRPPpRr.....","......eRfeRRfeRRfeRRfeRRfeRRr.....","......eRfeRRfeRRfeRRfeRRfeRRr.....","......eRfeRRfeRRfeRRfeRRfeRRr.....","......mpmpmpmpm.mpm.mpmpmpmpm.....","......eRfeR.feR.feR.feR.feRRr.....","..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..","..43343333333433333334333333432k..","..k2222222222222222222222222221k..","...k3W3WmWmWmW33WmWmWmW33WmW21k...","...k3wmWwWwWwmqqqqwWwWw32wWw21k...","...k3WmWmWmWmWqkkqmWmWm32mWm21k...","....k2wWwWwWw3qqqqwWwW322wW21k....","....k3mWmWmWm32kkWmWmW322mW21k....",".....k22222222222222222222211k....",".....k11111111111111111111111k....","......1331..............1331......",".....134k31111111111111134k31.....",".....13k431............13k431.....","......1331..............1331......",".......11................11......."]];
+function carroImg(f) { return grandeDe('carroMina' + f, CARRO_ROWS[0][0].length, CARRO_ROWS[0].length, CARRO_ROWS[f]).der; }
+
+function generarMina() {
+  const R = MINA.radio, M = 360, S = Math.ceil((R * ESC + M) * 2), C = S / 2, P = CM_COLS;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, PU = MINA.puentes;
+  const enB = (wx) => MINA.barranco.some(([x1, , x2]) => wx > x1 - 44 && wx < x2 + 44);
+  // medio ancho del barranco en cada x (se cierra redondeado en los bordes, igual que el choque)
+  const medio = (wx) => { let m = 0; for (const [x1, , x2, , r] of MINA.barranco) { const f = wx < x1 ? x1 - wx : wx > x2 ? wx - x2 : 0; if (f < r) m = Math.max(m, Math.sqrt(r * r - f * f)); } return m; };
+  const tabla = (x, y, wx, wy, x0, x1, hueco) => {   // tablones atravesados, con su veta y sus clavos
+    const f = ((y % 5) + 5) % 5, id = Math.floor(y / 5), n = hash(x, id, 71);
+    if (f === 4) return hueco ? 'hueco' : P.tinta;
+    if (wx < x0 + 5 || wx > x1 - 5) return f === 0 ? P.madera2 : P.madera0;
+    if (f === 1 && (Math.abs(wx - x0 - 9) < 1 || Math.abs(wx - x1 + 9) < 1)) return P.piedra3;
+    return f === 0 ? P.pergamino0 : hash(id, 3, 72) > 0.6 ? (n > 0.86 ? P.madera0 : P.madera1) : n > 0.86 ? P.madera1 : P.madera2;
+  };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const wx = (x - C) / ESC, wy = (y - C) / ESC, n = hash(x, y, 3), ch = (x + y) & 1, ax = Math.abs(wx), ay = Math.abs(wy);
+    const borde = Math.hypot(wx, wy) - R + (vnoise(x, y, 12, 17) - 0.5) * 24;
+    let col;
+    if (borde > 0) {   // pared de la caverna: roca en facetas con cristales
+      const m = vnoise(x, y, 11, 41), q = vnoise(x + 3, y + 4, 11, 41);
+      col = borde < 5 ? P.tinta : borde < 16 ? (m > q ? P.piedra1 : P.piedra0) : m > 0.62 ? (m > q ? P.piedra0 : P.noche) : m > 0.34 ? P.noche : P.tinta;
+      const cr = vnoise(x, y, 7, 47); if (cr > 0.86 && borde > 8) col = m > q ? P.espectro2 : P.espectro1; else if (cr > 0.82 && borde > 8) col = P.espectro0;
+    } else {
+      const lomas = vnoise(x, y, 40, 5) * 0.6 + vnoise(x, y, 13, 6) * 0.4, tr = ((x & 1) * 2 + (y & 1) * 3 + (ch ? 1 : 0)) / 6;
+      const v = lomas * 4.2 + tr * 0.9;
+      col = v < 1.35 ? P.madera0 : v < 2.35 ? P.madera1 : v < 3.35 ? [122, 78, 44] : P.madera2;   // tierra apisonada
+      if (n > 0.985) col = P.piedra1; else if (n > 0.978) col = P.piedra2; else if (n < 0.006) col = P.madera0;   // gravilla
+      const veta = Math.abs(vnoise(x, y, 26, 88) - 0.5); if (veta < 0.01 && vnoise(x, y, 40, 90) > 0.76) col = n > 0.5 ? P.oro1 : P.oro0;   // vetas de oro en el suelo
+      const teal = Math.abs(vnoise(x, y, 30, 93) - 0.5); if (teal < 0.009 && vnoise(x, y, 44, 94) > 0.78) col = n > 0.4 ? P.espectro1 : P.espectro0;
+      if (ay > 356 && ax < 292) {   // patio de cada caja: tablones largos
+        const fx = Math.floor((x + 400) / 9), id = hash(fx, Math.floor((y + (fx & 3) * 11) / 38), 31), jx = (x + 400) % 9, jy = (y + (fx & 3) * 11) % 38;
+        col = jx === 0 || jy === 0 ? P.tinta : jx === 1 ? P.madera2 : id > 0.6 ? P.madera2 : id > 0.25 ? P.madera1 : [122, 78, 44];
+        if (n > 0.95 && jx > 1) col = P.madera0; if (jy === 2 && (jx === 3 || jx === 6)) col = P.piedra2;
+      }
+      // Rieles: lecho de grava, durmientes y dos rieles de acero, de caja a caja
+      if (ax < 31 && ay < 446 && !(ay < 46)) {
+        const f = ((y % 7) + 7) % 7;
+        if (ax < 28) col = n > 0.6 ? P.piedra1 : n > 0.25 ? P.piedra0 : P.madera0; else if (ch) col = P.piedra0;
+        if (f < 3 && ax < 24) col = f === 0 ? P.madera2 : f === 1 ? P.madera1 : P.madera0;
+      }
+      // Barranco
+      const mb = enB(wx) ? medio(wx) + (vnoise(x, 7, 5, 19) - 0.5) * 7 : 0;
+      const este = wx > PU.este[0] && wx < PU.este[1], oeste = wx > PU.oeste[0] && wx < PU.oeste[1], centro = ax < PU.centro + 50;
+      const sima = ay < Math.max(mb, (centro && ax < PU.centro) || este ? 44 : 0);
+      if (sima) {   // se ve la pared del lado norte en capas y el fondo con niebla
+        const h = wy + Math.max(mb, 44), capa = h + (vnoise(x, y, 5, 23) - 0.5) * 7;
+        col = h < 3 ? P.pergamino0 : capa < 12 ? P.madera2 : capa < 22 ? P.madera1 : capa < 31 ? P.piedra1 : capa < 41 ? P.piedra0 : capa < 52 ? P.noche : P.tinta;
+        if (capa >= 12 && capa < 41 && vnoise(x, y, 4, 29) > 0.84) col = capa < 26 ? P.madera0 : P.espectro1;   // grietas y cristales en la pared
+        if (capa >= 52 && vnoise(x, y, 9, 33) > 0.66 && ch) col = P.marea1;
+        if (Math.max(mb, 44) - wy < 4) col = P.madera0;   // labio sur
+      } else if (mb && ay < mb + 5) col = wy < 0 ? P.madera2 : P.pergamino0;
+      if (ax < PU.centro && ay < 50) {   // puente de vigas con los rieles encima
+        const t = tabla(x, y, wx, wy, -PU.centro, PU.centro, true); if (t !== 'hueco') col = t; else col = P.tinta;
+        if (ax > PU.centro - 4) col = (Math.floor(y / 2) & 1) ? P.pergamino1 : P.pergamino0; else if (ax > PU.centro - 8) col = y % 5 === 0 ? P.pergamino0 : P.tinta;   // sogas a los lados
+      }
+      if (este && ay < 52) {   // puente colgante: tablones separados y sogas
+        const t = tabla(x, y + 1, wx, wy, PU.este[0] + 6, PU.este[1] - 6, true), so = Math.min(wx - PU.este[0], PU.este[1] - wx);
+        if (so > 7) { if (t !== 'hueco') col = hash(Math.floor((y + 1) / 5), 9, 73) > 0.9 && ay < 36 ? col : t; }
+        else if (so < 4) col = (Math.floor(y / 2) & 1) ? P.pergamino1 : P.pergamino0;
+        else if (y % 5 === 0) col = P.pergamino0;
+      }
+      if (oeste && ay < 52 && ay > 22 + hash(Math.floor(x / 4), wy > 0 ? 1 : 2, 74) * 16) {   // puente cortado: solo los extremos, astillados
+        const t = tabla(x, y, wx, wy, PU.oeste[0] + 6, PU.oeste[1] - 6, true), so = Math.min(wx - PU.oeste[0], PU.oeste[1] - wx);
+        if (so > 7 && t !== 'hueco') col = t; else if (so < 4) col = P.pergamino0;
+      }
+      if (ay < 446 && Math.abs(ax - 14) < 2.2) col = ax < 14 ? P.piedra3 : P.piedra1;   // rieles
+      if (ax < 26 && ay > 440 && ay < 450) col = ay > 447 ? P.tinta : (Math.floor(x / 3) & 1) ? P.oro2 : P.tinta;   // tope de los rieles
+      if (borde > -14 && ch && n > 0.35) col = P.tinta;
+    }
+    const i = (y * S + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const pintar = (cx, cy, r, fn) => {
+    const x0 = Math.floor(C + (cx - r) * ESC), y0 = Math.floor(C + (cy - r) * ESC), W = Math.ceil(r * 2 * ESC) + 2, im = g.getImageData(x0, y0, W, W), q = im.data;
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const cc = fn((x0 + x - C) / ESC - cx, (y0 + y - C) / ESC - cy, x0 + x, y0 + y); if (cc) { const k = (y * W + x) * 4; q[k] = cc[0]; q[k + 1] = cc[1]; q[k + 2] = cc[2]; } }
+    g.putImageData(im, x0, y0);
+  };
+  const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  for (const s of [1, -1]) {
+    const e1 = rgb(s > 0 ? CHAR.B : CHAR.R), e2 = rgb(s > 0 ? CHAR.c : CHAR.e);
+    pintar(0, MINA.baseY * s, MINA.baseR + 6, (dx, dy, x, y) => { const q = Math.hypot(dx, dy); if (q > MINA.baseR) return null; if (q > MINA.baseR - 3) return P.tinta; if (q > MINA.baseR - 9) return (Math.floor((Math.atan2(dy, dx) + Math.PI) * 6) & 1) ? P.oro1 : P.noche; return (x % 6 === 0 || y % 6 === 0) ? P.piedra0 : hash(Math.floor(x / 6), Math.floor(y / 6), 9) > 0.7 ? P.piedra2 : P.piedra1; });   // reja de hierro
+    pintar(0, MINA.cajaY * s, 74, (dx, dy, x, y) => {   // plataforma giratoria de la caja
+      const q = Math.hypot(dx, dy), qs = Math.hypot(dx - 6, dy - 9);
+      if (q > 58) return qs < 58 && ((x + y) & 1) ? P.tinta : null;
+      if (q > 55) return P.tinta; if (q > 47) return dy > 0 ? P.piedra1 : P.piedra2; if (q > 45) return P.piedra0;
+      if (Math.abs(q - 38) < 2.4) return (Math.floor((Math.atan2(dy, dx) + Math.PI) / (TAU / 16)) & 1) ? e1 : e2;
+      if (Math.abs(Math.abs(dx) - 14) < 2) return P.piedra3;
+      const f = ((y % 5) + 5) % 5; return f === 4 ? P.tinta : hash(Math.floor(y / 5), 2, 14) > 0.5 ? P.madera1 : P.madera2;
+    });
+  }
+  // Rocas y puertas de vigas
+  for (const [rx, ry, r] of MINA_ROCAS) {
+    if (Math.abs(rx) < 80) {   // poste de vigas con remaches
+      pintar(rx, ry, r + 16, (dx, dy, x, y) => { const h = r - 2, a = Math.max(Math.abs(dx), Math.abs(dy)); if (a > h) return Math.abs(dx - 7) <= h && Math.abs(dy - 10) <= h && ((x + y) & 1) ? P.tinta : null; if (a > h - 2.5) return P.tinta; if (a > h - 7) return dx + dy < 0 ? P.madera2 : P.madera0; if (Math.abs(Math.abs(dx) - Math.abs(dy)) < 2.5) return P.piedra1; return ((x % 4) + 4) % 4 === 0 ? P.madera0 : P.madera1; });
+      continue;
+    }
+    pintar(rx, ry, r + 16, (dx, dy, x, y) => {
+      const q = Math.hypot(dx, dy) + (vnoise(x, y, 5, 31) - 0.5) * 5, m = vnoise(x, y, 8, 51), m2 = vnoise(x + 2, y + 3, 8, 51);
+      if (q > r) return Math.hypot(dx - 7, dy - 10) < r && ((x + y) & 1) ? P.tinta : null;
+      if (q > r - 2.6) return P.tinta;
+      if (vnoise(x, y, 5, 57 + (rx | 0)) > 0.83) return m > m2 ? P.espectro2 : P.espectro1;   // cristales
+      const luz = (-dx - dy) / (r * 1.5) + (m - m2) * 3.4; return luz > 0.5 ? P.piedra3 : luz > 0.05 ? P.piedra2 : luz > -0.45 ? P.piedra1 : P.piedra0;
+    });
+  }
+  return { canvas: c, C };
+}
+// Hongo gigante que brilla: tapa como la copa de un árbol (mismo tamaño y tronco)
+function generarHongo(semilla, dither = false) {
+  const W = 52, H = 50, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), m = Array.from({ length: H }, () => Array(W).fill(null)), A = semilla % 2 ? ['A', 'D', 'I', 'v'] : ['j', 'J', 'J', 'u'];
+  for (let y = 26; y < 47; y++) { const a = y > 42 ? 6 : 4; for (let x = 26 - a; x < 26 + a; x++) m[y][x] = x < 24 ? CHAR.q : x > 28 ? CHAR.p : CHAR.P; }
+  for (let y = 24; y < 31; y++) for (let x = 9; x < 43; x++) if (Math.hypot((x - 26) / 17, (y - 24) / 6.5) < 1) m[y][x] = (x + (y >> 1)) % 3 ? CHAR.P : CHAR.p;   // láminas
+  for (let y = 2; y < 27; y++) for (let x = 2; x < 50; x++) {
+    const nx = (x - 26) / 24, ny = (y - 24) / 21; if (nx * nx + ny * ny > 1 || y > 25) continue;
+    const luz = -nx * 0.55 - ny * 0.75 - 0.15 + (hash(x, y, semilla) - 0.5) * 0.3; m[y][x] = CHAR[A[luz > 0.55 ? 3 : luz > 0.2 ? 2 : luz > -0.2 ? 1 : 0]];
+  }
+  for (const [bx, by, r] of [[17, 14, 4], [30, 9, 3], [37, 18, 4], [24, 20, 2], [11, 21, 2]]) for (let y = by - r; y <= by + r; y++) for (let x = bx - r; x <= bx + r; x++) if (Math.hypot(x - bx, (y - by) * 1.2) < r && m[y] && m[y][x]) m[y][x] = x + y < bx + by ? CHAR.q : semilla % 2 ? CHAR.h : CHAR.c;   // lunares que brillan
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let col = m[y][x]; if (!col && ((m[y - 1] && m[y - 1][x]) || (m[y + 1] && m[y + 1][x]) || m[y][x - 1] || m[y][x + 1])) col = PALETA.tinta;
+    if (!col || (dither && y < 38 && (x + y) % 2 === 0)) continue; g.fillStyle = col; g.fillRect(x, y, 1, 1);
+  }
+  return c;
+}
+function textoCarroMina(c) {
+  if (c[4]) return `carro en ${c[4]}`;
+  const pct = Math.round(Math.abs(c[0]) / MINA.carro.meta * 100);
+  return c[3] ? 'carro frenado' : !pct ? 'carro al centro' : `carro a caja ${c[0] > 0 ? 'roja' : 'azul'} ${pct}%`;
+}
+const MINA_FAROLES = [[-72, -345], [72, -345], [-72, 345], [72, 345], [-64, -58], [64, -58], [-64, 58], [64, 58], [300, -60], [374, -60], [300, 60], [374, 60], [-302, -60], [-376, 60]];
+Object.assign(Renderer.prototype, {
+  drawMina(view) {
+    const g = this.g, T = this.time; this.vistaAsOV = view.as || null;
+    for (let i = 0; i < 9; i++) {   // niebla que corre por el fondo del barranco
+      const w = 46 + (i * 17) % 40, wx = ((i * 163 + T * (9 + i % 4 * 3)) % 1360) - 680;
+      if (Math.abs(wx) < 150 || (wx > 240 && wx < 400)) continue;
+      g.globalAlpha = 0.13; g.fillStyle = PALETA.espectro1; g.fillRect(this.gx(wx), this.gy(8 + (i % 3) * 8), w >> 1, 2);
+    }
+    g.globalAlpha = 1;
+    for (const eq of ['A', 'B']) {
+      const s = eq === 'A' ? 1 : -1, cj = COLOR_JUGADOR[eq === 'A' ? 1 : 0], cx = this.gx(0), cy = this.gy(AS.base.y * s), R = Math.round(AS.base.r * ESC);
+      g.globalAlpha = 0.5; this.discDither(cx, cy, R - 5, CHAR[cj.X], 3, 0); g.globalAlpha = 1; this.ring(cx, cy, R, CHAR[cj.z], 1, 1);
+      for (const bx of [-72, 72]) { const b = asBandera(eq, Math.floor(T * 3 + bx * 0.01) & 1); g.drawImage(b, this.gx(bx) - 2, this.gy(-345 * s) - b.height * 2 - 4, b.width * 2, b.height * 2); }
+    }
+    MINA_FAROLES.forEach(([wx, wy], i) => {   // faroles: poste, luz y halo
+      const x = this.gx(wx), y = this.gy(wy); if (x < -40 || y < -40 || x > this.W + 40 || y > this.H + 40) return;
+      const f = 0.5 + 0.5 * Math.sin(T * 5 + i * 1.7) * 0.4;
+      g.globalAlpha = 0.1 + 0.05 * f; this.bolaPixel(x, y, 24, PALETA.antorcha); g.globalAlpha = 0.16 + 0.08 * f; this.bolaPixel(x, y, 12, PALETA.oro2); g.globalAlpha = 1;
+      if (i > 3) { g.fillStyle = PALETA.tinta; g.fillRect(x - 2, y - 12, 5, 14); g.fillStyle = PALETA.madera2; g.fillRect(x - 1, y - 6, 2, 7); }
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 13, 7, 8); g.fillStyle = PALETA.antorcha; g.fillRect(x - 2, y - 12, 5, 6); g.fillStyle = PALETA.oro2; g.fillRect(x - 1, y - 11, 3, 4); g.fillStyle = PALETA.pergamino2; g.fillRect(x, y - 10, 1, 2);
+    });
+    const c = view.as && view.as.ca; if (!c) return;
+    // Explosión en la caja cuando llega (el contador pasa de 0 a 20)
+    if (c[4] && this._carroF === 0 && this._carroY) this._expMina = { t: T, y: Math.sign(this._carroY) * -MINA.cajaY };
+    this._carroF = c[4];
+    if (c[4]) { this._carroY = 0; return; }
+    if (this._carroY === undefined || Math.abs(this._carroY - c[0]) > 60) this._carroY = c[0];
+    this._carroY += (c[0] - this._carroY) * 0.2;
+    // Radio de empuje
+    const cx = this.gx(0), cy = this.gy(this._carroY), R = Math.round(MINA.carro.radio * ESC), col = c[3] ? PALETA.oro2 : c[1] === 1 ? PALETA.acero2 : c[1] === 2 ? PALETA.carmesi2 : PALETA.pergamino0;
+    g.globalAlpha = c[1] || c[3] ? 0.22 : 0.1; this.discDither(cx, cy, R, col, 3, Math.floor(T * 3)); g.globalAlpha = c[1] || c[3] ? 0.95 : 0.5; this.ring(cx, cy, R, PALETA.tinta, 1, 3); this.ring(cx, cy, R, col, 1, 1); g.globalAlpha = 1;
+    if (c[1]) for (let i = 0; i < c[2]; i++) {   // flechas de empuje: una por héroe
+      const s = c[1] === 1 ? 1 : -1, y = cy + s * (24 + i * 6) + Math.round(((T * 2) % 1) * 3) * s; g.fillStyle = PALETA.tinta; for (let k = -1; k < 6; k++) { g.fillRect(cx - 6 + k, y + s * k - 1, 3, 3); g.fillRect(cx + 4 - k, y + s * k - 1, 3, 3); }
+      g.fillStyle = col; for (let k = 0; k < 5; k++) { g.fillRect(cx - 5 + k, y + s * k, 1, 1); g.fillRect(cx + 5 - k, y + s * k, 1, 1); g.fillRect(cx - 5 + k, y + s * k + 1, 1, 1); g.fillRect(cx + 5 - k, y + s * k + 1, 1, 1); }
+    }
+    view.units.push({ id: -77, kind: 'carroMina', x: 0, y: this._carroY + 2, hp: 0, mh: 0, owner: 'N', f: 0, flags: 0, ca: c });
+  },
+  drawCarroMina(u) {
+    const g = this.g, T = this.time, c = u.ca, anda = c[1] || c[5] < 0, im = carroImg(anda ? Math.floor(T * 8) & 1 : 0), cx = this.gx(0), cy = this.gy(u.y), x0 = cx - (im.width >> 1), y0 = cy - im.height + 12;
+    g.globalAlpha = 0.4; g.fillStyle = PALETA.tinta; g.fillRect(x0 + 3, y0 + im.height - 2, im.width - 6, 3); g.globalAlpha = 1;
+    g.drawImage(im, x0, y0);
+    const mx = x0 + 20, my = y0 + 3, cerca = Math.abs(u.y) / MINA.carro.meta;   // mecha: chisporrotea más cerca de la caja
+    if (c[1] || c[3] || cerca > 0.05) { const f = Math.floor(T * 14) % 3; g.globalAlpha = 0.3 + 0.3 * cerca; this.bolaPixel(mx, my, 5 + Math.round(cerca * 4), PALETA.antorcha); g.globalAlpha = 1; g.fillStyle = PALETA.oro2; g.fillRect(mx - 1, my - 1, 3, 3); g.fillStyle = PALETA.pergamino2; g.fillRect(mx, my, 1, 1); g.fillRect(mx + [-3, 2, 0][f], my + [-1, -3, -4][f], 1, 1); g.fillRect(mx + [3, -2, 3][f], my + [-3, -2, 1][f], 1, 1); }
+    if (anda) for (let i = 0; i < 4; i++) { const q = (T * 3 + i / 4) % 1; g.globalAlpha = 1 - q; g.fillStyle = PALETA.oro2; g.fillRect(cx + (i & 1 ? 12 : -12) + Math.round((i & 1 ? 1 : -1) * q * 5), cy + 9 - Math.round(q * 4), 1, 1); } g.globalAlpha = 1;   // chispas en los rieles
+    if (c[5] > 0) { const n = texto(String(c[5]), PALETA.pergamino2); g.drawImage(n, cx - (n.width >> 1), y0 - 8); }   // segundos que faltan para que vuelva
+  },
+  encimaMina() {
+    const g = this.g, T = this.time, E = this._expMina;
+    if (E && T - E.t < 1.1) {   // explosión grande en la caja
+      const t = (T - E.t) / 1.1, x = this.gx(0), y = this.gy(E.y);
+      g.globalAlpha = Math.max(0, 1 - t * 1.2); for (let i = 0; i < 9; i++) { const a = i * 0.7, d = t * 46 * (0.4 + (i % 3) * 0.3); this.bolaPixel(Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d * 0.8), Math.max(2, Math.round(20 * (1 - t))), i % 3 === 0 ? PALETA.oro2 : i % 3 === 1 ? PALETA.antorcha : PALETA.carmesi2); }
+      this.bolaPixel(x, y, Math.max(1, Math.round(26 * (1 - t))), PALETA.pergamino2); this.ring(x, y, 12 + Math.round(t * 60), PALETA.oro2, 1, 2);
+      for (let i = 0; i < 18; i++) { const a = i * 0.35 + 0.1, d = 10 + t * (40 + (i * 13) % 34); g.fillStyle = i % 3 ? PALETA.madera2 : PALETA.piedra3; g.fillRect(Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d - Math.sin(t * Math.PI) * 22), 3, 2); }
+      g.globalAlpha = 1;
+    }
+    const c = this.vistaAsOV && this.vistaAsOV.ca; if (!c || c[4] || this._carroY === undefined) return;
+    const x = this.gx(0), y = this.gy(this._carroY), m = 13;   // carro fuera de la vista: flecha en el borde
+    if (x > -8 && y > -8 && x < this.W + 8 && y < this.H + 8) return;
+    const px = Math.max(m, Math.min(this.W - m, x)), py = Math.max(m + 12, Math.min(this.H - m, y)), a = Math.atan2(y - py, x - px), col = c[1] === 1 ? PALETA.acero2 : c[1] === 2 ? PALETA.carmesi2 : PALETA.oro2;
+    this.bolaPixel(px, py, 8, PALETA.tinta); this.ring(px, py, 7, col, 1, 1); g.fillStyle = PALETA.carmesi2; for (const i of [-3, 0, 3]) g.fillRect(px + i - 1, py - 3, 2, 5); g.fillStyle = PALETA.piedra2; g.fillRect(px - 5, py + 2, 10, 2);
+    g.fillStyle = col; for (let i = 0; i < 4; i++) g.fillRect(Math.round(px + Math.cos(a) * (9 + i)) - (i < 2 ? 1 : 0), Math.round(py + Math.sin(a) * (9 + i)) - (i < 2 ? 1 : 0), i < 2 ? 3 : 1, i < 2 ? 3 : 1);
+  },
+});
+{ const R = Renderer.prototype, dib = R.draw; R.draw = function (view, info, dt) { dib.call(this, view, info, dt); if (view && this.mapa === 'mina' && !this._zonaRonin) this.encimaMina(); }; }
 // ===== ambiente.js =====
 // =====================================================================
 //  TREELINE — AMBIENTE (overhaul, 22-12). Cada mapa con su luz y su aire:
@@ -32706,6 +33022,7 @@ const AMB = {
   volcan:    { b: '60,8,16', a: 0.46, c: ['#ff8a2b', '#ffd34d', '#e3485a'], n: 34, vx: 5, vy: -20, k: 'brasa', luz: '255,120,40' },
   cumbre:    { b: '44,71,102', a: 0.34, c: ['#ffffff', '#fff4d6', '#9cc8e8'], n: 40, vx: -46, vy: 16, k: 'nieve', luz: '156,200,232' },
   santuario: { b: '18,10,40', a: 0.52, c: ['#b66cff', '#9cc8e8', '#7fbf4f'], n: 26, vx: 3, vy: -5, k: 'luz', luz: '182,108,255' },
+  mina:      { b: '12,8,26', a: 0.55, c: ['#9cf2c8', '#c9a46a', '#8a87a0'], n: 24, vx: 3, vy: -3, k: 'luz', luz: '255,170,70' },
   fortaleza: { b: '58,20,16', a: 0.42, c: ['#e3485a', '#a8233a', '#ff8a2b'], n: 26, vx: -13, vy: 9, k: 'hoja', luz: '255,165,60' },
 };
 {
@@ -32923,7 +33240,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin al
 function applyMeta(m) {
   S.meta = m;
   usarMapa(m.mapa);   // Seba (13-11): Claro o Volcán
-  renderer.mapa = m.modo === 'pve' && m.pve ? m.pve.mapa : m.mapa === 'volcan' || m.mapa === 'cumbre' || m.mapa === 'santuario' || m.mapa === 'fortaleza' ? m.mapa : 'bosque';
+  renderer.mapa = m.modo === 'pve' && m.pve ? m.pve.mapa : m.mapa === 'volcan' || m.mapa === 'cumbre' || m.mapa === 'santuario' || esAsedio(m.mapa) ? m.mapa : 'bosque';
   renderer.equipos = m.modo === 'equipos' ? m.equipos : null;
   S.metaById = new Map(m.players.map(p => [p.id, p]));
   if (m.phase !== S.phase) onPhase(m.phase);
@@ -33083,7 +33400,7 @@ function actualizarMarcador(latest) {
     else for (const a of sa.a) html += `<span class="mc-c ${a[0] ? 'tomado ' + (a[0] === 'A' ? 'a' : 'b') : 'libre'}${a[1] && a[2] > 0 ? ' flash' : ''}"></span>`;   // Seba (13-12): el borde flashea en dorado mientras alguien lo captura
   }
   $('marcador').classList.toggle('fo', !!latest.as);
-  if (latest.as) { const a = latest.as, l = a.cp && (a.cp[0] < 0 ? 'oeste' : 'este'); html += a.ms ? '<span class="mc-txt">muerte súbita</span>' : a.cp ? `<span class="mc-aviso">bandidos ${l}${a.cp[1] ? ' ' + a.cp[1] : ''}</span>` : ''; }   // overhaul: dónde y cuándo sale el campamento
+  if (latest.as) { const a = latest.as, l = a.cp && (a.cp[0] < 0 ? 'oeste' : 'este'); html += a.ms ? '<span class="mc-txt">muerte súbita</span>' : a.ca ? `<span class="mc-aviso">${textoCarroMina(a.ca)}</span>` : a.cp ? `<span class="mc-aviso">bandidos ${l}${a.cp[1] ? ' ' + a.cp[1] : ''}</span>` : ''; }   // overhaul: dónde y cuándo sale el campamento
   if (zo) {
     if (zo.ab > 0) html += `<span class="mc-txt">círculos ${zo.ab}</span>`;
     else for (const o of zo.o) {
@@ -33213,7 +33530,7 @@ function startEquipos(tam) {
   S.phase = null;
   S.game.draftModo = S.draftModo;   // Seba (29-10): draft libre o con baneos
   S.game.competitivo = S.compBots === 'comp'; S.game.rolesSala = null;   // Seba (12-12): Casual o Competitivo (salas y Jugar con bots)
-  S.game.startEquipos(eq, ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(S.mapaArena) ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
+  S.game.startEquipos(eq, ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(S.mapaArena) ? S.mapaArena : null);   // Seba (13-11): mapa elegido en el menú
   startAuthority();
 }
 
@@ -33317,8 +33634,8 @@ const MINIATURAS = {};
 function miniatura(m) {   // mapa en chico, hecho una sola vez con el mismo generador del juego
   if (!MINIATURAS[m]) {
     try {
-      usarMapa(['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(m) ? m : null);
-      const A = m === 'volcan' ? generarVolcan() : m === 'cumbre' ? generarCumbre() : m === 'santuario' ? generarSantuario() : m === 'fortaleza' ? generarFortaleza() : generarArena(), c = document.createElement('canvas'); c.width = c.height = 76;
+      usarMapa(['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(m) ? m : null);
+      const A = m === 'volcan' ? generarVolcan() : m === 'cumbre' ? generarCumbre() : m === 'santuario' ? generarSantuario() : m === 'fortaleza' ? generarFortaleza() : m === 'mina' ? generarMina() : generarArena(), c = document.createElement('canvas'); c.width = c.height = 76;
       const R = (CONFIG.RADIO_ARENA * ESC + 30) * 2, cg = c.getContext('2d'); cg.imageSmoothingEnabled = true;
       cg.drawImage(A.canvas, A.C - R / 2, A.C - R / 2, R, R, 0, 0, 76, 76);
       MINIATURAS[m] = c;
@@ -33333,10 +33650,10 @@ function miniatura(m) {   // mapa en chico, hecho una sola vez con el mismo gene
 const JUEGOS = {
   duelo: { nom: 'Duelo', mapas: ['claro', 'volcan'], equipos: ['1v1', '2v2', '3v3', '5v5', 'ffa'] },
   bandera: { nom: 'Captura la bandera', mapas: ['cumbre', 'santuario'], equipos: ['3v3', '5v5'] },   // Seba (13-12): Santuario (altares) es otro mapa de este modo
-  asedio: { nom: 'Asedio', mapas: ['fortaleza'], equipos: ['3v3', '5v5'] },   // Seba (17-12): romper la caja rival (reemplaza a Atraco)
+  asedio: { nom: 'Asedio', mapas: ['fortaleza', 'mina'], equipos: ['3v3', '5v5'] },   // Seba (17-12): romper la caja rival (reemplaza a Atraco)
   entreno: { nom: 'Arena', mapas: [], equipos: [] },
 };
-const juegoDe = (st) => st.modo === 'entreno' ? 'entreno' : st.mapa === 'cumbre' || st.mapa === 'santuario' ? 'bandera' : st.mapa === 'fortaleza' ? 'asedio' : 'duelo';
+const juegoDe = (st) => st.modo === 'entreno' ? 'entreno' : st.mapa === 'cumbre' || st.mapa === 'santuario' ? 'bandera' : esAsedio(st.mapa) ? 'asedio' : 'duelo';
 // Lleva un estado a uno válido (al cambiar de modo de juego o de mapa)
 function normalizarSel(st, juego) {
   const J = JUEGOS[juego];
@@ -33363,7 +33680,7 @@ function pintarSelector(cont, st, editable, conArena, cambiar) {
   cont.querySelectorAll('.sel-op').forEach(b => { b.onclick = () => {
     const [k, v] = b.dataset.k.split(':');
     let n = { ...st };
-    if (k === 'j') n = normalizarSel(v === 'entreno' ? n : { ...n, modo: n.modo === 'entreno' ? '' : n.modo, mapa: v === 'bandera' ? 'cumbre' : v === 'asedio' ? 'fortaleza' : (n.mapa === 'cumbre' || n.mapa === 'santuario' || n.mapa === 'fortaleza' ? 'claro' : n.mapa) }, v);
+    if (k === 'j') n = normalizarSel(v === 'entreno' ? n : { ...n, modo: n.modo === 'entreno' ? '' : n.modo, mapa: v === 'bandera' ? 'cumbre' : v === 'asedio' ? 'fortaleza' : (n.mapa === 'cumbre' || n.mapa === 'santuario' || esAsedio(n.mapa) ? 'claro' : n.mapa) }, v);
     if (k === 'm') n = normalizarSel({ ...n, mapa: v }, juegoDe({ ...n, mapa: v }));
     if (k === 'e') n.modo = v;
     if (k === 'd') n.draft = v;
@@ -33510,7 +33827,7 @@ function empezarSala() {
   else if (g.sala.modo === 'ffa') { g.modo = 'pvp'; g.equipos = null; [...g.players.values()].forEach((p, i) => { p.colorIdx = i; }); g.start(); }
   g.competitivo = g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa' && g.sala.comp === 'comp';   // Seba (12-12)
   g.rolesSala = g.competitivo ? { ...(g.sala.roles || {}) } : null;   // Seba (12-12): roles de cada jugador
-  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(g.sala.mapa) ? g.sala.mapa : null); }
+  if (g.sala.modo !== 'entreno' && g.sala.modo !== 'ffa') { g.draftModo = g.sala.draft || 'libre'; g.startEquipos({ ...g.sala.equipos }, ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(g.sala.mapa) ? g.sala.mapa : null); }
 }
 
 async function share() {
@@ -33961,7 +34278,7 @@ function renderResults() {
     $('rs-title').textContent = r.ganador ? (r.ganador === miEq ? '¡Ganó tu equipo!' : 'Ganaron los rivales') : 'Empate';
     if (S.sonoFin !== r) { S.sonoFin = r; sonido.play(r.ganador === miEq ? 'victoria' : 'derrota'); }
     $('rs-mult').classList.remove('hidden');
-    if (S.meta && S.meta.mapa === 'fortaleza') { $('rs-mult').textContent = `${r.ganador ? ({ caja: 'Caja rota', tiempo: 'Se acabó el tiempo: más caja', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Caja rota') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (17-12): Asedio
+    if (S.meta && esAsedio(S.meta.mapa)) { $('rs-mult').textContent = `${r.ganador ? ({ caja: 'Caja rota', tiempo: 'Se acabó el tiempo: más caja', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Caja rota') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (17-12): Asedio
     if (S.meta && S.meta.mapa === 'santuario') { $('rs-mult').textContent = `${r.ganador ? ({ lleno: 'Medidor lleno', tiempo: 'Se acabó el tiempo: más medidor', subita: 'Muerte súbita: 1% de ventaja', barrida: 'Muerte súbita: rivales barridos' }[r.motivo] || 'Medidor lleno') : 'Empate'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`; $('rs-list').innerHTML = ''; $('rs-list').insertAdjacentHTML('beforeend', `<li class="tabla-li">${tablaPvp(r.list)}</li>`); return; }   // Seba (13-12): Santuario
     $('rs-mult').textContent = S.meta && S.meta.mapa === 'cumbre' ? `${r.ganador ? (r.porObjetivos ? 'Medidor lleno' : 'Se acabó el tiempo: más medidor') : 'Tiempo agotado, igualados'} · Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo` : `${r.ganador ? (r.porObjetivos ? `Los dos círculos y ${r.meta} kills` : 'Se acabó el tiempo: más kills') + ' · ' : 'Tiempo agotado, igualados · '}Kills: Azul ${r.marcador.A} – ${r.marcador.B} Rojo`;
     $('rs-list').innerHTML = '';
@@ -34323,10 +34640,10 @@ S.compBots = lsGet('lola-comp') === 'comp' ? 'comp' : 'casual';   // Seba (12-12
 const pintarDraftModo = () => { const b = $('b-draftmodo'); b.textContent = S.draftModo === 'ban' ? 'Draft: con baneos' : 'Draft: libre'; b.classList.toggle('gold', S.draftModo === 'ban'); b.setAttribute('aria-pressed', S.draftModo === 'ban'); };
 pintarDraftModo();
 // Seba (13-11): mapa de la arena para 1v1 / 2v2 / 3v3
-S.mapaArena = ['volcan', 'cumbre', 'santuario', 'fortaleza'].includes(lsGet('lola-mapa')) ? lsGet('lola-mapa') : 'claro';
+S.mapaArena = ['volcan', 'cumbre', 'santuario', 'fortaleza', 'mina'].includes(lsGet('lola-mapa')) ? lsGet('lola-mapa') : 'claro';
 const pintarMapa = () => { const b = $('b-mapa'); b.textContent = 'Mapa: ' + NOMBRE_MAPA[S.mapaArena]; b.classList.toggle('gold', S.mapaArena !== 'claro'); };
 pintarMapa();
-$('b-mapa').onclick = () => { S.mapaArena = { claro: 'volcan', volcan: 'cumbre', cumbre: 'santuario', santuario: 'fortaleza', fortaleza: 'claro' }[S.mapaArena] || 'claro'; lsSet('lola-mapa', S.mapaArena); pintarMapa(); };
+$('b-mapa').onclick = () => { S.mapaArena = { claro: 'volcan', volcan: 'cumbre', cumbre: 'santuario', santuario: 'fortaleza', fortaleza: 'mina', mina: 'claro' }[S.mapaArena] || 'claro'; lsSet('lola-mapa', S.mapaArena); pintarMapa(); };
 
 $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre' : 'ban'; lsSet('lola-draft', S.draftModo); pintarDraftModo(); };
 // Seba (13-11, V7.2): menú inicial con puertas (online, bots, entrenamiento, aventura) y paneles con opciones
@@ -34341,7 +34658,7 @@ $('b-draftmodo').onclick = () => { S.draftModo = S.draftModo === 'ban' ? 'libre'
   document.querySelectorAll('.sp-volver').forEach(b => { b.onclick = () => abrir(null); });
   $('b-entreno-h').onclick = () => $('b-entreno').click();
   const pintarBots = () => {   // Seba (05-12): selector por pasos (modo de juego → mapa → equipos → draft)
-    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, (S.mapaArena === 'cumbre' || S.mapaArena === 'santuario') && S.modoBots !== 'ffa' ? 'bandera' : S.mapaArena === 'fortaleza' && S.modoBots !== 'ffa' ? 'asedio' : 'duelo');
+    const st = normalizarSel({ modo: S.modoBots, mapa: S.modoBots === 'ffa' ? 'claro' : S.mapaArena, draft: S.draftModo, comp: S.compBots }, (S.mapaArena === 'cumbre' || S.mapaArena === 'santuario') && S.modoBots !== 'ffa' ? 'bandera' : esAsedio(S.mapaArena) && S.modoBots !== 'ffa' ? 'asedio' : 'duelo');
     pintarSelector($('sel-bots'), st, true, false, (n) => {
       S.modoBots = n.modo; S.mapaArena = n.mapa; S.draftModo = n.draft; S.compBots = n.comp || 'casual';
       lsSet('lola-modo', n.modo); lsSet('lola-mapa', n.mapa); lsSet('lola-draft', n.draft); lsSet('lola-comp', S.compBots);
@@ -34397,6 +34714,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.6', f: '22-12-2026', n: [
+    'Asedio: mapa nuevo, Mina. Un barranco la parte en dos: se cruza por el puente del centro o por el del este; el del oeste está cortado. Las balas pasan por encima.',
+    'Mina: empuja el carro con dinamita hasta la caja rival y le quitarás 30% de su vida. Mientras más héroes lo empujan, más rápido va; un rival a su lado lo frena. Si nadie lo empuja por 5 segundos, vuelve al medio.',
+  ] },
   { v: 'V21.5', f: '22-12-2026', n: [
     'Aturdir, silenciar o encantar varias veces seguidas al mismo héroe vuelve a durar completo.',
   ] },
