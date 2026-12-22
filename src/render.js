@@ -2445,7 +2445,7 @@ class Renderer {
     if ((p.f4 & 1) && meta.build.heroe === 'lire') look = { ...look, clase: 'lireAsc' };   // Lire ascendida (ulti)   // Driiar en forma Nephilim (las alas se dibujan aparte y aletean)
     const izq = Math.cos(p.f) < -0.05;
     if (p.flags & 4096) {
-      rastro.forEach((r, i) => { g.globalAlpha = 0.35 - i * 0.08; const s = otro('bolaBestia', Math.floor(this.time * 24) % 2, false); g.drawImage(s, r.x - (s.width >> 1), r.y - s.height + 8); });
+      rastro.forEach((r, i) => { g.globalAlpha = 0.35 - i * 0.08; const s = bolaSur(Math.floor(this.time * 18) % 4); g.drawImage(s, r.x - (s.width >> 1), r.y - s.height + 8); });
       g.globalAlpha = 1;
       this.drawBola(p, meta, isMe, cx, cy); return;
     }
@@ -2501,15 +2501,16 @@ class Renderer {
     const esParts = meta.build.heroe === 'parts' && gigante === 1;   // Parts (Seba 20-12)
     const esMop = meta.build.heroe === 'mop' && gigante === 1 && !!this.dibujaMop;   // Mop (Seba 16-12)   // Clare (Seba 14-12)   // Anya (Seba 14-12)   // Buki (Seba 13-12)   // Henrik (Seba 13-12, r2): dibujo grande
     const esAracnida = meta.build.heroe === 'aracnida' && gigante === 1;   // Aracnida (rework visual, Seba 12-12)
+    const esClas = !!CLASICOS[meta.build.heroe] && !meta.muneco && (gigante === 1 || !!(p.f2 & 8192));   // Seba (22-12): los clásicos con modelo grande
     const altReuk = esReuk && (p.rk & 64) ? Math.round((1 - (1 - (p.rkk || 0)) ** 2) * 70) : 0;   // Reuk (Seba r2/r5): sube muy alto, apunta arriba y cae 0,15 s después de la onda
-    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esParts ? 14 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esHenrik ? 7 : esBuki ? 4 : esAnya ? 6 : esClare ? 6 : esMop ? 6 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
+    const sx = Math.round(cx - 11 * gigante), sy = Math.round(cy + 8 - 24 * gigante) + bob - (enAire ? 16 : 0) - alturaSalto - altIkik - altReuk - (esClas ? CLASICOS[meta.build.heroe].alto + (p.f2 & 8192 ? 7 : 0) : esLegios ? 14 : esGol ? 13 : esBam ? 0 : esSmok ? 6 : esRin ? 0 : esZin ? 5 : esXer ? 7 : esAnn ? 1 : esOm ? 34 : esParts ? 14 : esTon ? 6 : esArkion ? 12 : esIkik ? 3 : esReuk ? 3 : esHamsa ? 3 : esNymora || esMiller ? 3 : esZeek ? 1 : esAzka || esMaya ? 1 : esRonin ? 7 : esHenrik ? 7 : esBuki ? 4 : esAnya ? 6 : esClare ? 6 : esMop ? 6 : esAracnida ? 5 : esHazak ? 3 : esKz ? 3 : esKar ? 5 : esPippin ? 1 : esEliza ? 3 : esArgus ? ((p.ar & 2) ? -6 : 3) : esKaio ? 1 : esBip ? ((p.bp & 1) ? -8 : 11) : 0);
     if (enAire) {
       g.globalAlpha = 0.35; this.discDither(cx, cy + 6, 7, PALETA.tinta, 2, 0); g.globalAlpha = this.alphaPj || 1;
       const t = Math.floor(this.time * 20);
       for (let i = 0; i < 4; i++) {
         const fx = cx - 4 + i * 3, fh = 4 + ((t + i * 3) % 5);
-        g.fillStyle = PALETA.tinta; g.fillRect(fx - 1, sy + 22, 3, fh + 1);
-        g.fillStyle = i % 2 ? PALETA.antorcha : PALETA.oro2; g.fillRect(fx, sy + 22, 1, fh);
+        g.fillStyle = PALETA.tinta; g.fillRect(fx - 1, sy + (esClas ? 31 : 22), 3, fh + 1);
+        g.fillStyle = i % 2 ? PALETA.antorcha : PALETA.oro2; g.fillRect(fx, sy + (esClas ? 31 : 22), 1, fh);
       }
     }
     // Zonas de Trelgon bajo los pies (avisos claros para los rivales)
@@ -2712,9 +2713,9 @@ class Renderer {
     if (p.f2 & 16384) { ang = this.time * 26; verArma = true; }
     if (p.f2 & 32768) { const k = (this.time * 4) % 1; ang = p.f - (izq ? -1 : 1) * (1.6 - 2.2 * Math.min(1, k * 1.6)); verArma = true; }   // Gaia canalizando la Lluvia de estrellas: gira el brazo con su varita
     const esKazaro = meta.build.heroe === 'kazaro';
-    if (esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar || esMaya || esRonin || esAracnida || esHenrik || esBuki || esAnya || esClare || esMop || esParts) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
+    if (esClas || esLegios || esGol || esBam || esSmok || esRin || esZin || esXer || esAnn || esKaio || esBip || esBit || esArgus || esEliza || esOm || esHazak || esPippin || esAzka || esJuice || esZeek || esNymora || esMiller || esTon || esArkion || esIkik || esReuk || esHamsa || esKar || esMaya || esRonin || esAracnida || esHenrik || esBuki || esAnya || esClare || esMop || esParts) verArma = false;   // Legios y Golagore: el arma se dibuja aparte   // Legios: la lanza se dibuja aparte, en la mano del jinete
     if (esKazaro && this.lanzasFuera && this.lanzasFuera.has(p.id)) verArma = false;      // la lanza está lanzada
-    const hx = esKz ? cx + (izq ? -6 : 6) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
+    const hx = esKz ? cx + (izq ? -6 : 6) : esClas ? cx + (izq ? -9 : 9) : sx + Math.round((izq ? 21 - (MANO.x + 1) : MANO.x + 1) * gigante), hy = esKz ? cy + 3 - alturaSalto : esClas ? cy - 4 : sy + Math.round((MANO.y + 1) * gigante);   // Kazaro: la lanza en la mano del modelo grande
     const arma = verArma && !meta.muneco ? armaRotada(key, idxAng(ang)) : null;
     const detras = Math.sin(ang) < -0.4;
     // Montado: el caballo va debajo y el jinete sube 7 píxeles
@@ -2732,7 +2733,7 @@ class Renderer {
     // Takichi: el segundo sable en la otra mano, con el mismo ángulo (se mueven juntos)
     const dosArmas = arma && HEROES[meta.build.heroe]?.dosArmas;
     const sable2 = () => g.drawImage(arma, hx - (izq ? -3 : 3) - 14, hy + 4 - 14 - sube);   // segundo sable, paralelo y un poco más abajo
-    if (p.f2 & 8192) this.alasNephilim(cx, Math.round(sy + 12 * gigante) - sube, gigante, moviendo);   // Nephilim: alas grandes detrás
+    if (p.f2 & 8192) this.alasNephilim(cx, cy - 12 - sube, gigante, moviendo);   // Nephilim: alas grandes detrás
     if (arma && detras) { dibArma(); if (dosArmas) sable2(); }
     if (meta.muneco) g.drawImage(this.spriteMuneco(), sx - 1, sy - 2);   // Arena de entrenamiento: muñeco de paja
     if (meta.build.heroe === 'kiro' && gigante === 1) {
@@ -2748,7 +2749,8 @@ class Renderer {
       cinta(cx + atr * 5, sy - sube + 6, largo, 2, 0);            // coleta / cinta de la cabeza
       cinta(cx + atr * 5, sy - sube + 17, Math.round(largo * 0.8), 3, 1.7);   // tela roja de la faja
     }
-    if (esLegios) {
+    if (esClas) this.dibujaClasico(p, meta.build.heroe, cx, cy, izq, moviendo, sw, sube + (enAire ? 16 : 0), ang, !!(p.f2 & (16384 | 32768)));
+    else if (esLegios) {
       // galope: alterna los cuadros 1 y 2 y el conjunto sube y baja un píxel
       const fr = moviendo ? 1 + (Math.floor(this.time * 10) % 2) : 0, bob2 = 0;   // Seba (12-11): sin rebote (el modelo tiritaba)
       const lg = legiosGrande(fr)[izq ? 'izq' : 'der'], lx = cx - 19, ly = cy + 8 - 38 - sube + bob2;
@@ -5712,7 +5714,7 @@ class Renderer {
 
   drawBola(p, meta, isMe, cx, cy) {
     const g = this.g;
-    const s = otro('bolaBestia', Math.floor(this.time * 24) % 2, false);   // gira muy rápido
+    const s = bolaSur(Math.floor(this.time * 18) % 4);   // gira muy rápido
     g.drawImage(s, cx - (s.width >> 1), cy - s.height + 8);
     const col = COLOR_JUGADOR[meta.colorIdx % 4];
     g.fillStyle = CHAR[col.X]; g.fillRect(cx - 3, cy + 8, 7, 1);

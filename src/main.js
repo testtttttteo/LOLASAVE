@@ -125,6 +125,7 @@ function pintarPausa() {
   $('scr-pausa').classList.toggle('hidden', !pausado);
   $('b-seguir').classList.toggle('hidden', !isAuth());
   $('b-reiniciar').classList.toggle('hidden', !isAuth());
+  const cog = $('b-ajustes-j'); if (cog) cog.classList.toggle('hidden', !enJuego || isAuth());   // el anfitrión llega a los ajustes desde la pausa
   $('pausa-msg').textContent = isAuth() ? (S.mode === 'host' ? 'La partida está detenida para todos.' : 'La partida está detenida.') : 'El anfitrión pausó la partida.';
 }
 function pausar(v) {
@@ -534,7 +535,7 @@ function normalizarSel(st, juego) {
 function pintarSelector(cont, st, editable, conArena, cambiar) {
   const juego = juegoDe(st), J = JUEGOS[juego];
   const op = (cls, on, txt, dato, dis) => `<button class="sel-op ${cls}${on ? ' on' : ''}" data-k="${dato}" aria-pressed="${on}"${!editable || dis ? ' disabled' : ''}>${txt}</button>`;
-  const paso = (n, t, html) => `<div class="sel-paso"><div class="sel-t"><i>${n}</i>${t}</div><div class="sel-fila">${html}</div></div>`;
+  const paso = (n, t, html) => `<div class="sel-paso sp-p${n}"><div class="sel-t"><i>${n}</i>${t}</div><div class="sel-fila">${html}</div></div>`;
   let html = paso(1, 'Modo de juego', Object.entries(JUEGOS).filter(([k]) => k !== 'entreno' || conArena).map(([k, v]) => op('juego', k === juego, v.nom, 'j:' + k)).join(''));
   if (juego !== 'entreno') {
     html += paso(2, 'Mapa', J.mapas.map(m => op('mapa', m === st.mapa, `<span class="mm" data-m="${m}"></span>${NOMBRE_MAPA[m]}`, 'm:' + m)).join(''));
@@ -634,14 +635,16 @@ function renderLobby() {
   const conEquipos = sala.modo !== 'ffa' && sala.modo !== 'entreno';
   const ul = $('lobby-list');
   ul.innerHTML = '';
-  for (let i = 0; i < CONFIG.MAX_JUGADORES; i++) {
+  const cupos = Math.max(m.players.length, conEquipos ? parseInt(sala.modo, 10) * 2 || 4 : sala.modo === 'ffa' || sala.modo === 'entreno' ? CONFIG.MAX_FFA : CONFIG.MAX_JUGADORES);
+  for (let i = 0; i < cupos; i++) {
     const p = m.players[i];
     const li = document.createElement('li');
     if (!p) { li.className = 'empty'; li.textContent = 'Libre'; ul.appendChild(li); continue; }
     const eq = sala.equipos[p.id];
     const tag = p.id === m.hostId ? 'Anfitrión' : p.bot ? 'Bot' : '';
+    if (conEquipos) li.style.gridColumn = eq === 'A' ? 1 : 2;   // azules a la izquierda, rojos a la derecha
     li.className = conEquipos ? (eq === 'A' ? 'eq-a' : 'eq-b') : '';
-    li.innerHTML = `${conEquipos ? `<span class="eqtag">${eq === 'A' ? 'AZUL' : 'ROJO'}</span>` : ''}${esc(p.name)}${p.id === S.myId ? ' (tú)' : ''}<span class="tagc">${tag}</span>`;
+    li.innerHTML = `${conEquipos ? `<span class="eqtag">${eq === 'A' ? 'AZUL' : 'ROJO'}</span>` : ''}<span class="lnom">${esc(p.name)}${p.id === S.myId ? ' (tú)' : ''}</span><span class="tagc${p.bot && isAuth() ? ' hidden' : ''}">${tag}</span>`;
     if (isAuth() && conEquipos) {
       li.style.cursor = 'pointer';
       li.title = 'Cambiar de equipo';
@@ -1600,6 +1603,13 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.1', f: '22-12-2026', n: [
+    'Asedio: la caja ya no tiene escudos. Con 33% de vida o menos resiste 25% del daño; si las dos cajas están así, ninguna resiste.',
+    'El equipo que va perdiendo ya no reaparece antes.',
+    "Modelos nuevos: Su'rulfar, Maidas, Monh, Biteroi, Ash, Driiar y su Nephilim, y el Yeti de Anya.",
+    'Ajustes: volumen de la música y de los efectos, sensibilidad al apuntar, botones a la izquierda o a la derecha y su tamaño.',
+    'Crear partida y la sala caben en una sola pantalla.',
+  ] },
   { v: 'V21.0', f: '22-12-2026', n: [
     'Todos los héroes tienen 10% más de vida.',
     'Aturdir, silenciar o encantar otra vez al mismo héroe dentro de 5 segundos dura la mitad.',
@@ -2389,6 +2399,7 @@ window.__lola = S;
 // Los textos de héroes (habilidades, pasivas) y las notas del parche quedan en español por ahora.
 const IDIOMA = (() => { try { return localStorage.getItem('lola-idioma') || 'es'; } catch (e) { return 'es'; } })();
 const TXT_EN = {
+  'Ajustes': 'Settings', 'Música': 'Music', 'Efectos': 'Effects', 'Sensibilidad al apuntar': 'Aim sensitivity', 'Botones de ataque': 'Attack buttons', 'Izquierda': 'Left', 'Derecha': 'Right', 'Tamaño de los botones': 'Button size', 'Volver a los valores de fábrica': 'Restore defaults', 'Listo': 'Done',
   'Jugar online': 'Play online', 'Jugar con bots': 'Play vs bots', 'Arena de entrenamiento': 'Training arena', 'Héroes': 'Heroes', 'Parche': 'Patch',
   'Redimir código': 'Redeem code', 'Sonido: sí': 'Sound: on', 'Sonido: no': 'Sound: off', 'Música: sí': 'Music: on', 'Música: no': 'Music: off', 'Actualizar': 'Update', 'Hay versión nueva': 'New version', 'Jugar': 'Play', 'Volver': 'Back', 'Salir': 'Exit', 'Continuar': 'Continue',
   'Modo de juego': 'Game mode', 'Mapa': 'Map', 'Equipos': 'Teams', 'Draft': 'Draft', 'Duelo': 'Duel', 'Captura la bandera': 'Capture the flag',

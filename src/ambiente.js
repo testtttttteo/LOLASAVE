@@ -50,10 +50,11 @@ const AMB = {
     caja.call(this, u);
     const e = this.vistaAsOV && this.vistaAsOV.es ? this.vistaAsOV.es[u.owner === 'B' ? 1 : 0] : 0;
     if (!(e > 0)) return;
-    const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y) - 8, p = e / OV.asedio.escudo;
-    g.globalAlpha = 0.25 + 0.1 * Math.sin(this.time * 5); this.bolaPixel(cx, cy, 30, PALETA.acero2); g.globalAlpha = 1;
-    this.ring(cx, cy, 30, PALETA.acero2, 1, 1);
-    g.fillStyle = PALETA.tinta; g.fillRect(cx - 27, cy + 32, 54, 4); g.fillStyle = PALETA.acero2; g.fillRect(cx - 26, cy + 33, Math.round(52 * p), 2);
+    const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y) - 8, T = this.time;   // caja con resistencia: placas de acero que giran alrededor
+    for (let i = 0; i < 6; i++) {
+      const an = T * 0.7 + i * Math.PI / 3, x = Math.round(cx + Math.cos(an) * 30), y = Math.round(cy + Math.sin(an) * 24);
+      g.fillStyle = PALETA.tinta; g.fillRect(x - 3, y - 4, 7, 9); g.fillStyle = PALETA.piedra2; g.fillRect(x - 2, y - 3, 5, 7); g.fillStyle = PALETA.piedra3; g.fillRect(x - 2, y - 3, 5, 1); g.fillRect(x - 2, y - 3, 1, 7); g.fillStyle = PALETA.piedra0; g.fillRect(x, y, 1, 1);
+    }
   };
   const fort = R.drawFortaleza;
   R.drawFortaleza = function (view) { this.vistaAsOV = view.as || null; fort.call(this, view); };

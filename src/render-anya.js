@@ -233,17 +233,16 @@ class AnyaRender {
     if (u.kind !== 'yetiAnya') return false;
     const g = this.g, cx = this.gx(u.x), cy = this.gy(u.y), T = this.time, tipo = +u.tipo || 0;
     const pelo = Math.floor(T * 2.5 + u.id) % 2, patas = (tipo & 1) ? 1 + (Math.floor(T * 7) % 2) : 0, ruge = !!(tipo & 2);
-    const s = grandeDe('anyaYeti4' + pelo + patas + (ruge ? 'r' : ''), 24, 17, yetiCuadro(pelo, patas, ruge)), izq = Math.cos(u.f || 0) < 0;
+    const s = yetiCuerpo(patas, ruge, pelo), izq = Math.cos(u.f || 0) < 0;   // Seba (22-12): yeti de montaña, con cuernos de carnero y cara de cuero
     const P = PASIVAS.yetiAnya, R = Math.round(P.radio * ESC);
     // Seba (r2): aura de hielo en todo el radio del lento — piso helado, borde con cristalitos y copos que giran
     g.globalAlpha = 0.24 + 0.06 * Math.sin(T * 3); g.drawImage(anyaDisco(R, PALETA.acero2, 3, 'yeti2'), cx - R - 1, cy - R - 1); g.globalAlpha = 1;
     g.globalAlpha = 0.55; const bd = anyaBorde(R, 'yeti', ANYA_PICO[0], 22); g.drawImage(bd, cx - R - 12, cy - R - 12); g.globalAlpha = 1;
     g.fillStyle = PALETA.pergamino2; for (let i = 0; i < 8; i++) { const a = T * 0.9 + i * Math.PI / 4, r = R * (0.55 + 0.35 * ((i * 3) % 4) / 3); g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.85), 1, 1); }
-    const E = 1.2, W = Math.round(s.der.width * E), H = Math.round(s.der.height * E), x0 = cx - (W >> 1), y0 = cy - H + 10;   // Seba (r4): más grande; las patas sobre la sombra
-    g.drawImage(izq ? s.izq : s.der, x0, y0, W, H);
-    const ojoX = x0 + Math.round((izq ? 24 - 18.5 : 18.5 + 1) * E), ojoY = y0 + Math.round(7 * E);   // ojos rojos que brillan
-    g.globalAlpha = 0.35 + 0.2 * Math.sin(T * 5 + u.id); this.bolaPixel(ojoX, ojoY, 2, PALETA.carmesi2); g.globalAlpha = 1;
-    if (Math.floor(T * 1.2 + u.id) % 3 === 0) { const q = (T * 1.2) % 1, bx = x0 + Math.round((izq ? 1 : 22) * E); g.globalAlpha = 0.5 * (1 - q); g.fillStyle = PALETA.pergamino2; g.fillRect(bx + (izq ? -1 : 1) * Math.round(q * 6), ojoY + 5 - Math.round(q * 4), 2, 1); g.globalAlpha = 1; }   // aliento helado
+    const E = 1, W = s.der.width, H = s.der.height, x0 = cx - (W >> 1), y0 = cy - H + 10;   // tamaño real: un píxel es un píxel
+    g.drawImage(izq ? s.izq : s.der, x0, y0);
+    g.globalAlpha = 0.3 + 0.2 * Math.sin(T * 5 + u.id); for (const ex of [22, 26]) this.bolaPixel(x0 + (izq ? W - 1 - ex : ex), y0 + (ruge ? 10 : 11), 1, PALETA.carmesi2); g.globalAlpha = 1;
+    if (Math.floor(T * 1.2 + u.id) % 3 === 0) { const q = (T * 1.2) % 1, bx = x0 + Math.round((izq ? 9 : 30) * E); g.globalAlpha = 0.5 * (1 - q); g.fillStyle = PALETA.pergamino2; g.fillRect(bx + (izq ? -1 : 1) * Math.round(q * 6), y0 + 17 - Math.round(q * 4), 2, 1); g.globalAlpha = 1; }   // aliento helado
     g.fillStyle = PALETA.pergamino2;   // escarcha que se le desprende del pelaje
     for (let i = 0; i < 4; i++) { const k = (T * 0.7 + i / 4) % 1; g.globalAlpha = 1 - k; g.fillRect(Math.round(x0 + 3 + i * 5 + Math.sin(T * 2 + i) * 2), Math.round(y0 + 3 - k * 9), 1, 1); }
     g.globalAlpha = 1;

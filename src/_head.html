@@ -1228,13 +1228,35 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
 
   <!-- Seba (29-10): pausa en partida (esquina, fuera de la zona de juego) -->
   <button class="btn small hidden" id="b-pausa" aria-label="Pausar partida">II</button>
+  <button class="btn small hidden" id="b-ajustes-j" aria-label="Ajustes"><img class="cog" alt=""></button>
   <section class="screen overlay center hidden" id="scr-pausa" role="dialog" aria-modal="true" aria-labelledby="pausa-t">
     <div class="panel pausa">
       <h2 id="pausa-t">Pausa</h2>
       <p class="hint dark" id="pausa-msg">La partida está detenida.</p>
       <button class="btn gold wide" id="b-seguir">Continuar</button>
+      <button class="btn wide" id="b-ajustes-p">Ajustes</button>
       <button class="btn wide" id="b-reiniciar">Reiniciar y volver a elegir héroe</button>
       <button class="btn wide" id="b-inicio">Salir al menú inicial</button>
+    </div>
+  </section>
+
+  <!-- ================= AJUSTES ================= -->
+  <section class="screen overlay center hidden" id="scr-ajustes" role="dialog" aria-modal="true" aria-labelledby="aj-t">
+    <div class="panel ajustes">
+      <div class="aj-head"><h2 id="aj-t">Ajustes</h2><button class="btn small gold" id="aj-ok">Listo</button></div>
+      <div class="aj-grid">
+        <div class="aj-col">
+          <label class="aj"><span>Música</span><b id="aj-v-musica"></b><input type="range" id="aj-musica" min="0" max="100" step="5"></label>
+          <label class="aj"><span>Efectos</span><b id="aj-v-efectos"></b><input type="range" id="aj-efectos" min="0" max="100" step="5"></label>
+          <label class="aj"><span>Sensibilidad al apuntar</span><b id="aj-v-sens"></b><input type="range" id="aj-sens" min="50" max="200" step="10"></label>
+        </div>
+        <div class="aj-col">
+          <div class="aj"><span>Botones de ataque</span><div class="aj-lado"><button class="sel-op" data-l="izq">Izquierda</button><button class="sel-op" data-l="der">Derecha</button></div></div>
+          <label class="aj"><span>Tamaño de los botones</span><b id="aj-v-botones"></b><input type="range" id="aj-botones" min="70" max="140" step="5"></label>
+          <div class="aj-prev" id="aj-prev" aria-hidden="true"><i class="j"></i><div class="bs"><i class="a"></i><i class="h0"></i><i class="h1"></i><i class="h2"></i></div></div>
+        </div>
+      </div>
+      <button class="btn small" id="aj-reset">Volver a los valores de fábrica</button>
     </div>
   </section>
 
@@ -1277,18 +1299,17 @@ select { font: 600 16px var(--f-titulo); color: var(--tinta); background: var(--
           <button class="btn small" id="b-coleccion">Héroes</button>
           <button class="btn small" id="b-col-codigo">Redimir código</button>
           <button class="btn small" id="b-patch">Parche</button>
-          <button class="btn small" id="b-sonido">Sonido: sí</button>
-          <button class="btn small" id="b-musica">Música: sí</button>
+          <button class="btn small" id="b-ajustes"><img class="cog" alt="">Ajustes</button>
         </div>
         <!-- botones viejos: siguen existiendo (ocultos) porque el menú nuevo los usa por dentro -->
         <div class="hidden" aria-hidden="true">
           <button id="b-1v1"></button><button id="b-2v2"></button><button id="b-3v3"></button><button id="b-5v5"></button><button id="b-practice"></button>
-          <button id="b-entreno"></button><button id="b-draftmodo"></button><button id="b-mapa"></button>
+          <button id="b-sonido"></button><button id="b-entreno"></button><button id="b-draftmodo"></button><button id="b-mapa"></button>
         </div>
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V21.0</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V21.1</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->

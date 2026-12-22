@@ -8,7 +8,8 @@
 
 const TECLAS_HAB = [['k', 'q', '1'], ['l', 'e', '2'], ['i', 'r', '3'], ['o', '4']];
 const ARRASTRE_MIN = 14;      // px para que un toque cuente como apuntado manual
-const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo
+const ARRASTRE_MAX = 70;      // px de arrastre = alcance máximo (con sensibilidad 100%)
+const AJUSTES = { musica: 70, efectos: 70, sens: 100, lado: 'der', botones: 100 };   // Seba (22-12): los cambia el panel de ajustes (ajustes.js)
 
 class Controls {
   constructor(zone, joyBase, joyKnob, btnAtk, btnsHab) {
@@ -54,7 +55,7 @@ class Controls {
       }
       if (this.joy.id !== null) return;
       // Seba (30-10): el joystick solo nace en la mitad izquierda de la pantalla (la derecha es de los botones)
-      if (e.clientX > window.innerWidth / 2) { e.preventDefault(); return; }
+      if (AJUSTES.lado === 'izq' ? e.clientX < window.innerWidth / 2 : e.clientX > window.innerWidth / 2) { e.preventDefault(); return; }
       // Seba (06-12): tampoco en el 30% de arriba (lejos del borde donde se abre el centro de notificaciones)
       if (e.clientY < window.innerHeight * 0.3) { e.preventDefault(); return; }
       this.joy.id = e.pointerId;
@@ -115,8 +116,9 @@ class Controls {
         if (e.pointerId !== id) return;
         const dx = e.clientX - ox, dy = e.clientY - oy, d = Math.hypot(dx, dy);
         // Seba (28-10): arrastrar y volver con el dedo al centro = cancelar
-        if (d >= ARRASTRE_MIN) salio = true;
-        apunte = d >= ARRASTRE_MIN ? { a: Math.atan2(dy, dx), frac: Math.min(1, d / ARRASTRE_MAX) } : salio ? 'cancelar' : null;
+        const s = AJUSTES.sens / 100, min = ARRASTRE_MIN / Math.sqrt(s);
+        if (d >= min) salio = true;
+        apunte = d >= min ? { a: Math.atan2(dy, dx), frac: Math.min(1, d / (ARRASTRE_MAX / s)) } : salio ? 'cancelar' : null;
         const enCancel = sobreCancel(e);
         if (enCancel) apunte = 'cancelar';
         if (btnCancel) btnCancel.classList.toggle('hot', enCancel);

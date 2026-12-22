@@ -77,7 +77,7 @@ function musArma(c) {
 
 class Musica {
   constructor() {
-    this.on = true; this.cual = null; this.quiere = null; this.rapido = 1;
+    this.on = true; this.nivel = 1; this.cual = null; this.quiere = null; this.rapido = 1;
     try { this.on = localStorage.getItem('lola-musica') !== '0'; } catch (e) { /* sin storage */ }
   }
   setOn(v) {
@@ -85,6 +85,7 @@ class Musica {
     try { localStorage.setItem('lola-musica', v ? '1' : '0'); } catch (e) { /* sin storage */ }
     if (!v) this.corta();
   }
+  setNivel(v) { this.nivel = v; if (this.sal && this.can && sonido.ctx) { const g = this.sal.gain, t = sonido.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(this.can.vol * v, t, 0.03); } }
   pon(nombre, rapido = 1) { this.quiere = nombre; this.rapido = rapido; }
   corta() {
     if (this.sal && sonido.ctx) { const g = this.sal, t = sonido.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.12); setTimeout(() => { try { g.disconnect(); } catch (e) { /* ya estaba suelto */ } }, 900); }
@@ -103,7 +104,7 @@ class Musica {
       this.corta();
       if (!this.quiere) return;
       this.ondas(c); this.cual = this.quiere; this.can = musArma(CANCIONES[this.cual]);
-      this.sal = c.createGain(); this.sal.gain.setValueAtTime(0.0001, c.currentTime); this.sal.gain.linearRampToValueAtTime(this.can.vol, c.currentTime + 0.6); this.sal.connect(sonido.comp);
+      this.sal = c.createGain(); this.sal.gain.setValueAtTime(0.0001, c.currentTime); this.sal.gain.linearRampToValueAtTime(this.can.vol * this.nivel, c.currentTime + 0.6); this.sal.connect(sonido.comp);
       this.compas = 0; this.paso = 0; this.t = c.currentTime + 0.1;
     }
     if (!this.cual) return;

@@ -30,7 +30,7 @@ function logoTreeline() {
   return c;
 }
 
-const ESCENA_HEROES = () => [partsCuerpo('base0'), bukiCuerpo(0), clareCuerpo(0), millerGrande(0), tonGrande(0), xerxiusGrande(0), argusGrande(0), zeekGrande(0), bipperGrande(0), juiceGrande(0), hamsaGrande(0),
+const ESCENA_HEROES = () => [...Object.keys(CLASICOS).map(clasicoMenu), partsCuerpo('base0'), bukiCuerpo(0), clareCuerpo(0), millerGrande(0), tonGrande(0), xerxiusGrande(0), argusGrande(0), zeekGrande(0), bipperGrande(0), juiceGrande(0), hamsaGrande(0),
   reukGrande(0), ikikGrande(0), kazaroGrande(0), elizaGrande(0), nymoraGrande(0), azkaGrande(0), mayaGrande(0), henrikGrande(0), roninGrande(0), omGrande(0), hazakGrande(0), karilthalGrande(0), arkionGrande(0), anyaCuerpo(0)];
 
 const Escena = {
