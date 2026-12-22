@@ -177,7 +177,7 @@ const HEROES = {
     ultiCarga: 280, velocidad: 146,   // Seba (28-10): +15 al ataque y +25 a las habilidades
     ataque: { tipo: 'parabola', alcance: 380, area: 45, vuelo: 0.6 },
     habs: ['jetpack', 'mina', 'granBombazo'],   // Seba (28-10): el Jetpack reemplaza a la Bomba pegajosa
-    pasiva: null,
+    pasiva: 'brasasBiteroi',   // Seba (22-12)
   },
   // Seba (28-10): dios del trueno que flota sobre una nube de tormenta
   rasho: {
@@ -1334,6 +1334,8 @@ const PASIVAS = {
   sangreReal:   { nombre: 'Sangre real', glifo: 'corona', cada: 3, cura: 25, desc: 'Cada 3 habilidades que usas, recuperas 25 de vida.' },   // Seba (24-11, V10.3): antes 25 por habilidad
   curacionPlano: { nombre: 'Curación del otro plano', glifo: 'corazonVerde', desc: 'Cada aturdimiento que provocas te cura 15 de vida.' },
   gotasSangre: { nombre: 'Gotas de sangre', glifo: 'gotasSangre', desc: 'Cada golpe de tus habilidades deja una gota de sangre en el enemigo (máximo 4; cada golpe las renueva por 2 s): 5 de daño por segundo por gota. Los ataques básicos no dejan gotas, salvo el 3.º golpe de la Sed de sangre.' },
+  brasasBiteroi: { nombre: 'Mezcla inflamable', glifo: 'brasasBiteroi', cada: 4, dur: 2, dano: 20, golpes: 4,   // Seba (22-12): cada 4.ª bomba deja fuego 2 s que quema 20 · nombre (C)
+    desc: 'Cada 4.ª bomba de tu ataque básico deja fuego en el piso por 2 s: quema 20 de daño a quien se quede en él.' },
   cartuchoDoble: { nombre: 'Cartucho doble', glifo: 'cartuchoDoble', desc: 'Cada 4.º escopetazo sale con 3 perdigones más.' },   // (C) Claude, por aprobar
   distanciaMaldita: { nombre: 'Distancia maldita', glifo: 'distanciaMaldita', desc: 'Tus ataques básicos hacen +5 de daño si golpean desde el borde de tu alcance (85% o más).' },
   resonancia: { nombre: 'Resonancia rúnica', glifo: 'resonancia', desc: 'Cada vez que tus habilidades dañan a un enemigo ganas una acumulación (máximo 5; duran 4 s y se renuevan al sumar otra): +3% de velocidad y 3% menos de daño recibido por cada una.' },

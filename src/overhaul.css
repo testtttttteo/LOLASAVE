@@ -226,3 +226,10 @@ input::placeholder { color: #8a87a0; }
 }
 @media (orientation: landscape) and (min-height: 560px) { .col-fila { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .col-h img { width: 68px; height: 60px; } .col-h span { font-size: 9px; } #col-grid { align-content: start; } }
 @media (max-height: 320px) and (orientation: landscape) { #scr-home .home-wrap:not(.en-sub) { gap: 4px; padding-top: 4px; } #scr-home .home-wrap:not(.en-sub) #logo { max-width: 200px; } #scr-home .panel.menu { gap: 5px; } .puertas { gap: 5px; } }
+
+/* selección de héroe entera en horizontal (Seba 22-12) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .v2 .draft-head { min-height: 0; } .v2 .draft-head h2 { font-size: 15px; margin: 0; } .v2 .draft-head .btn { padding: 4px 10px 7px; font-size: 13px; } .v2 .draft-head .timer { padding: 2px 8px; font-size: 16px; }
+  .v2 .ro-fila { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; } .v2 .ro-h { width: auto; padding: 1px; border-width: 1px; } .v2 .ro-casa { padding: 2px 4px 2px 2px; } .v2 .sel-roster { gap: 4px; }
+  .v2 .dr-picks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; } .v2 .dp-col { min-width: 0; max-width: none; } .v2 .dp-slot { flex: 1 1 0; min-width: 0; overflow: hidden; } .v2 .dp-slot:not(.lleno) .dp-n b { display: none; }
+}

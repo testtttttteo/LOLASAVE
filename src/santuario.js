@@ -73,7 +73,7 @@ Object.assign(Game.prototype, {
     // Altares: un solo equipo dentro avanza; con rivales dentro se congela; vacío, el avance baja de a poco
     for (const a of S.alt) {
       const dentro = { A: [], B: [] };
-      for (const p of this.players.values()) if (p.alive && !p.capaRonin && Math.hypot(p.x - a.x, p.y - a.y) <= SA.r + CONFIG.RADIO_JUGADOR * 0.5) dentro[this.teamOf(p.id)]?.push(p);
+      for (const p of this.players.values()) if (p.alive && !p.capaRonin && !this.fueraDeJuego(p) && Math.hypot(p.x - a.x, p.y - a.y) <= SA.r + CONFIG.RADIO_JUGADOR * 0.5) dentro[this.teamOf(p.id)]?.push(p);
       const eqs = ['A', 'B'].filter(e => dentro[e].length);
       a.disp = eqs.length > 1;
       if (eqs.length === 0) { a.prog = Math.max(0, a.prog - dt * SA.baja); if (!a.prog) a.eq = null; continue; }

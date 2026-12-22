@@ -40,6 +40,7 @@ function clasicoMenu(k) {   // cuerpo con su arma en la mano, para la fogata del
   const g = c.getContext('2d'); if (a) g.drawImage(a, C.mano[0] - (a.width >> 1), c.height - a.height); g.drawImage(b, 0, c.height - b.height);
   return (CL_MEMO['m' + k] = { der: c, izq: espejo(c) });
 }
+Object.assign(GLIFOS, { brasasBiteroi: ['......f..', '.....yf..', '..kkk.f..', '.k1kkk...', '.kkkkk...', '..kkk....', '.f.y.f.f.', 'fyffyffyf', 'eeffeffee'] });
 ARMAS_SPR.halabardaDr = { g: [10, 3], S: 37, rows: HALA_ACOSTADA };
 for (const [k, C] of Object.entries(CLASICOS)) {
   const F = CLASICOS_ROWS[k].q0, n = 'cuerpoCl_' + k, [x0, y0] = C.cara;
@@ -80,7 +81,7 @@ class ClasicosRender {
       g.drawImage(a, ax, ay);
     }
     g.drawImage(img, lx, ly);
-    if (heroe === 'biteroi') this.bombaClasica(X(pose === 'x' ? 24 : 26), suelo - (pose === 'x' ? 22 : 9), izq, ges && ges.s === 3 && ges.k > 0.45);
+    if (heroe === 'biteroi') this.bombaClasica(X(pose === 'x' ? 24 : 26), suelo - (pose === 'x' ? 22 : 9), izq, ges && ges.s === 3 && ges.k > 0.45, (p.pas || 0) >= 8388608);
     if (heroe === 'ash' && (pose === 'golpe' || pose === 'patada')) this.llama(X(pose === 'golpe' ? 28 : 28), suelo - (pose === 'golpe' ? 9 : 5), 0.5, 'rojo', 3);
     if (heroe === 'ash') for (let i = 0; i < 2; i++) { const q = (T * 1.3 + i / 2) % 1; g.globalAlpha = (1 - q) * (this.alphaPj || 1); g.fillStyle = i ? PALETA.oro2 : PALETA.antorcha; g.fillRect(X(11 + i * 5) + Math.round(Math.sin(T * 5 + i * 3)), ly + 3 - Math.round(q * 7), 1, 1); g.globalAlpha = this.alphaPj || 1; }   // chispas del pelo
   }
@@ -107,9 +108,16 @@ class ClasicosRender {
     const own = metaById && metaById.get(u.owner); if (own) { g.fillStyle = CHAR[COLOR_JUGADOR[own.colorIdx % 4].X]; g.fillRect(cx - 3, cy + 6, 7, 1); }
     if (u.mh > 0) { const bw = 24, yb = y0 - 3; g.fillStyle = PALETA.tinta; g.fillRect(cx - 13, yb - 1, bw + 2, 4); g.fillStyle = PALETA.carmesi0; g.fillRect(cx - 12, yb, bw, 2); g.fillStyle = this.esAliado(u.owner) ? PALETA.bosque2 : PALETA.carmesi2; g.fillRect(cx - 12, yb, Math.round(bw * Math.max(0, u.hp / u.mh)), 2); }
   }
-  bombaClasica(bx, by, izq, lanzada) {
+  // Biteroi: fuego químico de la 4.ª bomba (Seba 22-12)
+  fuegoBiteroi(z, cx, cy, r) {
+    const g = this.g, T = this.time, vida = 1 - z.prog, f = Math.min(1, vida * 3);
+    g.globalAlpha = 0.5 * f; this.discDither(cx, cy, r, PALETA.antorcha, 2, Math.floor(T * 6) % 2); g.globalAlpha = 0.8 * f; this.ring(cx, cy, r, PALETA.carmesi1, 1, 1); g.globalAlpha = 1;
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + (z.id % 7), d = r * (i ? 0.62 : 0); this.llama(Math.round(cx + Math.cos(a) * d), Math.round(cy + 3 + Math.sin(a) * d * 0.8), (i ? 0.55 : 0.85) * f, i % 2 ? 'magma' : 'rojo', i * 2 + z.id); }
+  }
+  bombaClasica(bx, by, izq, lanzada, caliente) {
     if (lanzada) return;
-    const g = this.g, T = this.time, c = grandeDe('bombaCl', 6, 6, ['.1111.', '123111', '12111n', '1111nn', '111nnn', '.nnnn.']).der, fl = Math.floor(T * 12) % 3;
+    const g = this.g, T = this.time, c = caliente ? grandeDe('bombaClF', 6, 6, ['.eeff.', 'efyfee', 'effeeR', 'feeeRR', 'eeeRRR', '.RRRR.']).der : grandeDe('bombaCl', 6, 6, ['.1111.', '123111', '12111n', '1111nn', '111nnn', '.nnnn.']).der, fl = Math.floor(T * 12) % 3;
+    if (caliente) { g.globalAlpha = 0.3 + 0.2 * Math.sin(T * 9); this.bolaPixel(bx, by, 6, PALETA.antorcha); g.globalAlpha = 1; }   // la próxima bomba deja fuego
     g.drawImage(c, bx - 4, by - 4);
     g.fillStyle = PALETA.tinta; g.fillRect(bx - 1, by - 6, 3, 2); g.fillStyle = PALETA.madera2; g.fillRect(bx, by - 7, 1, 3);
     g.fillStyle = fl ? PALETA.oro2 : PALETA.antorcha; g.fillRect(bx - (fl === 2 ? 1 : 0), by - 9, fl === 1 ? 2 : 1, 2); if (!fl) { g.fillStyle = PALETA.pergamino2; g.fillRect(bx + 1, by - 10, 1, 1); }

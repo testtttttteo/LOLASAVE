@@ -933,20 +933,6 @@ function abrirSkins(k, colorIdx, alElegir) {
 }
 
 // ------------------------------------------------------------ ficha detallada y matchups
-const UMBRAL_FUERTE = 60, UMBRAL_DEBIL = 40;
-
-// Lee la matriz medida (MATCHUPS: % de duelos 1v1 que gana la fila)
-function resumenMatchups(k) {
-  if (typeof MATCHUPS === 'undefined' || !MATCHUPS[k]) return null;
-  const filas = Object.entries(MATCHUPS[k]).filter(([h]) => HEROES[h]).map(([h, v]) => ({ h, v }));
-  return {
-    fuerte: filas.filter(x => x.v >= UMBRAL_FUERTE).sort((a, b) => b.v - a.v),
-    debil: filas.filter(x => x.v <= UMBRAL_DEBIL).sort((a, b) => a.v - b.v),
-    parejo: filas.filter(x => x.v > UMBRAL_DEBIL && x.v < UMBRAL_FUERTE),
-    prom: Math.round(filas.reduce((t, x) => t + x.v, 0) / Math.max(1, filas.length)),
-  };
-}
-
 function textoAtaque(h) {
   const a = h.ataque, carga = `${h.cargas || CONFIG.CARGAS} cargas; cada una se recupera en ${fmt(h.recarga)} s.`;
   if (a.tipo === 'rafaga') return `Ráfaga de ${a.tiros} proyectiles seguidos a distancia ${DIST(a.alcance)}: ${h.dano} de daño cada uno. Si mueves el apuntado durante la ráfaga, se abren en abanico. ${carga}`;
@@ -1043,22 +1029,14 @@ function fichaHtml(k, colorIdx = 0, conId = true, skin) {
     const meta = H.ulti ? `Ulti · recarga ${fmt(H.cd)} s y se llena con ${h.ultiCarga} de daño${h.pasiva === 'eco' ? ' (o curación a aliados)' : ''} · la primera, a los ${CONFIG.ULTI_INICIO} s` : `Habilidad ${i + 1} · recarga ${fmt(H.cd)} s`;
     return `<div class="fi-hab"><img alt="" src="${imgIcono(H.glifo, k, 3)}"><div><div class="fi-hn">${i + 1}. ${esc(H.nombre)}</div><div class="fi-meta">${meta}</div><p>${esc(H.desc(H.n1))}</p></div></div>`;
   }).join('');
-  const mu = resumenMatchups(k);
-  const chip = (x, cls) => `<span class="mu-chip ${cls}"><img alt="" src="${retratoHeroe(x.h, 0, 2)}">${esc(HEROES[x.h].nombre)} <b>${x.v}%</b></span>`;
-  const muHtml = mu ? `<div class="fi-sec">Contra quién (duelos 1 contra 1)</div>
-      <div class="mu-fila"><span class="mu-t">Le gana a</span>${mu.fuerte.map(x => chip(x, 'f')).join('') || '<span class="mu-nada">nadie con claridad</span>'}</div>
-      <div class="mu-fila"><span class="mu-t">Pierde con</span>${mu.debil.map(x => chip(x, 'd')).join('') || '<span class="mu-nada">nadie con claridad</span>'}</div>
-      <div class="mu-fila"><span class="mu-t">Parejo con</span>${mu.parejo.map(x => chip(x, 'p')).join('') || '<span class="mu-nada">—</span>'}</div>
-      <p class="fi-nota">% de duelos que gana, medido con bots (${MATCHUPS_INFO.duelos} por pareja). Es una guía: un jugador que apunta bien cambia los números.</p>` : '';
   // Seba (05-11): dos columnas (en el celular apaisado se ven lado a lado: datos a la izquierda, habilidades a la derecha)
   return `<div class="fi-cols"><div class="fi-izq"><div class="fi-top"><img alt="" src="${retratoHeroe(k, colorIdx, 4, skin)}">
-      <div><h3 ${conId ? 'id="fi-nombre"' : ''}>${esc(h.nombre)}</h3><div class="hr">${CATEGORIAS[k] ? esc(NOM_CATEGORIA[CATEGORIAS[k]]) + ' · ' : ''}${esc(h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<p class="fi-desc">${esc(h.desc)}</p>` : ''}</div></div>
+      <div><h3 ${conId ? 'id="fi-nombre"' : ''}>${esc(h.nombre)}</h3><div class="hr">${esc(CATEGORIAS[k] ? NOM_CATEGORIA[CATEGORIAS[k]] : h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<p class="fi-desc">${esc(h.desc)}</p>` : ''}</div></div>
     <div class="heroe fi-stats">${statsHtml(h)}</div>
     <div class="fi-sec">Ataque básico</div><p class="fi-at">${esc(textoAtaque(h))}</p>
     <div class="fi-sec">Pasiva</div>
     ${P ? `<div class="fi-hab"><img alt="" src="${imgIcono(P.glifo, k, 3)}"><div><div class="fi-hn">${esc(P.nombre)}</div><p>${esc(P.desc)}</p></div></div>` : '<p class="fi-at">Sin pasiva.</p>'}
-    </div><div class="fi-der"><div class="fi-sec">Habilidades</div>${habs}</div></div>
-    ${muHtml}`;
+    </div><div class="fi-der"><div class="fi-sec">Habilidades</div>${habs}</div></div>`;
 }
 
 function abrirFicha(k) {
@@ -1106,7 +1084,7 @@ function renderMejoras() {
 
   const P = PASIVAS[h.pasiva] || { glifo: 'candado', nombre: 'Sin pasiva', desc: '' };
   $('sh-hoja').innerHTML = `<div class="hoja-top"><img class="retrato" alt="" src="${retratoDe(me, 4)}">
-      <div class="ht"><div class="hn1">${esc(me.name)}</div><div class="hc">${esc(h.nombre)} · ${esc(h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<div class="hd">${esc(h.desc)}</div>` : ''}</div></div>
+      <div class="ht"><div class="hn1">${esc(me.name)}</div><div class="hc">${esc(h.nombre)} · ${esc(NOM_CATEGORIA[CATEGORIAS[me.build.heroe]] || h.rol)}</div>${MOSTRAR_DESC_HEROE ? `<div class="hd">${esc(h.desc)}</div>` : ''}</div></div>
     <div class="heroe" style="padding:6px">${statsHtml(h)}
       <div class="hab"><img alt="" src="${imgIcono(P.glifo, me.build.heroe)}"><div><b>Pasiva: ${esc(P.nombre)}</b><br>${esc(P.desc)}</div></div></div>`;
 
@@ -1355,7 +1333,7 @@ function updateHud(latest, now) {
   $('hud-me').classList.toggle('ulti-lista', ultiOk);
   // Status activos: cuadritos con ícono a la izquierda (Seba 28-10: menos recuadros, más combate)
   const miH = S.metaById.get(S.myId)?.build?.heroe, gp = PASIVAS[HEROES[miH]?.pasiva]?.glifo;
-  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('');
+  const st = casillaPasiva(miH, me[me.length - 1] || 0) + ESTADOS.filter((e) => e.glifo !== gp || !e.bueno).filter((e) => e.f4 ? ((me[36] || 0) & e.f4) : e.f3 ? ((me[23] || 0) & e.f3) : e.f2 ? (me[18] & e.f2) : (me[6] & e.bit)).map((e) => `<div class="est ${e.bueno ? 'bueno' : 'malo'}" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, e.bueno ? 'estBueno' : 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') + estadosNuevosHtml(me[me.length - 2] || 0);
   if (S.ultSt !== st) { $('hud-status').innerHTML = st; S.ultSt = st; }
   { const cn = !!((me[23] || 0) & 8388608); if (S.canalUI !== cn) { S.canalUI = cn; $('b-cancel').classList.toggle('canal', cn); } }   // Seba (05-11): X para cancelar la canalización
   // Driiar (Seba 31-10): en forma Nephilim la 1ra habilidad muestra el Orbe y el Tótem queda sellado
@@ -1604,6 +1582,16 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V21.4', f: '22-12-2026', n: [
+    'Biteroi tiene pasiva: cada 4.ª bomba de su ataque básico deja fuego por 2 s que quema 20 de daño.',
+    'Parts desarmado e Ikik hecho ratas no capturan ni disputan, y si llevaban la bandera la botan.',
+    'Un héroe tragado por Parts no captura ni disputa. Si lleva la bandera la conserva, pero no suma.',
+    'La kill de Parts desarmado y de las ratas de Ikik es de quien remata.',
+    'Al morir se pierde lo que llevabas juntado para tu pasiva.',
+    'Confundido, dormido, congelado, atado, tragado y otros estados ahora tienen ícono.',
+    'La selección de héroe se ve completa en horizontal, también en 5v5.',
+    'La ficha del héroe muestra solo su categoría y ya no trae la tabla de duelos.',
+  ] },
   { v: 'V21.3', f: '22-12-2026', n: [
     'Todos los héroes muestran su pasiva a un costado: cuánto llevas, si está lista o cuánto le falta.',
     'Parts: arreglado que corría muy rápido al llevar a alguien adentro.',

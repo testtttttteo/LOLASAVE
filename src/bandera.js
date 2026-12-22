@@ -93,14 +93,14 @@ Object.assign(Game.prototype, {
     C.cg = null;
     if (C.estado === 'llevada') {
       const p = C.portador;
-      if (!p || !p.alive || !this.players.has(p.id)) {   // murió: la suelta donde cayó
+      if (!p || !p.alive || !this.players.has(p.id) || (p.fx && (p.fx.divParts || p.fx.ratasIkik))) {   // murió, o se desarmó (Parts, Ikik): la bota: la suelta donde cayó
         C.estado = 'suelo'; C.portador = null; C.sueloT = B.vuelve; C.prog = 0; C.progEq = null;
         this.emit({ k: 'anuncio', s: '¡LA BANDERA CAYÓ!', chico: true });
       } else if (p.capaRonin) { return;   // Ronin: el portador está en la arena; la bandera lo espera donde estaba
       } else {
         C.x = p.x; C.y = p.y; p.hidden = false;   // el portador siempre se ve
         const eq = this.teamOf(p.id), b = this.cmBase(eq);
-        const rival = [...this.players.values()].some(q => q.alive && !q.capaRonin && this.teamOf(q.id) !== eq && Math.hypot(q.x - b.x, q.y - b.y) <= CM.base.r + CONFIG.RADIO_JUGADOR * 0.5);
+        const rival = [...this.players.values()].some(q => q.alive && !q.capaRonin && !this.fueraDeJuego(q) && this.teamOf(q.id) !== eq && Math.hypot(q.x - b.x, q.y - b.y) <= CM.base.r + CONFIG.RADIO_JUGADOR * 0.5);
         const enBase = Math.hypot(p.x - b.x, p.y - b.y) <= CM.base.r;
         C.fuera = enBase ? 0 : (C.fuera || 0) + dt;   // Seba (07-12): 20 s fuera de su base y la bandera vuelve al centro
         if (C.fuera >= B.fuera) {
@@ -108,7 +108,8 @@ Object.assign(Game.prototype, {
           this.emit({ k: 'anuncio', s: 'LA BANDERA VUELVE AL CENTRO', chico: true }); this.emit({ k: 'ring', x: 0, y: 0, r: 50, c: 'oro' });
           return;
         }
-        if (enBase && !rival) {   // Seba (05-12): si un rival pisa tu base, no cuenta
+        if (enBase && !rival && !(p.fx && p.fx.engullidoParts)) {   // tragado por Parts: la lleva, pero no suma
+            // Seba (05-12): si un rival pisa tu base, no cuenta
           C.cg = eq;
           C.medidor[eq] = Math.min(1, C.medidor[eq] + dt / CM.medidor);
           if (C.medidor[eq] >= 1 - 1e-6 && !this.objGanador) { this.objGanador = eq; this.emit({ k: 'anuncio', s: `¡EL EQUIPO ${eq === 'A' ? 'AZUL' : 'ROJO'} LLENA SU MEDIDOR!` }); }
@@ -118,7 +119,7 @@ Object.assign(Game.prototype, {
     }
     // Captura: un solo equipo dentro de la zona; si entran rivales, se pausa
     const R = C.estado === 'centro' ? B.zona : B.recogerR, dentro = { A: [], B: [] };
-    for (const p of this.players.values()) if (p.alive && !p.capaRonin && Math.hypot(p.x - C.x, p.y - C.y) <= R + CONFIG.RADIO_JUGADOR * 0.5) dentro[this.teamOf(p.id)]?.push(p);
+    for (const p of this.players.values()) if (p.alive && !p.capaRonin && !this.fueraDeJuego(p) && Math.hypot(p.x - C.x, p.y - C.y) <= R + CONFIG.RADIO_JUGADOR * 0.5) dentro[this.teamOf(p.id)]?.push(p);
     const eqs = ['A', 'B'].filter(e => dentro[e].length);
     if (C.estado === 'suelo' && !eqs.length) {   // Seba (05-12): si nadie la pisa, en 2 s vuelve al centro
       C.sueloT -= dt;

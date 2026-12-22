@@ -12,6 +12,7 @@
     if (!P || !p.alive) return 0;
     switch (k) {
       case 'sangreReal': return f(p.maidasN, P.cada, 0, (p.maidasN || 0) === P.cada - 1);
+      case 'brasasBiteroi': return f(p.bombasBiteroi, P.cada, 0, (p.bombasBiteroi || 0) === P.cada - 1);
       case 'ecosSmok': return f(p.smokN, P.cada, 0, (p.smokN || 0) === P.cada - 1);
       case 'flotar': return f(p.flotarN, 3, fx.flotar ? 0 : falta(p.flotarCd), !!fx.flotar);
       case 'estrelladaEliza': return p.elizaLista ? f(3, 3, 0, true) : f(p.elizaN, 3);
@@ -53,10 +54,83 @@
     }
   };
 }
+// ---------------------------------------------------------------- reglas de Seba (22-12)
+Object.assign(Game.prototype, {
+  // Desarmado (Parts), hecho ratas (Ikik) o tragado: no captura, no disputa ni recoge la bandera
+  fueraDeJuego(p) { const x = p.fx; return !!(x && (x.divParts || x.ratasIkik || x.engullidoParts)); },
+  // Biteroi: cada 4.ª bomba del básico deja fuego
+  cuentaBombaBiteroi(p) {
+    const P = PASIVAS.brasasBiteroi;
+    if (HEROES[p.build?.heroe]?.pasiva !== 'brasasBiteroi') return false;
+    p.bombasBiteroi = (p.bombasBiteroi || 0) + 1;
+    if (p.bombasBiteroi < P.cada) return false;
+    p.bombasBiteroi = 0; return true;
+  },
+  brasasBiteroi(p, x, y, r) {   // 20 de daño repartido en 4 golpes de 5 mientras dura; dos fuegos a la vez no se suman
+    const P = PASIVAS.brasasBiteroi, cada = P.dur / P.golpes, reloj = p.relojBrasas || (p.relojBrasas = new Map());
+    this.zones.push({ id: this.nextId++, kind: 'brasasBiteroi', x, y, r, t: P.dur, total: P.dur, owner: p.id,
+      tick: (z) => {
+        for (const e of this.enemigos(p.id)) {
+          if (!e.alive || e.kind === 'muro' || distA(e, z) > z.r + (e.esUnidad ? 8 : CONFIG.RADIO_JUGADOR * 0.6)) continue;
+          if (this.combatTime - (reloj.get(e.id) ?? -9) < cada - 0.02) continue;
+          reloj.set(e.id, this.combatTime); this.damage(e, P.dano / P.golpes, p, { tipo: 'mag', desde: z, tick: true });
+        }
+      } });
+  },
+  // Estados con ícono que antes no se veían al costado
+  snapEstados(p) {
+    const x = p.fx || {}; let b = 0;
+    ESTADOS_NUEVOS.forEach((e, i) => { if (e.si(x)) b += 2 ** i; });
+    return b;
+  },
+});
+const ESTADOS_NUEVOS = [
+  { si: (x) => x.confusoKiro, nombre: 'Confundido', glifo: 'estConfundido' },
+  { si: (x) => x.dormidoBuki, nombre: 'Dormido', glifo: 'estDormido' },
+  { si: (x) => x.oroPippin, nombre: 'Convertido en oro', glifo: 'monedasPippin' },
+  { si: (x) => x.congeladoAnya, nombre: 'Congelado', glifo: 'hieloAnya' },
+  { si: (x) => x.voleaZ, nombre: 'Atado', glifo: 'voleaZinro' },
+  { si: (x) => x.enredado, nombre: 'Inmovilizado', glifo: 'enredoXerxius' },
+  { si: (x) => x.trampaZ, nombre: 'A tierra: sin saltos ni cargas', glifo: 'trampasZinro' },
+  { si: (x) => x.engullidoParts, nombre: 'Tragado por Parts', glifo: 'lenguaParts' },
+  { si: (x) => x.provocadoArkion, nombre: 'Provocado por Arkion', glifo: 'ondaArkion' },
+  { si: (x) => x.cableHenrik, nombre: 'Conectado al dron', glifo: 'grillete' },
+  { si: (x) => x.venenoJuice || x.toxinaJuice, nombre: 'Intoxicado', glifo: 'toxinaJuice' },
+  { si: (x) => x.petroleoZeek, nombre: 'Con petróleo', glifo: 'petroleoZeek' },
+  { si: (x) => x.gotaZeal, nombre: 'Gota de sangre', glifo: 'pozoSangre' },
+  { si: (x) => x.ocaso, nombre: 'En el ocaso', glifo: 'ocasoSmok' },
+  { si: (x) => x.marcaPippin, nombre: 'Marcado por Pippin', glifo: 'bolsaPippin' },
+  { si: (x) => x.vulneraReuk || x.vulnAntena || x.marcaMiller, nombre: 'Vulnerable', glifo: 'grito' },
+];
+Object.assign(GLIFOS, {
+  estConfundido: ['..yyyy...', '.y....y..', 'y..yy..y.', 'y.y..y.y.', 'y.y.yy.y.', 'y..y...y.', '.y....y..', '..yyyy...', '.........'],
+  estDormido:    ['ccccc....', '...c.....', '..c......', '.c...qqq.', 'ccccc..q.', '......q..', '.....qqq.', '.........', '.........'],
+});
+{
+  // Quien remata la central (o la última rata) se lleva la kill
+  const mataU = Game.prototype.killUnit;
+  Game.prototype.killUnit = function (u, killer, matado) {
+    if (u && u.alive && killer && (u.kind === 'nucleoParts' || u.kind === 'parteParts' || u.kind === 'rataIkik')) {
+      const own = this.players.get(u.owner), k = killer.esUnidad ? killer.owner : killer.id, v = own && own.fx && (own.fx.divParts || own.fx.ratasIkik);
+      if (v && k && this.teamOf(k) !== this.teamOf(own.id)) v.src = k;
+    }
+    return mataU.call(this, u, killer, matado);
+  };
+  // Al morir se pierde lo juntado para la pasiva (las recargas siguen corriendo)
+  const mata = Game.prototype.kill, CUENTAS = ['maidasN', 'smokN', 'flotarN', 'elizaN', 'gotasOra', 'tirosEscopeta', 'golpesAldor', 'medidor', 'sedZeal', 'cargasMaya', 'espiritusClare', 'golpesAnya', 'medHazak', 'bombasBiteroi', 'monedasPippin'];
+  Game.prototype.kill = function (p, src) {
+    const r = mata.call(this, p, src);
+    if (p && !p.esUnidad && !p.alive) { for (const k of CUENTAS) if (p[k]) p[k] = 0; p.elizaLista = false; p.resonancia = null; p.pactoN = null; }
+    return r;
+  };
+}
 // Casilla de la pasiva para el marcador lateral
 function casillaPasiva(heroe, v) {
   const P = PASIVAS[HEROES[heroe]?.pasiva];
   if (!P) return '';
   const n = v % 1024, de = Math.floor(v / 1024) % 128, cd = Math.floor(v / 131072) % 64, on = v >= 8388608;
   return `<div class="est pas${cd > 0 ? ' cd' : on ? ' on' : ''}" title="${P.nombre}"><img alt="" src="${imgIcono(P.glifo, 'estBueno', 2)}"><span>${P.nombre}</span>${cd > 0 ? `<b class="seg">${cd}</b>` : de ? `<b>${de > 20 ? n : n + '/' + de}</b>` : n ? `<b>${n}</b>` : ''}</div>`;
+}
+function estadosNuevosHtml(b) {
+  return b ? ESTADOS_NUEVOS.filter((e, i) => Math.floor(b / 2 ** i) % 2).map(e => `<div class="est malo" title="${e.nombre}"><img alt="${e.nombre}" src="${imgIcono(e.glifo, 'estMalo', 2)}"><span>${e.nombre}</span></div>`).join('') : '';
 }
