@@ -1573,6 +1573,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V22.0', f: '22-12-2026', n: [
+    'Asedio: el cuerpo de la caja es 10% más chico, así puedes pisarle el borde. Se ve igual.',
+    'Vario: el Polvo de estrellas ahora daña la caja.',
+  ] },
   { v: 'V21.9', f: '22-12-2026', n: [
     'Salas en Competitivo: ya no se eligen roles. En el draft no puedes tomar una categoría que ya eligió un aliado.',
     'Mina: Takichi, Vatrius, Azka y Reuk ya no cruzan el barranco con sus embestidas; se frenan en el borde.',

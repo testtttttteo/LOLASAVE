@@ -1,4 +1,4 @@
-# Rama «overhaul» — TREELINE V21.9 (22-12-2026) · EN LIVE
+# Rama «overhaul» — TREELINE V22.0 (22-12-2026) · EN LIVE
 
 Seba (22-12): «crear una nueva rama en LOLASAVE y hacerle un overhaul al juego completo, incluso una canción 8 bit al menú inicial, tomando todo lo que existe hasta ahora». Sale de V20.5 (main `1cefea4`). (C) = propuesta de Claude.
 
@@ -7,6 +7,12 @@ Seba (22-12): «crear una nueva rama en LOLASAVE y hacerle un overhaul al juego 
 - **Live anterior guardado:** V20.5, commit `1cefea4`, rama `respaldo-live-v20.5`.
 - **Para volver atrás:** en `main`, traer `index.html` y `manifest.webmanifest` desde `respaldo-live-v20.5` y subir ese commit (no se borra historia).
 - Este documento es la lista de diferencias entre V20.5 y el overhaul.
+
+## V22.0 — Seba (22-12), directo en `main`
+- **Inicio en horizontal:** cabe entero sin deslizar, contando los bordes del iPhone (antes no se probaba con ellos). Logo y botones más bajos, los de madera en una fila, menú 14 px a la derecha. Probar siempre con `ov/ini.js`, que simula esos bordes.
+- **X de cerrar** en rojo (draft, fichas, sala).
+- **Asedio, cuerpo de la caja** 10% más chico que el dibujo (`AS.caja.cuerpo = 0.9`).
+- **Vario, Polvo de estrellas** alcanza la caja: además del cuerpo más chico, 4 unidades más de alcance solo contra la caja (C). Medido: 99 de daño pegado a ella (antes 0). Kiro, Corte de cimitarra (`tajoKiro`): de 0 a 41. `ov/toca.js` mide todas las habilidades contra la caja.
 
 ## V21.9 — Seba (22-12), directo en `main`
 - **Salas en Competitivo:** sin elegir roles (`ROLES_EN_SALA = false` en config.js; el código queda guardado). El draft bloquea las categorías que ya tomaron tus aliados.

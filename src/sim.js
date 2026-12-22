@@ -7173,7 +7173,7 @@ class Game {
         if (nubes.length || E.size) for (const e of this.enemigos(p.id)) {
           if (e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable)) continue;
           const st = E.get(e.id) || { dentro: 0, fuera: 0, acc: 0 };
-          const esta = nubes.some(z => Math.hypot(z.x - e.x, z.y - e.y) <= z.r + (e.esUnidad ? 8 : R));
+          const esta = nubes.some(z => Math.hypot(z.x - e.x, z.y - e.y) <= z.r + (e.cajaAsedio ? 12 : e.esUnidad ? 8 : R));   // la caja es más grande: el polvo la alcanza desde su borde
           if (esta) {
             st.fuera = 0; st.dentro += dt; st.acc += dt; e.enPolvo = this.combatTime;
             if (st.acc >= 0.5) {

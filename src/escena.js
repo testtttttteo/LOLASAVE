@@ -52,7 +52,7 @@ const Escena = {
     const W = this.W = Math.ceil(vw / S), H = this.H = Math.ceil(vh / S), vert = H > W;
     cv.width = W; cv.height = H; this.g = cv.getContext('2d'); this.g.imageSmoothingEnabled = false;
     const f = document.createElement('canvas'); f.width = W; f.height = H; const g = f.getContext('2d');
-    const suelo = this.suelo = Math.round(vert ? H * 0.46 : H * 0.8), hz = suelo - (vert ? 26 : 34), fx = this.fx = Math.round(vert ? W * 0.5 : W * 0.7);
+    const suelo = this.suelo = Math.round(vert ? H * 0.46 : H * 0.8), hz = suelo - (vert ? 26 : 34), fx = this.fx = Math.round(vert ? W * 0.5 : W * (H < 240 ? 0.73 : 0.7));
     // Cielo a franjas tramadas (Bayer 4×4)
     const cielo = ['#1a1424', '#231b36', '#2b2340', '#43264c', '#6b2a4c', '#a8433f', '#d9702e', '#ffa53c', '#ffd98a'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
     const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], im = g.createImageData(W, H), d = im.data;
@@ -109,7 +109,7 @@ const Escena = {
     for (const [x, y, i] of this.estrellas) if (Math.sin(T * 1.3 + i) > 0.7) { g.fillStyle = '#fff4d6'; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
     this.ojos.forEach(([x, y], i) => { const f = (T + i * 5.3) % 11; if (f < 4 && f % 1.9 > 0.14) { g.fillStyle = '#ffd34d'; g.fillRect(x, y, 1, 1); g.fillRect(x + 4, y, 1, 1); } });
     // Medio círculo alrededor del fuego: los de atrás primero
-    const vert = this.H > this.W, sep = vert ? 0.86 : 1, L = [[-26, 1], [26, 0], [-52, 8], [53, 7], [-76, 18], [77, 17]];
+    const vert = this.H > this.W, sep = vert ? 0.86 : this.H < 240 ? 0.9 : 1, L = [[-26, 1], [26, 0], [-52, 8], [53, 7], [-76, 18], [77, 17]];
     this.grupo.forEach((im, i) => {
       const [dx, dy] = L[i], izq = dx > 0, sp = izq ? im.izq : im.der, x = Math.round(fx + dx * sep - sp.width / 2), y = s + dy + 4;
       g.fillStyle = 'rgba(26,20,36,.6)'; g.fillRect(x + 3, y - 1, sp.width - 6, 2);

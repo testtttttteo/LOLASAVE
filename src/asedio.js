@@ -13,7 +13,7 @@
 
 CONFIG.ASEDIO = {
   radio: 760,                                   // (C)
-  caja: { y: -536, r: 32, vida: 3000 },   // Seba (20-12): 3% más atrás; más grande (sobre su estrado)         // (C) A (azul) al norte; B es el espejo y → −y
+  caja: { y: -536, r: 32, cuerpo: 0.9, vida: 3000 },   // cuerpo (Seba 22-12): el choque es 10% más chico que el dibujo, para pisarle el borde   // Seba (20-12): 3% más atrás; más grande (sobre su estrado)         // (C) A (azul) al norte; B es el espejo y → −y
   base: { y: -662, r: 78, cura: 5 },              // (C) como en el Santuario: reaparecer y curar 5/s
   duracion: 600,                                // (C) tope 10:00
   // Muralla del castillo azul [x, y, r] (frena cuerpos y proyectiles, como las rocas). Las de x ≠ 0 se reflejan en x; todo se refleja en y para el rojo
@@ -214,7 +214,7 @@ Object.assign(Game.prototype, {
       if (!u.alive) return;
       this.asVenenoCaja(u, dt);
       for (const [e, rad] of cuerpos) {
-        const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
+        const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = (AS.caja.r + rad - 6) * AS.caja.cuerpo;
         if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (eq === 'A' ? R : -R); }
       }
     }
@@ -257,7 +257,7 @@ function asLibre(ax, ay, bx, by, m) {
     if (!this.as || e.capaRonin) return;
     for (const u of Object.values(this.as.cajas)) {
       if (!u.alive) continue;
-      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
+      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = (AS.caja.r + rad - 6) * AS.caja.cuerpo;
       if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (u.owner === 'A' ? R : -R); }
     }
   };

@@ -63,7 +63,18 @@ input::placeholder { color: #8a87a0; }
   .menu-pie { justify-content: center; }
   .version-fila { left: 0; right: 0; justify-content: center; }
 }
-@media (max-height: 360px) { .puerta b { font-size: 17px; } .puertas { gap: 7px; } .puertas .puerta, .puertas .puerta.ancho { padding: 6px 12px 9px; } #logo { max-width: 270px; } }
+/* Teléfono en horizontal (Seba 22-12): todo el menú cabe sin deslizar, contando el borde del iPhone; un poco más a la derecha */
+@media (orientation: landscape) and (max-height: 480px) {
+  #scr-home .home-wrap:not(.en-sub) { left: calc(max(26px, var(--sal)) + 14px); width: min(382px, 47vw); gap: 6px; padding: calc(6px + var(--sat)) 0 calc(6px + var(--sab)); }
+  #scr-home .home-wrap:not(.en-sub) #logo { max-width: 244px; }
+  #scr-home .home-wrap:not(.en-sub) .panel.menu { gap: 6px; flex-shrink: 0; overflow: visible; }
+  #scr-home .home-wrap:not(.en-sub) .field input { padding: 3px 10px; min-height: 0; height: 34px; }
+  #scr-home .puertas { gap: 9px; } #scr-home .puertas .puerta, #scr-home .puertas .puerta.ancho { padding: 7px 12px 10px; } #scr-home .puerta b { font-size: 17px; }
+  #scr-home .menu-pie { flex-wrap: nowrap; gap: 0; } #scr-home .menu-pie .btn.small { font-size: 12px; padding: 9px 6px 10px; gap: 4px; margin: 3px 4px 3px 3px; } .menu-pie .mi, .menu-pie .cog { width: 14px; height: 14px; }
+}
+@media (orientation: landscape) and (max-width: 700px) { #scr-home .menu-pie .btn.small { font-size: 11px; padding: 8px 4px 9px; gap: 3px; } #scr-home .menu-pie .mi, #scr-home .menu-pie .cog { display: none; } }
+/* Las X que cierran van en rojo */
+.btn.dr-salir, .btn.drm-x, .btn.fi-cerrar, #lobby-list .x { background: var(--carm2) !important; color: #fff !important; text-shadow: 1px 1px 0 var(--tinta) !important; box-shadow: 0 0 0 2px var(--tinta), inset 0 2px 0 #ff9aa5, inset 0 -3px 0 #a8233a !important; }
 
 /* ---------------- selector de partida ---------------- */
 .sel-op { background: var(--tinta); color: #c2bfd1; text-shadow: none; box-shadow: inset 0 0 0 2px #3d3a4f; padding: 9px 6px; }
@@ -241,7 +252,7 @@ input::placeholder { color: #8a87a0; }
   #ficha .fi-stats { padding: 0; } #ficha .fi-at, #ficha .fi-hab p { font-size: 12px; line-height: 1.25; } #ficha .fi-hab { grid-template-columns: 30px 1fr; gap: 6px; padding: 4px; } #ficha .fi-hab img { width: 30px; height: 30px; } #ficha .fi-hn { font-size: 13px; } #ficha .fi-meta { font-size: 8px; } #ficha .fi-sec { font-size: 9px; }
 }
 @media (orientation: landscape) and (min-height: 560px) { .col-fila { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .col-h img { width: 68px; height: 60px; } .col-h span { font-size: 9px; } #col-grid { align-content: start; } }
-@media (max-height: 320px) and (orientation: landscape) { #scr-home .home-wrap:not(.en-sub) { gap: 4px; padding-top: 4px; } #scr-home .home-wrap:not(.en-sub) #logo { max-width: 200px; } #scr-home .panel.menu { gap: 5px; } .puertas { gap: 5px; } }
+@media (max-height: 350px) and (orientation: landscape) { #scr-home .home-wrap:not(.en-sub) #logo { max-width: 190px; } #scr-home .home-wrap:not(.en-sub) .panel.menu { gap: 4px; } #scr-home .puertas { gap: 7px; } #scr-home .puertas .puerta, #scr-home .puertas .puerta.ancho { padding: 4px 12px 7px; } }
 
 /* selección de héroe entera en horizontal (Seba 22-12) */
 @media (orientation: landscape) and (max-height: 520px) {

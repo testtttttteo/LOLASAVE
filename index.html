@@ -1244,7 +1244,18 @@ input::placeholder { color: #8a87a0; }
   .menu-pie { justify-content: center; }
   .version-fila { left: 0; right: 0; justify-content: center; }
 }
-@media (max-height: 360px) { .puerta b { font-size: 17px; } .puertas { gap: 7px; } .puertas .puerta, .puertas .puerta.ancho { padding: 6px 12px 9px; } #logo { max-width: 270px; } }
+/* Teléfono en horizontal (Seba 22-12): todo el menú cabe sin deslizar, contando el borde del iPhone; un poco más a la derecha */
+@media (orientation: landscape) and (max-height: 480px) {
+  #scr-home .home-wrap:not(.en-sub) { left: calc(max(26px, var(--sal)) + 14px); width: min(382px, 47vw); gap: 6px; padding: calc(6px + var(--sat)) 0 calc(6px + var(--sab)); }
+  #scr-home .home-wrap:not(.en-sub) #logo { max-width: 244px; }
+  #scr-home .home-wrap:not(.en-sub) .panel.menu { gap: 6px; flex-shrink: 0; overflow: visible; }
+  #scr-home .home-wrap:not(.en-sub) .field input { padding: 3px 10px; min-height: 0; height: 34px; }
+  #scr-home .puertas { gap: 9px; } #scr-home .puertas .puerta, #scr-home .puertas .puerta.ancho { padding: 7px 12px 10px; } #scr-home .puerta b { font-size: 17px; }
+  #scr-home .menu-pie { flex-wrap: nowrap; gap: 0; } #scr-home .menu-pie .btn.small { font-size: 12px; padding: 9px 6px 10px; gap: 4px; margin: 3px 4px 3px 3px; } .menu-pie .mi, .menu-pie .cog { width: 14px; height: 14px; }
+}
+@media (orientation: landscape) and (max-width: 700px) { #scr-home .menu-pie .btn.small { font-size: 11px; padding: 8px 4px 9px; gap: 3px; } #scr-home .menu-pie .mi, #scr-home .menu-pie .cog { display: none; } }
+/* Las X que cierran van en rojo */
+.btn.dr-salir, .btn.drm-x, .btn.fi-cerrar, #lobby-list .x { background: var(--carm2) !important; color: #fff !important; text-shadow: 1px 1px 0 var(--tinta) !important; box-shadow: 0 0 0 2px var(--tinta), inset 0 2px 0 #ff9aa5, inset 0 -3px 0 #a8233a !important; }
 
 /* ---------------- selector de partida ---------------- */
 .sel-op { background: var(--tinta); color: #c2bfd1; text-shadow: none; box-shadow: inset 0 0 0 2px #3d3a4f; padding: 9px 6px; }
@@ -1422,7 +1433,7 @@ input::placeholder { color: #8a87a0; }
   #ficha .fi-stats { padding: 0; } #ficha .fi-at, #ficha .fi-hab p { font-size: 12px; line-height: 1.25; } #ficha .fi-hab { grid-template-columns: 30px 1fr; gap: 6px; padding: 4px; } #ficha .fi-hab img { width: 30px; height: 30px; } #ficha .fi-hn { font-size: 13px; } #ficha .fi-meta { font-size: 8px; } #ficha .fi-sec { font-size: 9px; }
 }
 @media (orientation: landscape) and (min-height: 560px) { .col-fila { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; } .col-h img { width: 68px; height: 60px; } .col-h span { font-size: 9px; } #col-grid { align-content: start; } }
-@media (max-height: 320px) and (orientation: landscape) { #scr-home .home-wrap:not(.en-sub) { gap: 4px; padding-top: 4px; } #scr-home .home-wrap:not(.en-sub) #logo { max-width: 200px; } #scr-home .panel.menu { gap: 5px; } .puertas { gap: 5px; } }
+@media (max-height: 350px) and (orientation: landscape) { #scr-home .home-wrap:not(.en-sub) #logo { max-width: 190px; } #scr-home .home-wrap:not(.en-sub) .panel.menu { gap: 4px; } #scr-home .puertas { gap: 7px; } #scr-home .puertas .puerta, #scr-home .puertas .puerta.ancho { padding: 4px 12px 7px; } }
 
 /* selección de héroe entera en horizontal (Seba 22-12) */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -1563,7 +1574,7 @@ input::placeholder { color: #8a87a0; }
       </div>
       <div class="parade hidden" id="parade"></div>
     </div>
-    <div class="version-fila"><span class="sub version">TREELINE V21.9</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
+    <div class="version-fila"><span class="sub version">TREELINE V22.0</span><button class="btn small actualizar" id="b-actualizar">Actualizar</button></div>
   </section>
 
   <!-- ================= COLECCIÓN (Seba 30-10) ================= -->
@@ -16641,7 +16652,7 @@ class Game {
         if (nubes.length || E.size) for (const e of this.enemigos(p.id)) {
           if (e.kind === 'muro' || (e.esUnidad && UNIDADES[e.kind]?.invulnerable)) continue;
           const st = E.get(e.id) || { dentro: 0, fuera: 0, acc: 0 };
-          const esta = nubes.some(z => Math.hypot(z.x - e.x, z.y - e.y) <= z.r + (e.esUnidad ? 8 : R));
+          const esta = nubes.some(z => Math.hypot(z.x - e.x, z.y - e.y) <= z.r + (e.cajaAsedio ? 12 : e.esUnidad ? 8 : R));   // la caja es más grande: el polvo la alcanza desde su borde
           if (esta) {
             st.fuera = 0; st.dentro += dt; st.acc += dt; e.enPolvo = this.combatTime;
             if (st.acc >= 0.5) {
@@ -19890,7 +19901,7 @@ function botSantuario(game, p, target, vida) {
 
 CONFIG.ASEDIO = {
   radio: 760,                                   // (C)
-  caja: { y: -536, r: 32, vida: 3000 },   // Seba (20-12): 3% más atrás; más grande (sobre su estrado)         // (C) A (azul) al norte; B es el espejo y → −y
+  caja: { y: -536, r: 32, cuerpo: 0.9, vida: 3000 },   // cuerpo (Seba 22-12): el choque es 10% más chico que el dibujo, para pisarle el borde   // Seba (20-12): 3% más atrás; más grande (sobre su estrado)         // (C) A (azul) al norte; B es el espejo y → −y
   base: { y: -662, r: 78, cura: 5 },              // (C) como en el Santuario: reaparecer y curar 5/s
   duracion: 600,                                // (C) tope 10:00
   // Muralla del castillo azul [x, y, r] (frena cuerpos y proyectiles, como las rocas). Las de x ≠ 0 se reflejan en x; todo se refleja en y para el rojo
@@ -20091,7 +20102,7 @@ Object.assign(Game.prototype, {
       if (!u.alive) return;
       this.asVenenoCaja(u, dt);
       for (const [e, rad] of cuerpos) {
-        const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
+        const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = (AS.caja.r + rad - 6) * AS.caja.cuerpo;
         if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (eq === 'A' ? R : -R); }
       }
     }
@@ -20134,7 +20145,7 @@ function asLibre(ax, ay, bx, by, m) {
     if (!this.as || e.capaRonin) return;
     for (const u of Object.values(this.as.cajas)) {
       if (!u.alive) continue;
-      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = AS.caja.r + rad - 6;
+      const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy), R = (AS.caja.r + rad - 6) * AS.caja.cuerpo;
       if (d < R) { if (d > 0.01) { e.x = u.x + dx / d * R; e.y = u.y + dy / d * R; } else e.y = u.y + (u.owner === 'A' ? R : -R); }
     }
   };
@@ -34892,6 +34903,10 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V22.0', f: '22-12-2026', n: [
+    'Asedio: el cuerpo de la caja es 10% más chico, así puedes pisarle el borde. Se ve igual.',
+    'Vario: el Polvo de estrellas ahora daña la caja.',
+  ] },
   { v: 'V21.9', f: '22-12-2026', n: [
     'Salas en Competitivo: ya no se eligen roles. En el draft no puedes tomar una categoría que ya eligió un aliado.',
     'Mina: Takichi, Vatrius, Azka y Reuk ya no cruzan el barranco con sus embestidas; se frenan en el borde.',
@@ -35861,7 +35876,7 @@ const Escena = {
     const W = this.W = Math.ceil(vw / S), H = this.H = Math.ceil(vh / S), vert = H > W;
     cv.width = W; cv.height = H; this.g = cv.getContext('2d'); this.g.imageSmoothingEnabled = false;
     const f = document.createElement('canvas'); f.width = W; f.height = H; const g = f.getContext('2d');
-    const suelo = this.suelo = Math.round(vert ? H * 0.46 : H * 0.8), hz = suelo - (vert ? 26 : 34), fx = this.fx = Math.round(vert ? W * 0.5 : W * 0.7);
+    const suelo = this.suelo = Math.round(vert ? H * 0.46 : H * 0.8), hz = suelo - (vert ? 26 : 34), fx = this.fx = Math.round(vert ? W * 0.5 : W * (H < 240 ? 0.73 : 0.7));
     // Cielo a franjas tramadas (Bayer 4×4)
     const cielo = ['#1a1424', '#231b36', '#2b2340', '#43264c', '#6b2a4c', '#a8433f', '#d9702e', '#ffa53c', '#ffd98a'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
     const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], im = g.createImageData(W, H), d = im.data;
@@ -35918,7 +35933,7 @@ const Escena = {
     for (const [x, y, i] of this.estrellas) if (Math.sin(T * 1.3 + i) > 0.7) { g.fillStyle = '#fff4d6'; g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
     this.ojos.forEach(([x, y], i) => { const f = (T + i * 5.3) % 11; if (f < 4 && f % 1.9 > 0.14) { g.fillStyle = '#ffd34d'; g.fillRect(x, y, 1, 1); g.fillRect(x + 4, y, 1, 1); } });
     // Medio círculo alrededor del fuego: los de atrás primero
-    const vert = this.H > this.W, sep = vert ? 0.86 : 1, L = [[-26, 1], [26, 0], [-52, 8], [53, 7], [-76, 18], [77, 17]];
+    const vert = this.H > this.W, sep = vert ? 0.86 : this.H < 240 ? 0.9 : 1, L = [[-26, 1], [26, 0], [-52, 8], [53, 7], [-76, 18], [77, 17]];
     this.grupo.forEach((im, i) => {
       const [dx, dy] = L[i], izq = dx > 0, sp = izq ? im.izq : im.der, x = Math.round(fx + dx * sep - sp.width / 2), y = s + dy + 4;
       g.fillStyle = 'rgba(26,20,36,.6)'; g.fillRect(x + 3, y - 1, sp.width - 6, 2);
