@@ -1,4 +1,4 @@
-# Rama «overhaul» — TREELINE V22.0 (22-12-2026) · EN LIVE
+# Rama «overhaul» — TREELINE V22.1 (22-12-2026) · EN LIVE
 
 Seba (22-12): «crear una nueva rama en LOLASAVE y hacerle un overhaul al juego completo, incluso una canción 8 bit al menú inicial, tomando todo lo que existe hasta ahora». Sale de V20.5 (main `1cefea4`). (C) = propuesta de Claude.
 
@@ -7,6 +7,13 @@ Seba (22-12): «crear una nueva rama en LOLASAVE y hacerle un overhaul al juego 
 - **Live anterior guardado:** V20.5, commit `1cefea4`, rama `respaldo-live-v20.5`.
 - **Para volver atrás:** en `main`, traer `index.html` y `manifest.webmanifest` desde `respaldo-live-v20.5` y subir ese commit (no se borra historia).
 - Este documento es la lista de diferencias entre V20.5 y el overhaul.
+
+## V22.1 — Seba (22-12, noche), directo en `main`
+- Seba: Ash y Driiar «quedaron muy brillantes, se pierde un poco de diseño»; comparó con Argus y Xerxius. Maidas y Su'rulfar están bien y no se tocan.
+- **Regla de color (C):** base oscura o media y un solo punto brillante por héroe, el que cuenta quién es. Color: como Argus y Xerxius. Tamaño: como Fatum.
+- Mismo tamaño y mismas poses, solo color y sombra: Ash (piel de bronce, brilla el fuego), Driiar (cuero, musgo y corteza; barba más corta), Nephilim, Monh (lino con sombra), Biteroi (bata blanca sucia), Parts (hueso viejo en la hombrera, brazo de carne más oscuro) y el Yeti de Anya (sombra fría).
+- **Próximo, por aprobar:** unificar a los 44 héroes que faltan, con una tanda piloto de Lire, Vatrius, Gaia, Tenebris, Kiro y Trelgon.
+- Los compositores de sprites (Python) quedaron en el repo, en `src/sprites/`; `exporta3.py` pasa los modelos al juego.
 
 ## V22.0 — Seba (22-12), directo en `main`
 - **Inicio en horizontal:** cabe entero sin deslizar, contando los bordes del iPhone (antes no se probaba con ellos). Logo y botones más bajos, los de madera en una fila, menú 14 px a la derecha. Probar siempre con `ov/ini.js`, que simula esos bordes.

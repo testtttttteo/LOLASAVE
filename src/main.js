@@ -1573,6 +1573,9 @@ $('b-coleccion').onclick = abrirColeccion;
 // Seba (31-10): la descripción del héroe (HEROES.x.desc) se oculta en las fichas mientras la reescribe; queda en config.js
 const MOSTRAR_DESC_HEROE = false;
 const PATCH_NOTES = [
+  { v: 'V22.1', f: '22-12-2026', n: [
+    'Ash, Driiar (también como Nephilim), Monh, Biteroi, Parts y el Yeti de Anya: nuevos colores, con más sombra y detalle.',
+  ] },
   { v: 'V22.0', f: '22-12-2026', n: [
     'Asedio: el cuerpo de la caja es 10% más chico, así puedes pisarle el borde. Se ve igual.',
     'Vario: el Polvo de estrellas ahora daña la caja.',
